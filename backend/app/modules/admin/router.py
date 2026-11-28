@@ -19,6 +19,7 @@ from app.modules.admin import (
     listing_templates,
     listings,
     negotiation,
+    payouts,
     quotes,
     rfqs,
     security,
@@ -47,3 +48,4 @@ router.include_router(banking.router)
 router.include_router(escrow.router)
 router.include_router(execution.router)
 router.include_router(security.router)
+router.include_router(payouts.router)

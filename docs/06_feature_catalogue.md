@@ -184,6 +184,7 @@ Planned before launch (Phase B): two-factor authentication, private encrypted fi
 - ✅ **Shipment (logistics):** record the booking (always in Corridor One X's name), generate each side's invoice and packing list, upload the bill of lading and insurance with their details; the system checks shipper and notify party, containers and seals against the inspection, the on-board date and cover of at least 110 %; mark shipped once everything passes.
 - ✅ **Bank document packs (finance):** check whether each side's documents are all in and passing, and download a side's pack (documents, inspection certificate and a SHA-256 manifest) as a zip for the AD bank, with a recorded reason. Seller payouts (S12) refuse an incomplete pack.
 - ✅ **Document releases (finance, logistics):** release the buyer's bill of lading and insurance once its payment has cleared. Finance asks; a finance manager and logistics approve, two different people, never the one who asked.
+- ✅ **Seller payouts (finance):** each seller payment shows what stops it (buyer not paid up to that point, documents incomplete, account cooling off, an open claim); finance asks, two finance managers approve (never the one who asked), and finance records the bank's reference once the transfer is made, which updates the books.
 - ✅ **Desk timeline:** the deal's steps with both bills of lading and the next internal step, on the Execution page.
 - ✅ **The books:** each deal's buyer and seller sides in one view, balanced per currency.
 

@@ -1310,3 +1310,20 @@ Sent only when no buyer milestone gated `start_production`, `ship` or
 approval. Until a release is `sent`, the buyer's B/L and insurance are left
 out of its document list, its file route answers 404, and its timeline
 carries no B/L number.
+
+## Seller payouts (`0053_seller_payouts`)
+
+M5 · S12, CX-121 (A-087).
+
+| Table | Notes |
+|---|---|
+| `seller_payouts` | One live (not rejected) per seller milestone; `amount_minor`, `currency` from the milestone; `bank_account_id` fixed at the request; `status` `requested` → `approved` (second approval) → `paid` (check: `paid_at` and `bank_reference`) or `rejected` (check: reason); `requested_by` the maker; `paid_by` |
+| `payout_approvals` | One per person per payout; the service refuses the maker and needs two |
+
+Blockers, checked at the request and at the second approval: every buyer
+milestone due at or before the payout's due event cleared; for shipment,
+documents and acceptance payouts the seller's document pack complete; the
+retention only once ACCEPTED; no open claim (DISPUTED); a verified seller
+account in the currency, past cooling-off and the one fixed at the request.
+Recording it paid posts `seller_payout` (Dr `seller_payable`, Cr `bank`,
+`payout:{id}`), marks the milestone `paid` and starts the outlay clock.

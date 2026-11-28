@@ -38,6 +38,8 @@ export type AdminPermission =
   | "releases.approve_finance"
   | "releases.approve_logistics"
   | "alerts.acknowledge"
+  | "payouts.request"
+  | "payouts.approve"
   | "execution.view"
   | "execution.manage"
   | "security.view"
@@ -404,6 +406,36 @@ export interface DocumentRelease {
   sentAt: string | null;
   rejectedReason: string | null;
   approvals: { side: "finance" | "logistics"; adminId: string; note: string; createdAt: string }[];
+}
+
+/** A seller payout (CX-121): maker asks, two others approve, finance records the bank reference. */
+export interface SellerPayout {
+  id: string;
+  dealCode: string;
+  milestoneKind: string;
+  amountMinor: number;
+  currency: string;
+  accountMasked: string;
+  status: "requested" | "approved" | "paid" | "rejected";
+  requestedBy: string;
+  requestedAt: string;
+  approvedAt: string | null;
+  paidAt: string | null;
+  bankReference: string | null;
+  rejectedReason: string | null;
+  approvals: { adminId: string; note: string; createdAt: string }[];
+}
+
+export interface Payable {
+  milestoneId: string;
+  sequence: number;
+  kind: string;
+  amountMinor: number;
+  currency: string;
+  dueEvent: string;
+  status: string;
+  blockers: string[];
+  payout: SellerPayout | null;
 }
 
 /** Something crossed an unusual-activity threshold in an hour (CX-046). */
@@ -1222,6 +1254,17 @@ export const adminApi = {
   waitingDocumentReleases: () => req<ItemList<DocumentRelease>>("/admin/document-releases").then((r) => r.items),
   decideDocumentRelease: (id: string, side: "finance" | "logistics", decision: "approve" | "reject", note: string) =>
     req<DocumentRelease>(`/admin/document-releases/${id}/${side}-decision`, { method: "POST", body: JSON.stringify({ decision, note }) }),
+  dealPayables: (code: string) => req<ItemList<Payable>>(`/admin/deals/${code}/payables`).then((r) => r.items),
+  payoutQueue: (status: "requested" | "approved") =>
+    req<ItemList<SellerPayout>>(`/admin/payouts?status=${status}`).then((r) => r.items),
+  requestPayout: (milestoneId: string) =>
+    req<SellerPayout>("/admin/payouts", { method: "POST", body: JSON.stringify({ milestoneId }) }),
+  approvePayout: (id: string, note: string) =>
+    req<SellerPayout>(`/admin/payouts/${id}/approve`, { method: "POST", body: JSON.stringify({ note }) }),
+  rejectPayout: (id: string, note: string) =>
+    req<SellerPayout>(`/admin/payouts/${id}/reject`, { method: "POST", body: JSON.stringify({ note }) }),
+  recordPayoutPaid: (id: string, bankReference: string) =>
+    req<SellerPayout>(`/admin/payouts/${id}/paid`, { method: "POST", body: JSON.stringify({ bankReference }) }),
   dealEscrow: (code: string) => req<DealEscrow>(`/admin/deals/${code}/escrow`),
   requestRelease: (code: string, stage: 1 | 2) =>
     req<EscrowRelease>(`/admin/deals/${code}/escrow-releases`, { method: "POST", body: JSON.stringify({ stage }) }),

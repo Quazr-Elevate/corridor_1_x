@@ -30,7 +30,7 @@ from app.models.execution import (
     ShippingDocument,
 )
 from app.models.escrow import EscrowRelease, FinanceAlert, MerchantingClock, ReleaseApproval
-from app.models.payment import PaymentMilestone
+from app.models.payment import PaymentMilestone, PayoutApproval, SellerPayout
 from app.models.security import SecurityAlert, SecurityEvent
 from app.models.ledger import LedgerEntry, LedgerTransaction
 from app.models.contract import ContractTemplate, DealDocument, DocumentSignature
@@ -55,6 +55,7 @@ __all__ = [
     "LedgerEntry",
     "LedgerTransaction",
     "PaymentMilestone",
+    "PayoutApproval",
     "BankAccount",
     "BankStatement",
     "BankStatementLine",
@@ -68,6 +69,7 @@ __all__ = [
     "ProductionUpdate",
     "ReleaseApproval",
     "SecurityAlert",
+    "SellerPayout",
     "SecurityEvent",
     "Shipment",
     "ShipmentRisk",

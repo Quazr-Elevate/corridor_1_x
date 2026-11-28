@@ -10,7 +10,19 @@ from __future__ import annotations
 import uuid
 from datetime import datetime
 
-from sqlalchemy import CHAR, BigInteger, CheckConstraint, ForeignKey, Index, Integer, String, UniqueConstraint, Uuid, func
+from sqlalchemy import (
+    CHAR,
+    BigInteger,
+    CheckConstraint,
+    ForeignKey,
+    Index,
+    Integer,
+    String,
+    UniqueConstraint,
+    Uuid,
+    func,
+    text,
+)
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.models.base import Base, UTCDateTime
@@ -68,4 +80,67 @@ class PaymentMilestone(Base):
     gate: Mapped[str] = mapped_column(String(20), nullable=False)
     status: Mapped[str] = mapped_column(String(8), nullable=False, default="open")
     cleared_at: Mapped[datetime | None] = mapped_column(UTCDateTime(), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime(), nullable=False, server_default=func.now())
+
+
+PAYOUT_STATUSES = ("requested", "approved", "paid", "rejected")
+
+
+class SellerPayout(Base):
+    """An instruction to pay the seller one milestone (CX-121, A-087).
+    Finance asks (the maker); two others with ``payouts.approve`` approve;
+    finance records the bank's reference once it is paid in the bank portal."""
+
+    __tablename__ = "seller_payouts"
+    __table_args__ = (
+        Index("uq_seller_payouts_live", "milestone_id", unique=True,
+              sqlite_where=text("status <> 'rejected'"), postgresql_where=text("status <> 'rejected'")),
+        CheckConstraint(_in("status", PAYOUT_STATUSES), name="ck_seller_payouts_status"),
+        CheckConstraint("amount_minor > 0", name="ck_seller_payouts_amount"),
+        CheckConstraint("status <> 'paid' OR (paid_at IS NOT NULL AND bank_reference IS NOT NULL)",
+                        name="ck_seller_payouts_paid"),
+        CheckConstraint("status <> 'rejected' OR rejected_reason IS NOT NULL", name="ck_seller_payouts_rejected"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    deal_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid, ForeignKey("deals.id", ondelete="RESTRICT", name="fk_seller_payouts_deal_id"), nullable=False
+    )
+    milestone_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid, ForeignKey("payment_milestones.id", ondelete="RESTRICT", name="fk_seller_payouts_milestone_id"),
+        nullable=False,
+    )
+    amount_minor: Mapped[int] = mapped_column(BigInteger, nullable=False)
+    currency: Mapped[str] = mapped_column(String(3), nullable=False)
+    #: Fixed at the request: an account replaced afterwards stops the payout.
+    bank_account_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid, ForeignKey("bank_accounts.id", ondelete="RESTRICT", name="fk_seller_payouts_bank_account_id"),
+        nullable=False,
+    )
+    status: Mapped[str] = mapped_column(String(10), nullable=False, default="requested")
+    requested_by: Mapped[uuid.UUID] = mapped_column(
+        Uuid, ForeignKey("admin_users.id", ondelete="RESTRICT", name="fk_seller_payouts_requested_by"), nullable=False
+    )
+    requested_at: Mapped[datetime] = mapped_column(UTCDateTime(), nullable=False, server_default=func.now())
+    approved_at: Mapped[datetime | None] = mapped_column(UTCDateTime(), nullable=True)
+    paid_at: Mapped[datetime | None] = mapped_column(UTCDateTime(), nullable=True)
+    paid_by: Mapped[uuid.UUID | None] = mapped_column(
+        Uuid, ForeignKey("admin_users.id", ondelete="SET NULL", name="fk_seller_payouts_paid_by"), nullable=True
+    )
+    bank_reference: Mapped[str | None] = mapped_column(String(60), nullable=True)
+    rejected_reason: Mapped[str | None] = mapped_column(String(300), nullable=True)
+
+
+class PayoutApproval(Base):
+    __tablename__ = "payout_approvals"
+    __table_args__ = (UniqueConstraint("payout_id", "admin_id", name="uq_payout_approvals_person"),)
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    payout_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid, ForeignKey("seller_payouts.id", ondelete="RESTRICT", name="fk_payout_approvals_payout_id"), nullable=False
+    )
+    admin_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid, ForeignKey("admin_users.id", ondelete="RESTRICT", name="fk_payout_approvals_admin_id"), nullable=False
+    )
+    note: Mapped[str] = mapped_column(String(300), nullable=False)
     created_at: Mapped[datetime] = mapped_column(UTCDateTime(), nullable=False, server_default=func.now())
