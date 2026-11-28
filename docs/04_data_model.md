@@ -1259,3 +1259,21 @@ gated `start_production` is open (at once for terms without one);
 ADVANCE_PAID → IN_PRODUCTION by logistics. Non-status facts
 (`shipment_at_risk`, `force_majeure_notice`, `fm_notice_absent`) are deal
 events with the same from and to status.
+
+## Inspections (`0050_inspections`)
+
+M5 · S11, CX-116 (A-086).
+
+| Column | Notes |
+|---|---|
+| `deal_id`, `attempt` | Unique together; `attempt` 1 or 2 (a re-inspection only after a failure) |
+| `agency`, `inspection_point` | Copied from the purchase contract when booked |
+| `scheduled_for`, `ready_date` | Attempt 1 is booked at least 7 days before the seller's latest ready date |
+| `status` | `booked` → `passed` / `failed` (worked out by the server) → `confirmed` (a pass with loading numbers); checks: a result has a certificate and results; confirmed has containers, seals and the retained seal |
+| `reinspection_fee_minor`, `_currency` | Attempt 2 only (check): the seller's cost, recorded, not charged |
+| `certificate_key`, `_sha256`, `_filename` | The uploaded certificate (PDF or image, 10 MB) |
+| `results` | `[{parameter_id, name, value, limit, operator, meets}]` against the buyer's RFQ limits |
+| `container_nos`, `seal_nos`, `retained_seal_no` | Entered at confirmation; the retained seal must equal a hub sample's `retained_seal_no`; part 3's B/L check compares against the containers and seals |
+
+Confirming moves the deal IN_PRODUCTION → INSPECTED. After two failures the
+desk may cancel: a new edge IN_PRODUCTION → CANCELLED (`inspection_failed`).

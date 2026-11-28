@@ -178,6 +178,7 @@ Planned before launch (Phase B): two-factor authentication, private encrypted fi
 - ✅ **Merchanting deadlines:** each deal's completion deadline and the outlay recovery deadline, nearest first; finance is alerted a month ahead, when a deadline is missed, and at the second default in twelve months.
 - ✅ **Security alerts:** the Tower home shows unusual activity in the last hour (failed sign-ins, refused requests, sensitive values opened, downloads) to the super admin, who marks each as looked into; each is also emailed to the operations address.
 - ✅ **Execution (logistics):** open a deal by code to see the seller's ready dates and any shipment at risk; confirm production has started once the buyer's advance is in. Deals on terms with nothing to pay before production move straight on.
+- ✅ **Inspection (logistics):** book the contract's agency at least 7 days before the ready date; upload the certificate and enter its values, and the system marks each against the buyer's limits; confirm a pass with the container, seal and retained-sample seal numbers. One re-inspection at the seller's cost; after a second failure the desk can cancel the deal.
 - ✅ **The books:** each deal's buyer and seller sides in one view, balanced per currency.
 
 ## Change log

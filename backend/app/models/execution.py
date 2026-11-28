@@ -9,7 +9,20 @@ from __future__ import annotations
 import uuid
 from datetime import date, datetime
 
-from sqlalchemy import JSON, CheckConstraint, Date, ForeignKey, Index, String, Uuid, func, text
+from sqlalchemy import (
+    JSON,
+    BigInteger,
+    CheckConstraint,
+    Date,
+    ForeignKey,
+    Index,
+    SmallInteger,
+    String,
+    UniqueConstraint,
+    Uuid,
+    func,
+    text,
+)
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.models.base import Base, UTCDateTime
@@ -62,3 +75,54 @@ class ShipmentRisk(Base):
     #: The deadline passed with no notice: kept as evidence.
     notice_missed_at: Mapped[datetime | None] = mapped_column(UTCDateTime(), nullable=True)
     cleared_at: Mapped[datetime | None] = mapped_column(UTCDateTime(), nullable=True)
+
+
+INSPECTION_STATUSES = ("booked", "passed", "failed", "confirmed")
+
+
+class Inspection(Base):
+    """One pre-shipment inspection (CX-116). Attempt 2 exists only after
+    attempt 1 failed, and the seller pays for it (recorded only)."""
+
+    __tablename__ = "inspections"
+    __table_args__ = (
+        UniqueConstraint("deal_id", "attempt", name="uq_inspections_deal_attempt"),
+        CheckConstraint("attempt IN (1, 2)", name="ck_inspections_attempt"),
+        CheckConstraint("status IN ('booked', 'passed', 'failed', 'confirmed')", name="ck_inspections_status"),
+        CheckConstraint("attempt = 1 OR (reinspection_fee_minor > 0 AND reinspection_fee_currency IS NOT NULL)",
+                        name="ck_inspections_reinspection_fee"),
+        CheckConstraint("status = 'booked' OR (certificate_key IS NOT NULL AND results IS NOT NULL)",
+                        name="ck_inspections_result"),
+        CheckConstraint(
+            "status <> 'confirmed' OR (container_nos IS NOT NULL AND seal_nos IS NOT NULL AND retained_seal_no IS NOT NULL)",
+            name="ck_inspections_confirmed",
+        ),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    deal_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid, ForeignKey("deals.id", ondelete="RESTRICT", name="fk_inspections_deal_id"), nullable=False
+    )
+    attempt: Mapped[int] = mapped_column(SmallInteger, nullable=False)
+    #: From the purchase contract, so the agency can't drift from what was signed.
+    agency: Mapped[str] = mapped_column(String(100), nullable=False)
+    inspection_point: Mapped[str] = mapped_column(String(100), nullable=False)
+    scheduled_for: Mapped[date] = mapped_column(Date, nullable=False)
+    ready_date: Mapped[date] = mapped_column(Date, nullable=False)
+    status: Mapped[str] = mapped_column(String(10), nullable=False, default="booked")
+    reinspection_fee_minor: Mapped[int | None] = mapped_column(BigInteger, nullable=True)
+    reinspection_fee_currency: Mapped[str | None] = mapped_column(String(3), nullable=True)
+    certificate_key: Mapped[str | None] = mapped_column(String(300), nullable=True)
+    certificate_sha256: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    certificate_filename: Mapped[str | None] = mapped_column(String(300), nullable=True)
+    #: [{"parameter_id", "name", "value", "limit", "operator", "meets"}], worked out by the server.
+    results: Mapped[list | None] = mapped_column(JSON, nullable=True)
+    container_nos: Mapped[list | None] = mapped_column(JSON, nullable=True)
+    seal_nos: Mapped[list | None] = mapped_column(JSON, nullable=True)
+    retained_seal_no: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    booked_by: Mapped[uuid.UUID | None] = mapped_column(
+        Uuid, ForeignKey("admin_users.id", ondelete="SET NULL", name="fk_inspections_booked_by"), nullable=True
+    )
+    booked_at: Mapped[datetime] = mapped_column(UTCDateTime(), nullable=False, server_default=func.now())
+    resulted_at: Mapped[datetime | None] = mapped_column(UTCDateTime(), nullable=True)
+    confirmed_at: Mapped[datetime | None] = mapped_column(UTCDateTime(), nullable=True)

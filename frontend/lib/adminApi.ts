@@ -322,6 +322,35 @@ export interface MerchantingClock {
   defaultedAt: string | null;
 }
 
+/** One pre-shipment inspection attempt (CX-116); pass or fail is the server's call. */
+export interface Inspection {
+  id: string;
+  attempt: 1 | 2;
+  agency: string;
+  inspectionPoint: string;
+  scheduledFor: string;
+  readyDate: string;
+  status: "booked" | "passed" | "failed" | "confirmed";
+  reinspectionFeeMinor: number | null;
+  reinspectionFeeCurrency: string | null;
+  certificateFilename: string | null;
+  results: { parameterId: string; name: string; value: string; limit: string; operator: string; meets: boolean }[] | null;
+  containerNos: string[] | null;
+  sealNos: string[] | null;
+  retainedSealNo: string | null;
+  bookedAt: string;
+  resultedAt: string | null;
+  confirmedAt: string | null;
+}
+
+export interface DealInspections {
+  dealCode: string;
+  dealStatus: string;
+  limits: { parameterId: string; name: string; value: string; operator: string }[];
+  inspections: Inspection[];
+  canCancel: boolean;
+}
+
 /** Something crossed an unusual-activity threshold in an hour (CX-046). */
 export interface SecurityAlert {
   id: string;
@@ -1082,6 +1111,20 @@ export const adminApi = {
   dealProduction: (code: string) => req<Production>(`/admin/deals/${code}/production`),
   productionStarted: (code: string, note: string) =>
     req<Production>(`/admin/deals/${code}/production-started`, { method: "POST", body: JSON.stringify({ note }) }),
+  dealInspections: (code: string) => req<DealInspections>(`/admin/deals/${code}/inspections`),
+  bookInspection: (code: string, body: { scheduledFor: string; reinspectionFeeMinor?: number; reinspectionFeeCurrency?: string }) =>
+    req<DealInspections>(`/admin/deals/${code}/inspections`, { method: "POST", body: JSON.stringify(body) }),
+  inspectionResult: (id: string, values: Record<string, string>, file: File) => {
+    const form = new FormData();
+    form.append("values", JSON.stringify(values));
+    form.append("file", file);
+    return req<DealInspections>(`/admin/inspections/${id}/result`, { method: "POST", body: form });
+  },
+  confirmInspection: (id: string, body: { containerNos: string[]; sealNos: string[]; retainedSealNo: string }) =>
+    req<DealInspections>(`/admin/inspections/${id}/confirm`, { method: "POST", body: JSON.stringify(body) }),
+  inspectionCertificateUrl: (id: string) => `${API_BASE}/admin/inspections/${id}/certificate`,
+  cancelAfterInspection: (code: string, reason: string) =>
+    req<DealInspections>(`/admin/deals/${code}/cancel-after-inspection`, { method: "POST", body: JSON.stringify({ reason }) }),
   dealEscrow: (code: string) => req<DealEscrow>(`/admin/deals/${code}/escrow`),
   requestRelease: (code: string, stage: 1 | 2) =>
     req<EscrowRelease>(`/admin/deals/${code}/escrow-releases`, { method: "POST", body: JSON.stringify({ stage }) }),

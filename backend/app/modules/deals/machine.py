@@ -51,6 +51,8 @@ MOVES: dict[tuple[str, str], str] = {
     (S.NEGOTIATING, S.CANCELLED): "cancelled",
     (S.CONTRACTED, S.CANCELLED): "cancelled",
     (S.ADVANCE_PAID, S.CANCELLED): "cancelled",
+    # The goods failed inspection twice (CX-116, A-086).
+    (S.IN_PRODUCTION, S.CANCELLED): "inspection_failed",
 }
 
 _CODE_ATTEMPTS = 8

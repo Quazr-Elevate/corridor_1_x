@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Field";
 import { LaneHeader } from "@/components/admin/tower";
 import { DeskProductionPanel } from "@/components/admin/DeskProduction";
+import { DeskInspectionPanel } from "@/components/admin/DeskInspection";
 
 /**
  * Execution (M5 · S11, A-086): logistics moves a deal from production to
@@ -31,6 +32,8 @@ export default function ExecutionPage() {
           {open ? (
             <div className="mt-4 space-y-4">
               <DeskProductionPanel key={open} dealCode={open} canManage={perms.includes("execution.manage")} />
+              <DeskInspectionPanel key={`i-${open}`} dealCode={open} canManage={perms.includes("execution.manage")}
+                canCancel={perms.includes("rfqs.triage")} />
             </div>
           ) : null}
         </section>
