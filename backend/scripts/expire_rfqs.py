@@ -3,8 +3,9 @@ their date expired, remind buyers of offers that end tomorrow, write off
 plan credits whose plan has ended, and delete sign-up and reset codes older
 than 24 hours, lapse LOIs and contracts not signed in time, and run the
 merchanting clocks, and keep the security log: alert on unusual activity,
-purge past retention, archive yesterday (cron, hourly: CX-178, CX-183,
-CX-173, CX-149, CX-104, CX-114, CX-046, CX-056).
+purge past retention, archive yesterday, record missed force-majeure
+notices (cron, hourly: CX-178, CX-183, CX-173, CX-149, CX-104, CX-114,
+CX-046, CX-056, CX-115).
 
 The lists also run this when they are read, so a missed run only delays the
 status change; it never lets an expired RFQ be worked.
@@ -30,6 +31,7 @@ from app.modules.auth.service import purge_old_codes  # noqa: E402
 from app.modules.contracts.documents import lapse_due  # noqa: E402
 from app.modules.credits.service import expire_due_plans  # noqa: E402
 from app.modules.escrow.clocks import sweep as sweep_clocks  # noqa: E402
+from app.modules.execution.production import record_missed_notices  # noqa: E402
 from app.modules.security_log import alerts as security_alerts  # noqa: E402
 from app.modules.security_log import retention  # noqa: E402
 from app.modules.quotes.service import expire_offers_due, offers_to_remind  # noqa: E402
@@ -47,6 +49,7 @@ async def main() -> None:
         codes = await purge_old_codes(db)
         lapsed = await lapse_due(db)
         clocks = await sweep_clocks(db)
+        missed = await record_missed_notices(db)
         raised = await security_alerts.check(db)
         alert_lines = [a.message for a in raised]
         for a in raised:
@@ -69,6 +72,7 @@ async def main() -> None:
         f"Expired {closed} request(s), {offers} offer(s) and the credits of {plans} plan(s); "
         f"reminded {len(owners)} buyer(s); deleted {codes} old email code(s); {lapsed} deal(s) had unsigned documents lapse; "
         f"merchanting clocks: {clocks.warned} warning(s), {clocks.defaulted} default(s), {clocks.completed} completed; "
+        f"{missed} missed force-majeure notice(s) recorded; "
         f"security: {len(alert_lines)} alert(s), {sum(purged.values())} old row(s) purged, "
         f"{'archived ' + str(archived.day) if archived.written else 'yesterday already archived'}."
     )

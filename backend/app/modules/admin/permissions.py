@@ -42,6 +42,8 @@ class Perm(str, enum.Enum):
     releases_approve_finance = "releases.approve_finance"  # the finance approval of a release (finance manager)
     releases_approve_logistics = "releases.approve_logistics"  # the logistics approval of a release (logistics)
     alerts_acknowledge = "alerts.acknowledge"  # mark a merchanting alert as seen (finance, CX-114)
+    execution_view = "execution.view"  # a deal's production, inspection and shipment (logistics, desk, finance; CX-115)
+    execution_manage = "execution.manage"  # move a deal through production, inspection and shipment (logistics)
     security_view = "security.view"  # unusual-activity alerts (super admin, CX-046)
     security_acknowledge = "security.acknowledge"  # mark a security alert as looked into (super admin)
 
@@ -58,20 +60,23 @@ REVIEWER = frozenset({
 
 #: The trade desk works deals from company codes; it has no KYB or
 #: directory access, so it cannot read a name without ``identity.unmask``.
-TRADE_DESK = frozenset({Perm.dashboard_view, Perm.rfqs_triage, Perm.samples_handle})
+TRADE_DESK = frozenset({Perm.dashboard_view, Perm.rfqs_triage, Perm.samples_handle, Perm.execution_view})
 #: A desk manager also approves what a desk user may not approve alone.
 DESK_MANAGER = TRADE_DESK | {Perm.margin_approve, Perm.suspension_lift, Perm.documents_sign}
 
 #: Finance works the books from company codes, like the desk (A-083).
 FINANCE = frozenset({
     Perm.dashboard_view, Perm.finance_view, Perm.statements_work, Perm.releases_view, Perm.releases_request,
-    Perm.alerts_acknowledge,
+    Perm.alerts_acknowledge, Perm.execution_view,
 })
 FINANCE_MANAGER = FINANCE | {
     Perm.ledger_correct, Perm.bank_accounts_verify, Perm.bank_accounts_reveal, Perm.releases_approve_finance,
 }
 #: Logistics confirms the goods side of an escrow release (A-084).
-LOGISTICS = frozenset({Perm.dashboard_view, Perm.releases_view, Perm.releases_approve_logistics})
+LOGISTICS = frozenset({
+    Perm.dashboard_view, Perm.releases_view, Perm.releases_approve_logistics, Perm.execution_view,
+    Perm.execution_manage,
+})
 
 ROLE_PERMISSIONS: dict[AdminRole, frozenset[Perm]] = {
     AdminRole.super_admin: frozenset(Perm),

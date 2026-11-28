@@ -20,6 +20,7 @@ import { DealSamples } from "@/components/trade/DealSamples";
 import { DealTermSheet } from "@/components/trade/DealTermSheet";
 import { DealDocuments } from "@/components/trade/DealDocuments";
 import { DealPayments } from "@/components/trade/DealPayments";
+import { DealProduction } from "@/components/trade/DealProduction";
 
 /**
  * Whether a stated value meets the buyer's limit, the way the server works
@@ -169,6 +170,7 @@ export default function MatchedRequestPage() {
           <div className="min-w-0 space-y-6">
           {chat ? <DealChat chat={chat} /> : null}
           {chat ? <DealCounters dealCode={chat.dealCode} canWrite={chat.canWrite} currency={quote?.currency ?? null} /> : null}
+          {chat ? <DealProduction dealCode={chat.dealCode} /> : null}
           {chat ? <DealPayments dealCode={chat.dealCode} side="seller" /> : null}
           {chat ? <DealDocuments dealCode={chat.dealCode} canWrite={!chat.suspended} /> : null}
           {chat ? <DealTermSheet dealCode={chat.dealCode} canWrite={chat.canWrite} /> : null}

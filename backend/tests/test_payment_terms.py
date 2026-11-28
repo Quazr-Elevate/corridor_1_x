@@ -101,7 +101,7 @@ async def test_effective_contracts_open_the_milestones_and_the_books(parties, ad
         deal = await db.scalar(select(Deal).where(Deal.code == code))
         rows = list(await db.scalars(select(PaymentMilestone).where(PaymentMilestone.deal_id == deal.id)))
         kinds = set(await db.scalars(select(LedgerTransaction.kind).where(LedgerTransaction.deal_id == deal.id)))
-    assert deal.status == "CONTRACTED"
+    assert deal.status == "ADVANCE_PAID"  # an LC has nothing to pay before production (A-086)
     buyer = [m for m in rows if m.leg == "buyer"]
     seller = sorted((m for m in rows if m.leg == "seller"), key=lambda m: m.sequence)
     assert [m.kind for m in buyer] == ["lc_payment"] and buyer[0].amount_minor == 41_580_000_00  # ₹83,160 × 500 MT

@@ -35,6 +35,7 @@ from app.models.deal import Deal
 from app.models.payment import PaymentMilestone
 from app.modules.banking import accounts
 from app.modules.ledger import service as ledger
+from app.modules.execution import production
 from app.modules.ledger.service import Line
 
 MAX_BYTES = 2 * 1024 * 1024
@@ -192,6 +193,8 @@ async def _clear(db: AsyncSession, line: BankStatementLine, milestone: PaymentMi
         idempotency_key=f"statement_line:{line.id}", reference=("statement_line", str(line.id)), admin_id=admin_id,
         lines=[Line("bank", line.amount_minor, line.currency), Line(credit, -line.amount_minor, line.currency, "buyer")],
     )
+    await db.flush()
+    await production.advance_if_ready(db, deal)
 
 
 async def match_by_hand(db: AsyncSession, admin_id: uuid.UUID, line_id: uuid.UUID | None,

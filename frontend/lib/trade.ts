@@ -302,6 +302,23 @@ export interface DealDocument {
 }
 
 /** A payment milestone as its own party reads it (CX-110). */
+/** The seller's production view and the desk's (CX-115). */
+export interface Production {
+  dealCode: string;
+  dealStatus: string;
+  latestShipment: string;
+  updates: { readyDate: string; note: string; held: boolean; createdAt: string }[];
+  risk: {
+    readyDate: string;
+    latestShipment: string;
+    flaggedAt: string;
+    noticeDueAt: string;
+    noticeFiledAt: string | null;
+    noticeReason: string | null;
+    noticeMissedAt: string | null;
+  } | null;
+}
+
 export interface Milestone {
   sequence: number;
   kind: "advance" | "balance" | "cad" | "lc_payment" | "da_payment" | "open_account" | "escrow_funding" | "retention";
@@ -340,6 +357,11 @@ export const trade = {
     call<TermSheet>(`/deals/${dealCode}/term-sheets/${version}/accept`, { method: "POST", body: JSON.stringify({ contentSha256 }) }),
   declineTermSheet: (dealCode: string, version: number, reason: string) =>
     call<TermSheet>(`/deals/${dealCode}/term-sheets/${version}/decline`, { method: "POST", body: JSON.stringify({ reason }) }),
+  production: (dealCode: string) => call<Production>(`/deals/${dealCode}/production`),
+  postProductionUpdate: (dealCode: string, body: { readyDate: string; note: string }) =>
+    call<Production>(`/deals/${dealCode}/production-updates`, { method: "POST", body: JSON.stringify(body) }),
+  forceMajeureNotice: (dealCode: string, reason: string) =>
+    call<Production>(`/deals/${dealCode}/force-majeure-notice`, { method: "POST", body: JSON.stringify({ reason }) }),
   listMilestones: (dealCode: string) => call<{ items: Milestone[] }>(`/deals/${dealCode}/milestones`).then((r) => r.items),
   listDocuments: (dealCode: string) => call<{ items: DealDocument[] }>(`/deals/${dealCode}/documents`).then((r) => r.items),
   signDocument: (dealCode: string, id: string, body: { contentSha256: string; signerRole: string; authorityConfirmed: boolean }) =>

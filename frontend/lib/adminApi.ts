@@ -1,6 +1,7 @@
 import type { ItemList, ProductRead } from "./api";
 import { versioned } from "./apiBase";
 import type { CertificateType, SpecParameter } from "./publicApi";
+import type { Production } from "./trade";
 
 export const API_BASE = versioned(process.env.NEXT_PUBLIC_API_BASE_URL || "/api");
 
@@ -37,6 +38,8 @@ export type AdminPermission =
   | "releases.approve_finance"
   | "releases.approve_logistics"
   | "alerts.acknowledge"
+  | "execution.view"
+  | "execution.manage"
   | "security.view"
   | "security.acknowledge";
 
@@ -1076,6 +1079,9 @@ export const adminApi = {
     req<StatementLine>(`/admin/statement-lines/${id}/match`, { method: "POST", body: JSON.stringify({ milestoneId, note }) }),
   setAsideLine: (id: string, note: string) =>
     req<StatementLine>(`/admin/statement-lines/${id}/set-aside`, { method: "POST", body: JSON.stringify({ note }) }),
+  dealProduction: (code: string) => req<Production>(`/admin/deals/${code}/production`),
+  productionStarted: (code: string, note: string) =>
+    req<Production>(`/admin/deals/${code}/production-started`, { method: "POST", body: JSON.stringify({ note }) }),
   dealEscrow: (code: string) => req<DealEscrow>(`/admin/deals/${code}/escrow`),
   requestRelease: (code: string, stage: 1 | 2) =>
     req<EscrowRelease>(`/admin/deals/${code}/escrow-releases`, { method: "POST", body: JSON.stringify({ stage }) }),

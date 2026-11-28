@@ -28,6 +28,7 @@ from app.models.negotiation import TermSheet
 from app.models.user import User
 from app.modules.contracts import mirror, render, templates
 from app.modules.escrow import clocks
+from app.modules.execution import production
 from app.modules.fx import service as fx
 from app.modules.negotiation import counters
 from app.modules.payments import milestones
@@ -272,6 +273,9 @@ async def countersign(
         await milestones.generate(db, deal, both, admin_id)
         # The merchanting completion clock runs from here (CX-114).
         await clocks.start_completion(db, deal, now)
+        # Terms with nothing to pay before production (an LC, say) move on at once (A-086).
+        await db.flush()
+        await production.advance_if_ready(db, deal)
     return Signed(doc, deal, moved)
 
 

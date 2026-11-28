@@ -16,6 +16,7 @@ OUTLAY_CAP_MONTHS = "outlay_cap_months"
 RETENTION_PCT = "retention_pct"
 PAYOUT_COOLING_OFF_HOURS = "payout_cooling_off_hours"
 COMPLETION_MONTHS = "merchanting_completion_months"
+FM_NOTICE_DAYS = "force_majeure_notice_days"
 
 # key, value, placeholder
 _SETTINGS = (
@@ -30,6 +31,7 @@ _SETTINGS = (
     (RETENTION_PCT, "10", True),  # A-083: held from the seller until acceptance
     (PAYOUT_COOLING_OFF_HOURS, "72", True),  # A-083: a newly verified account waits this long for payouts
     (COMPLETION_MONTHS, "9", True),  # A-084: merchanting completion; to be confirmed with the AD bank
+    (FM_NOTICE_DAYS, "7", True),  # A-086: to check against the contracts' force-majeure clause
 )
 
 

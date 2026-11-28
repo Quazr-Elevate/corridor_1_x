@@ -75,7 +75,8 @@ async def test_contracts_mirror_then_take_effect_together(parties, admin_client,
     async with SessionLocal() as db:
         deal = await db.scalar(select(Deal).where(Deal.code == code))
         contracts = list(await db.scalars(select(DealDocument).where(DealDocument.kind == "contract")))
-    assert deal.status == "CONTRACTED"
+    # CONTRACTED, then at once ADVANCE_PAID: an LC has nothing to pay before production (A-086).
+    assert deal.status == "ADVANCE_PAID"
     assert {c.status for c in contracts} == {"effective"} and len({c.effective_at for c in contracts}) == 1
 
     # An effective contract can't be voided.

@@ -1244,3 +1244,18 @@ Ops lane of M5 · S10, CX-056, CX-046 (A-085).
 `security_events` and `auth_events` are purged after `SECURITY_LOG_RETENTION_DAYS`
 (365, never under 180); `admin_actions` is kept. Each day of the three is
 archived to `security-logs/YYYY/MM/DD/` with a SHA-256 manifest.
+
+## Production and shipment risk (`0049_production`)
+
+M5 · S11, CX-115 (A-086).
+
+| Table | Notes |
+|---|---|
+| `production_updates` | The seller's `ready_date` and `note` (leak-filtered; `flags` non-empty means held for the desk); `author_user_id` |
+| `shipment_risks` | Opened when a `ready_date` is after the purchase contract's `shipment_to` (`ck_shipment_risks_late`); one open per deal (partial unique index); `notice_due_at` = flagged + `force_majeure_notice_days` (7, placeholder); `notice_filed_at` and `notice_reason` together; `notice_missed_at` set once by the hourly job (evidence, also a `fm_notice_absent` deal event); `cleared_at` when a later date is back inside the window |
+
+Deal moves: CONTRACTED → ADVANCE_PAID by the system once no buyer milestone
+gated `start_production` is open (at once for terms without one);
+ADVANCE_PAID → IN_PRODUCTION by logistics. Non-status facts
+(`shipment_at_risk`, `force_majeure_notice`, `fm_notice_absent`) are deal
+events with the same from and to status.

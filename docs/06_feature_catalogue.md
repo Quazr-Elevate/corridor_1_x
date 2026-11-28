@@ -80,6 +80,7 @@ Last updated: 27 November 2026 · Status key: ✅ built and tested · 🔜 plann
 - ✅ **Contracts:** after both letters are signed, the buyer receives a sales contract and the seller a purchase contract, each with Corridor One X. They are signed the same way. Both take effect at the same moment, when Corridor One X signs the second; the deal is then contracted. Contracts not signed within five business days of the letters lapse with them.
 - ✅ **Payment schedule:** when the contracts take effect, each side sees its own payments: the buyer what it pays Corridor One X and when, the seller what Corridor One X pays it, with a 10 % retention held until the buyer accepts the goods. Eight payment terms: advance, advance and balance against documents, cash against documents, letter of credit at sight, usance letter of credit, documents against acceptance, open account, escrow.
 - ✅ **Bank accounts:** a verified company adds its account for each currency in Settings; the number is stored encrypted and shown masked. Corridor One X verifies it before any payment uses it; a new account replaces the old one and is verified again.
+- ✅ **Production updates (seller):** tell Corridor One X when the goods will be ready. A date after the contract's latest shipment date marks the shipment at risk and asks for force-majeure notice within 7 days; a notice that never comes is recorded.
 - ✅ **Payments received:** a buyer's payment is marked received when it reaches Corridor One X's bank from the buyer's verified account for the exact amount due.
 - ⏳ The retention (10 %) and the four-month outlay cap are placeholders until the client and the bank confirm them.
 - ⏳ The letter and contract texts are drafts until a trade lawyer approves them; nothing is sent for signature before then.
@@ -176,6 +177,7 @@ Planned before launch (Phase B): two-factor authentication, private encrypted fi
 - ✅ **Escrow releases:** on escrow terms, finance asks for release 1 once the goods have shipped and release 2 (the retention share) once the buyer has accepted them; each needs a finance manager and logistics, two different people, neither the one who asked.
 - ✅ **Merchanting deadlines:** each deal's completion deadline and the outlay recovery deadline, nearest first; finance is alerted a month ahead, when a deadline is missed, and at the second default in twelve months.
 - ✅ **Security alerts:** the Tower home shows unusual activity in the last hour (failed sign-ins, refused requests, sensitive values opened, downloads) to the super admin, who marks each as looked into; each is also emailed to the operations address.
+- ✅ **Execution (logistics):** open a deal by code to see the seller's ready dates and any shipment at risk; confirm production has started once the buyer's advance is in. Deals on terms with nothing to pay before production move straight on.
 - ✅ **The books:** each deal's buyer and seller sides in one view, balanced per currency.
 
 ## Change log
