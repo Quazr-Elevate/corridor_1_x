@@ -1,5 +1,5 @@
 """/admin/… — logistics' side of execution: production (CX-115) and
-inspection (CX-116), shipment and documents (CX-117); A-086."""
+inspection (CX-116), shipment and documents (CX-117), bank pack (CX-118), timeline (CX-119); A-086."""
 from __future__ import annotations
 
 import json
@@ -11,10 +11,15 @@ from app.core.logging import note_download
 from app.core.security import parse_uuid
 from app.models.deal import Deal
 from app.modules.admin import service as audit
-from app.modules.admin.deps import CanManageExecution, CanTriageRfqs, CanViewExecution
+from app.modules.admin.deps import CanManageExecution, CanTriageRfqs, CanViewExecution, CanViewFinance
 from app.modules.auth.deps import DbSession
-from app.modules.execution import inspection, production, shipping
+from app.modules.execution import inspection, pack, production, shipping, timeline
 from app.modules.execution.schemas import (
+    BankPackOut,
+    DeskTimelineOut,
+    PackDownloadIn,
+    PackLegOut,
+    TimelineStepOut,
     DealCancellationIn,
     InspectionBookIn,
     InspectionConfirmIn,
@@ -25,6 +30,7 @@ from app.modules.execution.schemas import (
     ShipmentOut,
 )
 from app.modules.execution.views import inspections_out, production_out, shipment_out
+from app.ratelimit import RateLimitRule, get_limiter
 from app.shared.files import file_response
 from app.modules.negotiation import service as deals
 
@@ -209,3 +215,46 @@ async def mark_shipped(code: str, admin: CanManageExecution, db: DbSession) -> S
                         details={"deal": deal.code})
     await db.commit()
     return await shipment_out(db, deal)
+
+
+# ── Bank document pack (CX-118) and the desk's timeline (CX-119) ─────
+
+#: Packs downloaded per admin: enough for a day's presentations, not a scrape.
+PACK_DOWNLOADS = RateLimitRule("admin.bank_pack:admin", limit=30, window_sec=60 * 60)
+
+
+@router.get("/deals/{code}/bank-pack", response_model=BankPackOut, response_model_by_alias=True)
+async def bank_pack_status(code: str, _: CanViewFinance, db: DbSession) -> BankPackOut:
+    """Whether each leg's documents are all in and passing."""
+    deal = await deals.deal_by_code(db, code)
+    legs = [await pack.status(db, deal, leg) for leg in ("buyer", "seller")]
+    return BankPackOut(deal_code=deal.code, legs=[PackLegOut(leg=s.leg, complete=s.complete, missing=s.missing,
+                                                             failing=s.failing) for s in legs])
+
+
+@router.post("/deals/{code}/bank-pack/{leg}")
+async def bank_pack_download(code: str, leg: str, payload: PackDownloadIn, admin: CanViewFinance, db: DbSession) -> Response:
+    """A leg's pack as a zip, for the AD bank (audited; POST keeps the reason out of URLs)."""
+    if leg not in ("buyer", "seller"):
+        raise BadRequest("Choose the buyer's or the seller's leg.")
+    await get_limiter().check(PACK_DOWNLOADS, str(admin.id))
+    deal = await deals.deal_by_code(db, code)
+    data = await pack.build(db, deal, leg)
+    audit.record_action(db, admin=admin, action="bank_pack.downloaded", target_type="deal", target_id=deal.id,
+                        reason=payload.reason, details={"leg": leg})
+    await db.commit()
+    note_download("bank_pack", deal.id)
+    return Response(content=data, media_type="application/zip", headers={
+        "Content-Disposition": f'attachment; filename="{deal.code}-{leg}-pack.zip"',
+        "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff",
+    })
+
+
+@router.get("/deals/{code}/timeline", response_model=DeskTimelineOut, response_model_by_alias=True)
+async def desk_timeline(code: str, _: CanViewExecution, db: DbSession) -> DeskTimelineOut:
+    """Both legs: the next internal step and both B/L numbers."""
+    t = await timeline.build(db, await deals.deal_by_code(db, code), "desk")
+    return DeskTimelineOut(deal_code=t.deal_code, status=t.status, next_step=t.next_step, vessel=t.vessel, eta=t.eta,
+                           bl_numbers=t.bl_numbers,
+                           steps=[TimelineStepOut(status=s.status, label=s.label, state=s.state, reached_at=s.reached_at)
+                                  for s in t.steps])

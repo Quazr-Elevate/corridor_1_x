@@ -305,10 +305,14 @@ async def mark_shipped(db: AsyncSession, admin_id: uuid.UUID, deal: Deal) -> Shi
 
 
 async def document(db: AsyncSession, document_id: uuid.UUID | None, *, leg: str | None = None,
-                   deal_id: uuid.UUID | None = None) -> tuple[ShippingDocument, bytes, str]:
-    """A document's content and file name. A party asks with its own leg and
-    deal; anything else is not found."""
-    doc = await db.get(ShippingDocument, document_id) if document_id else None
+                   deal_id: uuid.UUID | None = None, kind: str | None = None) -> tuple[ShippingDocument, bytes, str]:
+    """A document's content and file name, by id or by deal, leg and kind. A
+    party asks with its own leg and deal; anything else is not found."""
+    if document_id is None and kind and leg and deal_id:
+        doc = await db.scalar(select(ShippingDocument).where(
+            ShippingDocument.deal_id == deal_id, ShippingDocument.leg == leg, ShippingDocument.kind == kind))
+    else:
+        doc = await db.get(ShippingDocument, document_id) if document_id else None
     if doc is None or (leg and doc.leg != leg) or (deal_id and doc.deal_id != deal_id):
         raise NotFound("Document not found.")
     if doc.source == "generated":

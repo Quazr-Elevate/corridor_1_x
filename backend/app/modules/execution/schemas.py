@@ -170,3 +170,48 @@ class PartyDocumentOut(CamelModel):
     kind: str
     number: str
     created_at: datetime
+
+
+class TimelineStepOut(CamelModel):
+    status: str
+    label: str
+    state: str
+    reached_at: datetime | None
+
+
+class TimelineOut(CamelModel):
+    """One party's view: its own next step, vessel and ETA, its own B/L only."""
+
+    deal_code: str
+    status: str
+    steps: list[TimelineStepOut]
+    next_step: str
+    vessel: str | None
+    eta: date | None
+    bl_number: str | None
+
+
+class DeskTimelineOut(CamelModel):
+    deal_code: str
+    status: str
+    steps: list[TimelineStepOut]
+    next_step: str
+    vessel: str | None
+    eta: date | None
+    bl_numbers: dict[str, str]
+
+
+class PackLegOut(CamelModel):
+    leg: str
+    complete: bool
+    missing: list[str]
+    failing: list[str]
+
+
+class BankPackOut(CamelModel):
+    deal_code: str
+    legs: list[PackLegOut]
+
+
+class PackDownloadIn(RequestModel):
+    reason: text(300, 5)  # type: ignore[valid-type]

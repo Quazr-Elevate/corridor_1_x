@@ -319,6 +319,17 @@ export interface Production {
   } | null;
 }
 
+/** A party's timeline (CX-119): own next step, vessel and ETA, own B/L only. */
+export interface Timeline {
+  dealCode: string;
+  status: string;
+  steps: { status: string; label: string; state: "done" | "current" | "upcoming"; reachedAt: string | null }[];
+  nextStep: string;
+  vessel: string | null;
+  eta: string | null;
+  blNumber: string | null;
+}
+
 export interface Milestone {
   sequence: number;
   kind: "advance" | "balance" | "cad" | "lc_payment" | "da_payment" | "open_account" | "escrow_funding" | "retention";
@@ -365,6 +376,7 @@ export const trade = {
   shippingDocuments: (dealCode: string) =>
     call<{ items: { id: string; kind: string; number: string; createdAt: string }[] }>(`/deals/${dealCode}/shipping-documents`).then((r) => r.items),
   shippingDocumentUrl: (dealCode: string, id: string) => `${API_BASE}/deals/${dealCode}/shipping-documents/${id}/file`,
+  timeline: (dealCode: string) => call<Timeline>(`/deals/${dealCode}/timeline`),
   listMilestones: (dealCode: string) => call<{ items: Milestone[] }>(`/deals/${dealCode}/milestones`).then((r) => r.items),
   listDocuments: (dealCode: string) => call<{ items: DealDocument[] }>(`/deals/${dealCode}/documents`).then((r) => r.items),
   signDocument: (dealCode: string, id: string, body: { contentSha256: string; signerRole: string; authorityConfirmed: boolean }) =>

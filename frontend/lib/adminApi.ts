@@ -1182,6 +1182,25 @@ export const adminApi = {
   },
   shippingDocumentUrl: (id: string) => `${API_BASE}/admin/shipping-documents/${id}/file`,
   markShipped: (code: string) => req<DealShipment>(`/admin/deals/${code}/shipped`, { method: "POST" }),
+  bankPack: (code: string) =>
+    req<{ dealCode: string; legs: { leg: "buyer" | "seller"; complete: boolean; missing: string[]; failing: string[] }[] }>(
+      `/admin/deals/${code}/bank-pack`),
+  bankPackZip: async (code: string, leg: "buyer" | "seller", reason: string): Promise<Blob> => {
+    const res = await fetch(`${API_BASE}/admin/deals/${code}/bank-pack/${leg}`, {
+      method: "POST", credentials: "include", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ reason }),
+    });
+    if (!res.ok) {
+      const body = await res.json().catch(() => ({}));
+      const err = new Error(detailToMessage((body as { detail?: unknown })?.detail, res.status)) as AdminError;
+      err.status = res.status;
+      throw err;
+    }
+    return res.blob();
+  },
+  deskTimeline: (code: string) =>
+    req<{ dealCode: string; status: string; nextStep: string; vessel: string | null; eta: string | null;
+      blNumbers: Record<string, string>; steps: { status: string; label: string; state: string; reachedAt: string | null }[] }>(
+      `/admin/deals/${code}/timeline`),
   dealEscrow: (code: string) => req<DealEscrow>(`/admin/deals/${code}/escrow`),
   requestRelease: (code: string, stage: 1 | 2) =>
     req<EscrowRelease>(`/admin/deals/${code}/escrow-releases`, { method: "POST", body: JSON.stringify({ stage }) }),

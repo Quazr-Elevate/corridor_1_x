@@ -1,6 +1,6 @@
 """/deals/{code}/… — the seller's ready dates and force-majeure notice
 (CX-115; the buyer has no route there), and each party's own shipping
-documents (CX-117). A-086."""
+documents (CX-117) and timeline (CX-119). A-086."""
 from __future__ import annotations
 
 from fastapi import APIRouter, Response
@@ -9,8 +9,15 @@ from app.core.errors import NotFound
 from app.core.logging import note_download
 from app.core.security import parse_uuid
 from app.modules.auth.deps import CurrentUser, DbSession
-from app.modules.execution import production, shipping
-from app.modules.execution.schemas import ForceMajeureNoticeIn, PartyDocumentOut, ProductionOut, ProductionUpdateIn
+from app.modules.execution import production, shipping, timeline
+from app.modules.execution.schemas import (
+    ForceMajeureNoticeIn,
+    PartyDocumentOut,
+    ProductionOut,
+    ProductionUpdateIn,
+    TimelineOut,
+    TimelineStepOut,
+)
 from app.modules.execution.views import production_out
 from app.modules.negotiation import service as chat
 from app.shared.files import file_response
@@ -62,3 +69,14 @@ async def own_shipping_document_file(code: str, document_id: str, user: CurrentU
     doc, data, filename = await shipping.document(db, parse_uuid(document_id), leg=p.side, deal_id=p.deal.id)
     note_download("shipping_document", doc.id)
     return file_response(data, filename=filename, cache_control="private, no-store")
+
+
+@router.get("/{code}/timeline", response_model=TimelineOut, response_model_by_alias=True)
+async def own_timeline(code: str, user: CurrentUser, db: DbSession) -> TimelineOut:
+    """The deal from this party's side: steps, its own next step, vessel and ETA (CX-119)."""
+    p = await chat.party(db, user, code)
+    t = await timeline.build(db, p.deal, p.side)
+    return TimelineOut(deal_code=t.deal_code, status=t.status, next_step=t.next_step, vessel=t.vessel, eta=t.eta,
+                       bl_number=t.bl_numbers.get(p.side),
+                       steps=[TimelineStepOut(status=s.status, label=s.label, state=s.state, reached_at=s.reached_at)
+                              for s in t.steps])

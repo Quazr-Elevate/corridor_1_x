@@ -82,6 +82,7 @@ Last updated: 27 November 2026 · Status key: ✅ built and tested · 🔜 plann
 - ✅ **Bank accounts:** a verified company adds its account for each currency in Settings; the number is stored encrypted and shown masked. Corridor One X verifies it before any payment uses it; a new account replaces the old one and is verified again.
 - ✅ **Production updates (seller):** tell Corridor One X when the goods will be ready. A date after the contract's latest shipment date marks the shipment at risk and asks for force-majeure notice within 7 days; a notice that never comes is recorded.
 - ✅ **Shipping documents (buyer and seller):** each side sees and downloads its own invoice, packing list and bill of lading once logistics has them; never the other side's.
+- ✅ **Deal timeline (buyer and seller):** where the deal is from contract to close, when each step was reached, your own next step, and once shipped the vessel, ETA and your own bill of lading number; never the other side's.
 - ✅ **Payments received:** a buyer's payment is marked received when it reaches Corridor One X's bank from the buyer's verified account for the exact amount due.
 - ⏳ The retention (10 %) and the four-month outlay cap are placeholders until the client and the bank confirm them.
 - ⏳ The letter and contract texts are drafts until a trade lawyer approves them; nothing is sent for signature before then.
@@ -181,6 +182,8 @@ Planned before launch (Phase B): two-factor authentication, private encrypted fi
 - ✅ **Execution (logistics):** open a deal by code to see the seller's ready dates and any shipment at risk; confirm production has started once the buyer's advance is in. Deals on terms with nothing to pay before production move straight on.
 - ✅ **Inspection (logistics):** book the contract's agency at least 7 days before the ready date; upload the certificate and enter its values, and the system marks each against the buyer's limits; confirm a pass with the container, seal and retained-sample seal numbers. One re-inspection at the seller's cost; after a second failure the desk can cancel the deal.
 - ✅ **Shipment (logistics):** record the booking (always in Corridor One X's name), generate each side's invoice and packing list, upload the bill of lading and insurance with their details; the system checks shipper and notify party, containers and seals against the inspection, the on-board date and cover of at least 110 %; mark shipped once everything passes.
+- ✅ **Bank document packs (finance):** check whether each side's documents are all in and passing, and download a side's pack (documents, inspection certificate and a SHA-256 manifest) as a zip for the AD bank, with a recorded reason. Seller payouts (S12) refuse an incomplete pack.
+- ✅ **Desk timeline:** the deal's steps with both bills of lading and the next internal step, on the Execution page.
 - ✅ **The books:** each deal's buyer and seller sides in one view, balanced per currency.
 
 ## Change log

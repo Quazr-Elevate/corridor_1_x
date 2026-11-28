@@ -22,6 +22,7 @@ import { EmptyState } from "@/components/ui/Surface";
 import { useToast } from "@/components/ui/Toast";
 import { LaneHeader } from "@/components/admin/tower";
 import { RejectSheet } from "@/components/admin/RejectSheet";
+import { BankPackSection } from "@/components/admin/BankPack";
 
 /**
  * Finance (M5 · S10, CX-020, CX-112, CX-113, CX-114, A-083, A-084). Money
@@ -49,6 +50,7 @@ export default function FinancePage() {
         {can("finance.view") ? <Alerts canAcknowledge={can("alerts.acknowledge")} /> : null}
         <Releases perms={perms} />
         {can("finance.view") ? <Clocks /> : null}
+        {can("finance.view") ? <BankPackSection /> : null}
         {can("finance.view") ? <AccountsToVerify /> : null}
         {can("statements.work") ? <ImportStatement /> : null}
         {can("statements.work") ? <UnmatchedPayments /> : null}
