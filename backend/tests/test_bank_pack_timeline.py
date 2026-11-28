@@ -72,7 +72,8 @@ async def test_each_party_sees_its_own_next_step_and_bill_of_lading(parties, adm
     seller = await p["seller_client"].get(f"/deals/{code}/timeline")
     assert buyer.status_code == seller.status_code == 200
     b, s = buyer.json(), seller.json()
-    assert (b["status"], b["vessel"], b["eta"], b["blNumber"]) == ("SHIPPED", "Maersk Kensington", "2027-02-27", "MAEU245501001")
+    # The buyer's B/L number waits for the document release (CX-120); test_document_release covers after.
+    assert (b["status"], b["vessel"], b["eta"], b["blNumber"]) == ("SHIPPED", "Maersk Kensington", "2027-02-27", None)
     assert s["blNumber"] == "SELLER-BL-9"
     assert "SELLER-BL-9" not in buyer.text and "MAEU245501001" not in seller.text
     assert "on the water" in b["nextStep"] and "Payment follows" in s["nextStep"]

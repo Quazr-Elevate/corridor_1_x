@@ -96,7 +96,8 @@ async def test_each_party_sees_only_its_own_leg(parties, admin_client, make_clie
 
     buyer_docs = (await p["buyer_client"].get(f"/deals/{code}/shipping-documents")).json()["items"]
     seller_docs = (await p["seller_client"].get(f"/deals/{code}/shipping-documents")).json()["items"]
-    assert {d["number"] for d in buyer_docs} == {f"{code}-INV-S", f"{code}-PL-S", "MAEU245501001"}
+    # The buyer's B/L is withheld until the documents are released (CX-120, A-087).
+    assert {d["number"] for d in buyer_docs} == {f"{code}-INV-S", f"{code}-PL-S"}
     assert {d["number"] for d in seller_docs} == {f"{code}-INV-P", f"{code}-PL-P", "SELLER-BL-9"}
     # The other leg's document is not found, not forbidden.
     seller_bl = next(d for d in seller_docs if d["kind"] == "bill_of_lading")

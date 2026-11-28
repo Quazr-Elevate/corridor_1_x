@@ -11,8 +11,9 @@ from datetime import date, datetime
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models.deal import Deal, DealEvent, DealStatus as S
-from app.modules.execution import shipping
+from app.models.deal import Deal, DealEvent
+from app.models.deal import DealStatus as S
+from app.modules.execution import document_release, shipping
 
 STEPS = (
     (S.CONTRACTED, "Contracts in effect"),
@@ -110,6 +111,8 @@ async def build(db: AsyncSession, deal: Deal, viewer: str) -> Timeline:
     bills = {d.leg: d.number for d in await shipping.documents_of(db, deal.id) if d.kind == "bill_of_lading"}
     if viewer != "desk":
         bills = {leg: n for leg, n in bills.items() if leg == viewer}
+    if viewer == "buyer" and not await document_release.released(db, deal.id):
+        bills = {}  # the B/L number is the buyer's only once the documents are released (CX-120)
     return Timeline(
         deal_code=deal.code, status=deal.status, steps=steps,
         next_step=NEXT[viewer].get(deal.status, "Corridor One X is preparing the contracts."),

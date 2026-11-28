@@ -393,6 +393,19 @@ export interface ShipmentBooking {
   eta: string;
 }
 
+/** Releasing the buyer's title documents (CX-120): two approvers, on cleared funds only. */
+export interface DocumentRelease {
+  id: string;
+  dealCode: string;
+  dealStatus: string;
+  status: "requested" | "sent" | "rejected";
+  requestedBy: string | null;
+  requestedAt: string;
+  sentAt: string | null;
+  rejectedReason: string | null;
+  approvals: { side: "finance" | "logistics"; adminId: string; note: string; createdAt: string }[];
+}
+
 /** Something crossed an unusual-activity threshold in an hour (CX-046). */
 export interface SecurityAlert {
   id: string;
@@ -1201,6 +1214,14 @@ export const adminApi = {
     req<{ dealCode: string; status: string; nextStep: string; vessel: string | null; eta: string | null;
       blNumbers: Record<string, string>; steps: { status: string; label: string; state: string; reachedAt: string | null }[] }>(
       `/admin/deals/${code}/timeline`),
+  documentReleaseState: (code: string) =>
+    req<{ dealCode: string; dealStatus: string; unpaid: string[]; release: DocumentRelease | null }>(`/admin/deals/${code}/document-release`),
+  requestDocumentRelease: (code: string) =>
+    req<{ dealCode: string; dealStatus: string; unpaid: string[]; release: DocumentRelease | null }>(
+      `/admin/deals/${code}/document-release`, { method: "POST" }),
+  waitingDocumentReleases: () => req<ItemList<DocumentRelease>>("/admin/document-releases").then((r) => r.items),
+  decideDocumentRelease: (id: string, side: "finance" | "logistics", decision: "approve" | "reject", note: string) =>
+    req<DocumentRelease>(`/admin/document-releases/${id}/${side}-decision`, { method: "POST", body: JSON.stringify({ decision, note }) }),
   dealEscrow: (code: string) => req<DealEscrow>(`/admin/deals/${code}/escrow`),
   requestRelease: (code: string, stage: 1 | 2) =>
     req<EscrowRelease>(`/admin/deals/${code}/escrow-releases`, { method: "POST", body: JSON.stringify({ stage }) }),

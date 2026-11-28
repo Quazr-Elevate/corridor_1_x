@@ -19,7 +19,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.errors import BadRequest, Conflict, NotFound
 from app.core.time import utcnow
 from app.models.contract import DealDocument
-from app.models.deal import Deal, DealEvent, DealStatus as S
+from app.models.deal import Deal, DealEvent
+from app.models.deal import DealStatus as S
 from app.models.execution import ProductionUpdate, ShipmentRisk
 from app.models.payment import PaymentMilestone
 from app.models.user import User

@@ -200,3 +200,52 @@ class ShippingDocument(Base):
         Uuid, ForeignKey("admin_users.id", ondelete="SET NULL", name="fk_shipping_documents_created_by"), nullable=True
     )
     created_at: Mapped[datetime] = mapped_column(UTCDateTime(), nullable=False, server_default=func.now())
+
+
+class DocumentRelease(Base):
+    """Handing the buyer its title documents (CX-120). Sent only on cleared
+    funds and after a finance and a logistics approval by two people, neither
+    the requester; until then the buyer can't see its B/L or insurance."""
+
+    __tablename__ = "document_releases"
+    __table_args__ = (
+        Index("uq_document_releases_live", "deal_id", unique=True,
+              sqlite_where=text("status <> 'rejected'"), postgresql_where=text("status <> 'rejected'")),
+        CheckConstraint("status IN ('requested', 'sent', 'rejected')", name="ck_document_releases_status"),
+        CheckConstraint("status <> 'sent' OR sent_at IS NOT NULL", name="ck_document_releases_sent_at"),
+        CheckConstraint("status <> 'rejected' OR rejected_reason IS NOT NULL", name="ck_document_releases_rejected"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    deal_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid, ForeignKey("deals.id", ondelete="RESTRICT", name="fk_document_releases_deal_id"), nullable=False
+    )
+    status: Mapped[str] = mapped_column(String(10), nullable=False, default="requested")
+    requested_by: Mapped[uuid.UUID | None] = mapped_column(
+        Uuid, ForeignKey("admin_users.id", ondelete="SET NULL", name="fk_document_releases_requested_by"), nullable=True
+    )
+    requested_at: Mapped[datetime] = mapped_column(UTCDateTime(), nullable=False, server_default=func.now())
+    sent_at: Mapped[datetime | None] = mapped_column(UTCDateTime(), nullable=True)
+    rejected_reason: Mapped[str | None] = mapped_column(String(300), nullable=True)
+
+
+class DocumentReleaseApproval(Base):
+    __tablename__ = "document_release_approvals"
+    __table_args__ = (
+        UniqueConstraint("release_id", "side", name="uq_document_release_approvals_side"),
+        UniqueConstraint("release_id", "admin_id", name="uq_document_release_approvals_person"),
+        CheckConstraint("side IN ('finance', 'logistics')", name="ck_document_release_approvals_side"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    release_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid, ForeignKey("document_releases.id", ondelete="RESTRICT", name="fk_document_release_approvals_release_id"),
+        nullable=False,
+    )
+    side: Mapped[str] = mapped_column(String(10), nullable=False)
+    admin_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid, ForeignKey("admin_users.id", ondelete="RESTRICT", name="fk_document_release_approvals_admin_id"),
+        nullable=False,
+    )
+    note: Mapped[str] = mapped_column(String(300), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime(), nullable=False, server_default=func.now())

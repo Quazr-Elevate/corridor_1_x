@@ -1,38 +1,61 @@
 """/admin/… — logistics' side of execution: production (CX-115) and
-inspection (CX-116), shipment and documents (CX-117), bank pack (CX-118), timeline (CX-119); A-086."""
+inspection (CX-116), shipment and documents (CX-117), bank pack (CX-118), timeline (CX-119); A-086. Document release (CX-120), A-087."""
 from __future__ import annotations
 
 import json
 
 from fastapi import APIRouter, File, Form, Response, UploadFile
+from sqlalchemy import select
 
 from app.core.errors import BadRequest
 from app.core.logging import note_download
 from app.core.security import parse_uuid
 from app.models.deal import Deal
+from app.models.execution import DocumentRelease
 from app.modules.admin import service as audit
-from app.modules.admin.deps import CanManageExecution, CanTriageRfqs, CanViewExecution, CanViewFinance
+from app.modules.admin.deps import (
+    CanApproveReleasesFinance,
+    CanApproveReleasesLogistics,
+    CanManageExecution,
+    CanRequestReleases,
+    CanTriageRfqs,
+    CanViewExecution,
+    CanViewFinance,
+    CanViewReleases,
+)
 from app.modules.auth.deps import DbSession
-from app.modules.execution import inspection, pack, production, shipping, timeline
+from app.modules.execution import (
+    document_release,
+    inspection,
+    pack,
+    production,
+    shipping,
+    timeline,
+)
 from app.modules.execution.schemas import (
     BankPackOut,
-    DeskTimelineOut,
-    PackDownloadIn,
-    PackLegOut,
-    TimelineStepOut,
     DealCancellationIn,
+    DeskTimelineOut,
+    DocumentReleaseApprovalOut,
+    DocumentReleaseOut,
+    DocumentReleaseStateOut,
     InspectionBookIn,
     InspectionConfirmIn,
     InspectionsOut,
     NoteIn,
+    PackDownloadIn,
+    PackLegOut,
     ProductionOut,
+    ReleaseDecisionIn,
     ShipmentIn,
     ShipmentOut,
+    TimelineStepOut,
 )
 from app.modules.execution.views import inspections_out, production_out, shipment_out
+from app.modules.negotiation import service as deals
 from app.ratelimit import RateLimitRule, get_limiter
 from app.shared.files import file_response
-from app.modules.negotiation import service as deals
+from app.shared.schemas import ItemList, item_list
 
 router = APIRouter()
 
@@ -258,3 +281,75 @@ async def desk_timeline(code: str, _: CanViewExecution, db: DbSession) -> DeskTi
                            bl_numbers=t.bl_numbers,
                            steps=[TimelineStepOut(status=s.status, label=s.label, state=s.state, reached_at=s.reached_at)
                                   for s in t.steps])
+
+
+# ── Document release (CX-120) ────────────────────────────────────────
+
+
+async def _release_out(db, release, deal) -> DocumentReleaseOut:
+    return DocumentReleaseOut(
+        id=str(release.id), deal_code=deal.code, deal_status=deal.status, status=release.status,
+        requested_by=str(release.requested_by) if release.requested_by else None, requested_at=release.requested_at,
+        sent_at=release.sent_at, rejected_reason=release.rejected_reason,
+        approvals=[DocumentReleaseApprovalOut(side=a.side, admin_id=str(a.admin_id), note=a.note, created_at=a.created_at)
+                   for a in await document_release.approvals_of(db, release.id)],
+    )
+
+
+async def _release_state(db, deal) -> DocumentReleaseStateOut:
+    live = await document_release.current(db, deal.id)
+    return DocumentReleaseStateOut(
+        deal_code=deal.code, deal_status=deal.status,
+        unpaid=[f"{m.kind.replace('_', ' ')} ({m.currency} {m.amount_minor / 100:,.2f})"
+                for m in await document_release.unpaid(db, deal.id)],
+        release=await _release_out(db, live, deal) if live else None,
+    )
+
+
+@router.get("/deals/{code}/document-release", response_model=DocumentReleaseStateOut, response_model_by_alias=True)
+async def document_release_state(code: str, _: CanViewReleases, db: DbSession) -> DocumentReleaseStateOut:
+    return await _release_state(db, await deals.deal_by_code(db, code))
+
+
+@router.post("/deals/{code}/document-release", response_model=DocumentReleaseStateOut, response_model_by_alias=True,
+             status_code=201)
+async def request_document_release(code: str, admin: CanRequestReleases, db: DbSession) -> DocumentReleaseStateOut:
+    """Finance asks to release the buyer's documents; refused on uncleared funds."""
+    deal = await deals.deal_by_code(db, code)
+    release = await document_release.request(db, admin.id, deal)
+    audit.record_action(db, admin=admin, action="documents.release_requested", target_type="document_release",
+                        target_id=release.id, details={"deal": deal.code})
+    await db.commit()
+    return await _release_state(db, deal)
+
+
+@router.get("/document-releases", response_model=ItemList[DocumentReleaseOut], response_model_by_alias=True)
+async def waiting_document_releases(_: CanViewReleases, db: DbSession) -> ItemList[DocumentReleaseOut]:
+    rows = await db.execute(select(DocumentRelease, Deal).join(Deal, Deal.id == DocumentRelease.deal_id)
+                            .where(DocumentRelease.status == "requested").order_by(DocumentRelease.requested_at))
+    return item_list([await _release_out(db, r, d) for r, d in rows.all()])
+
+
+async def _decide_release(db, admin, release_id: str, side: str, payload: ReleaseDecisionIn) -> DocumentReleaseOut:
+    d = await document_release.decide(db, admin.id, parse_uuid(release_id), side=side,
+                                      approve=payload.decision == "approve", note=payload.note)
+    action = "documents.released" if d.sent else (
+        f"documents.release_approved_{side}" if payload.decision == "approve" else "documents.release_rejected")
+    audit.record_action(db, admin=admin, action=action, target_type="document_release", target_id=d.release.id,
+                        reason=payload.note, details={"deal": d.deal.code, "side": side})
+    await db.commit()
+    return await _release_out(db, d.release, d.deal)
+
+
+@router.post("/document-releases/{release_id}/finance-decision", response_model=DocumentReleaseOut,
+             response_model_by_alias=True)
+async def document_release_finance(release_id: str, payload: ReleaseDecisionIn, admin: CanApproveReleasesFinance,
+                                   db: DbSession) -> DocumentReleaseOut:
+    return await _decide_release(db, admin, release_id, "finance", payload)
+
+
+@router.post("/document-releases/{release_id}/logistics-decision", response_model=DocumentReleaseOut,
+             response_model_by_alias=True)
+async def document_release_logistics(release_id: str, payload: ReleaseDecisionIn, admin: CanApproveReleasesLogistics,
+                                     db: DbSession) -> DocumentReleaseOut:
+    return await _decide_release(db, admin, release_id, "logistics", payload)

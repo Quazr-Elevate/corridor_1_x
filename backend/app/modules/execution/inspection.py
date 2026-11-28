@@ -16,14 +16,21 @@ from datetime import date, timedelta
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.errors import BadRequest, Conflict, NotFound, PayloadTooLarge, UnsupportedMediaType
+from app.core.errors import (
+    BadRequest,
+    Conflict,
+    NotFound,
+    PayloadTooLarge,
+    UnsupportedMediaType,
+)
 from app.core.time import utcnow
 from app.integrations.storage import DOCUMENT_TYPES, detect, get_storage
 from app.models.contract import DealDocument
-from app.models.deal import Deal, DealStatus as S
+from app.models.deal import Deal
+from app.models.deal import DealStatus as S
 from app.models.execution import Inspection, ProductionUpdate
-from app.models.negotiation import Sample
 from app.models.listing import SpecParameter
+from app.models.negotiation import Sample
 from app.models.rfq import Rfq
 from app.modules.deals.machine import Actor, transition
 from app.modules.rfq.matching import within

@@ -1295,3 +1295,18 @@ inspection's containers and seals and an on-board date inside the sales
 window; insurance on the buyer's leg covers ≥ 110 % of the sales invoice in
 its currency. INSPECTED → SHIPPED only with all six documents present and
 passing. A party lists and opens only its own leg.
+
+## Document releases (`0052_document_releases`)
+
+M5 · S12, CX-120 (A-087).
+
+| Table | Notes |
+|---|---|
+| `document_releases` | One live (not rejected) per deal; `status` `requested` → `sent` (check: `sent_at`) or `rejected` (check: reason); `requested_by` |
+| `document_release_approvals` | One per side (`finance`, `logistics`) and one per person; the service also refuses the requester |
+
+Sent only when no buyer milestone gated `start_production`, `ship` or
+`release_documents` is open, checked at the request and at the last
+approval. Until a release is `sent`, the buyer's B/L and insurance are left
+out of its document list, its file route answers 404, and its timeline
+carries no B/L number.

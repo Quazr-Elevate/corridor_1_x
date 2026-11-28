@@ -23,11 +23,18 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import settings
-from app.core.errors import BadRequest, Conflict, NotFound, PayloadTooLarge, UnsupportedMediaType
+from app.core.errors import (
+    BadRequest,
+    Conflict,
+    NotFound,
+    PayloadTooLarge,
+    UnsupportedMediaType,
+)
 from app.core.time import utcnow
 from app.integrations.storage import DOCUMENT_TYPES, detect, get_storage
 from app.models.contract import DealDocument
-from app.models.deal import Deal, DealStatus as S
+from app.models.deal import Deal
+from app.models.deal import DealStatus as S
 from app.models.execution import Inspection, Shipment, ShippingDocument
 from app.modules.contracts import render
 from app.modules.deals.machine import Actor, transition

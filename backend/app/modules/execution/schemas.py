@@ -215,3 +215,36 @@ class BankPackOut(CamelModel):
 
 class PackDownloadIn(RequestModel):
     reason: text(300, 5)  # type: ignore[valid-type]
+
+
+class DocumentReleaseApprovalOut(CamelModel):
+    side: str
+    admin_id: str
+    note: str
+    created_at: datetime
+
+
+class DocumentReleaseOut(CamelModel):
+    id: str
+    deal_code: str
+    deal_status: str
+    status: str
+    requested_by: str | None
+    requested_at: datetime
+    sent_at: datetime | None
+    rejected_reason: str | None
+    approvals: list[DocumentReleaseApprovalOut]
+
+
+class DocumentReleaseStateOut(CamelModel):
+    """Whether the buyer's documents can go, what still blocks them, and the live request."""
+
+    deal_code: str
+    deal_status: str
+    unpaid: list[str]
+    release: DocumentReleaseOut | None
+
+
+class ReleaseDecisionIn(RequestModel):
+    decision: Literal["approve", "reject"]
+    note: text(300, 3)  # type: ignore[valid-type]
