@@ -37,6 +37,11 @@ class Perm(str, enum.Enum):
     documents_sign = "documents.sign"  # countersign LOIs and contracts for Corridor One X (A-081)
     templates_approve = "templates.approve"  # record a lawyer's approval of a template version (CX-108)
     samples_handle = "samples.handle"  # record a sample's hops at the hub: received, sealed, forwarded (CX-102)
+    releases_view = "releases.view"  # see escrow releases waiting for approval (finance, logistics)
+    releases_request = "releases.request"  # ask for an escrow release (finance, CX-113)
+    releases_approve_finance = "releases.approve_finance"  # the finance approval of a release (finance manager)
+    releases_approve_logistics = "releases.approve_logistics"  # the logistics approval of a release (logistics)
+    alerts_acknowledge = "alerts.acknowledge"  # mark a merchanting alert as seen (finance, CX-114)
 
 
 REVIEWER = frozenset({
@@ -56,9 +61,15 @@ TRADE_DESK = frozenset({Perm.dashboard_view, Perm.rfqs_triage, Perm.samples_hand
 DESK_MANAGER = TRADE_DESK | {Perm.margin_approve, Perm.suspension_lift, Perm.documents_sign}
 
 #: Finance works the books from company codes, like the desk (A-083).
-FINANCE = frozenset({Perm.dashboard_view, Perm.finance_view, Perm.statements_work})
-FINANCE_MANAGER = FINANCE | {Perm.ledger_correct, Perm.bank_accounts_verify, Perm.bank_accounts_reveal}
-LOGISTICS = frozenset({Perm.dashboard_view})
+FINANCE = frozenset({
+    Perm.dashboard_view, Perm.finance_view, Perm.statements_work, Perm.releases_view, Perm.releases_request,
+    Perm.alerts_acknowledge,
+})
+FINANCE_MANAGER = FINANCE | {
+    Perm.ledger_correct, Perm.bank_accounts_verify, Perm.bank_accounts_reveal, Perm.releases_approve_finance,
+}
+#: Logistics confirms the goods side of an escrow release (A-084).
+LOGISTICS = frozenset({Perm.dashboard_view, Perm.releases_view, Perm.releases_approve_logistics})
 
 ROLE_PERMISSIONS: dict[AdminRole, frozenset[Perm]] = {
     AdminRole.super_admin: frozenset(Perm),

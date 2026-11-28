@@ -11,6 +11,7 @@ from app.modules.admin import (
     credits,
     dashboard,
     docs,
+    escrow,
     identity,
     kyb_types,
     ledger,
@@ -41,3 +42,4 @@ router.include_router(negotiation.router)
 router.include_router(contracts.router)
 router.include_router(ledger.router)
 router.include_router(banking.router)
+router.include_router(escrow.router)

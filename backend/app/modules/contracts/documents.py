@@ -27,6 +27,7 @@ from app.models.deal import Deal, DealEvent, DealStatus
 from app.models.negotiation import TermSheet
 from app.models.user import User
 from app.modules.contracts import mirror, render, templates
+from app.modules.escrow import clocks
 from app.modules.fx import service as fx
 from app.modules.negotiation import counters
 from app.modules.payments import milestones
@@ -269,6 +270,8 @@ async def countersign(
                    details={"contracts": [str(d.id) for d in both.values()]})
         # Payment terms become milestones, and the books open, in the same transaction (CX-110).
         await milestones.generate(db, deal, both, admin_id)
+        # The merchanting completion clock runs from here (CX-114).
+        await clocks.start_completion(db, deal, now)
     return Signed(doc, deal, moved)
 
 

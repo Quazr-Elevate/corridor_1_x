@@ -183,10 +183,14 @@ async def _clear(db: AsyncSession, line: BankStatementLine, milestone: PaymentMi
     line.status, line.milestone_id, line.match_source = "matched", milestone.id, source
     line.matched_by, line.matched_at, line.note = admin_id, now, note
     milestone.status, milestone.cleared_at = "cleared", now
+    # An escrow deposit is held, not yet paid against the sale; its releases
+    # move it to the receivable (CX-113).
+    credit = "buyer_escrow" if milestone.kind == "escrow_funding" else "buyer_receivable"
     await ledger.post(
-        db, kind="buyer_receipt", memo=f"{deal.code}: {milestone.kind} received", deal_id=deal.id,
+        db, kind="escrow_receipt" if credit == "buyer_escrow" else "buyer_receipt",
+        memo=f"{deal.code}: {milestone.kind} received", deal_id=deal.id,
         idempotency_key=f"statement_line:{line.id}", reference=("statement_line", str(line.id)), admin_id=admin_id,
-        lines=[Line("bank", line.amount_minor, line.currency), Line("buyer_receivable", -line.amount_minor, line.currency, "buyer")],
+        lines=[Line("bank", line.amount_minor, line.currency), Line(credit, -line.amount_minor, line.currency, "buyer")],
     )
 
 

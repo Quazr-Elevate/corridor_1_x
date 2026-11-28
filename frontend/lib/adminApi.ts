@@ -31,7 +31,12 @@ export type AdminPermission =
   | "ledger.correct"
   | "statements.work"
   | "bank_accounts.verify"
-  | "bank_accounts.reveal";
+  | "bank_accounts.reveal"
+  | "releases.view"
+  | "releases.request"
+  | "releases.approve_finance"
+  | "releases.approve_logistics"
+  | "alerts.acknowledge";
 
 export interface AdminMe {
   id: string;
@@ -275,6 +280,49 @@ export interface DeskMilestone {
   dueDays: number;
   gate: string;
   status: string;
+}
+
+/** An escrow release: stage 1 at shipment, stage 2 (the retention share) at acceptance (CX-113). */
+export interface EscrowRelease {
+  id: string;
+  dealCode: string;
+  dealStatus: string;
+  stage: 1 | 2;
+  amountMinor: number;
+  currency: string;
+  status: "requested" | "released" | "rejected";
+  requestedBy: string | null;
+  requestedAt: string;
+  releasedAt: string | null;
+  rejectedReason: string | null;
+  approvals: { side: "finance" | "logistics"; adminId: string; note: string; createdAt: string }[];
+}
+
+export interface DealEscrow {
+  dealCode: string;
+  depositMinor: number;
+  currency: string;
+  depositStatus: string;
+  stageAmounts: [number, number];
+  releases: EscrowRelease[];
+}
+
+export interface MerchantingClock {
+  dealCode: string;
+  kind: "completion" | "outlay";
+  startedAt: string;
+  deadlineAt: string;
+  completedAt: string | null;
+  warnedAt: string | null;
+  defaultedAt: string | null;
+}
+
+export interface FinanceAlert {
+  id: string;
+  kind: "deadline_near" | "deadline_missed" | "second_default";
+  dealCode: string | null;
+  message: string;
+  createdAt: string;
 }
 
 /** A term sheet version as the desk sees it: both prices and the margin (CX-103). */
@@ -1014,6 +1062,15 @@ export const adminApi = {
     req<StatementLine>(`/admin/statement-lines/${id}/match`, { method: "POST", body: JSON.stringify({ milestoneId, note }) }),
   setAsideLine: (id: string, note: string) =>
     req<StatementLine>(`/admin/statement-lines/${id}/set-aside`, { method: "POST", body: JSON.stringify({ note }) }),
+  dealEscrow: (code: string) => req<DealEscrow>(`/admin/deals/${code}/escrow`),
+  requestRelease: (code: string, stage: 1 | 2) =>
+    req<EscrowRelease>(`/admin/deals/${code}/escrow-releases`, { method: "POST", body: JSON.stringify({ stage }) }),
+  waitingReleases: () => req<ItemList<EscrowRelease>>("/admin/escrow-releases").then((r) => r.items),
+  decideRelease: (id: string, side: "finance" | "logistics", decision: "approve" | "reject", note: string) =>
+    req<EscrowRelease>(`/admin/escrow-releases/${id}/${side}-decision`, { method: "POST", body: JSON.stringify({ decision, note }) }),
+  merchantingClocks: () => req<{ defaultsLast12Months: number; clocks: MerchantingClock[] }>("/admin/merchanting-clocks"),
+  financeAlerts: () => req<ItemList<FinanceAlert>>("/admin/finance-alerts").then((r) => r.items),
+  acknowledgeAlert: (id: string) => req<FinanceAlert>(`/admin/finance-alerts/${id}/acknowledge`, { method: "POST" }),
   dealMilestones: (code: string) => req<ItemList<DeskMilestone>>(`/admin/deals/${code}/milestones`).then((r) => r.items),
   openSamples: () => req<ItemList<DeskSample>>("/admin/samples").then((r) => r.items),
   sampleAtHub: (id: string) => req<DeskSample>(`/admin/samples/${id}/at-hub`, { method: "POST" }),

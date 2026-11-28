@@ -1207,3 +1207,27 @@ record which accounts money may move between, and the bank's statement.
 
 Matching a line clears the buyer milestone and posts `buyer_receipt` to
 the ledger (Dr `bank`, Cr `buyer_receivable`), idempotent on the line.
+
+## Escrow and merchanting clocks (`0047_escrow_and_clocks`)
+
+M5 · S10, CX-113, CX-114 (A-084).
+
+### `escrow_releases`, `release_approvals`
+
+| Table | Notes |
+|---|---|
+| `escrow_releases` | `stage` 1 (at shipment) or 2 (the retention share, at acceptance); `amount_minor` fixed when asked for (`ck_escrow_releases_amount` > 0); `status` `requested` → `released` (check: `released_at`) or `rejected` (check: reason); partial unique index `uq_escrow_releases_live`: one request per deal and stage that isn't rejected; `requested_by` the finance asker |
+| `release_approvals` | One per side (`finance`, `logistics`; `uq_release_approvals_side`) and one per person (`uq_release_approvals_person`), so the two approvals are always two people; the service also refuses the asker. A note says what was checked |
+
+An escrow deposit's receipt posts `escrow_receipt` (Dr `bank`, Cr
+`buyer_escrow`); the second approval posts `escrow_release` (Dr
+`buyer_escrow`, Cr `buyer_receivable`), idempotent on `release:{id}`.
+
+### `merchanting_clocks`, `finance_alerts`
+
+| Table | Notes |
+|---|---|
+| `merchanting_clocks` | One `completion` and one `outlay` clock per deal (`uq_merchanting_clocks_deal_kind`); `deadline_at` > `started_at`; `warned_at` set once 30 days before; `defaulted_at` set once when the deadline passes unfinished; `completed_at` when the deal finishes (completion) or the buyer has paid everything (outlay) |
+| `finance_alerts` | `deadline_near`, `deadline_missed`, `second_default` (defaults in the last 365 days reach two or more); `acknowledged_at`/`by` when finance has seen it |
+
+`trade_settings` gains `merchanting_completion_months` (9, placeholder).

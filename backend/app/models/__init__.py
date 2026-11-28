@@ -20,6 +20,7 @@ from app.models.credits import (
 )
 from app.models.deal import Deal, DealEvent, DealStatus
 from app.models.banking import BankAccount, BankStatement, BankStatementLine, BankStatementMap
+from app.models.escrow import EscrowRelease, FinanceAlert, MerchantingClock, ReleaseApproval
 from app.models.payment import PaymentMilestone
 from app.models.ledger import LedgerEntry, LedgerTransaction
 from app.models.contract import ContractTemplate, DealDocument, DocumentSignature
@@ -48,6 +49,10 @@ __all__ = [
     "BankStatement",
     "BankStatementLine",
     "BankStatementMap",
+    "EscrowRelease",
+    "FinanceAlert",
+    "MerchantingClock",
+    "ReleaseApproval",
     "ContractTemplate",
     "DealDocument",
     "DocumentSignature",
