@@ -18,6 +18,7 @@ from sqlalchemy import (
     Index,
     SmallInteger,
     String,
+    Text,
     UniqueConstraint,
     Uuid,
     func,
@@ -126,3 +127,76 @@ class Inspection(Base):
     booked_at: Mapped[datetime] = mapped_column(UTCDateTime(), nullable=False, server_default=func.now())
     resulted_at: Mapped[datetime | None] = mapped_column(UTCDateTime(), nullable=True)
     confirmed_at: Mapped[datetime | None] = mapped_column(UTCDateTime(), nullable=True)
+
+
+SHIPPING_DOCUMENT_KINDS = ("commercial_invoice", "packing_list", "bill_of_lading", "insurance")
+
+
+class Shipment(Base):
+    """The booking, always in Corridor One X's name (CX-117). One per deal."""
+
+    __tablename__ = "shipments"
+    __table_args__ = (
+        UniqueConstraint("deal_id", name="uq_shipments_deal_id"),
+        CheckConstraint("eta >= etd", name="ck_shipments_eta"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    deal_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid, ForeignKey("deals.id", ondelete="RESTRICT", name="fk_shipments_deal_id"), nullable=False
+    )
+    booked_in_name_of: Mapped[str] = mapped_column(String(200), nullable=False)
+    carrier: Mapped[str] = mapped_column(String(100), nullable=False)
+    booking_ref: Mapped[str] = mapped_column(String(60), nullable=False)
+    vessel: Mapped[str] = mapped_column(String(100), nullable=False)
+    voyage: Mapped[str] = mapped_column(String(40), nullable=False)
+    port_of_loading: Mapped[str] = mapped_column(String(100), nullable=False)
+    port_of_discharge: Mapped[str] = mapped_column(String(100), nullable=False)
+    etd: Mapped[date] = mapped_column(Date, nullable=False)
+    eta: Mapped[date] = mapped_column(Date, nullable=False)
+    booked_by: Mapped[uuid.UUID | None] = mapped_column(
+        Uuid, ForeignKey("admin_users.id", ondelete="SET NULL", name="fk_shipments_booked_by"), nullable=True
+    )
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime(), nullable=False, server_default=func.now())
+    shipped_at: Mapped[datetime | None] = mapped_column(UTCDateTime(), nullable=True)
+
+
+class ShippingDocument(Base):
+    """One document of one leg. ``leg`` is also who may see it: the buyer's
+    leg names the buyer and goes to the buyer only, the seller's likewise."""
+
+    __tablename__ = "shipping_documents"
+    __table_args__ = (
+        UniqueConstraint("deal_id", "kind", "leg", name="uq_shipping_documents_kind_leg"),
+        CheckConstraint(
+            "kind IN ('commercial_invoice', 'packing_list', 'bill_of_lading', 'insurance')", name="ck_shipping_documents_kind"
+        ),
+        CheckConstraint("leg IN ('buyer', 'seller')", name="ck_shipping_documents_leg"),
+        CheckConstraint(
+            "(source = 'generated' AND body IS NOT NULL AND storage_key IS NULL) OR "
+            "(source = 'uploaded' AND storage_key IS NOT NULL AND body IS NULL)",
+            name="ck_shipping_documents_source",
+        ),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    deal_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid, ForeignKey("deals.id", ondelete="RESTRICT", name="fk_shipping_documents_deal_id"), nullable=False
+    )
+    kind: Mapped[str] = mapped_column(String(20), nullable=False)
+    leg: Mapped[str] = mapped_column(String(6), nullable=False)
+    source: Mapped[str] = mapped_column(String(10), nullable=False)
+    number: Mapped[str] = mapped_column(String(60), nullable=False)
+    body: Mapped[str | None] = mapped_column(Text, nullable=True)
+    storage_key: Mapped[str | None] = mapped_column(String(300), nullable=True)
+    filename: Mapped[str | None] = mapped_column(String(300), nullable=True)
+    content_sha256: Mapped[str] = mapped_column(String(64), nullable=False)
+    #: What logistics read off an uploaded document (B/L parties, containers, insured amount…).
+    fields: Mapped[dict | None] = mapped_column(JSON, nullable=True)
+    #: [{"rule", "passed", "message"}] from the validator; null for generated documents.
+    checks: Mapped[list | None] = mapped_column(JSON, nullable=True)
+    passed: Mapped[bool] = mapped_column(nullable=False, default=True)
+    created_by: Mapped[uuid.UUID | None] = mapped_column(
+        Uuid, ForeignKey("admin_users.id", ondelete="SET NULL", name="fk_shipping_documents_created_by"), nullable=True
+    )
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime(), nullable=False, server_default=func.now())

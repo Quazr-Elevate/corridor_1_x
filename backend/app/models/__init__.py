@@ -20,7 +20,7 @@ from app.models.credits import (
 )
 from app.models.deal import Deal, DealEvent, DealStatus
 from app.models.banking import BankAccount, BankStatement, BankStatementLine, BankStatementMap
-from app.models.execution import Inspection, ProductionUpdate, ShipmentRisk
+from app.models.execution import Inspection, ProductionUpdate, Shipment, ShipmentRisk, ShippingDocument
 from app.models.escrow import EscrowRelease, FinanceAlert, MerchantingClock, ReleaseApproval
 from app.models.payment import PaymentMilestone
 from app.models.security import SecurityAlert, SecurityEvent
@@ -59,7 +59,9 @@ __all__ = [
     "ReleaseApproval",
     "SecurityAlert",
     "SecurityEvent",
+    "Shipment",
     "ShipmentRisk",
+    "ShippingDocument",
     "ContractTemplate",
     "DealDocument",
     "DocumentSignature",

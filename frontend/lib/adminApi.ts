@@ -351,6 +351,48 @@ export interface DealInspections {
   canCancel: boolean;
 }
 
+/** A shipping document of one leg (CX-117), with the validator's checks for uploads. */
+export interface ShippingDocument {
+  id: string;
+  kind: "commercial_invoice" | "packing_list" | "bill_of_lading" | "insurance";
+  leg: "buyer" | "seller";
+  source: "generated" | "uploaded";
+  number: string;
+  filename: string | null;
+  contentSha256: string;
+  fields: Record<string, unknown> | null;
+  checks: { rule: string; passed: boolean; message: string }[] | null;
+  passed: boolean;
+  createdAt: string;
+}
+
+export interface DealShipment {
+  dealCode: string;
+  dealStatus: string;
+  bookedInNameOf: string | null;
+  carrier: string | null;
+  bookingRef: string | null;
+  vessel: string | null;
+  voyage: string | null;
+  portOfLoading: string | null;
+  portOfDischarge: string | null;
+  etd: string | null;
+  eta: string | null;
+  shippedAt: string | null;
+  documents: ShippingDocument[];
+}
+
+export interface ShipmentBooking {
+  carrier: string;
+  bookingRef: string;
+  vessel: string;
+  voyage: string;
+  portOfLoading: string;
+  portOfDischarge: string;
+  etd: string;
+  eta: string;
+}
+
 /** Something crossed an unusual-activity threshold in an hour (CX-046). */
 export interface SecurityAlert {
   id: string;
@@ -1125,6 +1167,21 @@ export const adminApi = {
   inspectionCertificateUrl: (id: string) => `${API_BASE}/admin/inspections/${id}/certificate`,
   cancelAfterInspection: (code: string, reason: string) =>
     req<DealInspections>(`/admin/deals/${code}/cancel-after-inspection`, { method: "POST", body: JSON.stringify({ reason }) }),
+  dealShipment: (code: string) => req<DealShipment>(`/admin/deals/${code}/shipment`),
+  bookShipment: (code: string, body: ShipmentBooking) =>
+    req<DealShipment>(`/admin/deals/${code}/shipment`, { method: "PUT", body: JSON.stringify(body) }),
+  generateShippingDocuments: (code: string) =>
+    req<DealShipment>(`/admin/deals/${code}/shipping-documents/generate`, { method: "POST" }),
+  uploadShippingDocument: (code: string, kind: "bill_of_lading" | "insurance", leg: "buyer" | "seller", fields: Record<string, unknown>, file: File) => {
+    const form = new FormData();
+    form.append("kind", kind);
+    form.append("leg", leg);
+    form.append("fields", JSON.stringify(fields));
+    form.append("file", file);
+    return req<DealShipment>(`/admin/deals/${code}/shipping-documents`, { method: "POST", body: form });
+  },
+  shippingDocumentUrl: (id: string) => `${API_BASE}/admin/shipping-documents/${id}/file`,
+  markShipped: (code: string) => req<DealShipment>(`/admin/deals/${code}/shipped`, { method: "POST" }),
   dealEscrow: (code: string) => req<DealEscrow>(`/admin/deals/${code}/escrow`),
   requestRelease: (code: string, stage: 1 | 2) =>
     req<EscrowRelease>(`/admin/deals/${code}/escrow-releases`, { method: "POST", body: JSON.stringify({ stage }) }),

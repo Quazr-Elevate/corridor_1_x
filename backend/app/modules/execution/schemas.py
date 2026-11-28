@@ -112,3 +112,61 @@ class InspectionsOut(CamelModel):
     limits: list[LimitOut]
     inspections: list[InspectionOut]
     can_cancel: bool
+
+
+class ShipmentIn(RequestModel):
+    carrier: text(100, 2)  # type: ignore[valid-type]
+    booking_ref: text(60, 2)  # type: ignore[valid-type]
+    vessel: text(100, 2)  # type: ignore[valid-type]
+    voyage: text(40, 1)  # type: ignore[valid-type]
+    port_of_loading: text(100, 2)  # type: ignore[valid-type]
+    port_of_discharge: text(100, 2)  # type: ignore[valid-type]
+    etd: date
+    eta: date
+
+
+class CheckOut(CamelModel):
+    rule: str
+    passed: bool
+    message: str
+
+
+class ShippingDocumentOut(CamelModel):
+    """As the desk and logistics see it, with the validator's checks."""
+
+    id: str
+    kind: str
+    leg: str
+    source: str
+    number: str
+    filename: str | None
+    content_sha256: str
+    fields: dict | None
+    checks: list[CheckOut] | None
+    passed: bool
+    created_at: datetime
+
+
+class ShipmentOut(CamelModel):
+    deal_code: str
+    deal_status: str
+    booked_in_name_of: str | None
+    carrier: str | None
+    booking_ref: str | None
+    vessel: str | None
+    voyage: str | None
+    port_of_loading: str | None
+    port_of_discharge: str | None
+    etd: date | None
+    eta: date | None
+    shipped_at: datetime | None
+    documents: list[ShippingDocumentOut]
+
+
+class PartyDocumentOut(CamelModel):
+    """A party's own document: no fields, checks or other leg."""
+
+    id: str
+    kind: str
+    number: str
+    created_at: datetime

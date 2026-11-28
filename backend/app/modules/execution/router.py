@@ -1,16 +1,20 @@
-"""/deals/{code}/production — the seller's ready dates and force-majeure
-notice (CX-115, A-086). The buyer has no route here: production is between
-the seller and Corridor One X."""
+"""/deals/{code}/… — the seller's ready dates and force-majeure notice
+(CX-115; the buyer has no route there), and each party's own shipping
+documents (CX-117). A-086."""
 from __future__ import annotations
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Response
 
 from app.core.errors import NotFound
+from app.core.logging import note_download
+from app.core.security import parse_uuid
 from app.modules.auth.deps import CurrentUser, DbSession
-from app.modules.execution import production
-from app.modules.execution.schemas import ForceMajeureNoticeIn, ProductionOut, ProductionUpdateIn
+from app.modules.execution import production, shipping
+from app.modules.execution.schemas import ForceMajeureNoticeIn, PartyDocumentOut, ProductionOut, ProductionUpdateIn
 from app.modules.execution.views import production_out
 from app.modules.negotiation import service as chat
+from app.shared.files import file_response
+from app.shared.schemas import ItemList, item_list
 
 router = APIRouter(prefix="/deals", tags=["deals"])
 
@@ -42,3 +46,19 @@ async def force_majeure_notice(code: str, payload: ForceMajeureNoticeIn, user: C
     await production.file_notice(db, user, code, payload.reason)
     await db.commit()
     return await production_out(db, await _seller_deal(db, user, code))
+
+
+@router.get("/{code}/shipping-documents", response_model=ItemList[PartyDocumentOut], response_model_by_alias=True)
+async def own_shipping_documents(code: str, user: CurrentUser, db: DbSession) -> ItemList[PartyDocumentOut]:
+    """This party's own leg only: never the other leg's B/L number (CX-117, CX-119)."""
+    p = await chat.party(db, user, code)
+    return item_list([PartyDocumentOut(id=str(d.id), kind=d.kind, number=d.number, created_at=d.created_at)
+                      for d in await shipping.documents_of(db, p.deal.id, leg=p.side)])
+
+
+@router.get("/{code}/shipping-documents/{document_id}/file")
+async def own_shipping_document_file(code: str, document_id: str, user: CurrentUser, db: DbSession) -> Response:
+    p = await chat.party(db, user, code)
+    doc, data, filename = await shipping.document(db, parse_uuid(document_id), leg=p.side, deal_id=p.deal.id)
+    note_download("shipping_document", doc.id)
+    return file_response(data, filename=filename, cache_control="private, no-store")

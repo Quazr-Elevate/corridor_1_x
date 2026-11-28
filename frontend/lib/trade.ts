@@ -362,6 +362,9 @@ export const trade = {
     call<Production>(`/deals/${dealCode}/production-updates`, { method: "POST", body: JSON.stringify(body) }),
   forceMajeureNotice: (dealCode: string, reason: string) =>
     call<Production>(`/deals/${dealCode}/force-majeure-notice`, { method: "POST", body: JSON.stringify({ reason }) }),
+  shippingDocuments: (dealCode: string) =>
+    call<{ items: { id: string; kind: string; number: string; createdAt: string }[] }>(`/deals/${dealCode}/shipping-documents`).then((r) => r.items),
+  shippingDocumentUrl: (dealCode: string, id: string) => `${API_BASE}/deals/${dealCode}/shipping-documents/${id}/file`,
   listMilestones: (dealCode: string) => call<{ items: Milestone[] }>(`/deals/${dealCode}/milestones`).then((r) => r.items),
   listDocuments: (dealCode: string) => call<{ items: DealDocument[] }>(`/deals/${dealCode}/documents`).then((r) => r.items),
   signDocument: (dealCode: string, id: string, body: { contentSha256: string; signerRole: string; authorityConfirmed: boolean }) =>

@@ -1277,3 +1277,21 @@ M5 · S11, CX-116 (A-086).
 
 Confirming moves the deal IN_PRODUCTION → INSPECTED. After two failures the
 desk may cancel: a new edge IN_PRODUCTION → CANCELLED (`inspection_failed`).
+
+## Shipments and shipping documents (`0051_shipments`)
+
+M5 · S11, CX-117 (A-086).
+
+| Table | Notes |
+|---|---|
+| `shipments` | One per deal; `booked_in_name_of` is always Corridor One X's legal name; carrier, booking reference, vessel, voyage, ports, ETD and ETA (check ETA ≥ ETD); `shipped_at` when the deal moves to SHIPPED |
+| `shipping_documents` | `kind` (commercial invoice, packing list, bill of lading, insurance) × `leg` (buyer, seller), unique; `source` `generated` (text `body`) or `uploaded` (`storage_key`, file name), checked by constraint; `number`; `content_sha256`; `fields` (what logistics read off an upload); `checks` and `passed` from the validator |
+
+Invoices and packing lists are generated per leg from that leg's contract
+and the confirmed inspection (`<deal>-INV-S`/`-P`, `-PL-S`/`-P`), with the
+identity lint against the other side. Validator: the buyer's B/L names
+Corridor One X as shipper and notify party; every B/L carries exactly the
+inspection's containers and seals and an on-board date inside the sales
+window; insurance on the buyer's leg covers ≥ 110 % of the sales invoice in
+its currency. INSPECTED → SHIPPED only with all six documents present and
+passing. A party lists and opens only its own leg.
