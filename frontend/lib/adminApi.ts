@@ -1286,6 +1286,20 @@ export const adminApi = {
     req<{ dealCode: string; status: string; settled: boolean; problems: string[] }>(`/admin/deals/${code}/settle`, { method: "POST" }),
   closeDeal: (code: string) =>
     req<{ dealCode: string; status: string; settled: boolean; problems: string[] }>(`/admin/deals/${code}/close`, { method: "POST" }),
+  financeOverview: () =>
+    req<{
+      unmatchedLines: number; payoutsToApprove: number; payoutsToRecord: number; documentReleases: number;
+      escrowReleases: number; openAlerts: number;
+      payoutsDue: { dealCode: string; milestoneId: string; kind: string; amountMinor: number; currency: string }[];
+      toSettle: { dealCode: string; problems: string[] }[];
+    }>("/admin/finance/overview"),
+  dealLedger: (code: string) =>
+    req<{
+      dealCode: string; balanced: boolean; totals: Record<string, number>;
+      legs: { leg: string; balances: Record<string, Record<string, number>> }[];
+      transactions: { id: string; kind: string; memo: string; reversesId: string | null; reversed: boolean; createdAt: string;
+        entries: { account: string; leg: string | null; amountMinor: number; currency: string }[] }[];
+    }>(`/admin/deals/${code}/ledger`),
   dealEscrow: (code: string) => req<DealEscrow>(`/admin/deals/${code}/escrow`),
   requestRelease: (code: string, stage: 1 | 2) =>
     req<EscrowRelease>(`/admin/deals/${code}/escrow-releases`, { method: "POST", body: JSON.stringify({ stage }) }),

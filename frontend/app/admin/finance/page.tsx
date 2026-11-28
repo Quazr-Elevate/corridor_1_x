@@ -25,6 +25,7 @@ import { RejectSheet } from "@/components/admin/RejectSheet";
 import { BankPackSection } from "@/components/admin/BankPack";
 import { DocumentReleases } from "@/components/admin/DocumentReleases";
 import { Payouts } from "@/components/admin/Payouts";
+import { DealBooks, FinanceToday } from "@/components/admin/FinanceConsole";
 
 /**
  * Finance (M5 · S10, CX-020, CX-112, CX-113, CX-114, A-083, A-084). Money
@@ -49,12 +50,14 @@ export default function FinancePage() {
         subtitle="Verify bank accounts, match the bank's statement, approve escrow releases and keep the merchanting deadlines."
       />
       <div className="mt-6 space-y-6">
+        {can("finance.view") ? <FinanceToday canRequest={can("payouts.request")} canSettle={can("deals.settle")} /> : null}
         {can("finance.view") ? <Alerts canAcknowledge={can("alerts.acknowledge")} /> : null}
         <Releases perms={perms} />
         {can("finance.view") ? <Payouts perms={perms} /> : null}
         <DocumentReleases perms={perms} />
         {can("finance.view") ? <Clocks /> : null}
         {can("finance.view") ? <BankPackSection /> : null}
+        {can("finance.view") ? <DealBooks /> : null}
         {can("finance.view") ? <AccountsToVerify /> : null}
         {can("statements.work") ? <ImportStatement /> : null}
         {can("statements.work") ? <UnmatchedPayments /> : null}

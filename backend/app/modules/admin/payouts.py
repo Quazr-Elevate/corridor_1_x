@@ -1,4 +1,5 @@
-"""/admin/… — seller payouts as finance works them (CX-121, A-087)."""
+"""/admin/… — seller payouts as finance works them (CX-121) and the finance
+console's overview (CX-123); A-087."""
 from __future__ import annotations
 
 from fastapi import APIRouter, Query
@@ -13,14 +14,17 @@ from app.modules.admin import service as audit
 from app.modules.admin.deps import CanApprovePayouts, CanRequestPayouts, CanViewFinance
 from app.modules.auth.deps import DbSession
 from app.modules.negotiation import service as deals
-from app.modules.payments import payouts
+from app.modules.payments import console, payouts
 from app.modules.payments.schemas import (
+    DuePayoutOut,
+    FinanceOverviewOut,
     PayableOut,
     PayoutApprovalOut,
     PayoutNoteIn,
     PayoutOut,
     PayoutPaidIn,
     PayoutRequestIn,
+    ToSettleOut,
 )
 from app.shared.schemas import ItemList, item_list
 
@@ -99,3 +103,17 @@ async def record_payout_paid(payout_id: str, payload: PayoutPaidIn, admin: CanRe
                         details={"deal": deal.code, "bank_reference": payout.bank_reference})
     await db.commit()
     return await _out(db, payout, deal)
+
+
+@router.get("/finance/overview", response_model=FinanceOverviewOut, response_model_by_alias=True)
+async def finance_overview(_: CanViewFinance, db: DbSession) -> FinanceOverviewOut:
+    """What is waiting for finance anywhere, and the payouts and settlements that can go now (CX-123)."""
+    o = await console.overview(db)
+    return FinanceOverviewOut(
+        unmatched_lines=o.unmatched_lines, payouts_to_approve=o.payouts_to_approve,
+        payouts_to_record=o.payouts_to_record, document_releases=o.document_releases,
+        escrow_releases=o.escrow_releases, open_alerts=o.open_alerts,
+        payouts_due=[DuePayoutOut(deal_code=d.deal_code, milestone_id=d.milestone_id, kind=d.kind,
+                                  amount_minor=d.amount_minor, currency=d.currency) for d in o.payouts_due],
+        to_settle=[ToSettleOut(deal_code=t.deal_code, problems=t.problems) for t in o.to_settle],
+    )

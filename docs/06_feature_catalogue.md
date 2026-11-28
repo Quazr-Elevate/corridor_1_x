@@ -187,6 +187,7 @@ Planned before launch (Phase B): two-factor authentication, private encrypted fi
 - ✅ **Document releases (finance, logistics):** release the buyer's bill of lading and insurance once its payment has cleared. Finance asks; a finance manager and logistics approve, two different people, never the one who asked.
 - ✅ **Seller payouts (finance):** each seller payment shows what stops it (buyer not paid up to that point, documents incomplete, account cooling off, an open claim); finance asks, two finance managers approve (never the one who asked), and finance records the bank's reference once the transfer is made, which updates the books.
 - ✅ **Arrival to close (logistics, desk, finance):** logistics records arrival and delivery; the desk settles a buyer's claim with a note; finance settles an accepted deal only when every payment is made and the books net (otherwise an alert says what's left), then closes it.
+- ✅ **Finance console:** the Finance page opens on what is waiting (payments to match, payouts to approve or record, document and escrow releases, alerts), the payouts that can go now with one click to ask for them, accepted deals to settle with what still blocks each, and any deal's books.
 - ✅ **Desk timeline:** the deal's steps with both bills of lading and the next internal step, on the Execution page.
 - ✅ **The books:** each deal's buyer and seller sides in one view, balanced per currency.
 

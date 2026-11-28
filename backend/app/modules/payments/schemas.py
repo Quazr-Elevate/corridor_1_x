@@ -73,3 +73,30 @@ class PayableOut(CamelModel):
     status: str
     blockers: list[str]
     payout: PayoutOut | None
+
+
+class DuePayoutOut(CamelModel):
+    deal_code: str
+    milestone_id: str
+    kind: str
+    amount_minor: int
+    currency: str
+
+
+class ToSettleOut(CamelModel):
+    deal_code: str
+    #: Empty when the deal can be settled now.
+    problems: list[str]
+
+
+class FinanceOverviewOut(CamelModel):
+    """Everything waiting for finance, with the lists that clear it."""
+
+    unmatched_lines: int
+    payouts_to_approve: int
+    payouts_to_record: int
+    document_releases: int
+    escrow_releases: int
+    open_alerts: int
+    payouts_due: list[DuePayoutOut]
+    to_settle: list[ToSettleOut]
