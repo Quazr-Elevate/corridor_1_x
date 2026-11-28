@@ -376,6 +376,12 @@ export const trade = {
   shippingDocuments: (dealCode: string) =>
     call<{ items: { id: string; kind: string; number: string; createdAt: string }[] }>(`/deals/${dealCode}/shipping-documents`).then((r) => r.items),
   shippingDocumentUrl: (dealCode: string, id: string) => `${API_BASE}/deals/${dealCode}/shipping-documents/${id}/file`,
+  acceptance: (dealCode: string) =>
+    call<{ dealCode: string; status: string; arrivedAt: string | null; claimWindowEndsAt: string | null;
+      canAccept: boolean; canClaim: boolean; claimOpen: boolean }>(`/deals/${dealCode}/acceptance`),
+  acceptGoods: (dealCode: string) => call<unknown>(`/deals/${dealCode}/accept`, { method: "POST" }),
+  raiseClaim: (dealCode: string, reason: string) =>
+    call<unknown>(`/deals/${dealCode}/claims`, { method: "POST", body: JSON.stringify({ reason }) }),
   timeline: (dealCode: string) => call<Timeline>(`/deals/${dealCode}/timeline`),
   listMilestones: (dealCode: string) => call<{ items: Milestone[] }>(`/deals/${dealCode}/milestones`).then((r) => r.items),
   listDocuments: (dealCode: string) => call<{ items: DealDocument[] }>(`/deals/${dealCode}/documents`).then((r) => r.items),

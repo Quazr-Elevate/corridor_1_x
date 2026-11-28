@@ -113,6 +113,7 @@ CanApproveReleasesLogistics = Annotated[AdminPrincipal, Depends(require(Perm.rel
 CanAcknowledgeAlerts = Annotated[AdminPrincipal, Depends(require(Perm.alerts_acknowledge))]
 CanRequestPayouts = Annotated[AdminPrincipal, Depends(require(Perm.payouts_request))]
 CanApprovePayouts = Annotated[AdminPrincipal, Depends(require(Perm.payouts_approve))]
+CanSettleDeals = Annotated[AdminPrincipal, Depends(require(Perm.deals_settle))]
 CanViewExecution = Annotated[AdminPrincipal, Depends(require(Perm.execution_view))]
 CanManageExecution = Annotated[AdminPrincipal, Depends(require(Perm.execution_manage))]
 CanViewSecurity = Annotated[AdminPrincipal, Depends(require(Perm.security_view))]

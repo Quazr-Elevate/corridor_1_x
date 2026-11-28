@@ -21,6 +21,7 @@ from app.models.credits import (
 from app.models.deal import Deal, DealEvent, DealStatus
 from app.models.banking import BankAccount, BankStatement, BankStatementLine, BankStatementMap
 from app.models.execution import (
+    DealClaim,
     DocumentRelease,
     DocumentReleaseApproval,
     Inspection,
@@ -63,6 +64,7 @@ __all__ = [
     "EscrowRelease",
     "FinanceAlert",
     "MerchantingClock",
+    "DealClaim",
     "DocumentRelease",
     "DocumentReleaseApproval",
     "Inspection",

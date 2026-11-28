@@ -9,6 +9,7 @@ import { DeskProductionPanel } from "@/components/admin/DeskProduction";
 import { DeskInspectionPanel } from "@/components/admin/DeskInspection";
 import { DeskShipmentPanel } from "@/components/admin/DeskShipment";
 import { DeskTimelinePanel } from "@/components/admin/DeskTimeline";
+import { DeskAcceptancePanel } from "@/components/admin/DeskAcceptance";
 
 /**
  * Execution (M5 · S11, A-086): logistics moves a deal from production to
@@ -38,6 +39,8 @@ export default function ExecutionPage() {
               <DeskInspectionPanel key={`i-${open}`} dealCode={open} canManage={perms.includes("execution.manage")}
                 canCancel={perms.includes("rfqs.triage")} />
               <DeskShipmentPanel key={`s-${open}`} dealCode={open} canManage={perms.includes("execution.manage")} />
+              <DeskAcceptancePanel key={`a-${open}`} dealCode={open} canManage={perms.includes("execution.manage")}
+                canSettleClaim={perms.includes("rfqs.triage")} canSettle={perms.includes("deals.settle")} />
             </div>
           ) : null}
         </section>

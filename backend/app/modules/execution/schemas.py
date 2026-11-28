@@ -248,3 +248,50 @@ class DocumentReleaseStateOut(CamelModel):
 class ReleaseDecisionIn(RequestModel):
     decision: Literal["approve", "reject"]
     note: text(300, 3)  # type: ignore[valid-type]
+
+
+class ArrivalIn(RequestModel):
+    #: When the goods were discharged; now when left out.
+    arrived_at: datetime | None = None
+
+
+class ClaimIn(RequestModel):
+    reason: text(2000, 10)  # type: ignore[valid-type]
+
+
+class AcceptanceOut(CamelModel):
+    """The buyer's view: whether it can accept or claim, and until when."""
+
+    deal_code: str
+    status: str
+    arrived_at: datetime | None
+    claim_window_ends_at: datetime | None
+    can_accept: bool
+    can_claim: bool
+    claim_open: bool
+
+
+class ClaimOut(CamelModel):
+    id: str
+    reason: str
+    status: str
+    raised_at: datetime
+    settled_at: datetime | None
+    settlement_note: str | None
+
+
+class DeskAcceptanceOut(CamelModel):
+    deal_code: str
+    status: str
+    arrived_at: datetime | None
+    delivered_at: datetime | None
+    claim_window_ends_at: datetime | None
+    claims: list[ClaimOut]
+    settlement_problems: list[str]
+
+
+class SettlementOut(CamelModel):
+    deal_code: str
+    status: str
+    settled: bool
+    problems: list[str]

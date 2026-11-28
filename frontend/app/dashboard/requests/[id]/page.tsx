@@ -22,6 +22,7 @@ import { DealDocuments } from "@/components/trade/DealDocuments";
 import { DealPayments } from "@/components/trade/DealPayments";
 import { DealShippingDocuments } from "@/components/trade/DealShippingDocuments";
 import { DealTimeline } from "@/components/trade/DealTimeline";
+import { DealAcceptance } from "@/components/trade/DealAcceptance";
 import { HoldButton } from "@/components/ui/Controls";
 
 /**
@@ -159,6 +160,7 @@ export default function RequestPage() {
                   />
                 ) : null}
                 {chat ? <DealTimeline dealCode={chat.dealCode} /> : null}
+                {chat ? <DealAcceptance dealCode={chat.dealCode} /> : null}
                 {chat ? <DealPayments dealCode={chat.dealCode} side="buyer" /> : null}
                 {chat ? <DealShippingDocuments dealCode={chat.dealCode} /> : null}
                 {chat ? <DealDocuments dealCode={chat.dealCode} canWrite={!chat.suspended} /> : null}

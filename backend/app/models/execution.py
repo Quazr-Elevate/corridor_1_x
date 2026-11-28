@@ -159,6 +159,10 @@ class Shipment(Base):
     )
     created_at: Mapped[datetime] = mapped_column(UTCDateTime(), nullable=False, server_default=func.now())
     shipped_at: Mapped[datetime | None] = mapped_column(UTCDateTime(), nullable=True)
+    #: Discharged at destination; the buyer's claim window runs from here (A-087).
+    arrived_at: Mapped[datetime | None] = mapped_column(UTCDateTime(), nullable=True)
+    delivered_at: Mapped[datetime | None] = mapped_column(UTCDateTime(), nullable=True)
+    claim_window_ends_at: Mapped[datetime | None] = mapped_column(UTCDateTime(), nullable=True)
 
 
 class ShippingDocument(Base):
@@ -249,3 +253,33 @@ class DocumentReleaseApproval(Base):
     )
     note: Mapped[str] = mapped_column(String(300), nullable=False)
     created_at: Mapped[datetime] = mapped_column(UTCDateTime(), nullable=False, server_default=func.now())
+
+
+class DealClaim(Base):
+    """The buyer's claim on the goods (CX-122). One open at a time; while it
+    is open the deal is DISPUTED and every unpaid seller payout waits."""
+
+    __tablename__ = "deal_claims"
+    __table_args__ = (
+        Index("uq_deal_claims_open", "deal_id", unique=True,
+              sqlite_where=text("status = 'open'"), postgresql_where=text("status = 'open'")),
+        CheckConstraint("status IN ('open', 'settled')", name="ck_deal_claims_status"),
+        CheckConstraint("status <> 'settled' OR (settled_at IS NOT NULL AND settlement_note IS NOT NULL)",
+                        name="ck_deal_claims_settled"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    deal_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid, ForeignKey("deals.id", ondelete="RESTRICT", name="fk_deal_claims_deal_id"), nullable=False
+    )
+    reason: Mapped[str] = mapped_column(String(2000), nullable=False)
+    raised_by_user_id: Mapped[uuid.UUID | None] = mapped_column(
+        Uuid, ForeignKey("users.id", ondelete="SET NULL", name="fk_deal_claims_raised_by_user_id"), nullable=True
+    )
+    status: Mapped[str] = mapped_column(String(10), nullable=False, default="open")
+    raised_at: Mapped[datetime] = mapped_column(UTCDateTime(), nullable=False, server_default=func.now())
+    settled_at: Mapped[datetime | None] = mapped_column(UTCDateTime(), nullable=True)
+    settled_by: Mapped[uuid.UUID | None] = mapped_column(
+        Uuid, ForeignKey("admin_users.id", ondelete="SET NULL", name="fk_deal_claims_settled_by"), nullable=True
+    )
+    settlement_note: Mapped[str | None] = mapped_column(String(1000), nullable=True)

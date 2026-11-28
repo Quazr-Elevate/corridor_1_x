@@ -36,7 +36,7 @@ from app.models.base import Base, UTCDateTime
 RELEASE_STATUSES = ("requested", "released", "rejected")
 APPROVER_SIDES = ("finance", "logistics")
 CLOCK_KINDS = ("completion", "outlay")
-ALERT_KINDS = ("deadline_near", "deadline_missed", "second_default")
+ALERT_KINDS = ("deadline_near", "deadline_missed", "second_default", "settlement_blocked")
 
 
 class EscrowRelease(Base):
@@ -120,11 +120,12 @@ class FinanceAlert(Base):
     __tablename__ = "finance_alerts"
     __table_args__ = (
         Index("ix_finance_alerts_open", "acknowledged_at", "created_at"),
-        CheckConstraint("kind IN ('deadline_near', 'deadline_missed', 'second_default')", name="ck_finance_alerts_kind"),
+        CheckConstraint("kind IN ('deadline_near', 'deadline_missed', 'second_default', 'settlement_blocked')",
+                        name="ck_finance_alerts_kind"),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
-    kind: Mapped[str] = mapped_column(String(16), nullable=False)
+    kind: Mapped[str] = mapped_column(String(20), nullable=False)
     deal_id: Mapped[uuid.UUID | None] = mapped_column(
         Uuid, ForeignKey("deals.id", ondelete="RESTRICT", name="fk_finance_alerts_deal_id"), nullable=True
     )

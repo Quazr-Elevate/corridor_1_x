@@ -1327,3 +1327,20 @@ retention only once ACCEPTED; no open claim (DISPUTED); a verified seller
 account in the currency, past cooling-off and the one fixed at the request.
 Recording it paid posts `seller_payout` (Dr `seller_payable`, Cr `bank`,
 `payout:{id}`), marks the milestone `paid` and starts the outlay clock.
+
+## Acceptance and settlement (`0054_acceptance`)
+
+M5 · S12, CX-122 (A-087).
+
+| Change | Notes |
+|---|---|
+| `shipments.arrived_at`, `delivered_at`, `claim_window_ends_at` | Arrival (discharge) sets the window: arrival + the sales contract's `claim_window_days` |
+| `deal_claims` | The buyer's claim: `reason` (leak-filtered), `raised_by_user_id`, `status` `open` → `settled` (check: `settled_at` and `settlement_note`); one open per deal |
+| `finance_alerts.kind` | Widened to 20 characters; adds `settlement_blocked` |
+
+Moves: SHIPPED → ARRIVED → DELIVERED (logistics); DELIVERED → ACCEPTED (the
+buyer's user, or the hourly job when the window has ended); ARRIVED or
+DELIVERED → DISPUTED (a claim) → ACCEPTED (the desk settles it); ACCEPTED →
+SETTLED only when no milestone is open and `buyer_receivable`,
+`buyer_escrow` and `seller_payable` net to zero per currency, otherwise a
+`settlement_blocked` alert; SETTLED → CLOSED.

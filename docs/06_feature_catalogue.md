@@ -83,6 +83,7 @@ Last updated: 27 November 2026 · Status key: ✅ built and tested · 🔜 plann
 - ✅ **Production updates (seller):** tell Corridor One X when the goods will be ready. A date after the contract's latest shipment date marks the shipment at risk and asks for force-majeure notice within 7 days; a notice that never comes is recorded.
 - ✅ **Shipping documents (buyer and seller):** each side sees and downloads its own invoice and packing list once logistics has them; the buyer gets its bill of lading and insurance certificate once its payment has cleared and Corridor One X releases them; never the other side's.
 - ✅ **Deal timeline (buyer and seller):** where the deal is from contract to close, when each step was reached, your own next step, and once shipped the vessel, ETA and your own bill of lading number; never the other side's.
+- ✅ **Accept or claim (buyer):** once the goods arrive, accept them or raise a claim before the window closes (the contract's claim period, from arrival). A claim puts payments to the seller on hold until Corridor One X settles it; with no claim, the goods count as accepted when the window ends.
 - ✅ **Payments received:** a buyer's payment is marked received when it reaches Corridor One X's bank from the buyer's verified account for the exact amount due.
 - ⏳ The retention (10 %) and the four-month outlay cap are placeholders until the client and the bank confirm them.
 - ⏳ The letter and contract texts are drafts until a trade lawyer approves them; nothing is sent for signature before then.
@@ -185,6 +186,7 @@ Planned before launch (Phase B): two-factor authentication, private encrypted fi
 - ✅ **Bank document packs (finance):** check whether each side's documents are all in and passing, and download a side's pack (documents, inspection certificate and a SHA-256 manifest) as a zip for the AD bank, with a recorded reason. Seller payouts (S12) refuse an incomplete pack.
 - ✅ **Document releases (finance, logistics):** release the buyer's bill of lading and insurance once its payment has cleared. Finance asks; a finance manager and logistics approve, two different people, never the one who asked.
 - ✅ **Seller payouts (finance):** each seller payment shows what stops it (buyer not paid up to that point, documents incomplete, account cooling off, an open claim); finance asks, two finance managers approve (never the one who asked), and finance records the bank's reference once the transfer is made, which updates the books.
+- ✅ **Arrival to close (logistics, desk, finance):** logistics records arrival and delivery; the desk settles a buyer's claim with a note; finance settles an accepted deal only when every payment is made and the books net (otherwise an alert says what's left), then closes it.
 - ✅ **Desk timeline:** the deal's steps with both bills of lading and the next internal step, on the Execution page.
 - ✅ **The books:** each deal's buyer and seller sides in one view, balanced per currency.
 

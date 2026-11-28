@@ -1,6 +1,7 @@
 """/deals/{code}/… — the seller's ready dates and force-majeure notice
 (CX-115; the buyer has no route there), and each party's own shipping
-documents (CX-117) and timeline (CX-119). A-086."""
+documents (CX-117) and timeline (CX-119), A-086; acceptance and claims
+(CX-122), A-087."""
 from __future__ import annotations
 
 from fastapi import APIRouter, Response
@@ -8,9 +9,18 @@ from fastapi import APIRouter, Response
 from app.core.errors import NotFound
 from app.core.logging import note_download
 from app.core.security import parse_uuid
+from app.models.deal import Deal
 from app.modules.auth.deps import CurrentUser, DbSession
-from app.modules.execution import document_release, production, shipping, timeline
+from app.modules.execution import (
+    acceptance,
+    document_release,
+    production,
+    shipping,
+    timeline,
+)
 from app.modules.execution.schemas import (
+    AcceptanceOut,
+    ClaimIn,
     ForceMajeureNoticeIn,
     PartyDocumentOut,
     ProductionOut,
@@ -18,7 +28,7 @@ from app.modules.execution.schemas import (
     TimelineOut,
     TimelineStepOut,
 )
-from app.modules.execution.views import production_out
+from app.modules.execution.views import acceptance_out, production_out
 from app.modules.negotiation import service as chat
 from app.shared.files import file_response
 from app.shared.schemas import ItemList, item_list
@@ -90,3 +100,28 @@ async def own_timeline(code: str, user: CurrentUser, db: DbSession) -> TimelineO
                        bl_number=t.bl_numbers.get(p.side),
                        steps=[TimelineStepOut(status=s.status, label=s.label, state=s.state, reached_at=s.reached_at)
                               for s in t.steps])
+
+
+@router.get("/{code}/acceptance", response_model=AcceptanceOut, response_model_by_alias=True)
+async def own_acceptance(code: str, user: CurrentUser, db: DbSession) -> AcceptanceOut:
+    """The buyer's: whether it can accept or claim, and when the claim window closes (CX-122)."""
+    p = await chat.party(db, user, code)
+    if p.side != "buyer":
+        raise NotFound("Deal not found.")
+    return await acceptance_out(db, p.deal)
+
+
+@router.post("/{code}/accept", response_model=AcceptanceOut, response_model_by_alias=True)
+async def accept_goods(code: str, user: CurrentUser, db: DbSession) -> AcceptanceOut:
+    """Only the buyer's own signed-in user accepts the delivered goods."""
+    deal = await acceptance.accept(db, user, code)
+    await db.commit()
+    return await acceptance_out(db, deal)
+
+
+@router.post("/{code}/claims", response_model=AcceptanceOut, response_model_by_alias=True, status_code=201)
+async def raise_claim(code: str, payload: ClaimIn, user: CurrentUser, db: DbSession) -> AcceptanceOut:
+    """The buyer's claim, within the window; it holds every unpaid seller payout."""
+    claim = await acceptance.raise_claim(db, user, code, payload.reason)
+    await db.commit()
+    return await acceptance_out(db, await db.get(Deal, claim.deal_id))

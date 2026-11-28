@@ -1,13 +1,19 @@
 """Response builders shared by the trader and admin execution routes."""
 from __future__ import annotations
 
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.errors import Conflict
+from app.core.time import ensure_aware, utcnow
 from app.models.deal import Deal
-from app.modules.execution import inspection, production, shipping
+from app.models.execution import DealClaim
+from app.modules.execution import acceptance, inspection, production, shipping
 from app.modules.execution.schemas import (
+    AcceptanceOut,
     CheckOut,
+    ClaimOut,
+    DeskAcceptanceOut,
     InspectionOut,
     InspectionResultOut,
     InspectionsOut,
@@ -72,4 +78,27 @@ async def shipment_out(db: AsyncSession, deal: Deal) -> ShipmentOut:
             checks=[CheckOut(**c) for c in d.checks] if d.checks is not None else None, passed=d.passed,
             created_at=d.created_at,
         ) for d in await shipping.documents_of(db, deal.id)],
+    )
+
+
+async def acceptance_out(db: AsyncSession, deal: Deal) -> AcceptanceOut:
+    s = await shipping.shipment_of(db, deal.id)
+    ends = ensure_aware(s.claim_window_ends_at) if s and s.claim_window_ends_at else None
+    within = ends is not None and utcnow() <= ends
+    return AcceptanceOut(
+        deal_code=deal.code, status=deal.status, arrived_at=s.arrived_at if s else None, claim_window_ends_at=ends,
+        can_accept=deal.status == "DELIVERED", can_claim=deal.status in ("ARRIVED", "DELIVERED") and within,
+        claim_open=await acceptance.open_claim(db, deal.id) is not None,
+    )
+
+
+async def desk_acceptance_out(db: AsyncSession, deal: Deal) -> DeskAcceptanceOut:
+    s = await shipping.shipment_of(db, deal.id)
+    claims = await db.scalars(select(DealClaim).where(DealClaim.deal_id == deal.id).order_by(DealClaim.raised_at))
+    return DeskAcceptanceOut(
+        deal_code=deal.code, status=deal.status, arrived_at=s.arrived_at if s else None,
+        delivered_at=s.delivered_at if s else None, claim_window_ends_at=s.claim_window_ends_at if s else None,
+        claims=[ClaimOut(id=str(c.id), reason=c.reason, status=c.status, raised_at=c.raised_at, settled_at=c.settled_at,
+                         settlement_note=c.settlement_note) for c in claims],
+        settlement_problems=await acceptance.settlement_problems(db, deal) if deal.status == "ACCEPTED" else [],
     )

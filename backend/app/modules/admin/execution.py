@@ -18,6 +18,7 @@ from app.modules.admin.deps import (
     CanApproveReleasesLogistics,
     CanManageExecution,
     CanRequestReleases,
+    CanSettleDeals,
     CanTriageRfqs,
     CanViewExecution,
     CanViewFinance,
@@ -25,6 +26,7 @@ from app.modules.admin.deps import (
 )
 from app.modules.auth.deps import DbSession
 from app.modules.execution import (
+    acceptance,
     document_release,
     inspection,
     pack,
@@ -33,8 +35,10 @@ from app.modules.execution import (
     timeline,
 )
 from app.modules.execution.schemas import (
+    ArrivalIn,
     BankPackOut,
     DealCancellationIn,
+    DeskAcceptanceOut,
     DeskTimelineOut,
     DocumentReleaseApprovalOut,
     DocumentReleaseOut,
@@ -47,11 +51,17 @@ from app.modules.execution.schemas import (
     PackLegOut,
     ProductionOut,
     ReleaseDecisionIn,
+    SettlementOut,
     ShipmentIn,
     ShipmentOut,
     TimelineStepOut,
 )
-from app.modules.execution.views import inspections_out, production_out, shipment_out
+from app.modules.execution.views import (
+    desk_acceptance_out,
+    inspections_out,
+    production_out,
+    shipment_out,
+)
 from app.modules.negotiation import service as deals
 from app.ratelimit import RateLimitRule, get_limiter
 from app.shared.files import file_response
@@ -353,3 +363,65 @@ async def document_release_finance(release_id: str, payload: ReleaseDecisionIn, 
 async def document_release_logistics(release_id: str, payload: ReleaseDecisionIn, admin: CanApproveReleasesLogistics,
                                      db: DbSession) -> DocumentReleaseOut:
     return await _decide_release(db, admin, release_id, "logistics", payload)
+
+
+
+# ── Arrival, delivery, claims and settlement (CX-122) ───────────────
+
+
+@router.get("/deals/{code}/acceptance", response_model=DeskAcceptanceOut, response_model_by_alias=True)
+async def deal_acceptance(code: str, _: CanViewExecution, db: DbSession) -> DeskAcceptanceOut:
+    """Arrival, delivery, the claim window, claims, and what stops settlement."""
+    return await desk_acceptance_out(db, await deals.deal_by_code(db, code))
+
+
+@router.post("/deals/{code}/arrived", response_model=DeskAcceptanceOut, response_model_by_alias=True)
+async def record_arrival(code: str, payload: ArrivalIn, admin: CanManageExecution, db: DbSession) -> DeskAcceptanceOut:
+    """Discharged at destination; the buyer's claim window starts (SHIPPED → ARRIVED)."""
+    deal = await deals.deal_by_code(db, code)
+    shipment = await acceptance.record_arrival(db, admin.id, deal, payload.arrived_at)
+    audit.record_action(db, admin=admin, action="deal.arrived", target_type="shipment", target_id=shipment.id,
+                        details={"deal": deal.code})
+    await db.commit()
+    return await desk_acceptance_out(db, deal)
+
+
+@router.post("/deals/{code}/delivered", response_model=DeskAcceptanceOut, response_model_by_alias=True)
+async def record_delivery(code: str, admin: CanManageExecution, db: DbSession) -> DeskAcceptanceOut:
+    deal = await deals.deal_by_code(db, code)
+    shipment = await acceptance.record_delivery(db, admin.id, deal)
+    audit.record_action(db, admin=admin, action="deal.delivered", target_type="shipment", target_id=shipment.id,
+                        details={"deal": deal.code})
+    await db.commit()
+    return await desk_acceptance_out(db, deal)
+
+
+@router.post("/deals/{code}/claims/settle", response_model=DeskAcceptanceOut, response_model_by_alias=True)
+async def settle_claim(code: str, payload: NoteIn, admin: CanTriageRfqs, db: DbSession) -> DeskAcceptanceOut:
+    """The desk closes the buyer's claim with how it was resolved (DISPUTED → ACCEPTED)."""
+    deal = await deals.deal_by_code(db, code)
+    claim = await acceptance.settle_claim(db, admin.id, deal, payload.note)
+    audit.record_action(db, admin=admin, action="claim.settled", target_type="deal_claim", target_id=claim.id,
+                        reason=payload.note, details={"deal": deal.code})
+    await db.commit()
+    return await desk_acceptance_out(db, deal)
+
+
+@router.post("/deals/{code}/settle", response_model=SettlementOut, response_model_by_alias=True)
+async def settle_deal(code: str, admin: CanSettleDeals, db: DbSession) -> SettlementOut:
+    """ACCEPTED → SETTLED when the books net; otherwise the deal stays and finance is alerted."""
+    deal = await deals.deal_by_code(db, code)
+    result = await acceptance.settle(db, admin.id, deal)
+    audit.record_action(db, admin=admin, action="deal.settled" if result.settled else "deal.settlement_blocked",
+                        target_type="deal", target_id=deal.id, details={"problems": result.problems})
+    await db.commit()
+    return SettlementOut(deal_code=deal.code, status=deal.status, settled=result.settled, problems=result.problems)
+
+
+@router.post("/deals/{code}/close", response_model=SettlementOut, response_model_by_alias=True)
+async def close_deal(code: str, admin: CanSettleDeals, db: DbSession) -> SettlementOut:
+    deal = await deals.deal_by_code(db, code)
+    acceptance.close(db, admin.id, deal)
+    audit.record_action(db, admin=admin, action="deal.closed", target_type="deal", target_id=deal.id)
+    await db.commit()
+    return SettlementOut(deal_code=deal.code, status=deal.status, settled=True, problems=[])

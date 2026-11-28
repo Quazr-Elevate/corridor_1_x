@@ -40,6 +40,7 @@ export type AdminPermission =
   | "alerts.acknowledge"
   | "payouts.request"
   | "payouts.approve"
+  | "deals.settle"
   | "execution.view"
   | "execution.manage"
   | "security.view"
@@ -436,6 +437,17 @@ export interface Payable {
   status: string;
   blockers: string[];
   payout: SellerPayout | null;
+}
+
+/** Arrival to settlement as the desk sees it (CX-122). */
+export interface DeskAcceptance {
+  dealCode: string;
+  status: string;
+  arrivedAt: string | null;
+  deliveredAt: string | null;
+  claimWindowEndsAt: string | null;
+  claims: { id: string; reason: string; status: "open" | "settled"; raisedAt: string; settledAt: string | null; settlementNote: string | null }[];
+  settlementProblems: string[];
 }
 
 /** Something crossed an unusual-activity threshold in an hour (CX-046). */
@@ -1265,6 +1277,15 @@ export const adminApi = {
     req<SellerPayout>(`/admin/payouts/${id}/reject`, { method: "POST", body: JSON.stringify({ note }) }),
   recordPayoutPaid: (id: string, bankReference: string) =>
     req<SellerPayout>(`/admin/payouts/${id}/paid`, { method: "POST", body: JSON.stringify({ bankReference }) }),
+  dealAcceptance: (code: string) => req<DeskAcceptance>(`/admin/deals/${code}/acceptance`),
+  recordArrival: (code: string) => req<DeskAcceptance>(`/admin/deals/${code}/arrived`, { method: "POST", body: "{}" }),
+  recordDelivery: (code: string) => req<DeskAcceptance>(`/admin/deals/${code}/delivered`, { method: "POST" }),
+  settleClaim: (code: string, note: string) =>
+    req<DeskAcceptance>(`/admin/deals/${code}/claims/settle`, { method: "POST", body: JSON.stringify({ note }) }),
+  settleDeal: (code: string) =>
+    req<{ dealCode: string; status: string; settled: boolean; problems: string[] }>(`/admin/deals/${code}/settle`, { method: "POST" }),
+  closeDeal: (code: string) =>
+    req<{ dealCode: string; status: string; settled: boolean; problems: string[] }>(`/admin/deals/${code}/close`, { method: "POST" }),
   dealEscrow: (code: string) => req<DealEscrow>(`/admin/deals/${code}/escrow`),
   requestRelease: (code: string, stage: 1 | 2) =>
     req<EscrowRelease>(`/admin/deals/${code}/escrow-releases`, { method: "POST", body: JSON.stringify({ stage }) }),

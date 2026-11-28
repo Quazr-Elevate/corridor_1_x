@@ -44,6 +44,7 @@ class Perm(str, enum.Enum):
     alerts_acknowledge = "alerts.acknowledge"  # mark a merchanting alert as seen (finance, CX-114)
     payouts_request = "payouts.request"  # ask for a seller payout and record it paid (finance, CX-121)
     payouts_approve = "payouts.approve"  # one of the two approvals of a seller payout (finance manager)
+    deals_settle = "deals.settle"  # settle and close an accepted deal once its books net (finance, CX-122)
     execution_view = "execution.view"  # a deal's production, inspection and shipment (logistics, desk, finance; CX-115)
     execution_manage = "execution.manage"  # move a deal through production, inspection and shipment (logistics)
     security_view = "security.view"  # unusual-activity alerts (super admin, CX-046)
@@ -69,7 +70,7 @@ DESK_MANAGER = TRADE_DESK | {Perm.margin_approve, Perm.suspension_lift, Perm.doc
 #: Finance works the books from company codes, like the desk (A-083).
 FINANCE = frozenset({
     Perm.dashboard_view, Perm.finance_view, Perm.statements_work, Perm.releases_view, Perm.releases_request,
-    Perm.alerts_acknowledge, Perm.execution_view, Perm.payouts_request,
+    Perm.alerts_acknowledge, Perm.execution_view, Perm.payouts_request, Perm.deals_settle,
 })
 FINANCE_MANAGER = FINANCE | {
     Perm.ledger_correct, Perm.bank_accounts_verify, Perm.bank_accounts_reveal, Perm.releases_approve_finance,
