@@ -7,6 +7,7 @@ import {
   errorMessage,
   type DashboardStats,
   type PendingDocRow,
+  type SecurityAlert,
   type StuckUser,
   type TimelinePoint,
   type VerifyQueueRow,
@@ -146,6 +147,8 @@ export default function TowerHomePage() {
           </Notice>
         </div>
       ) : null}
+
+      <SecurityAlerts />
 
       {/* ── Corridor + queues ── */}
       <section aria-label="Corridor and queues" className="mt-10 grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
@@ -441,5 +444,57 @@ function AttentionList({
         />
       ))}
     </ul>
+  );
+}
+
+/**
+ * Unusual activity in the last hour (CX-046): failed sign-ins, refusals,
+ * reveals, downloads over their thresholds. Shown only to admins with
+ * security.view; the list call is refused for everyone else, so nothing renders.
+ */
+function SecurityAlerts() {
+  const [items, setItems] = useState<SecurityAlert[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const load = useCallback(async () => {
+    try {
+      setItems(await adminApi.securityAlerts());
+    } catch {
+      setItems(null);
+    }
+  }, []);
+  useEffect(() => {
+    void load();
+  }, [load]);
+  if (!items?.length) return null;
+  return (
+    <section aria-label="Security alerts" className="mt-8">
+      <Notice tone="frozen" title={`Security alerts · ${items.length}`}>
+        <ul className="mt-2 space-y-2">
+          {items.map((a) => (
+            <li key={a.id} className="flex flex-wrap items-center justify-between gap-3">
+              <span className="t-body">
+                {a.message} <span className="t-sub text-fg-3">· {fmtAgo(a.createdAt)}</span>
+              </span>
+              <Button
+                size="sm"
+                variant="quiet"
+                onClick={async () => {
+                  try {
+                    await adminApi.acknowledgeSecurityAlert(a.id);
+                    setError(null);
+                    await load();
+                  } catch (e) {
+                    setError(errorMessage(e, "Couldn't acknowledge it."));
+                  }
+                }}
+              >
+                Looked into it
+              </Button>
+            </li>
+          ))}
+        </ul>
+        {error ? <p className="t-sub mt-2 text-danger">{error}</p> : null}
+      </Notice>
+    </section>
   );
 }

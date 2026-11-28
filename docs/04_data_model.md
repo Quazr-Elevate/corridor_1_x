@@ -1231,3 +1231,16 @@ An escrow deposit's receipt posts `escrow_receipt` (Dr `bank`, Cr
 | `finance_alerts` | `deadline_near`, `deadline_missed`, `second_default` (defaults in the last 365 days reach two or more); `acknowledged_at`/`by` when finance has seen it |
 
 `trade_settings` gains `merchanting_completion_months` (9, placeholder).
+
+## Security log and alerts (`0048_security_log`)
+
+Ops lane of M5 · S10, CX-056, CX-046 (A-085).
+
+| Table | Notes |
+|---|---|
+| `security_events` | `kind` `access_denied` (403), `rate_limited` (429), `download`; `actor_type` `user`/`admin`/`anonymous` and `actor_id`; `method`; `route` (the path with parameters replaced by their names, no query string); `status`; `ip_prefix`; `request_id`; `details` (for a download, the document kind and id). Triggers: no UPDATE; no DELETE of a row younger than 180 days |
+| `security_alerts` | `check_name` (`failed_logins`, `failed_logins_account`, `refusals`, `reveals`, `downloads`), `subject` (`all`, `anonymous`, `user:<id>`, `admin:<id>`), `window_start` (the hour), `count`, `threshold`, `message`, `emailed`; unique per check, subject and hour; `acknowledged_at`/`by` |
+
+`security_events` and `auth_events` are purged after `SECURITY_LOG_RETENTION_DAYS`
+(365, never under 180); `admin_actions` is kept. Each day of the three is
+archived to `security-logs/YYYY/MM/DD/` with a SHA-256 manifest.

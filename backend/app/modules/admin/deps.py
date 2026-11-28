@@ -111,3 +111,5 @@ CanRequestReleases = Annotated[AdminPrincipal, Depends(require(Perm.releases_req
 CanApproveReleasesFinance = Annotated[AdminPrincipal, Depends(require(Perm.releases_approve_finance))]
 CanApproveReleasesLogistics = Annotated[AdminPrincipal, Depends(require(Perm.releases_approve_logistics))]
 CanAcknowledgeAlerts = Annotated[AdminPrincipal, Depends(require(Perm.alerts_acknowledge))]
+CanViewSecurity = Annotated[AdminPrincipal, Depends(require(Perm.security_view))]
+CanAcknowledgeSecurity = Annotated[AdminPrincipal, Depends(require(Perm.security_acknowledge))]

@@ -10,6 +10,7 @@ from typing import Literal
 from fastapi import APIRouter, Query, Response
 
 from app.core.security import parse_uuid
+from app.core.logging import note_download
 from app.modules.admin.deps import CanReviewListings
 from app.modules.admin.permissions import Perm
 from app.modules.auth.deps import DbSession
@@ -113,4 +114,5 @@ async def set_certificate_visibility(
 async def open_certificate(listing_id: str, certificate_id: str, admin: CanReviewListings, db: DbSession) -> Response:
     """The certificate file (audited as ``listing.certificate_viewed``)."""
     cert, data = await review.open_certificate(db, admin, parse_uuid(listing_id), parse_uuid(certificate_id))
+    note_download("certificate", cert.id)
     return file_response(data, filename=cert.original_filename, cache_control="private, no-store")

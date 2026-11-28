@@ -42,6 +42,8 @@ class Perm(str, enum.Enum):
     releases_approve_finance = "releases.approve_finance"  # the finance approval of a release (finance manager)
     releases_approve_logistics = "releases.approve_logistics"  # the logistics approval of a release (logistics)
     alerts_acknowledge = "alerts.acknowledge"  # mark a merchanting alert as seen (finance, CX-114)
+    security_view = "security.view"  # unusual-activity alerts (super admin, CX-046)
+    security_acknowledge = "security.acknowledge"  # mark a security alert as looked into (super admin)
 
 
 REVIEWER = frozenset({

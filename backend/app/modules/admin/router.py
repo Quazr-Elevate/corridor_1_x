@@ -20,6 +20,7 @@ from app.modules.admin import (
     negotiation,
     quotes,
     rfqs,
+    security,
     users,
 )
 
@@ -43,3 +44,4 @@ router.include_router(contracts.router)
 router.include_router(ledger.router)
 router.include_router(banking.router)
 router.include_router(escrow.router)
+router.include_router(security.router)

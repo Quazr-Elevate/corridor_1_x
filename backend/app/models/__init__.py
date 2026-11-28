@@ -22,6 +22,7 @@ from app.models.deal import Deal, DealEvent, DealStatus
 from app.models.banking import BankAccount, BankStatement, BankStatementLine, BankStatementMap
 from app.models.escrow import EscrowRelease, FinanceAlert, MerchantingClock, ReleaseApproval
 from app.models.payment import PaymentMilestone
+from app.models.security import SecurityAlert, SecurityEvent
 from app.models.ledger import LedgerEntry, LedgerTransaction
 from app.models.contract import ContractTemplate, DealDocument, DocumentSignature
 from app.models.negotiation import ChatMessage, ChatThread, CounterOffer, LeakStrike, Sample, SampleEvent, TermSheet
@@ -53,6 +54,8 @@ __all__ = [
     "FinanceAlert",
     "MerchantingClock",
     "ReleaseApproval",
+    "SecurityAlert",
+    "SecurityEvent",
     "ContractTemplate",
     "DealDocument",
     "DocumentSignature",

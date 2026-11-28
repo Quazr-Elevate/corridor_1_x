@@ -36,7 +36,9 @@ export type AdminPermission =
   | "releases.request"
   | "releases.approve_finance"
   | "releases.approve_logistics"
-  | "alerts.acknowledge";
+  | "alerts.acknowledge"
+  | "security.view"
+  | "security.acknowledge";
 
 export interface AdminMe {
   id: string;
@@ -315,6 +317,18 @@ export interface MerchantingClock {
   completedAt: string | null;
   warnedAt: string | null;
   defaultedAt: string | null;
+}
+
+/** Something crossed an unusual-activity threshold in an hour (CX-046). */
+export interface SecurityAlert {
+  id: string;
+  checkName: "failed_logins" | "failed_logins_account" | "refusals" | "reveals" | "downloads";
+  subject: string;
+  count: number;
+  threshold: number;
+  message: string;
+  windowStart: string;
+  createdAt: string;
 }
 
 export interface FinanceAlert {
@@ -1070,6 +1084,9 @@ export const adminApi = {
     req<EscrowRelease>(`/admin/escrow-releases/${id}/${side}-decision`, { method: "POST", body: JSON.stringify({ decision, note }) }),
   merchantingClocks: () => req<{ defaultsLast12Months: number; clocks: MerchantingClock[] }>("/admin/merchanting-clocks"),
   financeAlerts: () => req<ItemList<FinanceAlert>>("/admin/finance-alerts").then((r) => r.items),
+  securityAlerts: () => req<ItemList<SecurityAlert>>("/admin/security-alerts").then((r) => r.items),
+  acknowledgeSecurityAlert: (id: string) =>
+    req<SecurityAlert>(`/admin/security-alerts/${id}/acknowledge`, { method: "POST" }),
   acknowledgeAlert: (id: string) => req<FinanceAlert>(`/admin/finance-alerts/${id}/acknowledge`, { method: "POST" }),
   dealMilestones: (code: string) => req<ItemList<DeskMilestone>>(`/admin/deals/${code}/milestones`).then((r) => r.items),
   openSamples: () => req<ItemList<DeskSample>>("/admin/samples").then((r) => r.items),

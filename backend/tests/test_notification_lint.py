@@ -24,6 +24,8 @@ ALLOWED_VARIABLES = {
     "deal_code",
     # The recipient's own business country and the document names it asks for.
     "country", "documents",
+    # Security alert lines for operations: counts, ids and staff emails, never a trader's identity (A-085).
+    "alerts",
 }
 #: Names that would carry a company's or a counterparty's identity.
 FORBIDDEN = set(VAULT_COLUMNS) | {

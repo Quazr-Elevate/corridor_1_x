@@ -9,6 +9,7 @@ from fastapi import APIRouter, BackgroundTasks, Response
 
 from app import notifications
 from app.core.security import parse_uuid
+from app.core.logging import note_download
 from app.models.business_document import DocStatus
 from app.modules.admin import service
 from app.modules.admin.schemas import AccessReasonIn, DocRejectIn, DocStatusChanged, PendingDocRow
@@ -43,6 +44,7 @@ async def download_doc(doc_id: str, payload: AccessReasonIn, admin: CanViewSensi
         reason=payload.reason, details={"business_id": str(doc.business_id), "doc_type": doc.doc_type},
     )
     await db.commit()
+    note_download("kyb_document", doc.id)
     return file_response(data, filename=doc.original_filename, cache_control="private, no-store")
 
 

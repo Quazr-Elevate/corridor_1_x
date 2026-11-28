@@ -1,0 +1,7 @@
+{% extends "_layout.html" %}
+{% block body %}
+<p>Cor1x raised {{ alerts|length }} security alert{{ "" if alerts|length == 1 else "s" }}:</p>
+<ul>{% for a in alerts %}<li>{{ a }}</li>{% endfor %}</ul>
+<p>Each one says what crossed its threshold in the last hour. Nothing has been blocked by this alert; rate limits and lockouts act on their own.</p>
+<p><a href="{{ dashboard_url }}" style="display:inline-block;padding:10px 18px;background:#CEE94A;color:#0b0b0b;text-decoration:none;border-radius:8px;font-weight:600;">Open the Tower</a></p>
+{% endblock %}

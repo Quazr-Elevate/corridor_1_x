@@ -11,6 +11,7 @@ from fastapi import APIRouter, File, Form, Query, Response, UploadFile
 
 from app.core.errors import BadRequest
 from app.core.security import parse_uuid
+from app.core.logging import note_download
 from app.modules.auth.deps import CurrentUser, DbSession
 from app.modules.verification import rules, service
 from app.modules.verification.schemas import (
@@ -143,6 +144,7 @@ async def reveal_entry(doc_id: str, user: CurrentUser, db: DbSession) -> Reveale
 async def download_doc(doc_id: str, user: CurrentUser, db: DbSession) -> Response:
     doc = await service.get_doc(db, parse_uuid(doc_id), business_id=user.business_id)
     data = await service.read_doc_bytes(doc)
+    note_download("kyb_document", doc.id)
     return file_response(data, filename=doc.original_filename, cache_control="private, no-store")
 
 
