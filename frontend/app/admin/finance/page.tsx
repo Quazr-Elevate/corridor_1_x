@@ -37,6 +37,8 @@ import { DealBooks, FinanceToday } from "@/components/admin/FinanceConsole";
  */
 export default function FinancePage() {
   const [perms, setPerms] = useState<AdminPermission[] | null>(null);
+  // Bumped when the console acts (asks for a payout, settles) so the queues below reload.
+  const [version, setVersion] = useState(0);
   useEffect(() => {
     adminApi.me().then((me) => setPerms(me.permissions)).catch(() => setPerms([]));
   }, []);
@@ -50,10 +52,10 @@ export default function FinancePage() {
         subtitle="Verify bank accounts, match the bank's statement, approve escrow releases and keep the merchanting deadlines."
       />
       <div className="mt-6 space-y-6">
-        {can("finance.view") ? <FinanceToday canRequest={can("payouts.request")} canSettle={can("deals.settle")} /> : null}
+        {can("finance.view") ? <FinanceToday canRequest={can("payouts.request")} canSettle={can("deals.settle")} onChanged={() => setVersion((v) => v + 1)} /> : null}
         {can("finance.view") ? <Alerts canAcknowledge={can("alerts.acknowledge")} /> : null}
         <Releases perms={perms} />
-        {can("finance.view") ? <Payouts perms={perms} /> : null}
+        {can("finance.view") ? <Payouts key={`payouts-${version}`} perms={perms} /> : null}
         <DocumentReleases perms={perms} />
         {can("finance.view") ? <Clocks /> : null}
         {can("finance.view") ? <BankPackSection /> : null}
