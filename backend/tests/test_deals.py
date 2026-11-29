@@ -32,13 +32,14 @@ async def _deal(db, status=S.RFQ_OPEN) -> Deal:
 
 
 def test_the_table_is_the_diagram():
-    """docs/07_development_flow.md §8, counted: 24 edges, no way out of the
-    two final states, and a dispute only from the four delivery stages."""
-    assert len(MOVES) == 24
+    """docs/07_development_flow.md §8, counted: 25 edges (the 25th, a second
+    failed inspection, from A-086), no way out of the two final states, and a
+    dispute only from the four delivery stages."""
+    assert len(MOVES) == 25
     assert not [pair for pair in MOVES if pair[0] in S.FINAL]
     assert {a for (a, b) in MOVES if b == S.DISPUTED} == {S.INSPECTED, S.SHIPPED, S.ARRIVED, S.DELIVERED}
     assert {a for (a, b) in MOVES if b == S.CANCELLED} == {
-        S.RFQ_OPEN, S.QUOTED, S.NEGOTIATING, S.CONTRACTED, S.ADVANCE_PAID,
+        S.RFQ_OPEN, S.QUOTED, S.NEGOTIATING, S.CONTRACTED, S.ADVANCE_PAID, S.IN_PRODUCTION,
     }
     assert MOVES[(S.LOI_SIGNED, S.NEGOTIATING)] == "loi_lapsed"  # the one step backwards
     # Every status is reachable from RFQ_OPEN.

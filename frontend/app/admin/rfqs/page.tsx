@@ -17,6 +17,8 @@ import { RequestSheet } from "@/components/trade/parts";
 import { DeskDealChatPanel, HeldMessages, OpenSamples, PendingCounters } from "@/components/admin/DeskChat";
 import { DeskTermSheetPanel } from "@/components/admin/DeskTermSheet";
 import { DeskDocumentsPanel, TemplateApprovals } from "@/components/admin/DeskDocuments";
+import { DeskProductionPanel } from "@/components/admin/DeskProduction";
+import { DeskInspectionPanel } from "@/components/admin/DeskInspection";
 
 const STATUS: Record<string, { label: string; tone: ChipTone }> = {
   submitted: { label: "Waiting", tone: "move" },
@@ -299,6 +301,8 @@ export default function DeskPage() {
               {detail.rfq.dealCode ? <DeskDealChatPanel key={detail.rfq.dealCode} dealCode={detail.rfq.dealCode} /> : null}
               {detail.rfq.dealCode ? <DeskTermSheetPanel key={`ts-${detail.rfq.dealCode}`} dealCode={detail.rfq.dealCode} /> : null}
               {detail.rfq.dealCode ? <DeskDocumentsPanel key={`docs-${detail.rfq.dealCode}`} dealCode={detail.rfq.dealCode} /> : null}
+              {detail.rfq.dealCode ? <DeskProductionPanel key={`prod-${detail.rfq.dealCode}`} dealCode={detail.rfq.dealCode} canManage={false} /> : null}
+              {detail.rfq.dealCode ? <DeskInspectionPanel key={`insp-${detail.rfq.dealCode}`} dealCode={detail.rfq.dealCode} canManage={false} canCancel /> : null}
 
               {quotes.length ? (
                 <div>

@@ -19,6 +19,21 @@ from app.models.credits import (
     PlanPurchase,
 )
 from app.models.deal import Deal, DealEvent, DealStatus
+from app.models.banking import BankAccount, BankStatement, BankStatementLine, BankStatementMap
+from app.models.execution import (
+    DealClaim,
+    DocumentRelease,
+    DocumentReleaseApproval,
+    Inspection,
+    ProductionUpdate,
+    Shipment,
+    ShipmentRisk,
+    ShippingDocument,
+)
+from app.models.escrow import EscrowRelease, FinanceAlert, MerchantingClock, ReleaseApproval
+from app.models.payment import PaymentMilestone, PayoutApproval, SellerPayout
+from app.models.security import SecurityAlert, SecurityEvent
+from app.models.ledger import LedgerEntry, LedgerTransaction
 from app.models.contract import ContractTemplate, DealDocument, DocumentSignature
 from app.models.negotiation import ChatMessage, ChatThread, CounterOffer, LeakStrike, Sample, SampleEvent, TermSheet
 from app.models.email_code import EmailCode, EmailCodePurpose
@@ -38,6 +53,29 @@ __all__ = [
     "Sample",
     "SampleEvent",
     "TermSheet",
+    "LedgerEntry",
+    "LedgerTransaction",
+    "PaymentMilestone",
+    "PayoutApproval",
+    "BankAccount",
+    "BankStatement",
+    "BankStatementLine",
+    "BankStatementMap",
+    "EscrowRelease",
+    "FinanceAlert",
+    "MerchantingClock",
+    "DealClaim",
+    "DocumentRelease",
+    "DocumentReleaseApproval",
+    "Inspection",
+    "ProductionUpdate",
+    "ReleaseApproval",
+    "SecurityAlert",
+    "SellerPayout",
+    "SecurityEvent",
+    "Shipment",
+    "ShipmentRisk",
+    "ShippingDocument",
     "ContractTemplate",
     "DealDocument",
     "DocumentSignature",

@@ -1122,3 +1122,225 @@ CX-177, CX-185 (A-082).
 | `rfq_matches` | `score` | smallint, 0–100 (check `ck_rfq_matches_score`), from `app/modules/rfq/ranking.py`. Null for desk-added matches and rows made before 0043. The desk's list is ordered by it |
 | `rfq_matches` | `score_parts` | JSON `{specs|price|response: {points, of, detail}}` |
 | `cost_sheets` | `line_entries` | JSON, not null, default `{}`. `{line: {amount_minor, currency, rate, as_of}}` for each cost line entered in a currency other than the quote's; `rate` is one unit of it in the purchase currency. The line's `<line>_minor` is the converted amount, rounded up |
+
+## Trade ledger (`0044_trade_ledger`)
+
+M5 · S10, CX-111 (A-083). Corridor One X's books for trades: double entry,
+append only, integer minor units. Separate from the credit wallet.
+
+### `ledger_transactions`
+
+| Column | Notes |
+|---|---|
+| `deal_id` | The deal it belongs to, or null (a bank fee not tied to one) |
+| `kind`, `memo` | What happened: `buyer_receipt`, `seller_payout`, `margin`, `reversal`, … |
+| `idempotency_key` | Unique. A retry with the same key and the same lines returns the first posting; the same key with other lines is refused |
+| `reverses_id` | The posting this one reverses. Unique: a posting is reversed at most once; a reversal is never reversed |
+| `reference_type`, `reference_id` | What it came from: a milestone, a statement line, a payout |
+| `created_by` | The admin, when a person posted it |
+
+### `ledger_entries`
+
+| Column | Notes |
+|---|---|
+| `transaction_id`, `deal_id` | `deal_id` copied from the transaction for per-deal reads |
+| `account` | Check: `bank`, `buyer_receivable`, `buyer_escrow`, `seller_payable`, `retention`, `corridor_margin`, `fx_gain_loss`, `fees` |
+| `leg` | `buyer` (Corridor One X ↔ buyer), `seller` (Corridor One X ↔ seller), `corridor`, or null |
+| `amount_minor` | Signed: debit positive, credit negative; never zero (check) |
+| `currency` | ISO code |
+
+**Guards.** Triggers refuse UPDATE and DELETE on both tables (SQLite and
+Postgres). The service refuses a transaction whose lines don't net to zero
+per currency or that has fewer than two lines; on Postgres the deferred
+constraint trigger `trg_ledger_entries_balanced` refuses it again at commit.
+The test suite lifts the insert-only guard only to wipe tables between tests.
+
+## Payment milestones (`0045_payment_milestones`)
+
+M5 · S10, CX-110 (A-083). Generated in the transaction that makes a deal's
+two contracts effective, from each contract's payment terms
+(`app/modules/payments/terms.py`); the same transaction posts each leg's
+opening entry to the ledger (`sales_contract`, `purchase_contract`).
+
+| Column | Notes |
+|---|---|
+| `deal_id`, `contract_id` | The deal and the contract (sales for the buyer leg, purchase for the seller leg) |
+| `leg`, `sequence` | `buyer`: the buyer pays Corridor One X; `seller`: Corridor One X pays the seller. Unique per deal, leg and sequence |
+| `kind` | `advance`, `balance`, `cad`, `lc_payment`, `da_payment`, `open_account`, `escrow_funding`, `retention` |
+| `amount_minor`, `currency` | Integer minor units in the contract's currency. A leg's amounts add up to its contract value exactly; the last part takes the rounding |
+| `due_event`, `due_days`, `due_at` | Due `due_days` after `contract_effective`, `shipment`, `documents` or `acceptance`; `due_at` is set when the event happens |
+| `gate` | What the milestone opens: `start_production`, `ship`, `release_documents`, `pay_seller`, `release_retention` |
+| `status` | `open` → `cleared` (buyer money received, CX-112) or `paid` (seller payout, CX-121); `void`. Check: only the buyer leg clears, only the seller leg is paid |
+
+The seller leg holds back `retention_pct` (a `trade_settings` placeholder,
+10) of its value as a last `retention` milestone due at acceptance.
+
+`trade_settings` gains `outlay_cap_months` (4, placeholder until CX-078) and
+`retention_pct` (10, placeholder). A contract's payment parameters
+(`advance_pct`, `tenor_days`, `credit_limit_minor`, `credit_insurance_ref`)
+are part of its `deal_documents.terms` and are checked before it is sent.
+
+## Bank accounts and statements (`0046_banking`)
+
+M5 · S10, CX-020, CX-112 (A-083). Money moves at the AD bank; these tables
+record which accounts money may move between, and the bank's statement.
+
+### `bank_accounts`
+
+| Column | Notes |
+|---|---|
+| `business_id`, `currency` | Partial unique index `uq_bank_accounts_live`: one `pending` or `verified` account per business and currency; adding one retires the old |
+| `country`, `bank_name`, `routing_code` | IFSC in India (checked), SWIFT/BIC elsewhere (checked) |
+| `account_encrypted`, `holder_encrypted`, `key_version` | AES-256-GCM, KYB keys; re-encrypted by `scripts/rotate_keys.py` |
+| `account_hash` | Keyed hash of the normalised number (scope `bank_account`): how a statement's payer is matched; moved by the rotation script |
+| `account_last4` | Display: `••••6789` |
+| `status` | `pending` → `verified` (finance manager, with a note; check: verifier, time and `cooling_off_until` set) / `rejected` (check: reason); `retired` when replaced |
+| `cooling_off_until` | Verified time + `payout_cooling_off_hours` (72, placeholder); no payout before it (CX-121) |
+
+### `bank_statement_maps`, `bank_statements`, `bank_statement_lines`
+
+| Table | Notes |
+|---|---|
+| `bank_statement_maps` | One per bank export: header names for `date`, `amount`, `reference`, `payer_account` (and `currency`), the date format, a default currency |
+| `bank_statements` | One per uploaded file; `content_sha256` unique, so the same file is never imported twice |
+| `bank_statement_lines` | Credits only (`amount_minor > 0`); `fingerprint` (date, amount, currency, reference, payer hash) unique, so overlapping exports keep a line once; `payer_account_hash` and last four; `status` `unmatched` → `matched` (check: with `milestone_id`) or `ignored` (check: with a note); a milestone is cleared by one line only (partial unique index) |
+
+Matching a line clears the buyer milestone and posts `buyer_receipt` to
+the ledger (Dr `bank`, Cr `buyer_receivable`), idempotent on the line.
+
+## Escrow and merchanting clocks (`0047_escrow_and_clocks`)
+
+M5 · S10, CX-113, CX-114 (A-084).
+
+### `escrow_releases`, `release_approvals`
+
+| Table | Notes |
+|---|---|
+| `escrow_releases` | `stage` 1 (at shipment) or 2 (the retention share, at acceptance); `amount_minor` fixed when asked for (`ck_escrow_releases_amount` > 0); `status` `requested` → `released` (check: `released_at`) or `rejected` (check: reason); partial unique index `uq_escrow_releases_live`: one request per deal and stage that isn't rejected; `requested_by` the finance asker |
+| `release_approvals` | One per side (`finance`, `logistics`; `uq_release_approvals_side`) and one per person (`uq_release_approvals_person`), so the two approvals are always two people; the service also refuses the asker. A note says what was checked |
+
+An escrow deposit's receipt posts `escrow_receipt` (Dr `bank`, Cr
+`buyer_escrow`); the second approval posts `escrow_release` (Dr
+`buyer_escrow`, Cr `buyer_receivable`), idempotent on `release:{id}`.
+
+### `merchanting_clocks`, `finance_alerts`
+
+| Table | Notes |
+|---|---|
+| `merchanting_clocks` | One `completion` and one `outlay` clock per deal (`uq_merchanting_clocks_deal_kind`); `deadline_at` > `started_at`; `warned_at` set once 30 days before; `defaulted_at` set once when the deadline passes unfinished; `completed_at` when the deal finishes (completion) or the buyer has paid everything (outlay) |
+| `finance_alerts` | `deadline_near`, `deadline_missed`, `second_default` (defaults in the last 365 days reach two or more); `acknowledged_at`/`by` when finance has seen it |
+
+`trade_settings` gains `merchanting_completion_months` (9, placeholder).
+
+## Security log and alerts (`0048_security_log`)
+
+Ops lane of M5 · S10, CX-056, CX-046 (A-085).
+
+| Table | Notes |
+|---|---|
+| `security_events` | `kind` `access_denied` (403), `rate_limited` (429), `download`; `actor_type` `user`/`admin`/`anonymous` and `actor_id`; `method`; `route` (the path with parameters replaced by their names, no query string); `status`; `ip_prefix`; `request_id`; `details` (for a download, the document kind and id). Triggers: no UPDATE; no DELETE of a row younger than 180 days |
+| `security_alerts` | `check_name` (`failed_logins`, `failed_logins_account`, `refusals`, `reveals`, `downloads`), `subject` (`all`, `anonymous`, `user:<id>`, `admin:<id>`), `window_start` (the hour), `count`, `threshold`, `message`, `emailed`; unique per check, subject and hour; `acknowledged_at`/`by` |
+
+`security_events` and `auth_events` are purged after `SECURITY_LOG_RETENTION_DAYS`
+(365, never under 180); `admin_actions` is kept. Each day of the three is
+archived to `security-logs/YYYY/MM/DD/` with a SHA-256 manifest.
+
+## Production and shipment risk (`0049_production`)
+
+M5 · S11, CX-115 (A-086).
+
+| Table | Notes |
+|---|---|
+| `production_updates` | The seller's `ready_date` and `note` (leak-filtered; `flags` non-empty means held for the desk); `author_user_id` |
+| `shipment_risks` | Opened when a `ready_date` is after the purchase contract's `shipment_to` (`ck_shipment_risks_late`); one open per deal (partial unique index); `notice_due_at` = flagged + `force_majeure_notice_days` (7, placeholder); `notice_filed_at` and `notice_reason` together; `notice_missed_at` set once by the hourly job (evidence, also a `fm_notice_absent` deal event); `cleared_at` when a later date is back inside the window |
+
+Deal moves: CONTRACTED → ADVANCE_PAID by the system once no buyer milestone
+gated `start_production` is open (at once for terms without one);
+ADVANCE_PAID → IN_PRODUCTION by logistics. Non-status facts
+(`shipment_at_risk`, `force_majeure_notice`, `fm_notice_absent`) are deal
+events with the same from and to status.
+
+## Inspections (`0050_inspections`)
+
+M5 · S11, CX-116 (A-086).
+
+| Column | Notes |
+|---|---|
+| `deal_id`, `attempt` | Unique together; `attempt` 1 or 2 (a re-inspection only after a failure) |
+| `agency`, `inspection_point` | Copied from the purchase contract when booked |
+| `scheduled_for`, `ready_date` | Attempt 1 is booked at least 7 days before the seller's latest ready date |
+| `status` | `booked` → `passed` / `failed` (worked out by the server) → `confirmed` (a pass with loading numbers); checks: a result has a certificate and results; confirmed has containers, seals and the retained seal |
+| `reinspection_fee_minor`, `_currency` | Attempt 2 only (check): the seller's cost, recorded, not charged |
+| `certificate_key`, `_sha256`, `_filename` | The uploaded certificate (PDF or image, 10 MB) |
+| `results` | `[{parameter_id, name, value, limit, operator, meets}]` against the buyer's RFQ limits |
+| `container_nos`, `seal_nos`, `retained_seal_no` | Entered at confirmation; the retained seal must equal a hub sample's `retained_seal_no`; part 3's B/L check compares against the containers and seals |
+
+Confirming moves the deal IN_PRODUCTION → INSPECTED. After two failures the
+desk may cancel: a new edge IN_PRODUCTION → CANCELLED (`inspection_failed`).
+
+## Shipments and shipping documents (`0051_shipments`)
+
+M5 · S11, CX-117 (A-086).
+
+| Table | Notes |
+|---|---|
+| `shipments` | One per deal; `booked_in_name_of` is always Corridor One X's legal name; carrier, booking reference, vessel, voyage, ports, ETD and ETA (check ETA ≥ ETD); `shipped_at` when the deal moves to SHIPPED |
+| `shipping_documents` | `kind` (commercial invoice, packing list, bill of lading, insurance) × `leg` (buyer, seller), unique; `source` `generated` (text `body`) or `uploaded` (`storage_key`, file name), checked by constraint; `number`; `content_sha256`; `fields` (what logistics read off an upload); `checks` and `passed` from the validator |
+
+Invoices and packing lists are generated per leg from that leg's contract
+and the confirmed inspection (`<deal>-INV-S`/`-P`, `-PL-S`/`-P`), with the
+identity lint against the other side. Validator: the buyer's B/L names
+Corridor One X as shipper and notify party; every B/L carries exactly the
+inspection's containers and seals and an on-board date inside the sales
+window; insurance on the buyer's leg covers ≥ 110 % of the sales invoice in
+its currency. INSPECTED → SHIPPED only with all six documents present and
+passing. A party lists and opens only its own leg.
+
+## Document releases (`0052_document_releases`)
+
+M5 · S12, CX-120 (A-087).
+
+| Table | Notes |
+|---|---|
+| `document_releases` | One live (not rejected) per deal; `status` `requested` → `sent` (check: `sent_at`) or `rejected` (check: reason); `requested_by` |
+| `document_release_approvals` | One per side (`finance`, `logistics`) and one per person; the service also refuses the requester |
+
+Sent only when no buyer milestone gated `start_production`, `ship` or
+`release_documents` is open, checked at the request and at the last
+approval. Until a release is `sent`, the buyer's B/L and insurance are left
+out of its document list, its file route answers 404, and its timeline
+carries no B/L number.
+
+## Seller payouts (`0053_seller_payouts`)
+
+M5 · S12, CX-121 (A-087).
+
+| Table | Notes |
+|---|---|
+| `seller_payouts` | One live (not rejected) per seller milestone; `amount_minor`, `currency` from the milestone; `bank_account_id` fixed at the request; `status` `requested` → `approved` (second approval) → `paid` (check: `paid_at` and `bank_reference`) or `rejected` (check: reason); `requested_by` the maker; `paid_by` |
+| `payout_approvals` | One per person per payout; the service refuses the maker and needs two |
+
+Blockers, checked at the request and at the second approval: every buyer
+milestone due at or before the payout's due event cleared; for shipment,
+documents and acceptance payouts the seller's document pack complete; the
+retention only once ACCEPTED; no open claim (DISPUTED); a verified seller
+account in the currency, past cooling-off and the one fixed at the request.
+Recording it paid posts `seller_payout` (Dr `seller_payable`, Cr `bank`,
+`payout:{id}`), marks the milestone `paid` and starts the outlay clock.
+
+## Acceptance and settlement (`0054_acceptance`)
+
+M5 · S12, CX-122 (A-087).
+
+| Change | Notes |
+|---|---|
+| `shipments.arrived_at`, `delivered_at`, `claim_window_ends_at` | Arrival (discharge) sets the window: arrival + the sales contract's `claim_window_days` |
+| `deal_claims` | The buyer's claim: `reason` (leak-filtered), `raised_by_user_id`, `status` `open` → `settled` (check: `settled_at` and `settlement_note`); one open per deal |
+| `finance_alerts.kind` | Widened to 20 characters; adds `settlement_blocked` |
+
+Moves: SHIPPED → ARRIVED → DELIVERED (logistics); DELIVERED → ACCEPTED (the
+buyer's user, or the hourly job when the window has ended); ARRIVED or
+DELIVERED → DISPUTED (a claim) → ACCEPTED (the desk settles it); ACCEPTED →
+SETTLED only when no milestone is open and `buyer_receivable`,
+`buyer_escrow` and `seller_payable` net to zero per currency, otherwise a
+`settlement_blocked` alert; SETTLED → CLOSED.

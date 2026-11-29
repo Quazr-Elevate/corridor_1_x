@@ -19,6 +19,10 @@ import { DealCounters } from "@/components/trade/DealCounters";
 import { DealSamples } from "@/components/trade/DealSamples";
 import { DealTermSheet } from "@/components/trade/DealTermSheet";
 import { DealDocuments } from "@/components/trade/DealDocuments";
+import { DealPayments } from "@/components/trade/DealPayments";
+import { DealShippingDocuments } from "@/components/trade/DealShippingDocuments";
+import { DealTimeline } from "@/components/trade/DealTimeline";
+import { DealAcceptance } from "@/components/trade/DealAcceptance";
 import { HoldButton } from "@/components/ui/Controls";
 
 /**
@@ -155,6 +159,10 @@ export default function RequestPage() {
                     currency={offers?.find((o) => o.status === "published" && o.unlocked)?.currency ?? null}
                   />
                 ) : null}
+                {chat ? <DealTimeline dealCode={chat.dealCode} /> : null}
+                {chat ? <DealAcceptance dealCode={chat.dealCode} /> : null}
+                {chat ? <DealPayments dealCode={chat.dealCode} side="buyer" /> : null}
+                {chat ? <DealShippingDocuments dealCode={chat.dealCode} /> : null}
                 {chat ? <DealDocuments dealCode={chat.dealCode} canWrite={!chat.suspended} /> : null}
                 {chat ? <DealTermSheet dealCode={chat.dealCode} canWrite={chat.canWrite} /> : null}
                 {chat ? <DealSamples dealCode={chat.dealCode} side="buyer" canWrite={chat.canWrite} /> : null}

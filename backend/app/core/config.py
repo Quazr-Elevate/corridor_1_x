@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 #: backend/ — the anchor for every relative path (DB file, uploads, outbox).
@@ -96,6 +97,29 @@ class Settings(BaseSettings):
     legal_review_threshold_usd: int = 250000
     # Where sellers send samples (CX-102); shown to the seller of a deal only.
     sample_hub_address: str = "Corridor One X sample desk — address to be confirmed by operations"
+
+    # ─── Security log and alerts (CX-056, CX-046, A-085) ─────────
+    # How long security_events and auth_events are kept. CERT-In wants at
+    # least 180 days; a smaller value is refused at start-up.
+    security_log_retention_days: int = 365
+    # Daily archive of the security tables to the storage bucket, under this prefix.
+    security_log_archive_prefix: str = "security-logs"
+    # Who is emailed an alert; empty means the Tower panel only.
+    security_alert_email: str = ""
+    # Alert when a count in the last hour reaches these. Placeholders to tune
+    # once real traffic is seen.
+    alert_failed_logins_per_hour: int = 20
+    alert_failed_logins_per_account_hour: int = 5
+    alert_refusals_per_actor_hour: int = 30
+    alert_reveals_per_admin_hour: int = 40
+    alert_downloads_per_actor_hour: int = 50
+
+    @field_validator("security_log_retention_days")
+    @classmethod
+    def _at_least_the_cert_in_floor(cls, v: int) -> int:
+        if v < 180:
+            raise ValueError("SECURITY_LOG_RETENTION_DAYS must be at least 180 (CERT-In).")
+        return v
 
     # ─── Payments for credit plans (app/integrations/payments) ───
     # none → checkout is off (503). test → no network, development only.

@@ -1,8 +1,11 @@
 """Close RFQs whose open period ran out without an offer, mark offers past
 their date expired, remind buyers of offers that end tomorrow, write off
 plan credits whose plan has ended, and delete sign-up and reset codes older
-than 24 hours, and lapse LOIs and contracts not signed in time (cron, hourly:
-CX-178, CX-183, CX-173, CX-149, CX-104).
+than 24 hours, lapse LOIs and contracts not signed in time, and run the
+merchanting clocks, and keep the security log: alert on unusual activity,
+purge past retention, archive yesterday, record missed force-majeure
+notices, accept deals whose claim window ended (cron, hourly: CX-178, CX-183, CX-173, CX-149, CX-104, CX-114,
+CX-046, CX-056, CX-115, CX-122).
 
 The lists also run this when they are read, so a missed run only delays the
 status change; it never lets an expired RFQ be worked.
@@ -12,6 +15,7 @@ status change; it never lets an expired RFQ be worked.
 from __future__ import annotations
 
 import asyncio
+from datetime import timedelta
 import sys
 from pathlib import Path
 
@@ -20,11 +24,17 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from app import notifications  # noqa: E402
 from app.core.config import settings  # noqa: E402
 from app.core.db import SessionLocal  # noqa: E402
+from app.core.time import utcnow  # noqa: E402
 from app.main import configure_integrations  # noqa: E402
 from app.modules.accounts.service import owner_contact  # noqa: E402
 from app.modules.auth.service import purge_old_codes  # noqa: E402
 from app.modules.contracts.documents import lapse_due  # noqa: E402
 from app.modules.credits.service import expire_due_plans  # noqa: E402
+from app.modules.escrow.clocks import sweep as sweep_clocks  # noqa: E402
+from app.modules.execution.acceptance import accept_expired  # noqa: E402
+from app.modules.execution.production import record_missed_notices  # noqa: E402
+from app.modules.security_log import alerts as security_alerts  # noqa: E402
+from app.modules.security_log import retention  # noqa: E402
 from app.modules.quotes.service import expire_offers_due, offers_to_remind  # noqa: E402
 from app.modules.rfq.service import expire_due  # noqa: E402
 
@@ -39,7 +49,21 @@ async def main() -> None:
         owners = [(await owner_contact(db, offer.buyer_business_id), offer, rfq) for offer, rfq in due]
         codes = await purge_old_codes(db)
         lapsed = await lapse_due(db)
+        clocks = await sweep_clocks(db)
+        missed = await record_missed_notices(db)
+        accepted = await accept_expired(db)
+        raised = await security_alerts.check(db)
+        alert_lines = [a.message for a in raised]
+        for a in raised:
+            a.emailed = bool(settings.security_alert_email)
+        purged = await retention.purge(db)
         await db.commit()
+        if alert_lines and settings.security_alert_email:
+            await notifications.deliver_safely(
+                notifications.send_security_alerts, to=settings.security_alert_email, alerts=alert_lines,
+            )
+        # Last: a storage outage leaves yesterday for the next run to archive.
+        archived = await retention.archive_day(db, (utcnow() - timedelta(days=1)).date())
     for owner, offer, rfq in owners:
         if owner is not None:
             await notifications.deliver_safely(
@@ -48,7 +72,11 @@ async def main() -> None:
             )
     print(
         f"Expired {closed} request(s), {offers} offer(s) and the credits of {plans} plan(s); "
-        f"reminded {len(owners)} buyer(s); deleted {codes} old email code(s); {lapsed} deal(s) had unsigned documents lapse."
+        f"reminded {len(owners)} buyer(s); deleted {codes} old email code(s); {lapsed} deal(s) had unsigned documents lapse; "
+        f"merchanting clocks: {clocks.warned} warning(s), {clocks.defaulted} default(s), {clocks.completed} completed; "
+        f"{missed} missed force-majeure notice(s) recorded; {accepted} deal(s) accepted at the end of the claim window; "
+        f"security: {len(alert_lines)} alert(s), {sum(purged.values())} old row(s) purged, "
+        f"{'archived ' + str(archived.day) if archived.written else 'yesterday already archived'}."
     )
 
 

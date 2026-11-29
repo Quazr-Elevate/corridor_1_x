@@ -1,0 +1,9 @@
+Cor1x raised {{ alerts|length }} security alert{{ "" if alerts|length == 1 else "s" }}:
+
+{% for a in alerts %}- {{ a }}
+{% endfor %}
+Review them in the Tower: {{ dashboard_url }}
+Each one says what crossed its threshold in the last hour. Nothing has been
+blocked by this alert; rate limits and lockouts act on their own.
+
+-- Cor1x

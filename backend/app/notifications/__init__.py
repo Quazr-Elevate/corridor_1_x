@@ -275,6 +275,12 @@ async def send_doc_rejected(*, to: str, first_name: str, cert_type: str, reason:
     )
 
 
+async def send_security_alerts(*, to: str, alerts: list[str]) -> None:
+    """Operations: what crossed an unusual-activity threshold (CX-046)."""
+    await _send(to, f"Cor1x security: {len(alerts)} alert{'' if len(alerts) == 1 else 's'}", "security_alerts",
+                alerts=alerts, dashboard_url=frontend_url("/admin"))
+
+
 async def deliver_safely(fn: Callable[..., Awaitable[None]], /, **kwargs: Any) -> None:
     """Run a ``send_*`` function, logging (not raising) failures. Intended
     for ``background_tasks.add_task(deliver_safely, send_x, **kwargs)``."""
@@ -291,6 +297,7 @@ __all__ = [
     "send_country_changed",
     "send_doc_rejected",
     "send_new_device_signin",
+    "send_security_alerts",
     "send_password_changed",
     "send_password_reset_code",
     "send_verification_approved",

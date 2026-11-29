@@ -33,6 +33,25 @@ def set_actor(kind: str, actor_id: object) -> None:
     if holder is not None:
         holder["actor"] = f"{kind}:{actor_id}"
 
+
+def current_actor() -> str:
+    """``user:<id>``, ``admin:<id>``, or ``-`` when nobody is signed in."""
+    holder = _actor_var.get()
+    return holder["actor"] if holder else "-"
+
+
+def note_download(document: str, ref: object) -> None:
+    """Mark the current request as handing over a stored file, for the
+    security log (CX-056). What it was, never its name or contents."""
+    holder = _actor_var.get()
+    if holder is not None:
+        holder["download"] = {"document": document, "id": str(ref)}
+
+
+def noted_download() -> dict | None:
+    holder = _actor_var.get()
+    return holder.get("download") if holder else None
+
 _REQUEST_ID_RE = re.compile(r"^[A-Za-z0-9._-]{1,64}$")
 _STD_ATTRS = set(vars(logging.makeLogRecord({})).keys()) | {"message", "asctime"}
 

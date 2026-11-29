@@ -1,10 +1,11 @@
 import type { ItemList, ProductRead } from "./api";
 import { versioned } from "./apiBase";
 import type { CertificateType, SpecParameter } from "./publicApi";
+import type { Production } from "./trade";
 
 export const API_BASE = versioned(process.env.NEXT_PUBLIC_API_BASE_URL || "/api");
 
-export type AdminRole = "super_admin" | "reviewer";
+export type AdminRole = "super_admin" | "reviewer" | "trade_desk" | "desk_manager" | "finance" | "finance_manager" | "logistics";
 
 export type AdminPermission =
   | "dashboard.view"
@@ -23,7 +24,27 @@ export type AdminPermission =
   | "margin.approve"
   | "trade.configure"
   | "credits.manage"
-  | "identity.unmask";
+  | "identity.unmask"
+  | "samples.handle"
+  | "documents.sign"
+  | "templates.approve"
+  | "finance.view"
+  | "ledger.correct"
+  | "statements.work"
+  | "bank_accounts.verify"
+  | "bank_accounts.reveal"
+  | "releases.view"
+  | "releases.request"
+  | "releases.approve_finance"
+  | "releases.approve_logistics"
+  | "alerts.acknowledge"
+  | "payouts.request"
+  | "payouts.approve"
+  | "deals.settle"
+  | "execution.view"
+  | "execution.manage"
+  | "security.view"
+  | "security.acknowledge";
 
 export interface AdminMe {
   id: string;
@@ -37,6 +58,11 @@ export interface AdminMe {
 export const ADMIN_ROLE_LABEL: Record<AdminRole, string> = {
   super_admin: "Super admin",
   reviewer: "Reviewer",
+  trade_desk: "Trade desk",
+  desk_manager: "Desk manager",
+  finance: "Finance",
+  finance_manager: "Finance manager",
+  logistics: "Logistics",
 };
 
 export type LockState = "none" | "temporary" | "support";
@@ -197,6 +223,11 @@ export interface ContractTerms {
   governingLaw: string;
   seat: string;
   forceMajeure: string;
+  /** Payment parameters the contract's payment terms need (CX-110). */
+  advancePct?: number | null;
+  tenorDays?: number | null;
+  creditLimitMinor?: number | null;
+  creditInsuranceRef?: string | null;
 }
 
 export interface ContractTemplate {
@@ -210,6 +241,234 @@ export interface ContractTemplate {
 }
 
 export type SignBody = { contentSha256: string; signerRole: string; authorityConfirmed: boolean };
+
+/** A bank account as finance sees it: by company code, masked (CX-020). */
+export interface DeskBankAccount {
+  id: string;
+  companyCode: string | null;
+  currency: string;
+  country: string;
+  bankName: string;
+  routingCode: string;
+  accountMasked: string;
+  status: string;
+  rejectedReason: string | null;
+  createdAt: string;
+  verifiedAt: string | null;
+  coolingOffUntil: string | null;
+}
+
+export interface StatementMap {
+  id: string;
+  name: string;
+  columns: Record<string, string>;
+  dateFormat: string;
+  defaultCurrency: string;
+}
+
+export interface StatementLine {
+  id: string;
+  bookedOn: string;
+  amountMinor: number;
+  currency: string;
+  reference: string;
+  payerAccountLast4: string | null;
+  status: "unmatched" | "matched" | "ignored";
+  note: string | null;
+}
+
+export interface DeskMilestone {
+  id: string;
+  leg: "buyer" | "seller";
+  sequence: number;
+  kind: string;
+  amountMinor: number;
+  currency: string;
+  dueEvent: string;
+  dueDays: number;
+  gate: string;
+  status: string;
+}
+
+/** An escrow release: stage 1 at shipment, stage 2 (the retention share) at acceptance (CX-113). */
+export interface EscrowRelease {
+  id: string;
+  dealCode: string;
+  dealStatus: string;
+  stage: 1 | 2;
+  amountMinor: number;
+  currency: string;
+  status: "requested" | "released" | "rejected";
+  requestedBy: string | null;
+  requestedAt: string;
+  releasedAt: string | null;
+  rejectedReason: string | null;
+  approvals: { side: "finance" | "logistics"; adminId: string; note: string; createdAt: string }[];
+}
+
+export interface DealEscrow {
+  dealCode: string;
+  depositMinor: number;
+  currency: string;
+  depositStatus: string;
+  stageAmounts: [number, number];
+  releases: EscrowRelease[];
+}
+
+export interface MerchantingClock {
+  dealCode: string;
+  kind: "completion" | "outlay";
+  startedAt: string;
+  deadlineAt: string;
+  completedAt: string | null;
+  warnedAt: string | null;
+  defaultedAt: string | null;
+}
+
+/** One pre-shipment inspection attempt (CX-116); pass or fail is the server's call. */
+export interface Inspection {
+  id: string;
+  attempt: 1 | 2;
+  agency: string;
+  inspectionPoint: string;
+  scheduledFor: string;
+  readyDate: string;
+  status: "booked" | "passed" | "failed" | "confirmed";
+  reinspectionFeeMinor: number | null;
+  reinspectionFeeCurrency: string | null;
+  certificateFilename: string | null;
+  results: { parameterId: string; name: string; value: string; limit: string; operator: string; meets: boolean }[] | null;
+  containerNos: string[] | null;
+  sealNos: string[] | null;
+  retainedSealNo: string | null;
+  bookedAt: string;
+  resultedAt: string | null;
+  confirmedAt: string | null;
+}
+
+export interface DealInspections {
+  dealCode: string;
+  dealStatus: string;
+  limits: { parameterId: string; name: string; value: string; operator: string }[];
+  inspections: Inspection[];
+  canCancel: boolean;
+}
+
+/** A shipping document of one leg (CX-117), with the validator's checks for uploads. */
+export interface ShippingDocument {
+  id: string;
+  kind: "commercial_invoice" | "packing_list" | "bill_of_lading" | "insurance";
+  leg: "buyer" | "seller";
+  source: "generated" | "uploaded";
+  number: string;
+  filename: string | null;
+  contentSha256: string;
+  fields: Record<string, unknown> | null;
+  checks: { rule: string; passed: boolean; message: string }[] | null;
+  passed: boolean;
+  createdAt: string;
+}
+
+export interface DealShipment {
+  dealCode: string;
+  dealStatus: string;
+  bookedInNameOf: string | null;
+  carrier: string | null;
+  bookingRef: string | null;
+  vessel: string | null;
+  voyage: string | null;
+  portOfLoading: string | null;
+  portOfDischarge: string | null;
+  etd: string | null;
+  eta: string | null;
+  shippedAt: string | null;
+  documents: ShippingDocument[];
+}
+
+export interface ShipmentBooking {
+  carrier: string;
+  bookingRef: string;
+  vessel: string;
+  voyage: string;
+  portOfLoading: string;
+  portOfDischarge: string;
+  etd: string;
+  eta: string;
+}
+
+/** Releasing the buyer's title documents (CX-120): two approvers, on cleared funds only. */
+export interface DocumentRelease {
+  id: string;
+  dealCode: string;
+  dealStatus: string;
+  status: "requested" | "sent" | "rejected";
+  requestedBy: string | null;
+  requestedAt: string;
+  sentAt: string | null;
+  rejectedReason: string | null;
+  approvals: { side: "finance" | "logistics"; adminId: string; note: string; createdAt: string }[];
+}
+
+/** A seller payout (CX-121): maker asks, two others approve, finance records the bank reference. */
+export interface SellerPayout {
+  id: string;
+  dealCode: string;
+  milestoneKind: string;
+  amountMinor: number;
+  currency: string;
+  accountMasked: string;
+  status: "requested" | "approved" | "paid" | "rejected";
+  requestedBy: string;
+  requestedAt: string;
+  approvedAt: string | null;
+  paidAt: string | null;
+  bankReference: string | null;
+  rejectedReason: string | null;
+  approvals: { adminId: string; note: string; createdAt: string }[];
+}
+
+export interface Payable {
+  milestoneId: string;
+  sequence: number;
+  kind: string;
+  amountMinor: number;
+  currency: string;
+  dueEvent: string;
+  status: string;
+  blockers: string[];
+  payout: SellerPayout | null;
+}
+
+/** Arrival to settlement as the desk sees it (CX-122). */
+export interface DeskAcceptance {
+  dealCode: string;
+  status: string;
+  arrivedAt: string | null;
+  deliveredAt: string | null;
+  claimWindowEndsAt: string | null;
+  claims: { id: string; reason: string; status: "open" | "settled"; raisedAt: string; settledAt: string | null; settlementNote: string | null }[];
+  settlementProblems: string[];
+}
+
+/** Something crossed an unusual-activity threshold in an hour (CX-046). */
+export interface SecurityAlert {
+  id: string;
+  checkName: "failed_logins" | "failed_logins_account" | "refusals" | "reveals" | "downloads";
+  subject: string;
+  count: number;
+  threshold: number;
+  message: string;
+  windowStart: string;
+  createdAt: string;
+}
+
+export interface FinanceAlert {
+  id: string;
+  kind: "deadline_near" | "deadline_missed" | "second_default";
+  dealCode: string | null;
+  message: string;
+  createdAt: string;
+}
 
 /** A term sheet version as the desk sees it: both prices and the margin (CX-103). */
 export interface DeskTermSheet {
@@ -551,11 +810,13 @@ function detailToMessage(detail: unknown, status: number): string {
 }
 
 async function req<T>(path: string, init?: RequestInit): Promise<T> {
+  // A file upload sets its own multipart boundary.
+  const isForm = typeof FormData !== "undefined" && init?.body instanceof FormData;
   const res = await fetch(`${API_BASE}${path}`, {
     credentials: "include",
     ...init,
     headers: {
-      "Content-Type": "application/json",
+      ...(isForm ? {} : { "Content-Type": "application/json" }),
       ...(init?.headers ?? {}),
     },
   });
@@ -923,6 +1184,135 @@ export const adminApi = {
   contractTemplates: () => req<ItemList<ContractTemplate>>("/admin/contract-templates").then((r) => r.items),
   approveTemplate: (id: string, note: string) =>
     req<ContractTemplate>(`/admin/contract-templates/${id}/approve`, { method: "POST", body: JSON.stringify({ note }) }),
+  pendingBankAccounts: () => req<ItemList<DeskBankAccount>>("/admin/bank-accounts/pending").then((r) => r.items),
+  verifyBankAccount: (id: string, note: string) =>
+    req<DeskBankAccount>(`/admin/bank-accounts/${id}/verify`, { method: "POST", body: JSON.stringify({ note }) }),
+  rejectBankAccount: (id: string, note: string) =>
+    req<DeskBankAccount>(`/admin/bank-accounts/${id}/reject`, { method: "POST", body: JSON.stringify({ note }) }),
+  revealBankAccount: (id: string, reason: string) =>
+    req<{ id: string; accountNumber: string; holderName: string }>(`/admin/bank-accounts/${id}/reveal`, { method: "POST", body: JSON.stringify({ reason }) }),
+  statementMaps: () => req<ItemList<StatementMap>>("/admin/statement-maps").then((r) => r.items),
+  createStatementMap: (body: Omit<StatementMap, "id">) =>
+    req<StatementMap>("/admin/statement-maps", { method: "POST", body: JSON.stringify(body) }),
+  importStatement: (mapId: string, file: File) => {
+    const form = new FormData();
+    form.append("mapId", mapId);
+    form.append("file", file);
+    return req<{ statementId: string; linesTotal: number; linesNew: number; linesMatched: number; debitsSkipped: number }>(
+      "/admin/statements", { method: "POST", body: form },
+    );
+  },
+  unmatchedLines: () => req<ItemList<StatementLine>>("/admin/statement-lines/unmatched").then((r) => r.items),
+  matchLine: (id: string, milestoneId: string, note: string) =>
+    req<StatementLine>(`/admin/statement-lines/${id}/match`, { method: "POST", body: JSON.stringify({ milestoneId, note }) }),
+  setAsideLine: (id: string, note: string) =>
+    req<StatementLine>(`/admin/statement-lines/${id}/set-aside`, { method: "POST", body: JSON.stringify({ note }) }),
+  dealProduction: (code: string) => req<Production>(`/admin/deals/${code}/production`),
+  productionStarted: (code: string, note: string) =>
+    req<Production>(`/admin/deals/${code}/production-started`, { method: "POST", body: JSON.stringify({ note }) }),
+  dealInspections: (code: string) => req<DealInspections>(`/admin/deals/${code}/inspections`),
+  bookInspection: (code: string, body: { scheduledFor: string; reinspectionFeeMinor?: number; reinspectionFeeCurrency?: string }) =>
+    req<DealInspections>(`/admin/deals/${code}/inspections`, { method: "POST", body: JSON.stringify(body) }),
+  inspectionResult: (id: string, values: Record<string, string>, file: File) => {
+    const form = new FormData();
+    form.append("values", JSON.stringify(values));
+    form.append("file", file);
+    return req<DealInspections>(`/admin/inspections/${id}/result`, { method: "POST", body: form });
+  },
+  confirmInspection: (id: string, body: { containerNos: string[]; sealNos: string[]; retainedSealNo: string }) =>
+    req<DealInspections>(`/admin/inspections/${id}/confirm`, { method: "POST", body: JSON.stringify(body) }),
+  inspectionCertificateUrl: (id: string) => `${API_BASE}/admin/inspections/${id}/certificate`,
+  cancelAfterInspection: (code: string, reason: string) =>
+    req<DealInspections>(`/admin/deals/${code}/cancel-after-inspection`, { method: "POST", body: JSON.stringify({ reason }) }),
+  dealShipment: (code: string) => req<DealShipment>(`/admin/deals/${code}/shipment`),
+  bookShipment: (code: string, body: ShipmentBooking) =>
+    req<DealShipment>(`/admin/deals/${code}/shipment`, { method: "PUT", body: JSON.stringify(body) }),
+  generateShippingDocuments: (code: string) =>
+    req<DealShipment>(`/admin/deals/${code}/shipping-documents/generate`, { method: "POST" }),
+  uploadShippingDocument: (code: string, kind: "bill_of_lading" | "insurance", leg: "buyer" | "seller", fields: Record<string, unknown>, file: File) => {
+    const form = new FormData();
+    form.append("kind", kind);
+    form.append("leg", leg);
+    form.append("fields", JSON.stringify(fields));
+    form.append("file", file);
+    return req<DealShipment>(`/admin/deals/${code}/shipping-documents`, { method: "POST", body: form });
+  },
+  shippingDocumentUrl: (id: string) => `${API_BASE}/admin/shipping-documents/${id}/file`,
+  markShipped: (code: string) => req<DealShipment>(`/admin/deals/${code}/shipped`, { method: "POST" }),
+  bankPack: (code: string) =>
+    req<{ dealCode: string; legs: { leg: "buyer" | "seller"; complete: boolean; missing: string[]; failing: string[] }[] }>(
+      `/admin/deals/${code}/bank-pack`),
+  bankPackZip: async (code: string, leg: "buyer" | "seller", reason: string): Promise<Blob> => {
+    const res = await fetch(`${API_BASE}/admin/deals/${code}/bank-pack/${leg}`, {
+      method: "POST", credentials: "include", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ reason }),
+    });
+    if (!res.ok) {
+      const body = await res.json().catch(() => ({}));
+      const err = new Error(detailToMessage((body as { detail?: unknown })?.detail, res.status)) as AdminError;
+      err.status = res.status;
+      throw err;
+    }
+    return res.blob();
+  },
+  deskTimeline: (code: string) =>
+    req<{ dealCode: string; status: string; nextStep: string; vessel: string | null; eta: string | null;
+      blNumbers: Record<string, string>; steps: { status: string; label: string; state: string; reachedAt: string | null }[] }>(
+      `/admin/deals/${code}/timeline`),
+  documentReleaseState: (code: string) =>
+    req<{ dealCode: string; dealStatus: string; unpaid: string[]; release: DocumentRelease | null }>(`/admin/deals/${code}/document-release`),
+  requestDocumentRelease: (code: string) =>
+    req<{ dealCode: string; dealStatus: string; unpaid: string[]; release: DocumentRelease | null }>(
+      `/admin/deals/${code}/document-release`, { method: "POST" }),
+  waitingDocumentReleases: () => req<ItemList<DocumentRelease>>("/admin/document-releases").then((r) => r.items),
+  decideDocumentRelease: (id: string, side: "finance" | "logistics", decision: "approve" | "reject", note: string) =>
+    req<DocumentRelease>(`/admin/document-releases/${id}/${side}-decision`, { method: "POST", body: JSON.stringify({ decision, note }) }),
+  dealPayables: (code: string) => req<ItemList<Payable>>(`/admin/deals/${code}/payables`).then((r) => r.items),
+  payoutQueue: (status: "requested" | "approved") =>
+    req<ItemList<SellerPayout>>(`/admin/payouts?status=${status}`).then((r) => r.items),
+  requestPayout: (milestoneId: string) =>
+    req<SellerPayout>("/admin/payouts", { method: "POST", body: JSON.stringify({ milestoneId }) }),
+  approvePayout: (id: string, note: string) =>
+    req<SellerPayout>(`/admin/payouts/${id}/approve`, { method: "POST", body: JSON.stringify({ note }) }),
+  rejectPayout: (id: string, note: string) =>
+    req<SellerPayout>(`/admin/payouts/${id}/reject`, { method: "POST", body: JSON.stringify({ note }) }),
+  recordPayoutPaid: (id: string, bankReference: string) =>
+    req<SellerPayout>(`/admin/payouts/${id}/paid`, { method: "POST", body: JSON.stringify({ bankReference }) }),
+  dealAcceptance: (code: string) => req<DeskAcceptance>(`/admin/deals/${code}/acceptance`),
+  recordArrival: (code: string) => req<DeskAcceptance>(`/admin/deals/${code}/arrived`, { method: "POST", body: "{}" }),
+  recordDelivery: (code: string) => req<DeskAcceptance>(`/admin/deals/${code}/delivered`, { method: "POST" }),
+  settleClaim: (code: string, note: string) =>
+    req<DeskAcceptance>(`/admin/deals/${code}/claims/settle`, { method: "POST", body: JSON.stringify({ note }) }),
+  settleDeal: (code: string) =>
+    req<{ dealCode: string; status: string; settled: boolean; problems: string[] }>(`/admin/deals/${code}/settle`, { method: "POST" }),
+  closeDeal: (code: string) =>
+    req<{ dealCode: string; status: string; settled: boolean; problems: string[] }>(`/admin/deals/${code}/close`, { method: "POST" }),
+  financeOverview: () =>
+    req<{
+      unmatchedLines: number; payoutsToApprove: number; payoutsToRecord: number; documentReleases: number;
+      escrowReleases: number; openAlerts: number;
+      payoutsDue: { dealCode: string; milestoneId: string; kind: string; amountMinor: number; currency: string }[];
+      toSettle: { dealCode: string; problems: string[] }[];
+    }>("/admin/finance/overview"),
+  dealLedger: (code: string) =>
+    req<{
+      dealCode: string; balanced: boolean; totals: Record<string, number>;
+      legs: { leg: string; balances: Record<string, Record<string, number>> }[];
+      transactions: { id: string; kind: string; memo: string; reversesId: string | null; reversed: boolean; createdAt: string;
+        entries: { account: string; leg: string | null; amountMinor: number; currency: string }[] }[];
+    }>(`/admin/deals/${code}/ledger`),
+  dealEscrow: (code: string) => req<DealEscrow>(`/admin/deals/${code}/escrow`),
+  requestRelease: (code: string, stage: 1 | 2) =>
+    req<EscrowRelease>(`/admin/deals/${code}/escrow-releases`, { method: "POST", body: JSON.stringify({ stage }) }),
+  waitingReleases: () => req<ItemList<EscrowRelease>>("/admin/escrow-releases").then((r) => r.items),
+  decideRelease: (id: string, side: "finance" | "logistics", decision: "approve" | "reject", note: string) =>
+    req<EscrowRelease>(`/admin/escrow-releases/${id}/${side}-decision`, { method: "POST", body: JSON.stringify({ decision, note }) }),
+  merchantingClocks: () => req<{ defaultsLast12Months: number; clocks: MerchantingClock[] }>("/admin/merchanting-clocks"),
+  financeAlerts: () => req<ItemList<FinanceAlert>>("/admin/finance-alerts").then((r) => r.items),
+  securityAlerts: () => req<ItemList<SecurityAlert>>("/admin/security-alerts").then((r) => r.items),
+  acknowledgeSecurityAlert: (id: string) =>
+    req<SecurityAlert>(`/admin/security-alerts/${id}/acknowledge`, { method: "POST" }),
+  acknowledgeAlert: (id: string) => req<FinanceAlert>(`/admin/finance-alerts/${id}/acknowledge`, { method: "POST" }),
+  dealMilestones: (code: string) => req<ItemList<DeskMilestone>>(`/admin/deals/${code}/milestones`).then((r) => r.items),
   openSamples: () => req<ItemList<DeskSample>>("/admin/samples").then((r) => r.items),
   sampleAtHub: (id: string) => req<DeskSample>(`/admin/samples/${id}/at-hub`, { method: "POST" }),
   sealSample: (id: string, retainedSealNo: string, forwardSealNo: string) =>

@@ -23,6 +23,9 @@ from app.modules.accounts.router import branding_router, me_router, onboarding_r
 from app.modules.credits.router import wallet_router, webhooks_router
 from app.modules.negotiation.router import router as deals_router
 from app.modules.contracts.router import router as documents_router
+from app.modules.payments.router import router as milestones_router
+from app.modules.banking.router import router as bank_accounts_router
+from app.modules.execution.router import router as execution_router
 from app.modules.quotes.router import offers_router, quotes_router, rfq_offers_router
 from app.modules.rfq.router import matched_router, rfqs_router
 from app.modules.admin.router import router as admin_router
@@ -35,6 +38,7 @@ from app.modules.lookups.router import router as lookups_router
 from app.modules.verification.router import router as verification_router
 from app.modules.verification.router import public_router as kyb_public_router
 from app.modules.verification.router import types_router as kyb_types_router
+from app.modules.security_log.recorder import SecurityEventMiddleware
 from app.ratelimit import MemoryRateLimitBackend, RateLimiter, configure_limiter
 
 log = logging.getLogger("app")
@@ -177,6 +181,9 @@ def create_app(s: Settings = settings) -> FastAPI:
         frame_ancestors=[*s.cors_origin_list, s.frontend_base],
         hsts=s.secure_cookies,
     )
+    # Inside the request context (it reads the actor) and outside the rest,
+    # so a CSRF refusal is logged too (CX-056).
+    app.add_middleware(SecurityEventMiddleware)
     app.add_middleware(RequestContextMiddleware)
 
     # The health check stays unversioned: the platform probes it by a fixed path.
@@ -203,6 +210,9 @@ def create_app(s: Settings = settings) -> FastAPI:
         offers_router,
         deals_router,
         documents_router,
+        milestones_router,
+        bank_accounts_router,
+        execution_router,
         admin_router,
     ):
         app.include_router(router, prefix="/v1")

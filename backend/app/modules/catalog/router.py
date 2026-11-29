@@ -12,6 +12,7 @@ from decimal import Decimal
 from fastapi import APIRouter, File, Form, Query, Response, UploadFile
 
 from app.core.security import parse_uuid
+from app.core.logging import note_download
 from app.modules.auth.deps import CurrentUser, DbSession, OptionalUser
 from app.modules.catalog import certificates, service
 from app.modules.catalog.schemas import (
@@ -131,6 +132,7 @@ async def certificate_file(product_id: str, certificate_id: str, user: CurrentUs
     """The listing's own business always; a verified buyer when an admin
     approved the download (each one is logged)."""
     filename, data = await certificates.open_certificate(db, user, parse_uuid(product_id), parse_uuid(certificate_id))
+    note_download("certificate", certificate_id)
     return file_response(data, filename=filename, cache_control="private, no-store")
 
 

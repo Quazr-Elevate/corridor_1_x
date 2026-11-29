@@ -6,6 +6,7 @@ columns (values are stored as UTC). Always pass DB datetimes through
 """
 from __future__ import annotations
 
+import calendar
 from datetime import datetime, timedelta, timezone
 
 
@@ -32,3 +33,12 @@ def add_business_days(start: datetime, days: int) -> datetime:
         if current.weekday() < 5:
             left -= 1
     return current
+
+
+def add_months(start: datetime, months: int) -> datetime:
+    """``start`` plus ``months`` calendar months; a day the month lacks
+    (31 January plus one) becomes that month's last day."""
+    total = start.month - 1 + months
+    year, month = start.year + total // 12, total % 12 + 1
+    day = min(start.day, calendar.monthrange(year, month)[1])
+    return start.replace(year=year, month=month, day=day)

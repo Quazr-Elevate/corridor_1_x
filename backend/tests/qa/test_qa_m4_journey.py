@@ -130,8 +130,11 @@ async def test_one_deal_from_offer_to_contracts(parties, admin_client, make_clie
             select(DealEvent).where(DealEvent.deal_id == deal.id).order_by(DealEvent.created_at)
         )]
         effective = list(await db.scalars(select(DealDocument).where(DealDocument.status == "effective")))
-    assert deal.status == "CONTRACTED"
-    assert path == ["RFQ_OPEN", "QUOTED", "NEGOTIATING", "LOI_SIGNED", "CONTRACTED"]
+    # An LC deal has nothing to pay before production, so it moves straight on (A-086).
+    assert deal.status == "ADVANCE_PAID"
+    # The last two share one transaction (and, on Postgres, one timestamp).
+    assert path[:4] == ["RFQ_OPEN", "QUOTED", "NEGOTIATING", "LOI_SIGNED"]
+    assert sorted(path[4:]) == ["ADVANCE_PAID", "CONTRACTED"]
     assert len(effective) == 2 and len({d.effective_at for d in effective}) == 1
 
     # Neither side was ever sent the other's identity or the other's price.
