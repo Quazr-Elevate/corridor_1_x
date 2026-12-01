@@ -366,7 +366,7 @@ async def document_release_logistics(release_id: str, payload: ReleaseDecisionIn
 
 
 
-# ── Arrival, delivery, claims and settlement (CX-122) ───────────────
+# ── Arrival, delivery and settlement (CX-122); claims are in admin/claims.py ───────────────
 
 
 @router.get("/deals/{code}/acceptance", response_model=DeskAcceptanceOut, response_model_by_alias=True)
@@ -392,17 +392,6 @@ async def record_delivery(code: str, admin: CanManageExecution, db: DbSession) -
     shipment = await acceptance.record_delivery(db, admin.id, deal)
     audit.record_action(db, admin=admin, action="deal.delivered", target_type="shipment", target_id=shipment.id,
                         details={"deal": deal.code})
-    await db.commit()
-    return await desk_acceptance_out(db, deal)
-
-
-@router.post("/deals/{code}/claims/settle", response_model=DeskAcceptanceOut, response_model_by_alias=True)
-async def settle_claim(code: str, payload: NoteIn, admin: CanTriageRfqs, db: DbSession) -> DeskAcceptanceOut:
-    """The desk closes the buyer's claim with how it was resolved (DISPUTED → ACCEPTED)."""
-    deal = await deals.deal_by_code(db, code)
-    claim = await acceptance.settle_claim(db, admin.id, deal, payload.note)
-    audit.record_action(db, admin=admin, action="claim.settled", target_type="deal_claim", target_id=claim.id,
-                        reason=payload.note, details={"deal": deal.code})
     await db.commit()
     return await desk_acceptance_out(db, deal)
 

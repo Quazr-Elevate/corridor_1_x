@@ -50,7 +50,7 @@ async def deal_payables(code: str, _: CanViewFinance, db: DbSession) -> ItemList
     deal = await deals.deal_by_code(db, code)
     return item_list([
         PayableOut(milestone_id=str(x.milestone.id), sequence=x.milestone.sequence, kind=x.milestone.kind,
-                   amount_minor=x.milestone.amount_minor, currency=x.milestone.currency,
+                   amount_minor=x.milestone.payable_minor, currency=x.milestone.currency,
                    due_event=x.milestone.due_event, status=x.milestone.status, blockers=x.blockers,
                    payout=await _out(db, x.payout, deal) if x.payout else None)
         for x in await payouts.payables(db, deal)

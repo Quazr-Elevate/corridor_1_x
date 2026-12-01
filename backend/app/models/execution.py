@@ -255,17 +255,30 @@ class DocumentReleaseApproval(Base):
     created_at: Mapped[datetime] = mapped_column(UTCDateTime(), nullable=False, server_default=func.now())
 
 
+#: A claim's rungs (A-088). The open ones hold every unpaid seller payout.
+CLAIM_OPEN = ("raised", "review", "survey", "offer", "escalated")
+CLAIM_STATUSES = (*CLAIM_OPEN, "settled", "withdrawn")
+_OPEN_SQL = "status IN ('raised', 'review', 'survey', 'offer', 'escalated')"
+
+
 class DealClaim(Base):
-    """The buyer's claim on the goods (CX-122). One open at a time; while it
-    is open the deal is DISPUTED and every unpaid seller payout waits."""
+    """The buyer's claim on the goods (CX-122, CX-124). One open at a time;
+    while it is open the deal is DISPUTED, every unpaid seller payout waits,
+    and the amount claimed sits in the ``claim_reserve`` ledger account."""
 
     __tablename__ = "deal_claims"
     __table_args__ = (
         Index("uq_deal_claims_open", "deal_id", unique=True,
-              sqlite_where=text("status = 'open'"), postgresql_where=text("status = 'open'")),
-        CheckConstraint("status IN ('open', 'settled')", name="ck_deal_claims_status"),
+              sqlite_where=text(_OPEN_SQL), postgresql_where=text(_OPEN_SQL)),
+        CheckConstraint(
+            "status IN ('raised', 'review', 'survey', 'offer', 'escalated', 'settled', 'withdrawn')",
+            name="ck_deal_claims_status",
+        ),
         CheckConstraint("status <> 'settled' OR (settled_at IS NOT NULL AND settlement_note IS NOT NULL)",
                         name="ck_deal_claims_settled"),
+        CheckConstraint("amount_minor IS NULL OR amount_minor > 0", name="ck_deal_claims_amount"),
+        CheckConstraint("status <> 'offer' OR offer_minor IS NOT NULL", name="ck_deal_claims_offer"),
+        CheckConstraint("settled_minor IS NULL OR settled_minor >= 0", name="ck_deal_claims_settled_minor"),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
@@ -276,10 +289,83 @@ class DealClaim(Base):
     raised_by_user_id: Mapped[uuid.UUID | None] = mapped_column(
         Uuid, ForeignKey("users.id", ondelete="SET NULL", name="fk_deal_claims_raised_by_user_id"), nullable=True
     )
-    status: Mapped[str] = mapped_column(String(10), nullable=False, default="open")
+    status: Mapped[str] = mapped_column(String(10), nullable=False, default="raised")
+    #: What the buyer claims, in the sales contract's currency. Null only on claims from before 0055.
+    amount_minor: Mapped[int | None] = mapped_column(BigInteger, nullable=True)
+    currency: Mapped[str | None] = mapped_column(String(3), nullable=True)
+    offer_minor: Mapped[int | None] = mapped_column(BigInteger, nullable=True)
+    offer_note: Mapped[str | None] = mapped_column(String(1000), nullable=True)
+    #: A finance manager's approval to settle above what the child claims will recover.
+    shortfall_limit_minor: Mapped[int | None] = mapped_column(BigInteger, nullable=True)
+    shortfall_reason: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    shortfall_approved_by: Mapped[uuid.UUID | None] = mapped_column(
+        Uuid, ForeignKey("admin_users.id", ondelete="SET NULL", name="fk_deal_claims_shortfall_approved_by"),
+        nullable=True,
+    )
     raised_at: Mapped[datetime] = mapped_column(UTCDateTime(), nullable=False, server_default=func.now())
+    settled_minor: Mapped[int | None] = mapped_column(BigInteger, nullable=True)
     settled_at: Mapped[datetime | None] = mapped_column(UTCDateTime(), nullable=True)
     settled_by: Mapped[uuid.UUID | None] = mapped_column(
         Uuid, ForeignKey("admin_users.id", ondelete="SET NULL", name="fk_deal_claims_settled_by"), nullable=True
     )
     settlement_note: Mapped[str | None] = mapped_column(String(1000), nullable=True)
+
+
+class ClaimEvidence(Base):
+    """A photo or surveyor's report on a claim, from the buyer or the desk."""
+
+    __tablename__ = "claim_evidence"
+    __table_args__ = (
+        CheckConstraint("kind IN ('photo', 'survey', 'other')", name="ck_claim_evidence_kind"),
+        CheckConstraint("(uploaded_by_user_id IS NULL) <> (uploaded_by_admin IS NULL)", name="ck_claim_evidence_uploader"),
+        Index("ix_claim_evidence_claim", "claim_id", "created_at"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    claim_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid, ForeignKey("deal_claims.id", ondelete="RESTRICT", name="fk_claim_evidence_claim_id"), nullable=False
+    )
+    kind: Mapped[str] = mapped_column(String(10), nullable=False)
+    storage_key: Mapped[str] = mapped_column(String(300), nullable=False)
+    content_sha256: Mapped[str] = mapped_column(String(64), nullable=False)
+    filename: Mapped[str] = mapped_column(String(300), nullable=False)
+    uploaded_by_user_id: Mapped[uuid.UUID | None] = mapped_column(
+        Uuid, ForeignKey("users.id", ondelete="SET NULL", name="fk_claim_evidence_user"), nullable=True
+    )
+    uploaded_by_admin: Mapped[uuid.UUID | None] = mapped_column(
+        Uuid, ForeignKey("admin_users.id", ondelete="SET NULL", name="fk_claim_evidence_admin"), nullable=True
+    )
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime(), nullable=False, server_default=func.now())
+
+
+class ChildClaim(Base):
+    """What Corridor One X recovers for a claim: from the seller under the
+    purchase contract (taken off its unpaid payments at settlement) or from
+    the insurer (recorded when the insurer pays)."""
+
+    __tablename__ = "child_claims"
+    __table_args__ = (
+        CheckConstraint("against IN ('seller', 'insurer')", name="ck_child_claims_against"),
+        CheckConstraint("status IN ('open', 'applied', 'recovered', 'rejected')", name="ck_child_claims_status"),
+        CheckConstraint("recoverable_minor > 0", name="ck_child_claims_recoverable"),
+        CheckConstraint("applied_minor >= 0 AND applied_minor <= recoverable_minor", name="ck_child_claims_applied"),
+        CheckConstraint("status <> 'recovered' OR bank_reference IS NOT NULL", name="ck_child_claims_recovered"),
+        Index("ix_child_claims_claim", "claim_id"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    claim_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid, ForeignKey("deal_claims.id", ondelete="RESTRICT", name="fk_child_claims_claim_id"), nullable=False
+    )
+    against: Mapped[str] = mapped_column(String(8), nullable=False)
+    recoverable_minor: Mapped[int] = mapped_column(BigInteger, nullable=False)
+    currency: Mapped[str] = mapped_column(String(3), nullable=False)
+    status: Mapped[str] = mapped_column(String(10), nullable=False, default="open")
+    #: For a seller claim: how much was taken off its unpaid payments.
+    applied_minor: Mapped[int] = mapped_column(BigInteger, nullable=False, default=0)
+    note: Mapped[str] = mapped_column(String(500), nullable=False)
+    bank_reference: Mapped[str | None] = mapped_column(String(60), nullable=True)
+    created_by: Mapped[uuid.UUID | None] = mapped_column(
+        Uuid, ForeignKey("admin_users.id", ondelete="SET NULL", name="fk_child_claims_created_by"), nullable=True
+    )
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime(), nullable=False, server_default=func.now())

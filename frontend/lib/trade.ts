@@ -9,7 +9,8 @@ async function call<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`${API_BASE}${path}`, {
     ...init,
     credentials: "include",
-    headers: { "Content-Type": "application/json", ...(init?.headers ?? {}) },
+    // A file upload sets its own multipart boundary.
+    headers: init?.body instanceof FormData ? init?.headers : { "Content-Type": "application/json", ...(init?.headers ?? {}) },
   });
   if (res.status === 204) return undefined as T;
   const body = await res.json().catch(() => ({}));
@@ -51,6 +52,29 @@ export function toMinor(input: string): number | null {
 }
 
 export const fromMinor = (minor: number | null | undefined): string => (minor == null ? "" : (minor / 100).toString());
+
+export type ClaimStatus = "raised" | "review" | "survey" | "offer" | "escalated" | "settled" | "withdrawn";
+export type ClaimEvidenceKind = "photo" | "survey" | "other";
+
+/** The buyer's own claim (CX-124). The other leg's part of it never reaches this view. */
+export interface BuyerClaim {
+  id: string;
+  dealCode: string;
+  status: ClaimStatus;
+  reason: string;
+  amountMinor: number | null;
+  currency: string | null;
+  offerMinor: number | null;
+  offerNote: string | null;
+  settledMinor: number | null;
+  raisedAt: string;
+  settledAt: string | null;
+  evidence: { id: string; kind: ClaimEvidenceKind; filename: string; byBuyer: boolean; createdAt: string }[];
+  refund: { status: "requested" | "approved" | "paid"; amountMinor: number; currency: string; paidAt: string | null } | null;
+  canAddEvidence: boolean;
+  canRespond: boolean;
+  canWithdraw: boolean;
+}
 
 export interface SpecLimit {
   parameterId: string;
@@ -378,10 +402,22 @@ export const trade = {
   shippingDocumentUrl: (dealCode: string, id: string) => `${API_BASE}/deals/${dealCode}/shipping-documents/${id}/file`,
   acceptance: (dealCode: string) =>
     call<{ dealCode: string; status: string; arrivedAt: string | null; claimWindowEndsAt: string | null;
-      canAccept: boolean; canClaim: boolean; claimOpen: boolean }>(`/deals/${dealCode}/acceptance`),
+      canAccept: boolean; canClaim: boolean; claimOpen: boolean; currency: string | null }>(`/deals/${dealCode}/acceptance`),
   acceptGoods: (dealCode: string) => call<unknown>(`/deals/${dealCode}/accept`, { method: "POST" }),
-  raiseClaim: (dealCode: string, reason: string) =>
-    call<unknown>(`/deals/${dealCode}/claims`, { method: "POST", body: JSON.stringify({ reason }) }),
+  raiseClaim: (dealCode: string, reason: string, amountMinor: number) =>
+    call<BuyerClaim>(`/deals/${dealCode}/claims`, { method: "POST", body: JSON.stringify({ reason, amountMinor }) }),
+  claim: (dealCode: string) => call<BuyerClaim>(`/deals/${dealCode}/claim`),
+  addClaimEvidence: (dealCode: string, kind: ClaimEvidenceKind, file: File) => {
+    const form = new FormData();
+    form.append("kind", kind);
+    form.append("file", file);
+    return call<BuyerClaim>(`/deals/${dealCode}/claim/evidence`, { method: "POST", body: form });
+  },
+  claimEvidenceUrl: (dealCode: string, id: string) => `${API_BASE}/deals/${dealCode}/claim/evidence/${id}`,
+  acceptClaimOffer: (dealCode: string) => call<BuyerClaim>(`/deals/${dealCode}/claim/accept-offer`, { method: "POST" }),
+  rejectClaimOffer: (dealCode: string, note: string) =>
+    call<BuyerClaim>(`/deals/${dealCode}/claim/reject-offer`, { method: "POST", body: JSON.stringify({ note }) }),
+  withdrawClaim: (dealCode: string) => call<BuyerClaim>(`/deals/${dealCode}/claim/withdraw`, { method: "POST" }),
   timeline: (dealCode: string) => call<Timeline>(`/deals/${dealCode}/timeline`),
   listMilestones: (dealCode: string) => call<{ items: Milestone[] }>(`/deals/${dealCode}/milestones`).then((r) => r.items),
   listDocuments: (dealCode: string) => call<{ items: DealDocument[] }>(`/deals/${dealCode}/documents`).then((r) => r.items),

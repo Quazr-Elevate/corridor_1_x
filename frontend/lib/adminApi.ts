@@ -43,6 +43,8 @@ export type AdminPermission =
   | "deals.settle"
   | "execution.view"
   | "execution.manage"
+  | "claims.manage"
+  | "claims.approve_shortfall"
   | "security.view"
   | "security.acknowledge";
 
@@ -446,8 +448,54 @@ export interface DeskAcceptance {
   arrivedAt: string | null;
   deliveredAt: string | null;
   claimWindowEndsAt: string | null;
-  claims: { id: string; reason: string; status: "open" | "settled"; raisedAt: string; settledAt: string | null; settlementNote: string | null }[];
+  claims: { id: string; reason: string; status: ClaimStatus; raisedAt: string; settledAt: string | null; settlementNote: string | null }[];
   settlementProblems: string[];
+}
+
+export type ClaimStatus = "raised" | "review" | "survey" | "offer" | "escalated" | "settled" | "withdrawn";
+
+/** Paying a settled claim back to the buyer: finance asks, two others approve (A-088). */
+export interface ClaimRefund {
+  id: string;
+  claimId: string;
+  dealCode: string;
+  amountMinor: number;
+  currency: string;
+  accountMasked: string;
+  status: "requested" | "approved" | "paid" | "rejected";
+  requestedBy: string;
+  requestedAt: string;
+  approvedAt: string | null;
+  paidAt: string | null;
+  bankReference: string | null;
+  rejectedReason: string | null;
+  approvals: { adminId: string; note: string; createdAt: string }[];
+}
+
+/** A buyer's claim as the desk works it (CX-124): the ladder, child claims, evidence and refund. */
+export interface DeskClaim {
+  id: string;
+  dealCode: string;
+  status: ClaimStatus;
+  reason: string;
+  amountMinor: number | null;
+  currency: string | null;
+  offerMinor: number | null;
+  offerNote: string | null;
+  settledMinor: number | null;
+  settlementNote: string | null;
+  raisedAt: string;
+  settledAt: string | null;
+  recoverableMinor: number;
+  shortfallLimitMinor: number | null;
+  shortfallReason: string | null;
+  children: {
+    id: string; against: "seller" | "insurer"; recoverableMinor: number; appliedMinor: number; currency: string;
+    status: "open" | "applied" | "recovered" | "rejected"; note: string; bankReference: string | null; createdAt: string;
+  }[];
+  evidence: { id: string; kind: "photo" | "survey" | "other"; filename: string; byBuyer: boolean; createdAt: string }[];
+  refund: ClaimRefund | null;
+  nextSteps: ("review" | "survey" | "offer" | "escalated" | "settled")[];
 }
 
 /** Something crossed an unusual-activity threshold in an hour (CX-046). */
@@ -1280,8 +1328,36 @@ export const adminApi = {
   dealAcceptance: (code: string) => req<DeskAcceptance>(`/admin/deals/${code}/acceptance`),
   recordArrival: (code: string) => req<DeskAcceptance>(`/admin/deals/${code}/arrived`, { method: "POST", body: "{}" }),
   recordDelivery: (code: string) => req<DeskAcceptance>(`/admin/deals/${code}/delivered`, { method: "POST" }),
-  settleClaim: (code: string, note: string) =>
-    req<DeskAcceptance>(`/admin/deals/${code}/claims/settle`, { method: "POST", body: JSON.stringify({ note }) }),
+  dealClaim: (code: string) => req<DeskClaim>(`/admin/deals/${code}/claim`),
+  claimStep: (id: string, step: "review" | "survey" | "escalate", note: string) =>
+    req<DeskClaim>(`/admin/claims/${id}/${step}`, { method: "POST", body: JSON.stringify({ note }) }),
+  claimOffer: (id: string, amountMinor: number, note: string) =>
+    req<DeskClaim>(`/admin/claims/${id}/offer`, { method: "POST", body: JSON.stringify({ amountMinor, note }) }),
+  claimAward: (id: string, amountMinor: number, note: string) =>
+    req<DeskClaim>(`/admin/claims/${id}/award`, { method: "POST", body: JSON.stringify({ amountMinor, note }) }),
+  addChildClaim: (id: string, body: { against: "seller" | "insurer"; recoverableMinor: number; currency: string; note: string }) =>
+    req<DeskClaim>(`/admin/claims/${id}/children`, { method: "POST", body: JSON.stringify(body) }),
+  dropChildClaim: (childId: string, note: string) =>
+    req<DeskClaim>(`/admin/child-claims/${childId}/reject`, { method: "POST", body: JSON.stringify({ note }) }),
+  insurerPaid: (childId: string, bankReference: string) =>
+    req<DeskClaim>(`/admin/child-claims/${childId}/recovered`, { method: "POST", body: JSON.stringify({ bankReference }) }),
+  approveShortfall: (id: string, limitMinor: number, reason: string) =>
+    req<DeskClaim>(`/admin/claims/${id}/shortfall`, { method: "POST", body: JSON.stringify({ limitMinor, reason }) }),
+  addClaimEvidence: (id: string, kind: string, file: File) => {
+    const form = new FormData();
+    form.append("kind", kind);
+    form.append("file", file);
+    return req<DeskClaim>(`/admin/claims/${id}/evidence`, { method: "POST", body: form });
+  },
+  claimEvidenceUrl: (id: string, evidenceId: string) => `${API_BASE}/admin/claims/${id}/evidence/${evidenceId}`,
+  requestRefund: (claimId: string) => req<ClaimRefund>(`/admin/claims/${claimId}/refund`, { method: "POST" }),
+  refundQueue: () => req<ItemList<ClaimRefund>>("/admin/refunds").then((r) => r.items),
+  approveRefund: (id: string, note: string) =>
+    req<ClaimRefund>(`/admin/refunds/${id}/approve`, { method: "POST", body: JSON.stringify({ note }) }),
+  rejectRefund: (id: string, note: string) =>
+    req<ClaimRefund>(`/admin/refunds/${id}/reject`, { method: "POST", body: JSON.stringify({ note }) }),
+  recordRefundPaid: (id: string, bankReference: string) =>
+    req<ClaimRefund>(`/admin/refunds/${id}/paid`, { method: "POST", body: JSON.stringify({ bankReference }) }),
   settleDeal: (code: string) =>
     req<{ dealCode: string; status: string; settled: boolean; problems: string[] }>(`/admin/deals/${code}/settle`, { method: "POST" }),
   closeDeal: (code: string) =>

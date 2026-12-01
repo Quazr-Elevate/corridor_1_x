@@ -111,7 +111,7 @@ async def request(db: AsyncSession, admin_id: uuid.UUID, milestone_id: uuid.UUID
     found, account = await blockers(db, deal, milestone)
     if found:
         raise Conflict(" ".join(found))
-    payout = SellerPayout(id=uuid.uuid4(), deal_id=deal.id, milestone_id=milestone.id, amount_minor=milestone.amount_minor,
+    payout = SellerPayout(id=uuid.uuid4(), deal_id=deal.id, milestone_id=milestone.id, amount_minor=milestone.payable_minor,
                           currency=milestone.currency, bank_account_id=account.id, status="requested",
                           requested_by=admin_id, requested_at=utcnow())
     db.add(payout)

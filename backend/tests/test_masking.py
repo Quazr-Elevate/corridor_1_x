@@ -63,6 +63,9 @@ NO_BODY = {
     # A file of the caller's own leg only; generated ones pass the identity
     # lint against the other side (CX-117, test_each_party_sees_only_its_own_leg).
     ("GET", "/deals/{code}/shipping-documents/{document_id}/file"),
+    # The buyer's own claim evidence; desk uploads are refused (CX-124,
+    # test_only_the_buyer_sees_and_moves_its_claim).
+    ("GET", "/deals/{code}/claim/evidence/{evidence_id}"),
 }
 
 

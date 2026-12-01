@@ -2,12 +2,12 @@
 
 Logistics records arrival (discharge) and delivery. The sales contract's
 claim window runs from arrival. Only the buyer's own signed-in user accepts
-the goods or raises a claim; a claim makes the deal DISPUTED until the desk
-settles it. A window that ends with no claim accepts the delivered goods.
+the goods or raises a claim (the claims ladder is :mod:`app.modules.claims.ladder`).
+A window that ends with no claim accepts the delivered goods.
 
 Settlement fails closed: the deal moves to SETTLED only when every payment
-is cleared or paid and the buyer receivable, buyer escrow and seller payable
-net to zero in every currency. Otherwise it stays ACCEPTED and finance gets a
+is cleared or paid and the buyer receivable, buyer escrow, seller payable
+and claim reserve net to zero in every currency. Otherwise it stays ACCEPTED and finance gets a
 ``settlement_blocked`` alert naming what doesn't net."""
 from __future__ import annotations
 
@@ -19,23 +19,20 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.errors import BadRequest, Conflict, NotFound
-from app.core.time import ensure_aware, utcnow
+from app.core.time import utcnow
 from app.models.contract import DealDocument
 from app.models.deal import Deal
 from app.models.deal import DealStatus as S
 from app.models.escrow import FinanceAlert
-from app.models.execution import DealClaim, Shipment
+from app.models.execution import Shipment
 from app.models.ledger import LedgerEntry
 from app.models.payment import PaymentMilestone
 from app.models.user import User
 from app.modules.deals.machine import Actor, transition
-from app.modules.masking import service as masking
 from app.modules.negotiation import service as chat
-from app.shared import leakfilter
 
 #: Accounts that must be empty for a deal to be settled.
-MUST_NET = ("buyer_receivable", "buyer_escrow", "seller_payable")
-CLAIMABLE = frozenset({S.ARRIVED, S.DELIVERED})
+MUST_NET = ("buyer_receivable", "buyer_escrow", "seller_payable", "claim_reserve")
 
 
 @dataclass(frozen=True)
@@ -98,37 +95,6 @@ async def accept(db: AsyncSession, user: User, code: str) -> Deal:
     return deal
 
 
-async def raise_claim(db: AsyncSession, user: User, code: str, reason: str) -> DealClaim:
-    deal = await _buyer_deal(db, user, code)
-    if deal.status not in CLAIMABLE:
-        raise Conflict("A claim can be raised once the goods have arrived and before they are accepted.")
-    shipment = await _shipment(db, deal)
-    if shipment.claim_window_ends_at and utcnow() > ensure_aware(shipment.claim_window_ends_at):
-        raise Conflict("The claim window has closed.")
-    found = leakfilter.check(reason, await masking.legal_name_for_text_check(db, user.business_id))
-    if found.blocked:
-        raise BadRequest(f"Remove the {', '.join(found.reasons)}. Corridor One X carries every contact.")
-    claim = DealClaim(id=uuid.uuid4(), deal_id=deal.id, reason=reason, raised_by_user_id=user.id, status="open",
-                      raised_at=utcnow())
-    db.add(claim)
-    transition(db, deal, S.DISPUTED, actor=Actor.user(user.id), details={"claim": str(claim.id)})
-    return claim
-
-
-async def open_claim(db: AsyncSession, deal_id: uuid.UUID) -> DealClaim | None:
-    return await db.scalar(select(DealClaim).where(DealClaim.deal_id == deal_id, DealClaim.status == "open"))
-
-
-async def settle_claim(db: AsyncSession, admin_id: uuid.UUID, deal: Deal, note: str) -> DealClaim:
-    """The desk closes the claim with how it was resolved (DISPUTED → ACCEPTED)."""
-    claim = await open_claim(db, deal.id)
-    if claim is None or deal.status != S.DISPUTED:
-        raise Conflict("This deal has no open claim.")
-    claim.status, claim.settled_at, claim.settled_by, claim.settlement_note = "settled", utcnow(), admin_id, note
-    transition(db, deal, S.ACCEPTED, actor=Actor.admin(admin_id), details={"claim": str(claim.id)})
-    return claim
-
-
 async def accept_expired(db: AsyncSession, now: datetime | None = None) -> int:
     """Hourly: delivered goods whose claim window has ended without a claim are accepted."""
     now = now or utcnow()
@@ -146,7 +112,7 @@ async def settlement_problems(db: AsyncSession, deal: Deal) -> list[str]:
     open_ms = list(await db.scalars(select(PaymentMilestone).where(
         PaymentMilestone.deal_id == deal.id, PaymentMilestone.status == "open")))
     for m in open_ms:
-        problems.append(f"The {m.leg}'s {m.kind.replace('_', ' ')} ({m.currency} {m.amount_minor / 100:,.2f}) is still open.")
+        problems.append(f"The {m.leg}'s {m.kind.replace('_', ' ')} ({m.currency} {m.payable_minor / 100:,.2f}) is still open.")
     rows = await db.execute(
         select(LedgerEntry.account, LedgerEntry.currency, func.sum(LedgerEntry.amount_minor))
         .where(LedgerEntry.deal_id == deal.id, LedgerEntry.account.in_(MUST_NET))

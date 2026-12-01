@@ -186,15 +186,23 @@ Planned before launch (Phase B): two-factor authentication, private encrypted fi
 - ✅ **Bank document packs (finance):** check whether each side's documents are all in and passing, and download a side's pack (documents, inspection certificate and a SHA-256 manifest) as a zip for the AD bank, with a recorded reason. Seller payouts (S12) refuse an incomplete pack.
 - ✅ **Document releases (finance, logistics):** release the buyer's bill of lading and insurance once its payment has cleared. Finance asks; a finance manager and logistics approve, two different people, never the one who asked.
 - ✅ **Seller payouts (finance):** each seller payment shows what stops it (buyer not paid up to that point, documents incomplete, account cooling off, an open claim); finance asks, two finance managers approve (never the one who asked), and finance records the bank's reference once the transfer is made, which updates the books.
-- ✅ **Arrival to close (logistics, desk, finance):** logistics records arrival and delivery; the desk settles a buyer's claim with a note; finance settles an accepted deal only when every payment is made and the books net (otherwise an alert says what's left), then closes it.
+- ✅ **Arrival to close (logistics, desk, finance):** logistics records arrival and delivery; finance settles an accepted deal only when every payment is made and the books net (otherwise an alert says what's left), then closes it.
 - ✅ **Finance console:** the Finance page opens on what is waiting (payments to match, payouts to approve or record, document and escrow releases, alerts), the payouts that can go now with one click to ask for them, accepted deals to settle with what still blocks each, and any deal's books.
 - ✅ **Desk timeline:** the deal's steps with both bills of lading and the next internal step, on the Execution page.
 - ✅ **The books:** each deal's buyer and seller sides in one view, balanced per currency.
+
+### 2.10 Claims (M6)
+- ✅ **Raising a claim (buyer):** within the claim window, say what is wrong and the amount; payments to the seller wait. Add photos, a survey report or other files (PDF, JPG, PNG, WEBP up to 10 MB), see where the claim is, accept or turn down Corridor One X's offer, or withdraw the claim. Once settled, see the refund's progress to the verified bank account.
+- ✅ **Working a claim (desk):** on the Execution page, move it to review, to a surveyor, or to arbitration; add what will be recovered from the seller or the insurer; make an offer (no more than will be recovered) or record the arbitration award. Files the desk adds aren't shown to the buyer.
+- ✅ **Shortfall approval (finance manager):** let a claim settle above what will be recovered, with a reason; the gap is Corridor One X's cost.
+- ✅ **Seller offset:** on settlement, the seller's share comes off its unpaid payments, retention first; payouts show the reduced amount.
+- ✅ **Claim refunds (finance):** ask for the refund of a settled claim; two finance managers approve, never the one who asked; record the bank's reference once sent. Finance records an insurer's payment with its bank reference.
 
 ## Change log
 
 | Date | Added |
 |---|---|
+| Dec 2026 (M6, sprint S13) | Claims ladder with evidence, child claims, shortfall approval, seller offset and refunds |
 | Nov 2026 (M4, sprint S8) | Choosing an offer, chat through the desk with the leak filter and suspension, counter-offers, sample chain of custody, versioned term sheet |
 | 31 Oct 2026 | Catalogue started. Phase A security: named admins and roles, one-device sessions, timeouts, lockout with support unlock, forgot password, sign-in activity, admin accounts page, security headers |
 | Nov 2026 (M1) | Listing review, price range, specifications, listing documents, prices for verified businesses only, market shows state not city, reason required for admin views of KYB data, image metadata stripped on upload, security emails |

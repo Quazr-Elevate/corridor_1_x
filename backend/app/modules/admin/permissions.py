@@ -47,6 +47,8 @@ class Perm(str, enum.Enum):
     deals_settle = "deals.settle"  # settle and close an accepted deal once its books net (finance, CX-122)
     execution_view = "execution.view"  # a deal's production, inspection and shipment (logistics, desk, finance; CX-115)
     execution_manage = "execution.manage"  # move a deal through production, inspection and shipment (logistics)
+    claims_manage = "claims.manage"  # move a buyer's claim up the ladder, add child claims and evidence (desk, CX-124)
+    claims_approve_shortfall = "claims.approve_shortfall"  # let a claim settle above what will be recovered (finance manager)
     security_view = "security.view"  # unusual-activity alerts (super admin, CX-046)
     security_acknowledge = "security.acknowledge"  # mark a security alert as looked into (super admin)
 
@@ -63,7 +65,9 @@ REVIEWER = frozenset({
 
 #: The trade desk works deals from company codes; it has no KYB or
 #: directory access, so it cannot read a name without ``identity.unmask``.
-TRADE_DESK = frozenset({Perm.dashboard_view, Perm.rfqs_triage, Perm.samples_handle, Perm.execution_view})
+TRADE_DESK = frozenset({
+    Perm.dashboard_view, Perm.rfqs_triage, Perm.samples_handle, Perm.execution_view, Perm.claims_manage,
+})
 #: A desk manager also approves what a desk user may not approve alone.
 DESK_MANAGER = TRADE_DESK | {Perm.margin_approve, Perm.suspension_lift, Perm.documents_sign}
 
@@ -74,7 +78,7 @@ FINANCE = frozenset({
 })
 FINANCE_MANAGER = FINANCE | {
     Perm.ledger_correct, Perm.bank_accounts_verify, Perm.bank_accounts_reveal, Perm.releases_approve_finance,
-    Perm.payouts_approve,
+    Perm.payouts_approve, Perm.claims_approve_shortfall,
 }
 #: Logistics confirms the goods side of an escrow release (A-084).
 LOGISTICS = frozenset({

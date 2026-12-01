@@ -6,18 +6,17 @@ import { formatDay } from "@/lib/verification";
 import { Button } from "@/components/ui/Button";
 import { Notice } from "@/components/ui/Surface";
 import { useToast } from "@/components/ui/Toast";
-import { RejectSheet } from "@/components/admin/RejectSheet";
 
 /**
- * Arrival to close (CX-122): logistics records arrival and delivery; the
- * desk settles a claim; finance settles the deal only when its books net.
+ * Arrival to close (CX-122): logistics records arrival and delivery;
+ * finance settles the deal only when its books net. A claim is worked in
+ * its own panel (DeskClaimPanel, CX-124).
  */
-export function DeskAcceptancePanel({ dealCode, canManage, canSettleClaim, canSettle }: {
-  dealCode: string; canManage: boolean; canSettleClaim: boolean; canSettle: boolean;
+export function DeskAcceptancePanel({ dealCode, canManage, canSettle }: {
+  dealCode: string; canManage: boolean; canSettle: boolean;
 }) {
   const toast = useToast();
   const [data, setData] = useState<DeskAcceptance | null>(null);
-  const [settlingClaim, setSettlingClaim] = useState(false);
 
   const load = useCallback(async () => {
     try {
@@ -41,7 +40,7 @@ export function DeskAcceptancePanel({ dealCode, canManage, canSettleClaim, canSe
   };
 
   if (!data || !["SHIPPED", "ARRIVED", "DELIVERED", "DISPUTED", "ACCEPTED", "SETTLED", "CLOSED"].includes(data.status)) return null;
-  const open = data.claims.find((c) => c.status === "open");
+  const open = data.claims.find((c) => !["settled", "withdrawn"].includes(c.status));
   return (
     <section aria-labelledby={`acc-${dealCode}`} className="well rounded-[18px] p-4">
       <h3 id={`acc-${dealCode}`} className="t-title3 text-fg">Arrival, acceptance and settlement</h3>
@@ -62,7 +61,6 @@ export function DeskAcceptancePanel({ dealCode, canManage, canSettleClaim, canSe
       <div className="mt-3 flex flex-wrap justify-end gap-2">
         {canManage && data.status === "SHIPPED" ? <Button size="sm" onClick={() => act(() => adminApi.recordArrival(dealCode), "Arrival recorded; the claim window is open")}>Record arrival</Button> : null}
         {canManage && data.status === "ARRIVED" ? <Button size="sm" onClick={() => act(() => adminApi.recordDelivery(dealCode), "Delivery recorded")}>Record delivery</Button> : null}
-        {canSettleClaim && open ? <Button size="sm" variant="secondary" onClick={() => setSettlingClaim(true)}>Settle claim…</Button> : null}
         {canSettle && data.status === "ACCEPTED" ? (
           <Button size="sm" onClick={() => act(async () => {
             const r = await adminApi.settleDeal(dealCode);
@@ -71,14 +69,6 @@ export function DeskAcceptancePanel({ dealCode, canManage, canSettleClaim, canSe
         ) : null}
         {canSettle && data.status === "SETTLED" ? <Button size="sm" variant="secondary" onClick={() => act(() => adminApi.closeDeal(dealCode), "Deal closed")}>Close deal</Button> : null}
       </div>
-      <RejectSheet
-        open={settlingClaim}
-        onClose={() => setSettlingClaim(false)}
-        title="Settle the claim"
-        description="How it was resolved. The deal moves to accepted and payouts can resume."
-        submitLabel="Settle claim"
-        onSubmit={async (note) => act(() => adminApi.settleClaim(dealCode, note), "Claim settled")}
-      />
     </section>
   );
 }

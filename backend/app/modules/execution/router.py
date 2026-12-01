@@ -1,7 +1,7 @@
 """/deals/{code}/… — the seller's ready dates and force-majeure notice
 (CX-115; the buyer has no route there), and each party's own shipping
-documents (CX-117) and timeline (CX-119), A-086; acceptance and claims
-(CX-122), A-087."""
+documents (CX-117) and timeline (CX-119), A-086; acceptance (CX-122),
+A-087. The claim routes are in :mod:`app.modules.claims.router`."""
 from __future__ import annotations
 
 from fastapi import APIRouter, Response
@@ -9,7 +9,6 @@ from fastapi import APIRouter, Response
 from app.core.errors import NotFound
 from app.core.logging import note_download
 from app.core.security import parse_uuid
-from app.models.deal import Deal
 from app.modules.auth.deps import CurrentUser, DbSession
 from app.modules.execution import (
     acceptance,
@@ -20,7 +19,6 @@ from app.modules.execution import (
 )
 from app.modules.execution.schemas import (
     AcceptanceOut,
-    ClaimIn,
     ForceMajeureNoticeIn,
     PartyDocumentOut,
     ProductionOut,
@@ -117,11 +115,3 @@ async def accept_goods(code: str, user: CurrentUser, db: DbSession) -> Acceptanc
     deal = await acceptance.accept(db, user, code)
     await db.commit()
     return await acceptance_out(db, deal)
-
-
-@router.post("/{code}/claims", response_model=AcceptanceOut, response_model_by_alias=True, status_code=201)
-async def raise_claim(code: str, payload: ClaimIn, user: CurrentUser, db: DbSession) -> AcceptanceOut:
-    """The buyer's claim, within the window; it holds every unpaid seller payout."""
-    claim = await acceptance.raise_claim(db, user, code, payload.reason)
-    await db.commit()
-    return await acceptance_out(db, await db.get(Deal, claim.deal_id))

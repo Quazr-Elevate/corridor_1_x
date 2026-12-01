@@ -1344,3 +1344,32 @@ DELIVERED → DISPUTED (a claim) → ACCEPTED (the desk settles it); ACCEPTED �
 SETTLED only when no milestone is open and `buyer_receivable`,
 `buyer_escrow` and `seller_payable` net to zero per currency, otherwise a
 `settlement_blocked` alert; SETTLED → CLOSED.
+
+## The claims ladder (`0055_claims_ladder`)
+
+M6 · S13, CX-124 (A-088).
+
+| Change | Notes |
+|---|---|
+| `deal_claims.status` | `raised` → `review` → `survey` → `offer` → `settled`, or `escalated` (arbitration) → `settled`, or `withdrawn` by the buyer from any open rung; existing `open` rows become `raised`; one open claim per deal (partial unique index on the open rungs) |
+| `deal_claims` new columns | `amount_minor`, `currency` (the sales contract's; null only on claims from before 0055); `offer_minor`, `offer_note` (check: an `offer` has an amount); `shortfall_limit_minor`, `shortfall_reason`, `shortfall_approved_by` (a finance manager's approval to settle above what will be recovered); `settled_minor` |
+| `claim_evidence` | Files on a claim: `kind` `photo`, `survey` or `other`; `storage_key`, `content_sha256`, `filename`; uploaded by the buyer's user or by an admin, exactly one (check). The buyer sees only its own uploads |
+| `child_claims` | What Corridor One X will recover: `against` `seller` or `insurer`, `recoverable_minor`, `currency`, `status` `open` → `applied` (seller, taken off its payments; `applied_minor`) or `recovered` (insurer, with `bank_reference`) or `rejected` |
+| `claim_refunds`, `refund_approvals` | Paying a settled claim back to the buyer, the same shape as seller payouts: one live refund per claim, the buyer's verified account fixed at the request, maker plus two approvers |
+| `payment_milestones.deducted_minor` | Taken off a seller milestone by a settled claim's recovery (check: 0 to `amount_minor`); a payout is for the rest, and a milestone deducted in full becomes `void` |
+| `ledger_entries.account` | Adds `claim_reserve` |
+
+Postings: raising a claim reserves the amount (Dr `corridor_margin`, Cr
+`claim_reserve`, `claim:{id}:reserve`); settling or withdrawing releases it
+(`claim:{id}:release`). Settling at S books what is owed to the buyer (Dr
+`corridor_margin`, Cr `buyer_receivable`, `claim:{id}:settle`) and takes each
+seller child claim off the seller's unpaid milestones, retention first (Dr
+`seller_payable`, Cr `corridor_margin`, `child:{id}:offset`); live payouts on
+a changed milestone are refused so they are asked for again at the new
+amount. The refund paid posts Dr `buyer_receivable`, Cr `bank`
+(`refund:{id}`); an insurer's payment posts Dr `bank`, Cr `corridor_margin`
+(`child:{id}:insurer`). A deal settles only when `claim_reserve` nets to zero
+too.
+
+The downgrade refuses while any `claim_reserve` line exists, since the
+ledger is insert-only.

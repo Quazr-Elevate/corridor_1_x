@@ -255,10 +255,6 @@ class ArrivalIn(RequestModel):
     arrived_at: datetime | None = None
 
 
-class ClaimIn(RequestModel):
-    reason: text(2000, 10)  # type: ignore[valid-type]
-
-
 class AcceptanceOut(CamelModel):
     """The buyer's view: whether it can accept or claim, and until when."""
 
@@ -269,6 +265,8 @@ class AcceptanceOut(CamelModel):
     can_accept: bool
     can_claim: bool
     claim_open: bool
+    #: The sales contract's currency: a claim is in it.
+    currency: str | None
 
 
 class ClaimOut(CamelModel):
