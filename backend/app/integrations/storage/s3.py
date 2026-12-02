@@ -6,6 +6,7 @@ Planned implementation (``aioboto3`` or ``aiobotocore``):
 * ``open``   → ``get_object(...)["Body"].read()`` (NoSuchKey → ObjectNotFound)
 * ``delete`` → ``delete_object``
 * ``exists`` → ``head_object`` (404 → False)
+* ``list_objects`` → ``list_objects_v2`` paginated (``Key``, ``LastModified``)
 
 Settings: ``STORAGE_BACKEND=s3``, ``STORAGE_S3_BUCKET``, ``STORAGE_S3_REGION``,
 ``STORAGE_S3_ENDPOINT_URL`` (R2: ``https://<account>.r2.cloudflarestorage.com``),
@@ -19,7 +20,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from app.integrations.storage.base import StorageProvider, StoredObject
+from app.integrations.storage.base import ListedObject, StorageProvider, StoredObject
 
 _MSG = (
     "S3Storage is not implemented yet. Set STORAGE_BACKEND=local, or implement "
@@ -55,4 +56,7 @@ class S3Storage(StorageProvider):
         raise NotImplementedError(_MSG)
 
     async def exists(self, key: str) -> bool:
+        raise NotImplementedError(_MSG)
+
+    async def list_objects(self, prefix: str) -> list[ListedObject]:
         raise NotImplementedError(_MSG)

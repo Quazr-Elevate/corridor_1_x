@@ -1,7 +1,7 @@
 """From arrival to close (M5 · S12, CX-122, A-087).
 
 The claim window runs from arrival; only the buyer's own user accepts or
-claims; a claim holds payouts until the desk settles it; an expired window
+claims; a claim holds payouts until it is resolved; an expired window
 accepts the goods; settlement leaves the deal ACCEPTED, with a finance
 alert, until every payment is made and the books net."""
 from __future__ import annotations
@@ -73,22 +73,26 @@ async def test_accept_settle_and_close_only_when_the_books_net(parties, admin_cl
     assert (await fin.post(f"/admin/deals/{code}/close")).json()["status"] == "CLOSED"
 
 
-async def test_a_claim_disputes_the_deal_until_the_desk_settles_it(parties, admin_client, make_client):
+async def test_a_claim_disputes_the_deal_until_it_is_resolved(parties, admin_client, make_client):
+    """The ladder itself is in test_claims.py; here, only what a claim does to the deal."""
     p = parties
     code, logistics, fin, mgr, mgr2 = await _arrived(p, admin_client, make_client)
     buyer = p["buyer_client"]
-    r = await buyer.post(f"/deals/{code}/claims", json={"reason": "Call me on +91 98765 43210 about the broken grain."})
+    r = await buyer.post(f"/deals/{code}/claims", json={
+        "reason": "Call me on +91 98765 43210 about the broken grain.", "amountMinor": 100_000})
     assert r.status_code == 400  # no contact details
-    reason = {"reason": "Broken grain at 9 % against a 5 % limit in three of the eight containers."}
-    r = await buyer.post(f"/deals/{code}/claims", json=reason)
-    assert r.status_code == 201 and r.json()["status"] == "DISPUTED" and r.json()["claimOpen"]
-    assert (await buyer.post(f"/deals/{code}/claims", json=reason)).status_code == 409
+    claim = {"reason": "Broken grain at 9 % against a 5 % limit in three of the eight containers.",
+             "amountMinor": 100_000}
+    r = await buyer.post(f"/deals/{code}/claims", json=claim)
+    assert r.status_code == 201 and r.json()["status"] == "raised", r.text
+    view = (await buyer.get(f"/deals/{code}/acceptance")).json()
+    assert view["status"] == "DISPUTED" and view["claimOpen"]
+    assert (await buyer.post(f"/deals/{code}/claims", json=claim)).status_code == 409
     assert any("open claim" in b for b in (await _payables(fin, code))["lc_payment"]["blockers"])
 
-    note = {"note": "Settled with a 2 % quality allowance per clause 8."}
-    assert (await logistics.post(f"/admin/deals/{code}/claims/settle", json=note)).status_code == 403
-    r = await admin_client.post(f"/admin/deals/{code}/claims/settle", json=note)
-    assert r.json()["status"] == "ACCEPTED" and r.json()["claims"][0]["status"] == "settled"
+    r = await buyer.post(f"/deals/{code}/claim/withdraw")
+    assert r.status_code == 200 and r.json()["status"] == "withdrawn"
+    assert (await buyer.get(f"/deals/{code}/acceptance")).json()["status"] == "ACCEPTED"
 
 
 async def test_the_window_closes_claims_and_accepts_delivered_goods(parties, admin_client, make_client):
@@ -100,7 +104,8 @@ async def test_the_window_closes_claims_and_accepts_delivered_goods(parties, adm
         await db.execute(update(Shipment).where(Shipment.deal_id == deal_id)
                          .values(claim_window_ends_at=utcnow() - timedelta(minutes=1)))
         await db.commit()
-    r = await p["buyer_client"].post(f"/deals/{code}/claims", json={"reason": "Late claim about moisture levels."})
+    r = await p["buyer_client"].post(f"/deals/{code}/claims", json={"reason": "Late claim about moisture levels.",
+                                                                   "amountMinor": 10_000})
     assert r.status_code == 409 and "closed" in r.json()["detail"]
     async with SessionLocal() as db:
         assert await acceptance.accept_expired(db) == 1

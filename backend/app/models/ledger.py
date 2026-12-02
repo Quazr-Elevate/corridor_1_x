@@ -39,6 +39,7 @@ ACCOUNTS = (
     "corridor_margin",   # Corridor One X's income on a deal
     "fx_gain_loss",      # the difference conversions leave
     "fees",              # bank and other charges
+    "claim_reserve",     # what an open claim may cost, held until it settles (A-088)
 )
 #: Which leg of a deal a line belongs to: the buy leg is Corridor One X and
 #: the buyer, the sell leg Corridor One X and the seller.

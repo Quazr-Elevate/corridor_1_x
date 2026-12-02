@@ -6,8 +6,10 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.errors import Conflict
 from app.core.time import ensure_aware, utcnow
+from app.models.contract import DealDocument
 from app.models.deal import Deal
 from app.models.execution import DealClaim
+from app.modules.claims import ladder
 from app.modules.execution import acceptance, inspection, production, shipping
 from app.modules.execution.schemas import (
     AcceptanceOut,
@@ -88,7 +90,10 @@ async def acceptance_out(db: AsyncSession, deal: Deal) -> AcceptanceOut:
     return AcceptanceOut(
         deal_code=deal.code, status=deal.status, arrived_at=s.arrived_at if s else None, claim_window_ends_at=ends,
         can_accept=deal.status == "DELIVERED", can_claim=deal.status in ("ARRIVED", "DELIVERED") and within,
-        claim_open=await acceptance.open_claim(db, deal.id) is not None,
+        claim_open=await ladder.open_claim(db, deal.id) is not None,
+        currency=await db.scalar(select(DealDocument.currency).where(
+            DealDocument.deal_id == deal.id, DealDocument.kind == "contract", DealDocument.side == "buyer",
+            DealDocument.status == "effective")),
     )
 
 

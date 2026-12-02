@@ -20,6 +20,7 @@ import { HoldButton, Segmented } from "@/components/ui/Controls";
 import { Icon } from "@/components/ui/Icon";
 import { Card, EmptyState, Notice, Skeleton } from "@/components/ui/Surface";
 import { useToast } from "@/components/ui/Toast";
+import { Input } from "@/components/ui/Field";
 import {
   DOC_REJECT_REASONS,
   RejectSheet,
@@ -706,6 +707,7 @@ function DetailPanel({
                         Reject document…
                       </Button>
                     ) : null}
+                    {doc.status === "approved" ? <DocExpiry doc={doc} /> : null}
                     {doc.status !== "approved" ? (
                       // One tap: a document's decision can be changed, unlike the company's.
                       <Button
@@ -792,5 +794,28 @@ function DetailPanel({
         )}
       </div>
     </Reveal>
+  );
+}
+
+/** When an approved document lapses; the compliance calendar reminds reviewers a week before (CX-128). */
+function DocExpiry({ doc }: { doc: VerifyDoc }) {
+  const toast = useToast();
+  const [value, setValue] = useState(doc.expiresOn ?? "");
+  const [saved, setSaved] = useState(doc.expiresOn ?? "");
+  return (
+    <span className="flex items-end gap-2">
+      <Input label="Expires on" optional type="date" value={value} onChange={(e) => setValue(e.target.value)} className="w-44" />
+      <Button size="sm" variant="quiet" disabled={value === saved} onClick={async () => {
+        try {
+          await adminApi.setDocExpiry(doc.id, value || null);
+          setSaved(value);
+          toast(value ? "Expiry saved; the calendar will remind you" : "Expiry removed", "verified");
+        } catch (e) {
+          toast(errorMessage(e, "Couldn’t save the date."), "frozen");
+        }
+      }}>
+        Save date
+      </Button>
+    </span>
   );
 }

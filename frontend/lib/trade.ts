@@ -9,7 +9,8 @@ async function call<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`${API_BASE}${path}`, {
     ...init,
     credentials: "include",
-    headers: { "Content-Type": "application/json", ...(init?.headers ?? {}) },
+    // A file upload sets its own multipart boundary.
+    headers: init?.body instanceof FormData ? init?.headers : { "Content-Type": "application/json", ...(init?.headers ?? {}) },
   });
   if (res.status === 204) return undefined as T;
   const body = await res.json().catch(() => ({}));
@@ -51,6 +52,58 @@ export function toMinor(input: string): number | null {
 }
 
 export const fromMinor = (minor: number | null | undefined): string => (minor == null ? "" : (minor / 100).toString());
+
+export type ClaimStatus = "raised" | "review" | "survey" | "offer" | "escalated" | "settled" | "withdrawn";
+export type ClaimEvidenceKind = "photo" | "survey" | "other";
+
+/** The buyer's own claim (CX-124). The other leg's part of it never reaches this view. */
+export interface BuyerClaim {
+  id: string;
+  dealCode: string;
+  status: ClaimStatus;
+  reason: string;
+  amountMinor: number | null;
+  currency: string | null;
+  offerMinor: number | null;
+  offerNote: string | null;
+  settledMinor: number | null;
+  raisedAt: string;
+  settledAt: string | null;
+  evidence: { id: string; kind: ClaimEvidenceKind; filename: string; byBuyer: boolean; createdAt: string }[];
+  refund: { status: "requested" | "approved" | "paid"; amountMinor: number; currency: string; paidAt: string | null } | null;
+  canAddEvidence: boolean;
+  canRespond: boolean;
+  canWithdraw: boolean;
+}
+
+/** The caller's own rating of the other company on a closed deal (CX-126). */
+export interface OwnRating {
+  dealCode: string;
+  canRate: boolean;
+  locksAt: string | null;
+  score: number | null;
+  comment: string | null;
+  updatedAt: string | null;
+}
+
+/** The reporter's own report of a direct approach (CX-127): its words and the outcome. */
+export interface ApproachReport {
+  id: string;
+  dealCode: string;
+  status: "open" | "confirmed" | "rejected";
+  description: string;
+  credited: number | null;
+  createdAt: string;
+  decidedAt: string | null;
+}
+
+/** A company's locked ratings; nothing is shown until there are three. */
+export interface CompanyRating {
+  companyCode: string;
+  rated: boolean;
+  average: number | null;
+  count: number | null;
+}
 
 export interface SpecLimit {
   parameterId: string;
@@ -378,10 +431,29 @@ export const trade = {
   shippingDocumentUrl: (dealCode: string, id: string) => `${API_BASE}/deals/${dealCode}/shipping-documents/${id}/file`,
   acceptance: (dealCode: string) =>
     call<{ dealCode: string; status: string; arrivedAt: string | null; claimWindowEndsAt: string | null;
-      canAccept: boolean; canClaim: boolean; claimOpen: boolean }>(`/deals/${dealCode}/acceptance`),
+      canAccept: boolean; canClaim: boolean; claimOpen: boolean; currency: string | null }>(`/deals/${dealCode}/acceptance`),
   acceptGoods: (dealCode: string) => call<unknown>(`/deals/${dealCode}/accept`, { method: "POST" }),
-  raiseClaim: (dealCode: string, reason: string) =>
-    call<unknown>(`/deals/${dealCode}/claims`, { method: "POST", body: JSON.stringify({ reason }) }),
+  raiseClaim: (dealCode: string, reason: string, amountMinor: number) =>
+    call<BuyerClaim>(`/deals/${dealCode}/claims`, { method: "POST", body: JSON.stringify({ reason, amountMinor }) }),
+  claim: (dealCode: string) => call<BuyerClaim>(`/deals/${dealCode}/claim`),
+  addClaimEvidence: (dealCode: string, kind: ClaimEvidenceKind, file: File) => {
+    const form = new FormData();
+    form.append("kind", kind);
+    form.append("file", file);
+    return call<BuyerClaim>(`/deals/${dealCode}/claim/evidence`, { method: "POST", body: form });
+  },
+  claimEvidenceUrl: (dealCode: string, id: string) => `${API_BASE}/deals/${dealCode}/claim/evidence/${id}`,
+  acceptClaimOffer: (dealCode: string) => call<BuyerClaim>(`/deals/${dealCode}/claim/accept-offer`, { method: "POST" }),
+  rejectClaimOffer: (dealCode: string, note: string) =>
+    call<BuyerClaim>(`/deals/${dealCode}/claim/reject-offer`, { method: "POST", body: JSON.stringify({ note }) }),
+  withdrawClaim: (dealCode: string) => call<BuyerClaim>(`/deals/${dealCode}/claim/withdraw`, { method: "POST" }),
+  ownRating: (dealCode: string) => call<OwnRating>(`/deals/${dealCode}/rating`),
+  rateDeal: (dealCode: string, score: number, comment: string | null) =>
+    call<OwnRating>(`/deals/${dealCode}/rating`, { method: "PUT", body: JSON.stringify({ score, comment }) }),
+  reportApproach: (dealCode: string, description: string) =>
+    call<ApproachReport>(`/deals/${dealCode}/approach-reports`, { method: "POST", body: JSON.stringify({ description }) }),
+  ownApproachReports: () => call<{ items: ApproachReport[] }>("/me/approach-reports").then((r) => r.items),
+  companyRating: (companyCode: string) => call<CompanyRating>(`/companies/${encodeURIComponent(companyCode)}/rating`),
   timeline: (dealCode: string) => call<Timeline>(`/deals/${dealCode}/timeline`),
   listMilestones: (dealCode: string) => call<{ items: Milestone[] }>(`/deals/${dealCode}/milestones`).then((r) => r.items),
   listDocuments: (dealCode: string) => call<{ items: DealDocument[] }>(`/deals/${dealCode}/documents`).then((r) => r.items),

@@ -2,13 +2,14 @@ from __future__ import annotations
 
 import enum
 import uuid
-from datetime import datetime
+from datetime import date, datetime
 from typing import TYPE_CHECKING
 
 from sqlalchemy import (
     CHAR,
     Boolean,
     CheckConstraint,
+    Date,
     Enum,
     ForeignKey,
     Index,
@@ -140,6 +141,8 @@ class BusinessDocument(Base):
     )
     rejection_reason: Mapped[str | None] = mapped_column(String(500), nullable=True)
     reviewed_at: Mapped[datetime | None] = mapped_column(UTCDateTime(), nullable=True)
+    #: Set by the reviewer for a document that lapses; the calendar reminds before (CX-128).
+    expires_on: Mapped[date | None] = mapped_column(Date, nullable=True)
     reviewed_by: Mapped[str | None] = mapped_column(String(200), nullable=True)  # admin email
     uploaded_at: Mapped[datetime] = mapped_column(UTCDateTime(), nullable=False, server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(

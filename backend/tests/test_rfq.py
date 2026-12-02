@@ -370,6 +370,7 @@ async def test_desk_roles_see_the_queue_and_nothing_else(client, admin_client, m
     me = (await desk.get("/admin/me")).json()
     assert me["role"] == "trade_desk" and set(me["permissions"]) == {
         "dashboard.view", "rfqs.triage", "samples.handle", "execution.view",  # the desk reads production (A-086)
+        "claims.manage",  # and works the buyer's claims (A-088)
     }
     assert (await desk.get(f"/admin/rfqs/{rfq['id']}")).status_code == 200
     # The desk works from codes: no directory, no KYB, no unmask, no settings.

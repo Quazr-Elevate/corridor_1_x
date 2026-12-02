@@ -22,6 +22,8 @@ import { DealDocuments } from "@/components/trade/DealDocuments";
 import { DealPayments } from "@/components/trade/DealPayments";
 import { DealShippingDocuments } from "@/components/trade/DealShippingDocuments";
 import { DealTimeline } from "@/components/trade/DealTimeline";
+import { ReportApproach } from "@/components/trade/ReportApproach";
+import { DealRating } from "@/components/trade/DealRating";
 import { DealProduction } from "@/components/trade/DealProduction";
 
 /**
@@ -174,6 +176,8 @@ export default function MatchedRequestPage() {
           {chat ? <DealCounters dealCode={chat.dealCode} canWrite={chat.canWrite} currency={quote?.currency ?? null} /> : null}
           {chat ? <DealProduction dealCode={chat.dealCode} /> : null}
           {chat ? <DealTimeline dealCode={chat.dealCode} /> : null}
+          {chat ? <DealRating dealCode={chat.dealCode} /> : null}
+          {chat ? <ReportApproach dealCode={chat.dealCode} /> : null}
           {chat ? <DealPayments dealCode={chat.dealCode} side="seller" /> : null}
           {chat ? <DealShippingDocuments dealCode={chat.dealCode} /> : null}
           {chat ? <DealDocuments dealCode={chat.dealCode} canWrite={!chat.suspended} /> : null}

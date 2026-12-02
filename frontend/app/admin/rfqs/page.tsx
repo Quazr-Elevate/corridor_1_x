@@ -14,7 +14,8 @@ import { RejectSheet } from "@/components/admin/RejectSheet";
 import { LaneHeader } from "@/components/admin/tower";
 import { fmtAgo } from "@/components/admin/format";
 import { RequestSheet } from "@/components/trade/parts";
-import { DeskDealChatPanel, HeldMessages, OpenSamples, PendingCounters } from "@/components/admin/DeskChat";
+import { ApproachReportsPanel, PairWatchPanel } from "@/components/admin/Compliance";
+import { DeskDealChatPanel, HeldMessages, OpenSamples, RetainedSamples, PendingCounters } from "@/components/admin/DeskChat";
 import { DeskTermSheetPanel } from "@/components/admin/DeskTermSheet";
 import { DeskDocumentsPanel, TemplateApprovals } from "@/components/admin/DeskDocuments";
 import { DeskProductionPanel } from "@/components/admin/DeskProduction";
@@ -135,6 +136,9 @@ export default function DeskPage() {
         <PendingCounters />
         <HeldMessages />
         <OpenSamples />
+        <RetainedSamples />
+        <ApproachReportsPanel />
+        <PairWatchPanel />
       </div>
 
       <div className="mt-8 grid grid-cols-[minmax(0,1fr)] items-start gap-6 xl:grid-cols-[380px_minmax(0,1fr)]">

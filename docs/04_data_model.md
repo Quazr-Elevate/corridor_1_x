@@ -1344,3 +1344,90 @@ DELIVERED → DISPUTED (a claim) → ACCEPTED (the desk settles it); ACCEPTED �
 SETTLED only when no milestone is open and `buyer_receivable`,
 `buyer_escrow` and `seller_payable` net to zero per currency, otherwise a
 `settlement_blocked` alert; SETTLED → CLOSED.
+
+## The claims ladder (`0055_claims_ladder`)
+
+M6 · S13, CX-124 (A-088).
+
+| Change | Notes |
+|---|---|
+| `deal_claims.status` | `raised` → `review` → `survey` → `offer` → `settled`, or `escalated` (arbitration) → `settled`, or `withdrawn` by the buyer from any open rung; existing `open` rows become `raised`; one open claim per deal (partial unique index on the open rungs) |
+| `deal_claims` new columns | `amount_minor`, `currency` (the sales contract's; null only on claims from before 0055); `offer_minor`, `offer_note` (check: an `offer` has an amount); `shortfall_limit_minor`, `shortfall_reason`, `shortfall_approved_by` (a finance manager's approval to settle above what will be recovered); `settled_minor` |
+| `claim_evidence` | Files on a claim: `kind` `photo`, `survey` or `other`; `storage_key`, `content_sha256`, `filename`; uploaded by the buyer's user or by an admin, exactly one (check). The buyer sees only its own uploads |
+| `child_claims` | What Corridor One X will recover: `against` `seller` or `insurer`, `recoverable_minor`, `currency`, `status` `open` → `applied` (seller, taken off its payments; `applied_minor`) or `recovered` (insurer, with `bank_reference`) or `rejected` |
+| `claim_refunds`, `refund_approvals` | Paying a settled claim back to the buyer, the same shape as seller payouts: one live refund per claim, the buyer's verified account fixed at the request, maker plus two approvers |
+| `payment_milestones.deducted_minor` | Taken off a seller milestone by a settled claim's recovery (check: 0 to `amount_minor`); a payout is for the rest, and a milestone deducted in full becomes `void` |
+| `ledger_entries.account` | Adds `claim_reserve` |
+
+Postings: raising a claim reserves the amount (Dr `corridor_margin`, Cr
+`claim_reserve`, `claim:{id}:reserve`); settling or withdrawing releases it
+(`claim:{id}:release`). Settling at S books what is owed to the buyer (Dr
+`corridor_margin`, Cr `buyer_receivable`, `claim:{id}:settle`) and takes each
+seller child claim off the seller's unpaid milestones, retention first (Dr
+`seller_payable`, Cr `corridor_margin`, `child:{id}:offset`); live payouts on
+a changed milestone are refused so they are asked for again at the new
+amount. The refund paid posts Dr `buyer_receivable`, Cr `bank`
+(`refund:{id}`); an insurer's payment posts Dr `bank`, Cr `corridor_margin`
+(`child:{id}:insurer`). A deal settles only when `claim_reserve` nets to zero
+too.
+
+The downgrade refuses while any `claim_reserve` line exists, since the
+ledger is insert-only.
+
+## Close, ratings and the retained sample (`0056_close_and_ratings`)
+
+M6 · S13, CX-126 (A-088).
+
+| Change | Notes |
+|---|---|
+| `deal_ratings` | One per deal and rating company (`uq_deal_ratings_rater`): `rater_side`, `rater_business_id`, `rated_business_id` (never the same, check), `score` 1–5 (check), optional `comment` (leak-filtered), `rated_by_user_id`, `locks_at` = the close + 30 days. Editable until `locks_at`; a company's average counts only locked ratings and is shown from three |
+| `samples.retained_disposition`, `retained_disposed_at`, `retained_disposed_by`, `retained_note` | What became of the hub's retained half: `return` or `destroy` (check), once, only with a seal number and a time (check); allowed when the deal is CLOSED or CANCELLED and no claim is open |
+| `finance_alerts.kind` | Adds `close_blocked` |
+
+The hourly job (`scripts/expire_rfqs.py`) moves SETTLED deals to CLOSED as
+the system. A deal with an open claim, an unpaid claim refund, an open
+milestone or an account that doesn't net stays SETTLED, and finance gets one
+`close_blocked` alert until it is acknowledged. Finance's manual close runs
+the same checks.
+
+## Pair watch and the compliance calendar (`0057_pair_watch_and_calendar`)
+
+M6 · S14, CX-127, CX-128 (A-088, A-089).
+
+| Change | Notes |
+|---|---|
+| `pair_watches` | A buyer and seller whose last CLOSED deal is older than `reorder_cycle_days` with no deal created since: `deals_closed`, `last_closed_at`, `status` `open` → `contacted` or `dismissed` (check: `resolved_at` and `note`); one open per pair. The sweep never adds a second watch for the same quiet spell |
+| `approach_reports` | A party's report that the other side of `deal_id` approached it directly: `description` (to the desk only), `status` `open` → `confirmed` or `rejected` (check: `decided_at` and `decision_note`), `credited` |
+| `businesses.circumvention_flagged_at`, `circumvention_note` | Set when a report against it is confirmed; while set, issuing a term sheet needs escrow or LC (`escrow`, `lc_sight`, `lc_usance`) on its side. A desk manager can lift it with a reason |
+| `obligations` | The compliance calendar: `kind`, `subject`, `due_on`, `owner_role`, `recurrence` (`none`, `monthly`, `quarterly`, `yearly`), `status` `open` → `done` or `cancelled`, `alerted_at` (first due within 7 days). Generated ones carry `source_type` and `source_id` (`merchanting_clock`, `business_document`, `business_rescreen`), unique with `due_on` |
+| `business_documents.expires_on` | Set by a reviewer on an approved document |
+| `trade_settings` | `reorder_cycle_days` (90) and `report_credit` (5), placeholders |
+
+The hourly job flags quiet pairs and sweeps the calendar: an obligation per
+running merchanting clock (cancelled when it completes), per approved
+document with an expiry (cancelled if the date is removed or moved), and a
+yearly sanctions re-screen per verified company from its verification date.
+Marking a recurring obligation done adds the next one. A confirmed report
+credits the reporter with an `ADJUSTMENT` line (`approach_report:{id}`).
+
+## Data retention (`0058_retention`)
+
+M6 · S14, CX-057, CX-015 (A-088, A-090).
+
+| Change | Notes |
+|---|---|
+| `retention_runs` | One row per clean-up run: `started_at`, `finished_at`, the `kyb_retention_years` in force, and how many KYB documents, listing certificates, branding images, product photo sets and orphaned files it removed, plus `file_errors` |
+| `trade_settings.kyb_retention_years` | 5, placeholder: to confirm with counsel |
+| `business_documents.value_unique` | Backfill: false for documents of businesses already closed |
+
+Closing an account (`DELETE /me`, last active user) no longer deletes its KYB
+documents: they are kept with `value_unique` false, so the same number can
+register again, until `deleted_at` + `kyb_retention_years`, when the daily
+clean-up deletes the rows and their files with the company's listing
+certificates. Branding and product photos of a closed account go at the
+first run. Orphaned files (no row points at them) older than a day are
+deleted, only under `verification/`, `listing-certificates/`, `products/`,
+`branding/`, `claim-evidence/`, `shipping-documents/` and
+`inspection-certificates/`; the security-log archive is never touched. Trade
+records (contracts, shipping documents, inspection certificates, claim
+evidence) are not deleted by this job.

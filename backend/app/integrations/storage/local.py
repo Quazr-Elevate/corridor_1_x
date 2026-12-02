@@ -8,10 +8,12 @@ from __future__ import annotations
 import asyncio
 import os
 import tempfile
+from datetime import datetime, timezone
 from pathlib import Path
 
 from app.integrations.storage.base import (
     InvalidKey,
+    ListedObject,
     ObjectNotFound,
     StorageProvider,
     StoredObject,
@@ -73,3 +75,20 @@ class LocalStorage(StorageProvider):
         except InvalidKey:
             return False
         return await asyncio.to_thread(path.is_file)
+
+    async def list_objects(self, prefix: str) -> list[ListedObject]:
+        base = self._path(prefix)
+
+        def _walk() -> list[ListedObject]:
+            if not base.is_dir():
+                return []
+            root = self.root.resolve()
+            out = []
+            for path in base.rglob("*"):
+                # A half-written save is a hidden temp file; it isn't an object yet.
+                if path.is_file() and not path.name.startswith("."):
+                    out.append(ListedObject(path.relative_to(root).as_posix(),
+                                            datetime.fromtimestamp(path.stat().st_mtime, tz=timezone.utc)))
+            return out
+
+        return await asyncio.to_thread(_walk)

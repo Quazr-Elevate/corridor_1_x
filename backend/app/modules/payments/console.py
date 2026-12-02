@@ -70,7 +70,7 @@ async def overview(db: AsyncSession) -> Overview:
             continue
         found, _ = await payouts.blockers(db, deal, milestone)
         if not found:
-            due.append(DuePayout(deal.code, str(milestone.id), milestone.kind, milestone.amount_minor, milestone.currency))
+            due.append(DuePayout(deal.code, str(milestone.id), milestone.kind, milestone.payable_minor, milestone.currency))
     accepted = list(await db.scalars(select(Deal).where(Deal.status == S.ACCEPTED).order_by(Deal.code).limit(LIST_LIMIT)))
     return Overview(
         unmatched_lines=await _count(db, BankStatementLine, BankStatementLine.status == "unmatched"),

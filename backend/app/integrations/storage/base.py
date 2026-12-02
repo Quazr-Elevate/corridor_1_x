@@ -8,6 +8,7 @@ from __future__ import annotations
 import re
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
+from datetime import datetime
 
 _KEY_SEGMENT = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
 
@@ -41,6 +42,12 @@ class StoredObject:
     content_type: str
 
 
+@dataclass(frozen=True)
+class ListedObject:
+    key: str
+    modified_at: datetime
+
+
 class StorageProvider(ABC):
     name = "base"
 
@@ -57,3 +64,7 @@ class StorageProvider(ABC):
 
     @abstractmethod
     async def exists(self, key: str) -> bool: ...
+
+    @abstractmethod
+    async def list_objects(self, prefix: str) -> list[ListedObject]:
+        """Every object under ``prefix/``, with when it was last written."""

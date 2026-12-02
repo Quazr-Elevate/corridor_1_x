@@ -31,6 +31,7 @@ from app.models.negotiation import TERM_SHEET_OPEN, CounterOffer, TermSheet
 from app.models.quote import CostSheet, Offer, Quote
 from app.models.rfq import PAYMENT_TERMS, Rfq
 from app.models.user import User
+from app.modules.circumvention import service as circumvention
 from app.modules.contracts import documents
 from app.modules.masking import service as masking
 from app.modules.negotiation import counters
@@ -183,6 +184,7 @@ async def issue(
         raise Conflict("Only a draft can be issued.")
     if deal.status not in chat.WRITABLE:
         raise Conflict("Negotiation on this deal is closed.")
+    await circumvention.check_terms(db, deal, ts.buyer_payment_terms, ts.seller_payment_terms)
     sheet = await counters.sheet_of(db, deal)
     ts.margin_pct = margin_of(ts.buyer_price_minor, ts.seller_price_minor, sheet)
     if ts.margin_pct < 0:

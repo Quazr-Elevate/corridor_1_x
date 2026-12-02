@@ -204,6 +204,13 @@ class Sample(Base):
             name="ck_samples_sealed_before_forward",
         ),
         CheckConstraint("(status = 'reviewed') = (verdict IS NOT NULL)", name="ck_samples_reviewed_has_verdict"),
+        # The hub's retained half is returned or destroyed once, after the deal ends (CX-126).
+        CheckConstraint("retained_disposition IS NULL OR retained_disposition IN ('return', 'destroy')",
+                        name="ck_samples_retained_disposition"),
+        CheckConstraint(
+            "retained_disposition IS NULL OR (retained_seal_no IS NOT NULL AND retained_disposed_at IS NOT NULL)",
+            name="ck_samples_retained_disposed",
+        ),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
@@ -220,6 +227,12 @@ class Sample(Base):
     forward_courier_ref: Mapped[str | None] = mapped_column(String(100), nullable=True)
     verdict: Mapped[str | None] = mapped_column(String(6), nullable=True)
     review_note: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    retained_disposition: Mapped[str | None] = mapped_column(String(8), nullable=True)
+    retained_disposed_at: Mapped[datetime | None] = mapped_column(UTCDateTime(), nullable=True)
+    retained_disposed_by: Mapped[uuid.UUID | None] = mapped_column(
+        Uuid, ForeignKey("admin_users.id", ondelete="SET NULL", name="fk_samples_retained_disposed_by"), nullable=True
+    )
+    retained_note: Mapped[str | None] = mapped_column(String(300), nullable=True)
     created_at: Mapped[datetime] = mapped_column(UTCDateTime(), nullable=False, server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(
         UTCDateTime(), nullable=False, server_default=func.now(), onupdate=func.now()

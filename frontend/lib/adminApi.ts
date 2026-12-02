@@ -43,6 +43,10 @@ export type AdminPermission =
   | "deals.settle"
   | "execution.view"
   | "execution.manage"
+  | "claims.manage"
+  | "claims.approve_shortfall"
+  | "circumvention.decide"
+  | "calendar.manage"
   | "security.view"
   | "security.acknowledge";
 
@@ -148,6 +152,8 @@ export interface VerifyDoc {
   rejectionReason: string | null;
   uploadedAt: string;
   reviewedAt: string | null;
+  /** When the document lapses, if a reviewer set it (CX-128). */
+  expiresOn?: string | null;
   /** Backend-relative path (e.g. /admin/docs/{id}/file) for `adminApi.docFile`, or null without a file. */
   url: string | null;
 }
@@ -446,8 +452,54 @@ export interface DeskAcceptance {
   arrivedAt: string | null;
   deliveredAt: string | null;
   claimWindowEndsAt: string | null;
-  claims: { id: string; reason: string; status: "open" | "settled"; raisedAt: string; settledAt: string | null; settlementNote: string | null }[];
+  claims: { id: string; reason: string; status: ClaimStatus; raisedAt: string; settledAt: string | null; settlementNote: string | null }[];
   settlementProblems: string[];
+}
+
+export type ClaimStatus = "raised" | "review" | "survey" | "offer" | "escalated" | "settled" | "withdrawn";
+
+/** Paying a settled claim back to the buyer: finance asks, two others approve (A-088). */
+export interface ClaimRefund {
+  id: string;
+  claimId: string;
+  dealCode: string;
+  amountMinor: number;
+  currency: string;
+  accountMasked: string;
+  status: "requested" | "approved" | "paid" | "rejected";
+  requestedBy: string;
+  requestedAt: string;
+  approvedAt: string | null;
+  paidAt: string | null;
+  bankReference: string | null;
+  rejectedReason: string | null;
+  approvals: { adminId: string; note: string; createdAt: string }[];
+}
+
+/** A buyer's claim as the desk works it (CX-124): the ladder, child claims, evidence and refund. */
+export interface DeskClaim {
+  id: string;
+  dealCode: string;
+  status: ClaimStatus;
+  reason: string;
+  amountMinor: number | null;
+  currency: string | null;
+  offerMinor: number | null;
+  offerNote: string | null;
+  settledMinor: number | null;
+  settlementNote: string | null;
+  raisedAt: string;
+  settledAt: string | null;
+  recoverableMinor: number;
+  shortfallLimitMinor: number | null;
+  shortfallReason: string | null;
+  children: {
+    id: string; against: "seller" | "insurer"; recoverableMinor: number; appliedMinor: number; currency: string;
+    status: "open" | "applied" | "recovered" | "rejected"; note: string; bankReference: string | null; createdAt: string;
+  }[];
+  evidence: { id: string; kind: "photo" | "survey" | "other"; filename: string; byBuyer: boolean; createdAt: string }[];
+  refund: ClaimRefund | null;
+  nextSteps: ("review" | "survey" | "offer" | "escalated" | "settled")[];
 }
 
 /** Something crossed an unusual-activity threshold in an hour (CX-046). */
@@ -538,6 +590,55 @@ export interface DeskSample {
   reviewNote: string | null;
   hops: { status: string; at: string }[];
   createdAt: string;
+  dealStatus: string;
+  /** What became of the hub's retained half once the deal ended (CX-126). */
+  retainedDisposition: "return" | "destroy" | null;
+  retainedDisposedAt: string | null;
+  retainedNote: string | null;
+}
+
+/** A buyer and seller who traded here and have gone quiet (CX-127). */
+export interface PairWatch {
+  id: string;
+  buyerCode: string | null;
+  sellerCode: string | null;
+  dealsClosed: number;
+  lastClosedAt: string;
+  quietDays: number;
+  flaggedAt: string;
+}
+
+/** A trader's report that the other side of a deal approached it directly (CX-127). */
+export interface ApproachReport {
+  id: string;
+  dealCode: string;
+  reporterCode: string | null;
+  reportedCode: string | null;
+  reportedFlagged: boolean;
+  description: string;
+  status: "open" | "confirmed" | "rejected";
+  decisionNote: string | null;
+  credited: number | null;
+  createdAt: string;
+  decidedAt: string | null;
+}
+
+export type ObligationKind = "merchanting_clock" | "document_expiry" | "sanctions_rescreen" | "licence_renewal" | "bank_report" | "other";
+export type OwnerRole = "super_admin" | "reviewer" | "trade_desk" | "desk_manager" | "finance" | "finance_manager" | "logistics";
+
+/** One entry in the compliance calendar (CX-128). */
+export interface Obligation {
+  id: string;
+  kind: ObligationKind;
+  subject: string;
+  dueOn: string;
+  ownerRole: OwnerRole;
+  recurrence: "none" | "monthly" | "quarterly" | "yearly";
+  status: "open" | "done" | "cancelled";
+  overdue: boolean;
+  generated: boolean;
+  doneAt: string | null;
+  note: string | null;
 }
 
 /** A counter-offer as the desk sees it: both prices and the margin (CX-101). */
@@ -1280,8 +1381,36 @@ export const adminApi = {
   dealAcceptance: (code: string) => req<DeskAcceptance>(`/admin/deals/${code}/acceptance`),
   recordArrival: (code: string) => req<DeskAcceptance>(`/admin/deals/${code}/arrived`, { method: "POST", body: "{}" }),
   recordDelivery: (code: string) => req<DeskAcceptance>(`/admin/deals/${code}/delivered`, { method: "POST" }),
-  settleClaim: (code: string, note: string) =>
-    req<DeskAcceptance>(`/admin/deals/${code}/claims/settle`, { method: "POST", body: JSON.stringify({ note }) }),
+  dealClaim: (code: string) => req<DeskClaim>(`/admin/deals/${code}/claim`),
+  claimStep: (id: string, step: "review" | "survey" | "escalate", note: string) =>
+    req<DeskClaim>(`/admin/claims/${id}/${step}`, { method: "POST", body: JSON.stringify({ note }) }),
+  claimOffer: (id: string, amountMinor: number, note: string) =>
+    req<DeskClaim>(`/admin/claims/${id}/offer`, { method: "POST", body: JSON.stringify({ amountMinor, note }) }),
+  claimAward: (id: string, amountMinor: number, note: string) =>
+    req<DeskClaim>(`/admin/claims/${id}/award`, { method: "POST", body: JSON.stringify({ amountMinor, note }) }),
+  addChildClaim: (id: string, body: { against: "seller" | "insurer"; recoverableMinor: number; currency: string; note: string }) =>
+    req<DeskClaim>(`/admin/claims/${id}/children`, { method: "POST", body: JSON.stringify(body) }),
+  dropChildClaim: (childId: string, note: string) =>
+    req<DeskClaim>(`/admin/child-claims/${childId}/reject`, { method: "POST", body: JSON.stringify({ note }) }),
+  insurerPaid: (childId: string, bankReference: string) =>
+    req<DeskClaim>(`/admin/child-claims/${childId}/recovered`, { method: "POST", body: JSON.stringify({ bankReference }) }),
+  approveShortfall: (id: string, limitMinor: number, reason: string) =>
+    req<DeskClaim>(`/admin/claims/${id}/shortfall`, { method: "POST", body: JSON.stringify({ limitMinor, reason }) }),
+  addClaimEvidence: (id: string, kind: string, file: File) => {
+    const form = new FormData();
+    form.append("kind", kind);
+    form.append("file", file);
+    return req<DeskClaim>(`/admin/claims/${id}/evidence`, { method: "POST", body: form });
+  },
+  claimEvidenceUrl: (id: string, evidenceId: string) => `${API_BASE}/admin/claims/${id}/evidence/${evidenceId}`,
+  requestRefund: (claimId: string) => req<ClaimRefund>(`/admin/claims/${claimId}/refund`, { method: "POST" }),
+  refundQueue: () => req<ItemList<ClaimRefund>>("/admin/refunds").then((r) => r.items),
+  approveRefund: (id: string, note: string) =>
+    req<ClaimRefund>(`/admin/refunds/${id}/approve`, { method: "POST", body: JSON.stringify({ note }) }),
+  rejectRefund: (id: string, note: string) =>
+    req<ClaimRefund>(`/admin/refunds/${id}/reject`, { method: "POST", body: JSON.stringify({ note }) }),
+  recordRefundPaid: (id: string, bankReference: string) =>
+    req<ClaimRefund>(`/admin/refunds/${id}/paid`, { method: "POST", body: JSON.stringify({ bankReference }) }),
   settleDeal: (code: string) =>
     req<{ dealCode: string; status: string; settled: boolean; problems: string[] }>(`/admin/deals/${code}/settle`, { method: "POST" }),
   closeDeal: (code: string) =>
@@ -1320,6 +1449,31 @@ export const adminApi = {
   forwardSample: (id: string, courierRef: string) =>
     req<DeskSample>(`/admin/samples/${id}/forward`, { method: "POST", body: JSON.stringify({ courierRef }) }),
   sampleReceived: (id: string) => req<DeskSample>(`/admin/samples/${id}/received`, { method: "POST" }),
+  pairWatch: () => req<ItemList<PairWatch>>("/admin/pair-watch").then((r) => r.items),
+  resolvePairWatch: (id: string, outcome: "contacted" | "dismissed", note: string) =>
+    req<PairWatch>(`/admin/pair-watch/${id}/resolve`, { method: "POST", body: JSON.stringify({ outcome, note }) }),
+  approachReports: (status: "open" | "confirmed" | "rejected" = "open") =>
+    req<ItemList<ApproachReport>>(`/admin/approach-reports?status=${status}`).then((r) => r.items),
+  confirmApproachReport: (id: string, note: string) =>
+    req<ApproachReport>(`/admin/approach-reports/${id}/confirm`, { method: "POST", body: JSON.stringify({ note }) }),
+  rejectApproachReport: (id: string, note: string) =>
+    req<ApproachReport>(`/admin/approach-reports/${id}/reject`, { method: "POST", body: JSON.stringify({ note }) }),
+  liftCircumventionFlag: (companyCode: string, reason: string) =>
+    req<{ companyCode: string }>(`/admin/companies/${companyCode}/circumvention/lift`, { method: "POST", body: JSON.stringify({ reason }) }),
+  obligations: (scope: "due" | "open" | "done" = "due") =>
+    req<ItemList<Obligation>>(`/admin/obligations?scope=${scope}`).then((r) => r.items),
+  addObligation: (body: { kind: "licence_renewal" | "bank_report" | "other"; subject: string; dueOn: string; ownerRole: OwnerRole;
+    recurrence: Obligation["recurrence"] }) =>
+    req<Obligation>("/admin/obligations", { method: "POST", body: JSON.stringify(body) }),
+  completeObligation: (id: string, note: string) =>
+    req<Obligation>(`/admin/obligations/${id}/done`, { method: "POST", body: JSON.stringify({ note }) }),
+  cancelObligation: (id: string, note: string) =>
+    req<Obligation>(`/admin/obligations/${id}/cancel`, { method: "POST", body: JSON.stringify({ note }) }),
+  setDocExpiry: (docId: string, expiresOn: string | null) =>
+    req<void>(`/admin/docs/${docId}/expiry`, { method: "POST", body: JSON.stringify({ expiresOn }) }),
+  retainedSamples: () => req<ItemList<DeskSample>>("/admin/samples/retained").then((r) => r.items),
+  disposeRetained: (id: string, disposition: "return" | "destroy", note: string) =>
+    req<DeskSample>(`/admin/samples/${id}/retained`, { method: "POST", body: JSON.stringify({ disposition, note }) }),
   pendingCounters: () => req<ItemList<DeskCounter>>("/admin/counters/pending").then((r) => r.items),
   dealCounters: (code: string) => req<ItemList<DeskCounter>>(`/admin/deals/${code}/counters`).then((r) => r.items),
   relayCounter: (id: string, marginPct?: string) =>

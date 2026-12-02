@@ -25,6 +25,7 @@ import { RejectSheet } from "@/components/admin/RejectSheet";
 import { BankPackSection } from "@/components/admin/BankPack";
 import { DocumentReleases } from "@/components/admin/DocumentReleases";
 import { Payouts } from "@/components/admin/Payouts";
+import { Refunds } from "@/components/admin/Refunds";
 import { DealBooks, FinanceToday } from "@/components/admin/FinanceConsole";
 
 /**
@@ -56,6 +57,7 @@ export default function FinancePage() {
         {can("finance.view") ? <Alerts canAcknowledge={can("alerts.acknowledge")} /> : null}
         <Releases perms={perms} />
         {can("finance.view") ? <Payouts key={`payouts-${version}`} perms={perms} /> : null}
+        {can("finance.view") ? <Refunds perms={perms} /> : null}
         <DocumentReleases perms={perms} />
         {can("finance.view") ? <Clocks /> : null}
         {can("finance.view") ? <BankPackSection /> : null}

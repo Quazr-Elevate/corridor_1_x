@@ -21,6 +21,8 @@ from app.models.credits import (
 from app.models.deal import Deal, DealEvent, DealStatus
 from app.models.banking import BankAccount, BankStatement, BankStatementLine, BankStatementMap
 from app.models.execution import (
+    ChildClaim,
+    ClaimEvidence,
     DealClaim,
     DocumentRelease,
     DocumentReleaseApproval,
@@ -31,7 +33,10 @@ from app.models.execution import (
     ShippingDocument,
 )
 from app.models.escrow import EscrowRelease, FinanceAlert, MerchantingClock, ReleaseApproval
-from app.models.payment import PaymentMilestone, PayoutApproval, SellerPayout
+from app.models.payment import ClaimRefund, PaymentMilestone, PayoutApproval, RefundApproval, SellerPayout
+from app.models.rating import DealRating
+from app.models.compliance import ApproachReport, Obligation, PairWatch
+from app.models.retention import RetentionRun
 from app.models.security import SecurityAlert, SecurityEvent
 from app.models.ledger import LedgerEntry, LedgerTransaction
 from app.models.contract import ContractTemplate, DealDocument, DocumentSignature
@@ -47,6 +52,11 @@ from app.models.user import AccountStatus, User, UserRole
 from app.models.user_identity import PERSON_COLUMNS, UserIdentity
 
 __all__ = [
+    "RetentionRun",
+    "ApproachReport",
+    "Obligation",
+    "PairWatch",
+    "DealRating",
     "ChatMessage",
     "ChatThread",
     "CounterOffer",
@@ -57,6 +67,7 @@ __all__ = [
     "LedgerTransaction",
     "PaymentMilestone",
     "PayoutApproval",
+    "RefundApproval",
     "BankAccount",
     "BankStatement",
     "BankStatementLine",
@@ -64,6 +75,9 @@ __all__ = [
     "EscrowRelease",
     "FinanceAlert",
     "MerchantingClock",
+    "ChildClaim",
+    "ClaimEvidence",
+    "ClaimRefund",
     "DealClaim",
     "DocumentRelease",
     "DocumentReleaseApproval",

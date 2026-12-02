@@ -22,6 +22,7 @@ import { EmptyState, Notice, Skeleton } from "@/components/ui/Surface";
 import { SignupChart } from "@/components/admin/SignupChart";
 import { AttentionRow, QueueTile, StationChart, type StationBar } from "@/components/admin/tower";
 import { dueState, fmtAgo, greeting, nameFromEmail, plural, refId } from "@/components/admin/format";
+import { CompliancePanel } from "@/components/admin/Compliance";
 
 /** Queue rows are fetched only to know what is past its 24h target. */
 interface Queues {
@@ -149,6 +150,7 @@ export default function TowerHomePage() {
       ) : null}
 
       <SecurityAlerts />
+      <CompliancePanel />
 
       {/* ── Corridor + queues ── */}
       <section aria-label="Corridor and queues" className="mt-10 grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">

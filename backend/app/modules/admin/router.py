@@ -6,6 +6,8 @@ from app.modules.admin import (
     admins,
     auth,
     banking,
+    claims,
+    compliance,
     contracts,
     country_rules,
     credits,
@@ -49,3 +51,5 @@ router.include_router(escrow.router)
 router.include_router(execution.router)
 router.include_router(security.router)
 router.include_router(payouts.router)
+router.include_router(claims.router)
+router.include_router(compliance.router)

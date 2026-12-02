@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import uuid
-from datetime import datetime
+from datetime import date, datetime
 
 from app.core.crypto import mask
 from app.models.business_document import BusinessDocument
@@ -86,6 +86,8 @@ class DocOut(CamelModel):
     uploaded_at: datetime
     updated_at: datetime | None = None
     reviewed_at: datetime | None = None
+    #: When the document lapses, if the reviewer set it (CX-128).
+    expires_on: date | None = None
     url: str | None = None
 
 
@@ -125,5 +127,6 @@ def doc_to_out(doc: BusinessDocument, *, for_admin: bool = False) -> DocOut:
         uploaded_at=doc.uploaded_at,
         updated_at=doc.updated_at,
         reviewed_at=doc.reviewed_at,
+        expires_on=doc.expires_on,
         url=url,
     )
