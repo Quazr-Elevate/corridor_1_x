@@ -8,6 +8,8 @@ from app.models.security import SecurityAlert
 from app.modules.admin import service as audit
 from app.modules.admin.deps import CanAcknowledgeSecurity, CanViewSecurity
 from app.modules.auth.deps import DbSession
+from app.modules.retention import service as retention
+from app.modules.retention.schemas import RetentionRunOut
 from app.modules.security_log import alerts
 from app.modules.security_log.schemas import SecurityAlertOut
 from app.shared.schemas import ItemList, item_list
@@ -34,3 +36,16 @@ async def acknowledge_security_alert(alert_id: str, admin: CanAcknowledgeSecurit
                         target_id=alert.id, details={"check": alert.check_name})
     await db.commit()
     return _out(alert)
+
+
+@router.get("/retention-runs", response_model=ItemList[RetentionRunOut], response_model_by_alias=True)
+async def retention_runs(_: CanViewSecurity, db: DbSession) -> ItemList[RetentionRunOut]:
+    """The last 30 data-retention clean-ups and what each deleted (CX-057)."""
+    return item_list([
+        RetentionRunOut(id=str(r.id), started_at=r.started_at, finished_at=r.finished_at,
+                        kyb_retention_years=r.kyb_retention_years, kyb_documents_deleted=r.kyb_documents_deleted,
+                        certificates_deleted=r.certificates_deleted, branding_cleared=r.branding_cleared,
+                        photos_cleared=r.photos_cleared, orphans_deleted=r.orphans_deleted,
+                        file_errors=r.file_errors, note=r.note)
+        for r in await retention.recent(db)
+    ])

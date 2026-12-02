@@ -204,12 +204,13 @@ Planned before launch (Phase B): two-factor authentication, private encrypted fi
 - ✅ **Pairs gone quiet (desk):** buyers and sellers who traded here and haven't since, past the reorder cycle (90 days, to be confirmed), listed for the desk to follow up and record what it did.
 - ✅ **Direct-approach decisions (desk manager):** confirm a report (the reporter is credited; the other company must use escrow or a letter of credit on its future deals) or reject it; lift a company's flag with a reason.
 - ✅ **Compliance calendar (Tower):** what is overdue or due within 7 days, with its owner: merchanting deadlines, KYB documents about to lapse (reviewers set the expiry date when approving), yearly sanctions re-screens, and licence renewals or bank reports staff add. Repeating items roll on when marked done.
+- ✅ **Data retention:** when a company closes its account, its KYB documents are kept for the retention period (5 years after closure, to be confirmed with counsel) and then deleted; its logo, banner and product photos are removed straight away; files no longer linked to anything are cleared daily. The super admin can see each clean-up run and what it removed.
 
 ## Change log
 
 | Date | Added |
 |---|---|
-| Dec 2026 (M6, sprint S13) | Claims ladder with evidence, child claims, shortfall approval, seller offset and refunds; closing deals, ratings, retained sample release; direct-approach reports, pair watch, compliance calendar |
+| Dec 2026 (M6, sprint S13) | Claims ladder with evidence, child claims, shortfall approval, seller offset and refunds; closing deals, ratings, retained sample release; direct-approach reports, pair watch, compliance calendar; data retention clean-up |
 | Nov 2026 (M4, sprint S8) | Choosing an offer, chat through the desk with the leak filter and suspension, counter-offers, sample chain of custody, versioned term sheet |
 | 31 Oct 2026 | Catalogue started. Phase A security: named admins and roles, one-device sessions, timeouts, lockout with support unlock, forgot password, sign-in activity, admin accounts page, security headers |
 | Nov 2026 (M1) | Listing review, price range, specifications, listing documents, prices for verified businesses only, market shows state not city, reason required for admin views of KYB data, image metadata stripped on upload, security emails |

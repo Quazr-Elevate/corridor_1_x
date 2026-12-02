@@ -1409,3 +1409,25 @@ document with an expiry (cancelled if the date is removed or moved), and a
 yearly sanctions re-screen per verified company from its verification date.
 Marking a recurring obligation done adds the next one. A confirmed report
 credits the reporter with an `ADJUSTMENT` line (`approach_report:{id}`).
+
+## Data retention (`0058_retention`)
+
+M6 · S14, CX-057, CX-015 (A-088, A-090).
+
+| Change | Notes |
+|---|---|
+| `retention_runs` | One row per clean-up run: `started_at`, `finished_at`, the `kyb_retention_years` in force, and how many KYB documents, listing certificates, branding images, product photo sets and orphaned files it removed, plus `file_errors` |
+| `trade_settings.kyb_retention_years` | 5, placeholder: to confirm with counsel |
+| `business_documents.value_unique` | Backfill: false for documents of businesses already closed |
+
+Closing an account (`DELETE /me`, last active user) no longer deletes its KYB
+documents: they are kept with `value_unique` false, so the same number can
+register again, until `deleted_at` + `kyb_retention_years`, when the daily
+clean-up deletes the rows and their files with the company's listing
+certificates. Branding and product photos of a closed account go at the
+first run. Orphaned files (no row points at them) older than a day are
+deleted, only under `verification/`, `listing-certificates/`, `products/`,
+`branding/`, `claim-evidence/`, `shipping-documents/` and
+`inspection-certificates/`; the security-log archive is never touched. Trade
+records (contracts, shipping documents, inspection certificates, claim
+evidence) are not deleted by this job.

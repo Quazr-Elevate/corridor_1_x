@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 import uuid
 
-from sqlalchemy import func, select
+from sqlalchemy import func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import settings
@@ -236,7 +236,8 @@ async def delete_account(db: AsyncSession, user: User) -> None:
     """Soft-delete (DPDP right-to-erasure): anonymise the login handle and
     personal fields, release unique keys, revoke all sessions. When no
     other active user remains, the business is soft-deleted too (its
-    listings leave the market)."""
+    listings leave the market) and its files are cleared by the retention
+    job: KYB after ``kyb_retention_years``, branding and photos at once."""
     u = await reload_user(db, user.id)
     now = utcnow()
     u.deleted_at = now
@@ -251,21 +252,17 @@ async def delete_account(db: AsyncSession, user: User) -> None:
             User.business_id == u.business_id, User.id != u.id, User.deleted_at.is_(None)
         )
     )
-    keys: list[str] = []
     if not others:
         # The vault row goes with the business, so its name and website are
         # erased and free to register again.
         u.business.deleted_at = now
         await masking.erase(db, u.business_id)
-        # KYB entries go with the business (data minimisation; frees the
-        # GSTIN / PAN for a fresh registration). Files are removed after commit.
-        for doc in await db.scalars(select(BusinessDocument).where(BusinessDocument.business_id == u.business_id)):
-            if doc.storage_key:
-                keys.append(doc.storage_key)
-            await db.delete(doc)
+        # KYB records are kept for the retention period and then deleted by
+        # the retention job (A-088); they stop holding their numbers, so the
+        # GSTIN / PAN can register again meanwhile.
+        await db.execute(update(BusinessDocument).where(BusinessDocument.business_id == u.business_id)
+                         .values(value_unique=False))
     await db.commit()
-    for key in keys:
-        await _delete_image(key)
 
 
 # ── Passport saves ───────────────────────────────────────────────────
