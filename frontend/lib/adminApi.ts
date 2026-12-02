@@ -45,6 +45,8 @@ export type AdminPermission =
   | "execution.manage"
   | "claims.manage"
   | "claims.approve_shortfall"
+  | "circumvention.decide"
+  | "calendar.manage"
   | "security.view"
   | "security.acknowledge";
 
@@ -150,6 +152,8 @@ export interface VerifyDoc {
   rejectionReason: string | null;
   uploadedAt: string;
   reviewedAt: string | null;
+  /** When the document lapses, if a reviewer set it (CX-128). */
+  expiresOn?: string | null;
   /** Backend-relative path (e.g. /admin/docs/{id}/file) for `adminApi.docFile`, or null without a file. */
   url: string | null;
 }
@@ -591,6 +595,50 @@ export interface DeskSample {
   retainedDisposition: "return" | "destroy" | null;
   retainedDisposedAt: string | null;
   retainedNote: string | null;
+}
+
+/** A buyer and seller who traded here and have gone quiet (CX-127). */
+export interface PairWatch {
+  id: string;
+  buyerCode: string | null;
+  sellerCode: string | null;
+  dealsClosed: number;
+  lastClosedAt: string;
+  quietDays: number;
+  flaggedAt: string;
+}
+
+/** A trader's report that the other side of a deal approached it directly (CX-127). */
+export interface ApproachReport {
+  id: string;
+  dealCode: string;
+  reporterCode: string | null;
+  reportedCode: string | null;
+  reportedFlagged: boolean;
+  description: string;
+  status: "open" | "confirmed" | "rejected";
+  decisionNote: string | null;
+  credited: number | null;
+  createdAt: string;
+  decidedAt: string | null;
+}
+
+export type ObligationKind = "merchanting_clock" | "document_expiry" | "sanctions_rescreen" | "licence_renewal" | "bank_report" | "other";
+export type OwnerRole = "super_admin" | "reviewer" | "trade_desk" | "desk_manager" | "finance" | "finance_manager" | "logistics";
+
+/** One entry in the compliance calendar (CX-128). */
+export interface Obligation {
+  id: string;
+  kind: ObligationKind;
+  subject: string;
+  dueOn: string;
+  ownerRole: OwnerRole;
+  recurrence: "none" | "monthly" | "quarterly" | "yearly";
+  status: "open" | "done" | "cancelled";
+  overdue: boolean;
+  generated: boolean;
+  doneAt: string | null;
+  note: string | null;
 }
 
 /** A counter-offer as the desk sees it: both prices and the margin (CX-101). */
@@ -1401,6 +1449,28 @@ export const adminApi = {
   forwardSample: (id: string, courierRef: string) =>
     req<DeskSample>(`/admin/samples/${id}/forward`, { method: "POST", body: JSON.stringify({ courierRef }) }),
   sampleReceived: (id: string) => req<DeskSample>(`/admin/samples/${id}/received`, { method: "POST" }),
+  pairWatch: () => req<ItemList<PairWatch>>("/admin/pair-watch").then((r) => r.items),
+  resolvePairWatch: (id: string, outcome: "contacted" | "dismissed", note: string) =>
+    req<PairWatch>(`/admin/pair-watch/${id}/resolve`, { method: "POST", body: JSON.stringify({ outcome, note }) }),
+  approachReports: (status: "open" | "confirmed" | "rejected" = "open") =>
+    req<ItemList<ApproachReport>>(`/admin/approach-reports?status=${status}`).then((r) => r.items),
+  confirmApproachReport: (id: string, note: string) =>
+    req<ApproachReport>(`/admin/approach-reports/${id}/confirm`, { method: "POST", body: JSON.stringify({ note }) }),
+  rejectApproachReport: (id: string, note: string) =>
+    req<ApproachReport>(`/admin/approach-reports/${id}/reject`, { method: "POST", body: JSON.stringify({ note }) }),
+  liftCircumventionFlag: (companyCode: string, reason: string) =>
+    req<{ companyCode: string }>(`/admin/companies/${companyCode}/circumvention/lift`, { method: "POST", body: JSON.stringify({ reason }) }),
+  obligations: (scope: "due" | "open" | "done" = "due") =>
+    req<ItemList<Obligation>>(`/admin/obligations?scope=${scope}`).then((r) => r.items),
+  addObligation: (body: { kind: "licence_renewal" | "bank_report" | "other"; subject: string; dueOn: string; ownerRole: OwnerRole;
+    recurrence: Obligation["recurrence"] }) =>
+    req<Obligation>("/admin/obligations", { method: "POST", body: JSON.stringify(body) }),
+  completeObligation: (id: string, note: string) =>
+    req<Obligation>(`/admin/obligations/${id}/done`, { method: "POST", body: JSON.stringify({ note }) }),
+  cancelObligation: (id: string, note: string) =>
+    req<Obligation>(`/admin/obligations/${id}/cancel`, { method: "POST", body: JSON.stringify({ note }) }),
+  setDocExpiry: (docId: string, expiresOn: string | null) =>
+    req<void>(`/admin/docs/${docId}/expiry`, { method: "POST", body: JSON.stringify({ expiresOn }) }),
   retainedSamples: () => req<ItemList<DeskSample>>("/admin/samples/retained").then((r) => r.items),
   disposeRetained: (id: string, disposition: "return" | "destroy", note: string) =>
     req<DeskSample>(`/admin/samples/${id}/retained`, { method: "POST", body: JSON.stringify({ disposition, note }) }),

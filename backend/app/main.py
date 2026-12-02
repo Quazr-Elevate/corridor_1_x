@@ -28,6 +28,7 @@ from app.modules.banking.router import router as bank_accounts_router
 from app.modules.execution.router import router as execution_router
 from app.modules.claims.router import router as claims_router
 from app.modules.ratings.router import router as ratings_router
+from app.modules.circumvention.router import router as circumvention_router
 from app.modules.quotes.router import offers_router, quotes_router, rfq_offers_router
 from app.modules.rfq.router import matched_router, rfqs_router
 from app.modules.admin.router import router as admin_router
@@ -217,6 +218,7 @@ def create_app(s: Settings = settings) -> FastAPI:
         execution_router,
         claims_router,
         ratings_router,
+        circumvention_router,
         admin_router,
     ):
         app.include_router(router, prefix="/v1")

@@ -230,6 +230,16 @@ async def spend(
         ) from None
 
 
+async def grant(db: AsyncSession, business_id: uuid.UUID, amount: int, *, idempotency_key: str,
+                reference: tuple[str, str] | None, note: str) -> CreditLedgerEntry:
+    """Give a company credits Corridor One X decided to award (an ADJUSTMENT
+    line, never a top-up). Does not commit; a repeat with the same key gives nothing more."""
+    if amount <= 0:
+        raise BadRequest("A grant is a positive number of credits.")
+    return await _post(db, business_id, "ADJUSTMENT", amount, idempotency_key=idempotency_key, reference=reference,
+                       note=note)
+
+
 async def refund(db: AsyncSession, business_id: uuid.UUID, spend_key: str, *, note: str) -> CreditLedgerEntry | None:
     """Give back what a spend took, as a REVERSAL line (never by editing the
     first line): the credits, or the free use. Does not commit. Returns None

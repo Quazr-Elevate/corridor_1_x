@@ -118,5 +118,7 @@ CanViewExecution = Annotated[AdminPrincipal, Depends(require(Perm.execution_view
 CanManageExecution = Annotated[AdminPrincipal, Depends(require(Perm.execution_manage))]
 CanManageClaims = Annotated[AdminPrincipal, Depends(require(Perm.claims_manage))]
 CanApproveClaimShortfall = Annotated[AdminPrincipal, Depends(require(Perm.claims_approve_shortfall))]
+CanDecideCircumvention = Annotated[AdminPrincipal, Depends(require(Perm.circumvention_decide))]
+CanManageCalendar = Annotated[AdminPrincipal, Depends(require(Perm.calendar_manage))]
 CanViewSecurity = Annotated[AdminPrincipal, Depends(require(Perm.security_view))]
 CanAcknowledgeSecurity = Annotated[AdminPrincipal, Depends(require(Perm.security_acknowledge))]

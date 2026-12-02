@@ -86,6 +86,17 @@ export interface OwnRating {
   updatedAt: string | null;
 }
 
+/** The reporter's own report of a direct approach (CX-127): its words and the outcome. */
+export interface ApproachReport {
+  id: string;
+  dealCode: string;
+  status: "open" | "confirmed" | "rejected";
+  description: string;
+  credited: number | null;
+  createdAt: string;
+  decidedAt: string | null;
+}
+
 /** A company's locked ratings; nothing is shown until there are three. */
 export interface CompanyRating {
   companyCode: string;
@@ -439,6 +450,9 @@ export const trade = {
   ownRating: (dealCode: string) => call<OwnRating>(`/deals/${dealCode}/rating`),
   rateDeal: (dealCode: string, score: number, comment: string | null) =>
     call<OwnRating>(`/deals/${dealCode}/rating`, { method: "PUT", body: JSON.stringify({ score, comment }) }),
+  reportApproach: (dealCode: string, description: string) =>
+    call<ApproachReport>(`/deals/${dealCode}/approach-reports`, { method: "POST", body: JSON.stringify({ description }) }),
+  ownApproachReports: () => call<{ items: ApproachReport[] }>("/me/approach-reports").then((r) => r.items),
   companyRating: (companyCode: string) => call<CompanyRating>(`/companies/${encodeURIComponent(companyCode)}/rating`),
   timeline: (dealCode: string) => call<Timeline>(`/deals/${dealCode}/timeline`),
   listMilestones: (dealCode: string) => call<{ items: Milestone[] }>(`/deals/${dealCode}/milestones`).then((r) => r.items),

@@ -200,12 +200,16 @@ Planned before launch (Phase B): two-factor authentication, private encrypted fi
 - ✅ **Closing deals:** settled deals close by themselves every hour once nothing is left open (a claim, a refund, a payment or a ledger balance); otherwise finance gets one alert saying what is left.
 - ✅ **Ratings (traders):** after a deal closes, each side rates the other company 1 to 5 with an optional comment and can change it for 30 days. A company's average shows beside its code once it has three locked ratings; nobody sees what was written about them on a single deal.
 - ✅ **Retained samples (desk):** once a deal has closed or been cancelled with no claim open, the desk marks the hub's sealed half returned to the seller or destroyed, saying how.
+- ✅ **Reporting a direct approach (traders):** on a deal page, tell Corridor One X the other side asked to trade outside the platform; only the desk reads it. A confirmed report earns credits (5, to be confirmed by the client).
+- ✅ **Pairs gone quiet (desk):** buyers and sellers who traded here and haven't since, past the reorder cycle (90 days, to be confirmed), listed for the desk to follow up and record what it did.
+- ✅ **Direct-approach decisions (desk manager):** confirm a report (the reporter is credited; the other company must use escrow or a letter of credit on its future deals) or reject it; lift a company's flag with a reason.
+- ✅ **Compliance calendar (Tower):** what is overdue or due within 7 days, with its owner: merchanting deadlines, KYB documents about to lapse (reviewers set the expiry date when approving), yearly sanctions re-screens, and licence renewals or bank reports staff add. Repeating items roll on when marked done.
 
 ## Change log
 
 | Date | Added |
 |---|---|
-| Dec 2026 (M6, sprint S13) | Claims ladder with evidence, child claims, shortfall approval, seller offset and refunds; closing deals, ratings, retained sample release |
+| Dec 2026 (M6, sprint S13) | Claims ladder with evidence, child claims, shortfall approval, seller offset and refunds; closing deals, ratings, retained sample release; direct-approach reports, pair watch, compliance calendar |
 | Nov 2026 (M4, sprint S8) | Choosing an offer, chat through the desk with the leak filter and suspension, counter-offers, sample chain of custody, versioned term sheet |
 | 31 Oct 2026 | Catalogue started. Phase A security: named admins and roles, one-device sessions, timeouts, lockout with support unlock, forgot password, sign-in activity, admin accounts page, security headers |
 | Nov 2026 (M1) | Listing review, price range, specifications, listing documents, prices for verified businesses only, market shows state not city, reason required for admin views of KYB data, image metadata stripped on upload, security emails |

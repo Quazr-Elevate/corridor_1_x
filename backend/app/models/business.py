@@ -98,6 +98,10 @@ class Business(Base):
     company_introduction: Mapped[str | None] = mapped_column(Text, nullable=True)
 
     # ─── Verification ──────────────────────────────────────────
+    #: A confirmed report that it tried to trade around Corridor One X
+    #: (CX-127): its future deals need escrow or LC terms on its side.
+    circumvention_flagged_at: Mapped[datetime | None] = mapped_column(UTCDateTime(), nullable=True)
+    circumvention_note: Mapped[str | None] = mapped_column(String(300), nullable=True)
     verification_status: Mapped[BusinessStatus] = mapped_column(
         Enum(BusinessStatus, name="business_status"),
         nullable=False,

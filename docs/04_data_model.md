@@ -1389,3 +1389,23 @@ the system. A deal with an open claim, an unpaid claim refund, an open
 milestone or an account that doesn't net stays SETTLED, and finance gets one
 `close_blocked` alert until it is acknowledged. Finance's manual close runs
 the same checks.
+
+## Pair watch and the compliance calendar (`0057_pair_watch_and_calendar`)
+
+M6 · S14, CX-127, CX-128 (A-088, A-089).
+
+| Change | Notes |
+|---|---|
+| `pair_watches` | A buyer and seller whose last CLOSED deal is older than `reorder_cycle_days` with no deal created since: `deals_closed`, `last_closed_at`, `status` `open` → `contacted` or `dismissed` (check: `resolved_at` and `note`); one open per pair. The sweep never adds a second watch for the same quiet spell |
+| `approach_reports` | A party's report that the other side of `deal_id` approached it directly: `description` (to the desk only), `status` `open` → `confirmed` or `rejected` (check: `decided_at` and `decision_note`), `credited` |
+| `businesses.circumvention_flagged_at`, `circumvention_note` | Set when a report against it is confirmed; while set, issuing a term sheet needs escrow or LC (`escrow`, `lc_sight`, `lc_usance`) on its side. A desk manager can lift it with a reason |
+| `obligations` | The compliance calendar: `kind`, `subject`, `due_on`, `owner_role`, `recurrence` (`none`, `monthly`, `quarterly`, `yearly`), `status` `open` → `done` or `cancelled`, `alerted_at` (first due within 7 days). Generated ones carry `source_type` and `source_id` (`merchanting_clock`, `business_document`, `business_rescreen`), unique with `due_on` |
+| `business_documents.expires_on` | Set by a reviewer on an approved document |
+| `trade_settings` | `reorder_cycle_days` (90) and `report_credit` (5), placeholders |
+
+The hourly job flags quiet pairs and sweeps the calendar: an obligation per
+running merchanting clock (cancelled when it completes), per approved
+document with an expiry (cancelled if the date is removed or moved), and a
+yearly sanctions re-screen per verified company from its verification date.
+Marking a recurring obligation done adds the next one. A confirmed report
+credits the reporter with an `ADJUSTMENT` line (`approach_report:{id}`).
