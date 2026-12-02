@@ -32,6 +32,7 @@ from app.modules.negotiation.schemas import (
     ForwardIn,
     HeldMessageOut,
     SampleHop,
+    RetainedIn,
     SealIn,
     LiftSuspensionIn,
     RejectMessageIn,
@@ -195,6 +196,8 @@ async def _desk_samples(db, rows: list[tuple[Sample, Deal]]) -> list[DeskSampleO
             retained_seal_no=s.retained_seal_no, forward_seal_no=s.forward_seal_no,
             forward_courier_ref=s.forward_courier_ref, verdict=s.verdict, review_note=s.review_note,
             hops=[SampleHop(status=e.to_status, at=e.created_at) for e in hops[s.id]], created_at=s.created_at,
+            deal_status=d.status, retained_disposition=s.retained_disposition,
+            retained_disposed_at=s.retained_disposed_at, retained_note=s.retained_note,
         )
         for s, d in rows
     ]
@@ -252,6 +255,19 @@ async def sample_received(sample_id: str, admin: CanHandleSamples, db: DbSession
     """The courier confirms the buyer has the sample."""
     sample, deal = await samples.received(db, admin.id, parse_uuid(sample_id))
     return await _hop(db, admin, sample, deal, "received")
+
+
+@router.get("/samples/retained", response_model=ItemList[DeskSampleOut], response_model_by_alias=True)
+async def retained_samples(_: CanHandleSamples, db: DbSession) -> ItemList[DeskSampleOut]:
+    """Retained halves still at the hub on deals that have ended: return or destroy each (CX-126)."""
+    return item_list(await _desk_samples(db, await samples.retained_due(db)))
+
+
+@router.post("/samples/{sample_id}/retained", response_model=DeskSampleOut, response_model_by_alias=True)
+async def dispose_retained(sample_id: str, payload: RetainedIn, admin: CanHandleSamples, db: DbSession) -> DeskSampleOut:
+    """Mark the hub's retained half returned to the seller or destroyed, with how."""
+    sample, deal = await samples.dispose_retained(db, admin.id, parse_uuid(sample_id), payload.disposition, payload.note)
+    return await _hop(db, admin, sample, deal, f"retained_{payload.disposition}", {"note": payload.note})
 
 
 # ── Term sheets (CX-103) ─────────────────────────────────────────────

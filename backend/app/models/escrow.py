@@ -36,7 +36,11 @@ from app.models.base import Base, UTCDateTime
 RELEASE_STATUSES = ("requested", "released", "rejected")
 APPROVER_SIDES = ("finance", "logistics")
 CLOCK_KINDS = ("completion", "outlay")
-ALERT_KINDS = ("deadline_near", "deadline_missed", "second_default", "settlement_blocked")
+def _in(column: str, values: tuple[str, ...]) -> str:
+    return f"{column} IN ({', '.join(repr(v) for v in values)})"
+
+
+ALERT_KINDS = ("deadline_near", "deadline_missed", "second_default", "settlement_blocked", "close_blocked")
 
 
 class EscrowRelease(Base):
@@ -120,8 +124,7 @@ class FinanceAlert(Base):
     __tablename__ = "finance_alerts"
     __table_args__ = (
         Index("ix_finance_alerts_open", "acknowledged_at", "created_at"),
-        CheckConstraint("kind IN ('deadline_near', 'deadline_missed', 'second_default', 'settlement_blocked')",
-                        name="ck_finance_alerts_kind"),
+        CheckConstraint(_in("kind", ALERT_KINDS), name="ck_finance_alerts_kind"),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)

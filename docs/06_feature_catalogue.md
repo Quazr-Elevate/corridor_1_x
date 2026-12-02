@@ -197,12 +197,15 @@ Planned before launch (Phase B): two-factor authentication, private encrypted fi
 - ✅ **Shortfall approval (finance manager):** let a claim settle above what will be recovered, with a reason; the gap is Corridor One X's cost.
 - ✅ **Seller offset:** on settlement, the seller's share comes off its unpaid payments, retention first; payouts show the reduced amount.
 - ✅ **Claim refunds (finance):** ask for the refund of a settled claim; two finance managers approve, never the one who asked; record the bank's reference once sent. Finance records an insurer's payment with its bank reference.
+- ✅ **Closing deals:** settled deals close by themselves every hour once nothing is left open (a claim, a refund, a payment or a ledger balance); otherwise finance gets one alert saying what is left.
+- ✅ **Ratings (traders):** after a deal closes, each side rates the other company 1 to 5 with an optional comment and can change it for 30 days. A company's average shows beside its code once it has three locked ratings; nobody sees what was written about them on a single deal.
+- ✅ **Retained samples (desk):** once a deal has closed or been cancelled with no claim open, the desk marks the hub's sealed half returned to the seller or destroyed, saying how.
 
 ## Change log
 
 | Date | Added |
 |---|---|
-| Dec 2026 (M6, sprint S13) | Claims ladder with evidence, child claims, shortfall approval, seller offset and refunds |
+| Dec 2026 (M6, sprint S13) | Claims ladder with evidence, child claims, shortfall approval, seller offset and refunds; closing deals, ratings, retained sample release |
 | Nov 2026 (M4, sprint S8) | Choosing an offer, chat through the desk with the leak filter and suspension, counter-offers, sample chain of custody, versioned term sheet |
 | 31 Oct 2026 | Catalogue started. Phase A security: named admins and roles, one-device sessions, timeouts, lockout with support unlock, forgot password, sign-in activity, admin accounts page, security headers |
 | Nov 2026 (M1) | Listing review, price range, specifications, listing documents, prices for verified businesses only, market shows state not city, reason required for admin views of KYB data, image metadata stripped on upload, security emails |

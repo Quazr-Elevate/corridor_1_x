@@ -34,6 +34,7 @@ from app.models.execution import (
 )
 from app.models.escrow import EscrowRelease, FinanceAlert, MerchantingClock, ReleaseApproval
 from app.models.payment import ClaimRefund, PaymentMilestone, PayoutApproval, RefundApproval, SellerPayout
+from app.models.rating import DealRating
 from app.models.security import SecurityAlert, SecurityEvent
 from app.models.ledger import LedgerEntry, LedgerTransaction
 from app.models.contract import ContractTemplate, DealDocument, DocumentSignature
@@ -49,6 +50,7 @@ from app.models.user import AccountStatus, User, UserRole
 from app.models.user_identity import PERSON_COLUMNS, UserIdentity
 
 __all__ = [
+    "DealRating",
     "ChatMessage",
     "ChatThread",
     "CounterOffer",

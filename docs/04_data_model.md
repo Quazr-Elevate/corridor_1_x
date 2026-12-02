@@ -1373,3 +1373,19 @@ too.
 
 The downgrade refuses while any `claim_reserve` line exists, since the
 ledger is insert-only.
+
+## Close, ratings and the retained sample (`0056_close_and_ratings`)
+
+M6 · S13, CX-126 (A-088).
+
+| Change | Notes |
+|---|---|
+| `deal_ratings` | One per deal and rating company (`uq_deal_ratings_rater`): `rater_side`, `rater_business_id`, `rated_business_id` (never the same, check), `score` 1–5 (check), optional `comment` (leak-filtered), `rated_by_user_id`, `locks_at` = the close + 30 days. Editable until `locks_at`; a company's average counts only locked ratings and is shown from three |
+| `samples.retained_disposition`, `retained_disposed_at`, `retained_disposed_by`, `retained_note` | What became of the hub's retained half: `return` or `destroy` (check), once, only with a seal number and a time (check); allowed when the deal is CLOSED or CANCELLED and no claim is open |
+| `finance_alerts.kind` | Adds `close_blocked` |
+
+The hourly job (`scripts/expire_rfqs.py`) moves SETTLED deals to CLOSED as
+the system. A deal with an open claim, an unpaid claim refund, an open
+milestone or an account that doesn't net stays SETTLED, and finance gets one
+`close_blocked` alert until it is acknowledged. Finance's manual close runs
+the same checks.

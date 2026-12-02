@@ -76,6 +76,24 @@ export interface BuyerClaim {
   canWithdraw: boolean;
 }
 
+/** The caller's own rating of the other company on a closed deal (CX-126). */
+export interface OwnRating {
+  dealCode: string;
+  canRate: boolean;
+  locksAt: string | null;
+  score: number | null;
+  comment: string | null;
+  updatedAt: string | null;
+}
+
+/** A company's locked ratings; nothing is shown until there are three. */
+export interface CompanyRating {
+  companyCode: string;
+  rated: boolean;
+  average: number | null;
+  count: number | null;
+}
+
 export interface SpecLimit {
   parameterId: string;
   code: string;
@@ -418,6 +436,10 @@ export const trade = {
   rejectClaimOffer: (dealCode: string, note: string) =>
     call<BuyerClaim>(`/deals/${dealCode}/claim/reject-offer`, { method: "POST", body: JSON.stringify({ note }) }),
   withdrawClaim: (dealCode: string) => call<BuyerClaim>(`/deals/${dealCode}/claim/withdraw`, { method: "POST" }),
+  ownRating: (dealCode: string) => call<OwnRating>(`/deals/${dealCode}/rating`),
+  rateDeal: (dealCode: string, score: number, comment: string | null) =>
+    call<OwnRating>(`/deals/${dealCode}/rating`, { method: "PUT", body: JSON.stringify({ score, comment }) }),
+  companyRating: (companyCode: string) => call<CompanyRating>(`/companies/${encodeURIComponent(companyCode)}/rating`),
   timeline: (dealCode: string) => call<Timeline>(`/deals/${dealCode}/timeline`),
   listMilestones: (dealCode: string) => call<{ items: Milestone[] }>(`/deals/${dealCode}/milestones`).then((r) => r.items),
   listDocuments: (dealCode: string) => call<{ items: DealDocument[] }>(`/deals/${dealCode}/documents`).then((r) => r.items),

@@ -402,3 +402,63 @@ export function OpenSamples() {
     </section>
   );
 }
+
+/**
+ * Retained halves still at the hub on deals that have closed or been
+ * cancelled (CX-126): return each to the seller or destroy it, saying how.
+ */
+export function RetainedSamples() {
+  const toast = useToast();
+  const [items, setItems] = useState<DeskSample[] | null>(null);
+  const [acting, setActing] = useState<{ sample: DeskSample; disposition: "return" | "destroy" } | null>(null);
+
+  const load = useCallback(async () => {
+    try {
+      setItems(await adminApi.retainedSamples());
+    } catch {
+      setItems([]);
+    }
+  }, []);
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  if (!items?.length) return null;
+  return (
+    <section aria-labelledby="retained-h" className="relief rounded-[26px] p-5">
+      <h2 id="retained-h" className="t-title3 text-fg">Retained samples to release · {items.length}</h2>
+      <p className="t-sub mt-1 text-fg-3">The deal has ended with no claim open, so the hub no longer needs to keep these.</p>
+      <ul className="mt-4 space-y-3">
+        {items.map((s) => (
+          <li key={s.id} className="well flex flex-wrap items-center justify-between gap-2 rounded-[18px] p-4">
+            <p className="t-body text-fg">
+              <span className="t-code">{s.dealCode}</span> · seal <span className="t-code">{s.retainedSealNo}</span> ·{" "}
+              {s.dealStatus.toLowerCase()}
+            </p>
+            <div className="flex gap-2">
+              <Button size="sm" variant="secondary" onClick={() => setActing({ sample: s, disposition: "return" })}>Return to seller…</Button>
+              <Button size="sm" variant="danger" onClick={() => setActing({ sample: s, disposition: "destroy" })}>Destroy…</Button>
+            </div>
+          </li>
+        ))}
+      </ul>
+      <RejectSheet
+        open={acting !== null}
+        onClose={() => setActing(null)}
+        title={acting?.disposition === "return" ? "Return the retained half" : "Destroy the retained half"}
+        description={acting?.disposition === "return" ? "The courier and reference it went back with." : "How and by whom it was destroyed."}
+        submitLabel={acting?.disposition === "return" ? "Mark returned" : "Mark destroyed"}
+        onSubmit={async (note) => {
+          if (!acting) return;
+          try {
+            await adminApi.disposeRetained(acting.sample.id, acting.disposition, note);
+            toast(acting.disposition === "return" ? "Marked as returned" : "Marked as destroyed", "verified");
+            await load();
+          } catch (e) {
+            toast(errorMessage(e, "Couldn’t record it."), "frozen");
+          }
+        }}
+      />
+    </section>
+  );
+}

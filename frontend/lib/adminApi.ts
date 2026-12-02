@@ -586,6 +586,11 @@ export interface DeskSample {
   reviewNote: string | null;
   hops: { status: string; at: string }[];
   createdAt: string;
+  dealStatus: string;
+  /** What became of the hub's retained half once the deal ended (CX-126). */
+  retainedDisposition: "return" | "destroy" | null;
+  retainedDisposedAt: string | null;
+  retainedNote: string | null;
 }
 
 /** A counter-offer as the desk sees it: both prices and the margin (CX-101). */
@@ -1396,6 +1401,9 @@ export const adminApi = {
   forwardSample: (id: string, courierRef: string) =>
     req<DeskSample>(`/admin/samples/${id}/forward`, { method: "POST", body: JSON.stringify({ courierRef }) }),
   sampleReceived: (id: string) => req<DeskSample>(`/admin/samples/${id}/received`, { method: "POST" }),
+  retainedSamples: () => req<ItemList<DeskSample>>("/admin/samples/retained").then((r) => r.items),
+  disposeRetained: (id: string, disposition: "return" | "destroy", note: string) =>
+    req<DeskSample>(`/admin/samples/${id}/retained`, { method: "POST", body: JSON.stringify({ disposition, note }) }),
   pendingCounters: () => req<ItemList<DeskCounter>>("/admin/counters/pending").then((r) => r.items),
   dealCounters: (code: string) => req<ItemList<DeskCounter>>(`/admin/deals/${code}/counters`).then((r) => r.items),
   relayCounter: (id: string, marginPct?: string) =>

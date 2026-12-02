@@ -10,7 +10,10 @@ X's name. Forwarding without the seal numbers is refused here and by the
 database. Every hop is a ``sample_events`` row with its time and who did it.
 
 The seller's courier reference names the seller and the buyer's forward
-reference is Corridor One X's: each side sees only its own leg."""
+reference is Corridor One X's: each side sees only its own leg.
+
+Once the deal has ended (closed or cancelled) with no claim open, the desk
+records what became of the retained half: returned or destroyed (CX-126)."""
 from __future__ import annotations
 
 import uuid
@@ -20,7 +23,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.errors import BadRequest, Conflict, NotFound
 from app.core.time import utcnow
-from app.models.deal import Deal
+from app.models.deal import Deal, DealStatus
+from app.models.execution import CLAIM_OPEN, DealClaim
 from app.models.negotiation import Sample, SampleEvent
 from app.models.user import User
 from app.modules.credits import service as credits
@@ -173,6 +177,35 @@ async def open_samples(db: AsyncSession) -> list[tuple[Sample, Deal]]:
         select(Sample, Deal).join(Deal, Deal.id == Sample.deal_id)
         .where(Sample.status.in_(OPEN)).order_by(Sample.created_at)
     )).all())
+
+
+async def retained_due(db: AsyncSession) -> list[tuple[Sample, Deal]]:
+    """Retained halves still at the hub on deals that have ended, oldest first."""
+    return list((await db.execute(
+        select(Sample, Deal).join(Deal, Deal.id == Sample.deal_id)
+        .where(Sample.retained_seal_no.is_not(None), Sample.retained_disposition.is_(None),
+               Deal.status.in_(DealStatus.FINAL)).order_by(Sample.created_at)
+    )).all())
+
+
+async def dispose_retained(db: AsyncSession, admin_id: uuid.UUID, sample_id: uuid.UUID | None, disposition: str,
+                           note: str) -> tuple[Sample, Deal]:
+    """Return the retained half to the seller or destroy it, once; never while it could still settle a dispute."""
+    sample = await db.get(Sample, sample_id, with_for_update=True) if sample_id else None
+    if sample is None:
+        raise NotFound("Sample not found.")
+    deal = await db.get(Deal, sample.deal_id)
+    if sample.retained_seal_no is None:
+        raise Conflict("The hub holds no sealed half of this sample.")
+    if sample.retained_disposition is not None:
+        raise Conflict(f"The retained half was already marked for {sample.retained_disposition}.")
+    if deal.status not in DealStatus.FINAL:
+        raise Conflict("The retained half stays at the hub until the deal is closed or cancelled.")
+    if await db.scalar(select(DealClaim.id).where(DealClaim.deal_id == deal.id, DealClaim.status.in_(CLAIM_OPEN))):
+        raise Conflict("A claim on this deal is open; the retained half may be evidence.")
+    sample.retained_disposition, sample.retained_disposed_at = disposition, utcnow()
+    sample.retained_disposed_by, sample.retained_note = admin_id, note
+    return sample, deal
 
 
 async def events(db: AsyncSession, sample_ids: list[uuid.UUID]) -> dict[uuid.UUID, list[SampleEvent]]:

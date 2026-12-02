@@ -23,6 +23,7 @@ import { DealPayments } from "@/components/trade/DealPayments";
 import { DealShippingDocuments } from "@/components/trade/DealShippingDocuments";
 import { DealTimeline } from "@/components/trade/DealTimeline";
 import { DealAcceptance } from "@/components/trade/DealAcceptance";
+import { CompanyRatingBadge, DealRating } from "@/components/trade/DealRating";
 import { HoldButton } from "@/components/ui/Controls";
 
 /**
@@ -161,6 +162,7 @@ export default function RequestPage() {
                 ) : null}
                 {chat ? <DealTimeline dealCode={chat.dealCode} /> : null}
                 {chat ? <DealAcceptance dealCode={chat.dealCode} /> : null}
+                {chat ? <DealRating dealCode={chat.dealCode} /> : null}
                 {chat ? <DealPayments dealCode={chat.dealCode} side="buyer" /> : null}
                 {chat ? <DealShippingDocuments dealCode={chat.dealCode} /> : null}
                 {chat ? <DealDocuments dealCode={chat.dealCode} canWrite={!chat.suspended} /> : null}
@@ -194,6 +196,7 @@ export default function RequestPage() {
                         <Card className="flex h-full flex-col rounded-[24px] p-5">
                           <div className="flex items-center justify-between gap-2">
                             <p className="t-code text-fg-2">{o.sellerCode ?? "Verified seller"}</p>
+                            <CompanyRatingBadge companyCode={o.sellerCode ?? null} />
                             {o.status === "expired" ? (
                               <Chip tone="neutral" size="sm" noIcon>
                                 Expired

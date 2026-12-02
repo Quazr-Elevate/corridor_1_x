@@ -410,7 +410,7 @@ async def settle_deal(code: str, admin: CanSettleDeals, db: DbSession) -> Settle
 @router.post("/deals/{code}/close", response_model=SettlementOut, response_model_by_alias=True)
 async def close_deal(code: str, admin: CanSettleDeals, db: DbSession) -> SettlementOut:
     deal = await deals.deal_by_code(db, code)
-    acceptance.close(db, admin.id, deal)
+    await acceptance.close(db, admin.id, deal)
     audit.record_action(db, admin=admin, action="deal.closed", target_type="deal", target_id=deal.id)
     await db.commit()
     return SettlementOut(deal_code=deal.code, status=deal.status, settled=True, problems=[])

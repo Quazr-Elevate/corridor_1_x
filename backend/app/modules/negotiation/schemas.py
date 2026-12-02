@@ -194,6 +194,16 @@ class DeskSampleOut(CamelModel):
     review_note: str | None
     hops: list[SampleHop]
     created_at: datetime
+    deal_status: str
+    #: ``return`` or ``destroy`` once the deal has ended (CX-126).
+    retained_disposition: str | None
+    retained_disposed_at: datetime | None
+    retained_note: str | None
+
+
+class RetainedIn(RequestModel):
+    disposition: Literal["return", "destroy"]
+    note: text(300, 3)  # type: ignore[valid-type]
 
 
 class SealIn(RequestModel):
