@@ -11,7 +11,9 @@ import { Select, Textarea } from "@/components/ui/Field";
 import { Card, Notice } from "@/components/ui/Surface";
 import { useToast } from "@/components/ui/Toast";
 
-const RUNGS: ClaimStatus[] = ["raised", "review", "survey", "offer", "settled"];
+// A survey is optional, and the card has no history of whether one happened,
+// so it shows only while the claim is with the surveyor (in review's place).
+const RUNGS: ClaimStatus[] = ["raised", "review", "offer", "settled"];
 const LABEL: Record<ClaimStatus, string> = {
   raised: "Raised", review: "Under review", survey: "With the surveyor", offer: "Offer made",
   escalated: "In arbitration", settled: "Settled", withdrawn: "Withdrawn",
@@ -54,7 +56,7 @@ export function DealClaim({ dealCode, version, onChanged }: { dealCode: string; 
   };
 
   if (!claim) return null;
-  const reached = RUNGS.indexOf(claim.status);
+  const reached = RUNGS.indexOf(claim.status === "survey" ? "review" : claim.status);
   return (
     <Card as="section" aria-labelledby="claim-title" className="rounded-[26px] p-5 sm:p-6">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -73,7 +75,7 @@ export function DealClaim({ dealCode, version, onChanged }: { dealCode: string; 
         <ol className="mt-4 flex flex-wrap gap-x-4 gap-y-1" aria-label="Where the claim is">
           {RUNGS.map((r, i) => (
             <li key={r} className={`t-sub ${i <= reached ? "text-fg" : "text-fg-3"}`} aria-current={i === reached ? "step" : undefined}>
-              {i < reached ? "✓ " : ""}{LABEL[r]}
+              {i < reached ? "✓ " : ""}{r === "review" && claim.status === "survey" ? LABEL.survey : LABEL[r]}
             </li>
           ))}
         </ol>
