@@ -12,6 +12,7 @@ Because it holds passports, tax numbers, bank details, contracts and money,
 the platform is built around identity masking, encrypted sensitive data,
 double-entry books and two-person approval for every outgoing payment.
 
+> **Start here — what it is, how it works, how we built it, where the designs and trackers are:** [`PROJECT_GUIDE.md`](PROJECT_GUIDE.md)
 > **How the business works, step by step:** [`docs/01_how_it_works.md`](docs/01_how_it_works.md)
 > **How the code is built and changed:** [`docs/07_development_flow.md`](docs/07_development_flow.md)
 
