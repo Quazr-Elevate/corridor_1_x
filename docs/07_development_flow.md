@@ -116,6 +116,7 @@ corridor_1_x/
 │   ├── middleware.ts            redirects signed-out users away from /dashboard
 │   └── DESIGN.md                trader-side design rules
 ├── docs/
+│   ├── 01_how_it_works.md       the business flow, roles and rules
 │   ├── 03_admin_design_system.md
 │   ├── 04_data_model.md         target schema — update with every migration
 │   ├── 05_security_review.md    controls A1… / B1… / C1… and their phases
