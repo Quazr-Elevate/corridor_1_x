@@ -33,6 +33,7 @@ All of these are on `main`. Read the one you need; don't guess.
 | Security controls and their evidence (B1…, E1…) | [`docs/05_security_review.md`](docs/05_security_review.md) |
 | What customers can do, in plain language | [`docs/06_feature_catalogue.md`](docs/06_feature_catalogue.md) |
 | Engineering flow: layers, request path, conventions, local setup, worked example | [`docs/07_development_flow.md`](docs/07_development_flow.md) |
+| **Every screen, page, layout, shell, navigation item, component and design token** (the UI knowledge base) | [`docs/08_ui_knowledge_base.md`](docs/08_ui_knowledge_base.md): read before any frontend work |
 | UI design rules ("Corridor Materials") | [`frontend/DESIGN.md`](frontend/DESIGN.md) and https://portal-web-production-01fd.up.railway.app/styleguide |
 | **The backend engineering standard** (how every change is made) | [`.claude/skills/cor1x-backend/SKILL.md`](.claude/skills/cor1x-backend/SKILL.md) |
 | Architecture and real code patterns | [`.claude/skills/cor1x-backend/references/architecture.md`](.claude/skills/cor1x-backend/references/architecture.md) |
@@ -203,6 +204,12 @@ The full list, with the reason for each, is in `SKILL.md` ("Non-negotiables"). I
 - **Check the database, not page text.** A walkthrough once passed on the wrong "Accepted." text.
 
 ### 6.5 Frontend conventions
+
+The full UI reference (routes, shells, navigation, what each composite screen
+shows in order, exact token values, the component inventory, patterns and
+known inconsistencies) is [`docs/08_ui_knowledge_base.md`](docs/08_ui_knowledge_base.md).
+The essentials:
+
 
 - **Follow `frontend/DESIGN.md`.** Surfaces are cream for traders, ink for the Control Tower, and night for sign-in.
 - **Building blocks:**

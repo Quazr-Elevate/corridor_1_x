@@ -1,0 +1,455 @@
+# UI knowledge base — screens, layouts and the design system
+
+The reference for any model or person working on Cor1x's frontend
+(`frontend/`). It lists every page, the shell each one uses, what is on it,
+which API calls it makes, the design tokens, and the component library.
+
+> **Built from the code at commit `cd7f395` (Dec 2026, after M6).** Every
+> route, component, token and class named here exists at the path given.
+> The design rules themselves are in [`frontend/DESIGN.md`](../frontend/DESIGN.md);
+> this file links to them rather than repeating them.
+
+---
+
+## 0. Rules for using this file (read first)
+
+1. **If it isn't listed here, don't assume it exists.** Before using a
+   component, route, class, token or icon this file doesn't name, search for it:
+   - `grep -rn "export function <Name>" frontend/components`
+   - `find frontend/app -name page.tsx`
+   - `grep -n "<token>" frontend/tailwind.config.ts frontend/app/globals.css`
+
+   If it isn't there, it doesn't exist: build it or ask; don't invent it.
+2. **Use only the design tokens in §5.** No hex colours, no arbitrary Tailwind
+   colours (`bg-blue-500`), no new fonts. Every colour is a semantic class
+   backed by a CSS variable.
+3. **Use the primitives in §6.1** instead of raw HTML controls, for example
+   `Select`, not `<select>`, and `HoldButton`, not `confirm()`.
+4. **Keep identities masked in the UI.** Traders see company codes only
+   (`p.seller.companyCode`). Never render a legal name, email, phone or address
+   on a trader page; the backend never sends them, so if you think you need
+   one, you're on the wrong screen.
+5. **When this file and the code disagree, the code wins.** Note the
+   disagreement and update this file. §9 lists the inconsistencies already known.
+6. **Next.js 16 has breaking changes.** For framework-level work (routing,
+   proxy, config), read `frontend/node_modules/next/dist/docs/` first.
+   Middleware is now `frontend/proxy.ts`, exporting `proxy()`.
+
+---
+
+## 1. Surfaces and shells
+
+There are three visual surfaces. Each is a shell component, mounted by a
+`layout.tsx`. Every colour class resolves per surface through CSS variables
+(`[data-surface="trader"]` or `[data-surface="tower"]` in
+`frontend/app/globals.css`), so one component renders correctly on any surface.
+
+| Surface | Shell (file) | Mounted by | Routes | Look and chrome |
+|---|---|---|---|---|
+| **Cream · trader** | `TraderShell` (`components/shell/TraderShell.tsx`) | `app/dashboard/layout.tsx` (auth required) · `app/products/layout.tsx` (`requireAuth={false}`) | `/dashboard/*`, `/products/*` | Cream ground with a blurred day-port photo, drifting light and grain. A sticky **top cluster**: logo, the Selling/Buying lens on the Corridor home, a glass pill "Search or jump to… ⌘K" (`components/trader/CommandPalette.tsx`), the verification state and the avatar. A glass **bottom dock** with five places (§2.1) |
+| **Ink · Control Tower** | `TowerShell` (`components/shell/TowerShell.tsx`) | `app/admin/layout.tsx` (with `AccessReasonProvider`) | `/admin/*` except `/admin/login` | Dark ink over a night-port backdrop (`components/admin/TowerBackdrop.tsx`). A floating glass **rail** on the left from `md` up (a bottom dock on phones), filtered by the admin's permissions (§2.2). A sticky **mono status line** on top (e.g. the IST/GST clocks). Exposes `useTower()` with `me` and `can(perm)` |
+| **Night** | `NightShell` + `NightCard`, `NightCardFoot`, `NightEyebrow`, `NightDivider` (`components/shell/NightShell.tsx`) | Used directly by the pages | `/login`, `/signup`, `/forgot-password`, `/admin/login`, `app/error.tsx`, `app/not-found.tsx` | A full-bleed night-port photo with an ink gradient, warm glows, the wordmark top-left and a `glass-night` card. `tone="tower"` is the cooler variant for staff sign-in |
+
+The **landing page** (`/`, `app/page.tsx`) uses its own landing sections (§6.6), not `NightShell`.
+
+**Root layout** (`app/layout.tsx`):
+- loads `globals.css` and the Fragment Mono font;
+- mounts `MotionProvider` (`components/providers/MotionProvider.tsx`) and `ServiceWorkerRegister` (`components/pwa/`).
+
+**Route transitions:** `app/{dashboard,products,admin}/template.tsx` wrap pages in `RouteTransition`, so the shell stays put while the content fades in.
+
+**Auth gating:**
+- `frontend/proxy.ts` redirects requests without the `cor1x_session` cookie from `/dashboard/*` to `/login?next=…`.
+- `/admin` checks its own `cor1x_admin` session inside `TowerShell`.
+- Public pages: `/`, `/login`, `/signup`, `/forgot-password`, `/products`, `/privacy`, `/terms`.
+
+---
+
+## 2. Navigation
+
+### 2.1 Trader dock (`TraderShell.tsx`, `DOCK`)
+
+| Label | Route | Icon | Active when the path… |
+|---|---|---|---|
+| Corridor | `/dashboard` | `corridor` | is exactly `/dashboard` |
+| Market | `/products` | `grain` | starts with `/products` |
+| Listings | `/dashboard/products` | `sack` | starts with `/dashboard/products` |
+| Requests | `/dashboard/requests` | `match` | starts with `/dashboard/requests` |
+| Business | `/dashboard/business` | `building` | starts with `/dashboard/business` or `/dashboard/account` |
+
+Wallet (`/dashboard/wallet`) and Settings (`/dashboard/settings`) are reached
+from the top cluster, the avatar and the command palette, not the dock.
+
+### 2.2 Control Tower rail (`TowerShell.tsx`, `NAV`)
+
+An item shows only if the admin holds its permission.
+
+| Label | Route | Icon | Permission |
+|---|---|---|---|
+| Tower | `/admin` | `radar` | none |
+| Reviews | `/admin/verify` | `passport` | none (shows a count of businesses waiting for review) |
+| Listings | `/admin/listings` | `sack` | `listings.review` |
+| Desk | `/admin/rfqs` | `match` | `rfqs.triage` |
+| Execution | `/admin/execution` | `ship` | `execution.view` |
+| Finance | `/admin/finance` | `vault` | `releases.view` |
+| Directory | `/admin/users` | `users` | none |
+| Doc types | `/admin/kyb-types` | `settings` | `catalog.view` |
+| Templates | `/admin/listing-templates` | `list` | `catalog.view` |
+| Admins | `/admin/admins` | `key` | `admins.manage` |
+
+`/admin/docs` redirects to `/admin/verify` (the old Docs lane merged into the single business review).
+
+---
+
+## 3. Route map
+
+Columns:
+- **R:** `S` is a server component, `C` a client component.
+- **API:** the client methods the page itself calls. Cards inside the page make their own calls, listed in §4.
+
+### 3.1 Public and arrival
+
+| Route | File | R | Shell | Purpose | Key components | API |
+|---|---|---|---|---|---|---|
+| `/` | `app/page.tsx` | S | landing | Marketing landing | `LandingHero`, `ProofBand`, `CommodityStrip`, `HowItWorks`, `CorridorSection`, `ClosingCta`, `LandingFooter` | `publicApi.facets` |
+| `/login` | `app/login/page.tsx` | C | Night | Trader sign-in | `NightShell`, `NightCard`, `PasswordInput`, `Input`, `Button` | `api.login` |
+| `/signup` | `app/signup/page.tsx` | C | Night | Sign-up: email code → verify → complete | `SignupSteps`, `PasswordInput`, `Checkbox`, `Select` | `api.signupCode`, `api.signupVerify`, `api.signupComplete` |
+| `/forgot-password` | `app/forgot-password/page.tsx` | C | Night | Reset password by email code | `NightShell`, `PasswordInput` | `api.forgotPassword`, `api.resetPassword` |
+| `/products` | `app/products/page.tsx` | S | Trader (public) | **The market**: verified listings with filters, categories, pagination | `MarketHero`, `CategoryTiles`, `ProductFilters`, `PublicProductCard`, `MarketPagination`, `MarketAmbient` | `publicApi.facets`, `publicApi.listProducts` |
+| `/products/[id]` | `app/products/[id]/page.tsx` | S | Trader (public) | One lot: photos, specs, certificates, approximate price, the seller's company code | `PhotoCarousel`, `CertificateLinks`, `ContactGate` (see §9), `ApproxPrice`, `ReadField` | `publicApi.getProduct` |
+| `/privacy`, `/terms` | `app/privacy/page.tsx`, `app/terms/page.tsx` | S | `PolicyShell` | Legal text (to be replaced, CX-006) | `PolicyShell` | none |
+| `/gallery`, `/gallery/photos` | `app/gallery/…` | S | none | Internal showcase of illustrations and photo treatments | `CommodityArt`, `CorridorMap`, `Iso*` art, `Photo`, `AmbientPhoto` | none |
+
+### 3.2 Trader portal (`/dashboard`, `TraderShell`, sign-in required)
+
+| Route | File | Purpose | Key components | API |
+|---|---|---|---|---|
+| `/dashboard` | `app/dashboard/page.tsx` | **Corridor home.** A Selling/Buying lens; verification state and next step ("Send your passport for review", "Corridor ops asked for changes"); own listings; market picks | `BusinessHero`, `QuickTour`, `LotThumb`, `Beacon`, `Progress`, `SolidPanel`, `Stagger` | `api.listProducts`, `api.listVerificationDocs`, `publicApi.facets`, `publicApi.listProducts` |
+| `/dashboard/business` | `app/dashboard/business/page.tsx` | Company profile, KYB documents and branding; send for verification | `KybSection`, `BrandingSection`, `ReviewConfirmProvider`, `SendForVerificationBar`, `PageHeader` | `api.kybCountries`, `api.saveBusinessProfileV2` |
+| `/dashboard/account` | `app/dashboard/account/page.tsx` | The "Passport": primary contact and company info (older, detailed form) | `PassportIdentityCard`, `CertificationsBlock`, `Combobox`, `VerificationBadge`, `SendForVerificationBar` | `api.kybCountries`, `api.saveBusinessProfile`, `api.saveCompanyInfo`, `api.savePrimaryContact` |
+| `/dashboard/products` | `app/dashboard/products/page.tsx` | Own listings (grid or list) | `ListingCard`, `ListLotCard`, `EmptyWarehouseCard`, `Segmented` | `api.listProducts` |
+| `/dashboard/products/new` | `…/products/new/page.tsx` | New listing (submit only after verification) | `ListingForm` | (inside `ListingForm`) |
+| `/dashboard/products/[id]` | `…/products/[id]/page.tsx` | Edit a listing | `ListingForm` | (inside `ListingForm`) |
+| `/dashboard/requests` | `app/dashboard/requests/page.tsx` | The buyer's RFQs and the seller's matched requests, tracking chips | `TrackingChip`, `CreditButton`, `Segmented` | `api.getWallet`, `trade.listRfqs`, `trade.listMatched`, `trade.openMatched` |
+| `/dashboard/requests/new` | `…/requests/new/page.tsx` | Start an RFQ (choose a category) | `Select`, `Card` | `trade.createRfq` |
+| `/dashboard/requests/[id]` | `app/dashboard/requests/[id]/page.tsx` | **The buyer's deal page**: the RFQ, offers (unlock with credits, choose), then every deal card (§4.1) | `RfqForm`, `RequestSheet`, `CreditButton`, deal cards | `api.getWallet`, `trade.listOffers`, `trade.unlockOffer`, `trade.chooseOffer`, `trade.dealChat`, `trade.deleteRfq` |
+| `/dashboard/requests/matched/[id]` | `app/dashboard/requests/matched/[id]/page.tsx` | **The seller's deal page**: the request as the seller sees it, the quote form, then the deal cards (§4.2) | `RequestSheet`, `ChoiceChips`, deal cards | `trade.getQuote`, `trade.saveQuote`, `trade.dealChat` |
+| `/dashboard/wallet` | `app/dashboard/wallet/page.tsx` | Credit balance, plans, purchase, ledger | `CreditButton`, `Card` | `api.getWallet`, `api.listPlans`, `api.createPurchase`, `api.getLedger` |
+| `/dashboard/settings` | `app/dashboard/settings/page.tsx` | Profile, display currency, bank accounts, password, devices, delete account | `BankAccounts`, `PasswordInput`, `HoldButton`, `Segmented` | `api.updateMe`, `api.changePassword`, `api.signOutDevice`, `api.logout`, `api.deleteMe` |
+
+### 3.3 Control Tower (`/admin`, `TowerShell`)
+
+| Route | File | Purpose | Main sections and components | API (page level) |
+|---|---|---|---|---|
+| `/admin/login` | `app/admin/login/page.tsx` | Staff sign-in and first password change (Night, tower tone) | `NightShell`, `PasswordInput` | `adminApi.login`, `adminApi.changePassword` |
+| `/admin` | `app/admin/page.tsx` | **Tower home**: security alerts, compliance calendar, corridor map and queue tiles, sign-up chart, "needs attention" list | `SecurityAlerts` (in file), `CompliancePanel`, `CorridorMap`, `QueueTile`, `StationChart`, `SignupChart`, `AttentionRow` | `adminApi.stats`, `timeline`, `stuck`, `verifyQueue`, `pendingDocs`, `securityAlerts`, `acknowledgeSecurityAlert` |
+| `/admin/verify` | `app/admin/verify/page.tsx` | **KYB review**: queue, the business "paper", each document opened then approved or rejected, KYB expiry date, verify or reject the company. An access-reason dialog opens first | `QueueList`, `Paper`, `PaperRows`, `DocPaper`, `ClearQueue`, `RejectSheet`, `HoldButton`, `TwinFlags`, `KbdHints` | `adminApi.verifyQueue`, `user`, `approveDoc`, `rejectDoc`, `setDocExpiry`, `verifyUser`, `rejectUser` |
+| `/admin/users` | `app/admin/users/page.tsx` | Directory of accounts | `StatusChip`, `LastReview`, `Segmented` | (via helpers) |
+| `/admin/users/[id]` | `app/admin/users/[id]/page.tsx` | One account: profile, documents, onboarding timeline, review trail, unlock and sign-out | `OnboardingTimeline`, `ReviewTrail`, `DocCard`, `KeyValue`, `RejectSheet`, `HoldButton`, `Progress` | `adminApi.user`, `patchUser`, `approveDoc`, `rejectDoc`, `removeDoc`, `verifyUser`, `rejectUser`, `unlockUser`, `signOutUser` |
+| `/admin/listings` | `app/admin/listings/page.tsx` | Listing review: approve or reject, certificate visibility | `RejectSheet`, `HoldButton`, `Sheet`, `Segmented` | `adminApi.listings`, `listing`, `approveListing`, `rejectListing`, `setCertificateVisibility` |
+| `/admin/rfqs` | `app/admin/rfqs/page.tsx` | **Trade desk** (§4.3) | Queue panels, RFQ detail, cost sheet, offer; per-deal desk panels | `adminApi.listRfqs`, `getRfq`, `confirmRfq`, `rejectRfq`, `releaseRfq`, `rematchRfq`, `addRfqMatch`, `removeRfqMatch`, `closeRfqUnmatched`, `listRfqQuotes`, `saveCostSheet`, `approveCostSheet`, `publishOffer`, `withdrawOffer` |
+| `/admin/execution` | `app/admin/execution/page.tsx` | **Execution**: open a deal by code (§4.4) | `DeskTimelinePanel`, `DeskProductionPanel`, `DeskInspectionPanel`, `DeskShipmentPanel`, `DeskAcceptancePanel`, `DeskClaimPanel` | `adminApi.me` |
+| `/admin/finance` | `app/admin/finance/page.tsx` | **Finance console** (§4.5) | Twelve sections | `adminApi.financeAlerts`, `waitingReleases`, `requestRelease`, `decideRelease`, `merchantingClocks`, `pendingBankAccounts`, `verifyBankAccount`, `rejectBankAccount`, `revealBankAccount`, `statementMaps`, `createStatementMap`, `importStatement`, `unmatchedLines`, `matchLine`, `setAsideLine`, `dealMilestones`, `dealEscrow`, `acknowledgeAlert`, `me` |
+| `/admin/kyb-types` | `app/admin/kyb-types/page.tsx` | Countries and their required KYB document types | `Sheet`, `Segmented`, `Checkbox` | `adminApi.kybCountries`, `kybTypes`, `createKybCountry`, `updateKybCountry`, `createKybType`, `updateKybType` |
+| `/admin/listing-templates` | `app/admin/listing-templates/page.tsx` | Per-category specification rows and certificate types | `Checkbox`, `Select` | `adminApi.specParameters`, `createSpecParameter`, `updateSpecParameter`, `certificateTypes`, `createCertificateType`, `updateCertificateType` |
+| `/admin/admins` | `app/admin/admins/page.tsx` | Staff accounts (super admin only): create, change role, reset password, unlock, sign out | `Sheet`, `Select` | `adminApi.admins`, `createAdmin`, `updateAdmin`, `resetAdminPassword`, `unlockAdmin`, `signOutAdmin` |
+
+Every console page starts with `LaneHeader` (`components/admin/tower.tsx`): a mono eyebrow, a title and a subtitle.
+
+---
+
+## 4. Composite screens: what is on them, in order
+
+### 4.1 Buyer deal page (`/dashboard/requests/[id]`)
+
+Once a deal exists (`chat` is loaded), the cards render in this order. Each
+card loads its own data and **renders nothing until it applies**.
+
+| # | Component (file in `components/trade/`) | Shows | Calls (`lib/trade.ts`) |
+|---|---|---|---|
+| 1 | `DealChat` | The buyer's thread with Corridor One X; held and blocked messages | `trade.dealChat`, send message |
+| 2 | `DealCounters` | Counter-offers on price | counters list, propose, answer |
+| 3 | `DealTimeline` | "Where your deal is": steps and the bill of lading number | `trade.timeline` |
+| 4 | `DealAcceptance` | Arrival, claim window, accept the goods, raise a claim; **contains `DealClaim`** (the claims ladder, evidence upload, offer accept/turn down, withdraw, refund status) | `trade.acceptance`, `acceptGoods`, `raiseClaim`, `claim`, `addClaimEvidence`, `acceptClaimOffer`, `rejectClaimOffer`, `withdrawClaim` |
+| 5 | `DealRating` | Rate the other company after close (30-day edit window) | `trade.ownRating`, `rateDeal` |
+| 6 | `ReportApproach` | Report a direct approach; own report status | `trade.reportApproach`, `ownApproachReports` |
+| 7 | `DealPayments` (`side="buyer"`) | Payments the buyer makes | `trade.listMilestones` |
+| 8 | `DealShippingDocuments` | The buyer's documents (B/L withheld until release) | `trade.shippingDocuments` |
+| 9 | `DealDocuments` | LOIs and contracts to read and sign | `trade.listDocuments`, `signDocument` |
+| 10 | `DealTermSheet` | Versioned term sheet; accept or decline | term-sheet calls |
+| 11 | `DealSamples` (`side="buyer"`) | Ask for a sample, see its hops, review it | `trade.listSamples`, `requestSample`, `reviewSample` |
+
+Above the cards: the request itself (`RequestSheet`) and the **offers** list.
+An offer card shows the seller's `companyCode` and `CompanyRatingBadge`
+(`components/trade/DealRating.tsx`, which shows nothing below three locked
+ratings), with `CreditButton` to unlock and a button to choose.
+
+### 4.2 Seller deal page (`/dashboard/requests/matched/[id]`)
+
+Order:
+1. `DealChat`
+2. `DealCounters`
+3. `DealProduction` (ready dates, force-majeure notice)
+4. `DealTimeline`
+5. `DealRating`
+6. `ReportApproach`
+7. `DealPayments` (`side="seller"`)
+8. `DealShippingDocuments`
+9. `DealDocuments`
+10. `DealTermSheet`
+11. `DealSamples` (`side="seller"`)
+
+Above them: the request as the seller reads it (`RequestSheet`) and the quote form. The seller never sees claim details.
+
+### 4.3 Trade desk (`/admin/rfqs`)
+
+Queue panels at the top. Each hides itself when empty:
+
+| Panel | File | What |
+|---|---|---|
+| `TemplateApprovals` | `components/admin/DeskDocuments.tsx` | LOI and contract templates waiting for a lawyer's approval |
+| `PendingCounters` | `components/admin/DeskChat.tsx` | Counter-offers waiting for the desk |
+| `HeldMessages` | `DeskChat.tsx` | Chat messages the leak filter held |
+| `OpenSamples` | `DeskChat.tsx` | Samples in progress (hub hops) |
+| `RetainedSamples` | `DeskChat.tsx` | Retained halves to return or destroy (after the deal ends) |
+| `ApproachReportsPanel` | `components/admin/Compliance.tsx` | Direct-approach reports; a desk manager confirms or rejects them |
+| `PairWatchPanel` | `Compliance.tsx` | Pairs gone quiet past the reorder cycle |
+
+Below the panels:
+- **The RFQ queue and detail:** matches, quotes, cost sheet, offer.
+- **Desk panels for an open deal:**
+  - `DeskDealChatPanel`;
+  - `DeskTermSheetPanel` (`DeskTermSheet.tsx`);
+  - `DeskDocumentsPanel` (`DeskDocuments.tsx`);
+  - `DeskProductionPanel`;
+  - `DeskInspectionPanel`.
+
+### 4.4 Execution (`/admin/execution`)
+
+A deal-code box, then, for the opened deal:
+1. `DeskTimelinePanel`
+2. `DeskProductionPanel`
+3. `DeskInspectionPanel`
+4. `DeskShipmentPanel`
+5. `DeskAcceptancePanel` (arrival, delivery, settle and close)
+6. `DeskClaimPanel` (`components/admin/DeskClaim.tsx`): the claims ladder for the desk, child claims, shortfall approval, desk evidence, refund request
+
+Buttons appear only for the permissions the admin holds.
+
+### 4.5 Finance console (`/admin/finance`)
+
+Sections in order. Each is gated by a permission.
+
+| # | Section | File | Permission |
+|---|---|---|---|
+| 1 | `FinanceToday`: what's waiting, payouts due, deals to settle | `components/admin/FinanceConsole.tsx` | `finance.view` |
+| 2 | `Alerts` (merchanting, settlement and close alerts) | in page | `finance.view` |
+| 3 | `Releases` (escrow) | in page | `releases.view` and the sides held |
+| 4 | `Payouts` | `components/admin/Payouts.tsx` | `finance.view` |
+| 5 | `Refunds` (claim refunds) | `components/admin/Refunds.tsx` | `finance.view` |
+| 6 | `DocumentReleases` | `components/admin/DocumentReleases.tsx` | release permissions |
+| 7 | `Clocks` (merchanting deadlines) | in page | `finance.view` |
+| 8 | `BankPackSection` | `components/admin/BankPack.tsx` | `finance.view` |
+| 9 | `DealBooks` (ledger per deal) | `FinanceConsole.tsx` | `finance.view` |
+| 10 | `AccountsToVerify` (bank accounts) | in page | `finance.view` |
+| 11 | `ImportStatement` (CSV) | in page | `statements.work` |
+| 12 | `UnmatchedPayments` | in page | `statements.work` |
+
+### 4.6 Tower home (`/admin`)
+
+From top to bottom:
+1. `SecurityAlerts`, shown only to admins with `security.view`.
+2. `CompliancePanel` (`components/admin/Compliance.tsx`): due within 7 days or overdue; calendar managers add, complete and cancel.
+3. "Corridor and queues": the `CorridorMap` with live ports, and `QueueTile`s.
+4. The sign-up chart (`SignupChart`) and the stations.
+5. "Needs attention" (`AttentionRow`s).
+
+---
+
+## 5. Design tokens (exact values)
+
+Source: `frontend/tailwind.config.ts` (class names) and `frontend/app/globals.css` (values).
+
+### 5.1 Colours (semantic classes, values per surface)
+
+| Class (Tailwind) | CSS variable | Trader (cream) | Tower (ink) | Use for |
+|---|---|---|---|---|
+| `bg-ground` | `--c-ground` | `#f4f1ec` | `#0a0a0a` | Page ground |
+| `bg-surface` | `--c-surface` | `#f4f1ec` | `#131313` | Base surface |
+| `bg-surface-2` | `--c-surface-2` | `#ebe7df` | `#0d0d0d` | Sunk areas |
+| `bg-surface-3` | `--c-surface-3` | `#faf8f4` | `#1b1b1b` | Raised areas |
+| `text-fg` | `--c-fg` | `#0a0a0a` | `#edefea` | Primary text |
+| `text-fg-2` | `--c-fg-2` | ink 70 % | `#c1c8be` | Secondary text |
+| `text-fg-3` | `--c-fg-3` | ink 60 % | `#8a9285` | Tertiary text, hints |
+| `border-line` / `border-line-2` | `--c-line` / `--c-line-2` | ink 8 % / 15 % | light 8 % / 15 % | Hairlines |
+| `text-accent` | `--c-accent` | `#55620e` (olive) | `#c4d82e` (lime) | Lime-as-text (never lime text on cream) |
+| `bg-lime-soft` | `--c-lime-soft` | `#e5ecb2` | lime 12 % | Soft positive fill |
+| `text-amber` / `bg-amber-soft` | `--c-amber`, `--c-amber-soft` | `#8a5a00` / `#f4e3bc` | `#f2b84b` / 13 % | "Your move" |
+| `text-danger` / `bg-danger-soft` | `--c-danger`, `--c-danger-soft` | `#b3261e` / `#f3d4cd` | `#ff7a6b` / 13 % | Rejected, blocked, errors |
+| `bg-lime`, `hover:bg-lime-hover` | fixed | `#C4D82E` / `#D6E85A` | same | **Fills only**: commit buttons, progress, the current step, verified |
+| `ink`, `cream`, `paper` | fixed | `#0A0A0A`, `#F4F1EC`, `#FAF8F4` | same | Brand constants |
+
+The Increased Contrast media query hardens `fg-2`, `fg-3` and `line` (`globals.css`).
+
+### 5.2 Type, radius, layout, motion
+
+| Token | Values |
+|---|---|
+| Fonts | `font-sans` = **Switzer**; `font-mono` = **Fragment Mono** (`--font-mono`) for codes and eyebrows |
+| Type scale (classes in `globals.css`) | `t-hero`, `t-large`, `t-title1`, `t-title2`, `t-title3`, `t-headline`, `t-body`, `t-callout`, `t-sub`, `t-foot`, `t-label` (mono uppercase eyebrow), `t-code` (IDs, amounts) |
+| Radius | `rounded-card` 28px · `rounded-sheet` 34px · `rounded-control` 14px · `rounded-field` 16px |
+| Page width | `max-w-page` 1180px (default) · `max-w-page-wide` 1320px (tables, grids) · screen `3xl` = 1920px |
+| Easing | `ease-expo` `cubic-bezier(0.16,1,0.3,1)` for arrivals; `ease-calm` `cubic-bezier(0.45,0,0.55,1)` |
+| Animations | `animate-rise` (0.7s fade and rise), `animate-shimmer`, plus the `globals.css` helpers `animate-fade`, `animate-drift`, `animate-draw`, `animate-travel`, `animate-beacon`, `no-scrollbar` |
+
+### 5.3 Materials (CSS classes in `globals.css`)
+
+| Class | Meaning (see `DESIGN.md` → Materials) |
+|---|---|
+| `.glass`, `.glass-night` | Floating controls only: dock, top cluster, menus, sheets, toasts. Never content |
+| `.relief`, `.relief-sm` | Touchable content cards (the `Card` component) |
+| `.well` | Sunk version: inputs, tracks, quiet inner panels |
+| `.solid` | Certain states: signed, verified, approved; the only home of lime |
+| `.frost` | The API is masking who this is |
+
+Typical console section: `<section className="relief rounded-[26px] p-5">`
+with an inner list of `well rounded-[18px] p-4` rows. That's the pattern
+across `Payouts`, `Refunds`, `DeskClaim` and the other panels.
+
+---
+
+## 6. Component library
+
+Full prop details for the primitives are in `frontend/DESIGN.md` →
+"Primitives". This is the inventory: if a name isn't here, search before using it.
+
+### 6.1 `components/ui/`: primitives (use these, not raw HTML)
+
+| File | Exports |
+|---|---|
+| `Button.tsx` | `Button` (variants `primary`, `secondary`, `commit`, `quiet`, `danger`, `night`, `night-quiet`; sizes `sm`, `md`, `lg`), `LinkButton`, `IconButton` |
+| `buttonStyles.ts` | `buttonClass(variant, size, className)`, `iconButtonClass(…)`: server-safe styling for `<Link>` |
+| `Controls.tsx` | `HoldButton` (hold to commit, `holdMs` default 1200), `Segmented`, `Progress`, `Rail`, `Checkbox`, `ChoiceChips` |
+| `Field.tsx` | `Input`, `Textarea`, `Select` (custom listbox; works in dark mode), `FieldShell`, `ReadField` (props include `label`, `hint`, `error`, `optional`, `night`, `inputClassName`) |
+| `Chip.tsx` | `Chip` (tones `verified`, `move`, `frozen`, `neutral`, `solid`, `quiet`; sizes `sm`, `md`), `CountPill`, `CountBadge`; type `ChipTone` |
+| `Surface.tsx` | `Card`, `SolidPanel`, `PageHeader`, `SectionTitle`, `Notice` (tones `info`, `move`, `frozen`, `verified`, `night`), `EmptyState`, `Skeleton`, `Stat`, `CommodityTile` |
+| `Data.tsx` | `KeyValueList`, `KeyValue`, `StatBlock`, `DataTable` |
+| `Sheet.tsx` | `Sheet` (glass dialog or bottom sheet) |
+| `Toast.tsx` | `ToastProvider`, `useToast()`: call `toast(message, tone?)` with tone `default`, `verified` or `frozen` |
+| `Combobox.tsx` | `Combobox` (searchable single select) |
+| `Dropzone.tsx` | `Dropzone` (file drop with size and type refusals) |
+| `RadioCards.tsx` | `RadioCards` |
+| `PasswordInput.tsx` | `PasswordInput` (a second copy is in `components/auth/PasswordInput.tsx`, used by auth pages) |
+| `CreditButton.tsx` | `CreditButton`, `creditCost`, `costLine`: the only way to show an action that spends credits |
+| `Icon.tsx` | `Icon`, type `IconName` (product and UI glyphs; the list is in `DESIGN.md`) |
+| `Kbd.tsx` | `Kbd` |
+| `Logo.tsx` | Wordmark |
+
+### 6.2 `components/trade/`: trader deal cards
+
+| File | What |
+|---|---|
+| `DealChat`, `DealCounters`, `DealSamples`, `DealTermSheet`, `DealDocuments`, `DealPayments`, `DealProduction`, `DealShippingDocuments`, `DealTimeline`, `DealAcceptance`, `DealClaim`, `DealRating` (also `CompanyRatingBadge`), `ReportApproach` | One card each (§4.1, §4.2) |
+| `RfqForm.tsx` | The RFQ editor |
+| `parts.tsx` | `RequestSheet` (a request as a seller reads it; also used by the desk), `TrackingChip` |
+
+### 6.3 `components/admin/`: Control Tower
+
+| File | Exports and what |
+|---|---|
+| `tower.tsx` | `LaneHeader`, `QueueTile`, `AttentionRow`, `StationChart` |
+| `parts.tsx` | `StatusChip`, `DocStatusChip`, `QueueList`, `PillTabs`, `Paper`, `PaperRows`, `PaperRow`, `DocPaper`, `DocCard`, `KeyValue`, `KeyValueGrid`, `RevealValue`, `OpenDocLink`, `TwinFlags`, `Kbd`, `KbdHints`, `useQueueKeys`, `useNow`, `useOpenedDocs`, `useUnopenedDocs` |
+| `RejectSheet.tsx` | `RejectSheet`: **the** dialog for any staff action needing a written reason (textarea labelled "Reason", at least 10 characters, `HoldButton` to submit); also the reject-reason lists |
+| `AccessReason.tsx` | `AccessReasonProvider`: asks why before sensitive KYB data opens |
+| `Compliance.tsx` | `PairWatchPanel`, `ApproachReportsPanel`, `CompliancePanel` |
+| `DeskChat.tsx` | `DeskDealChatPanel`, `HeldMessages`, `PendingCounters`, `OpenSamples`, `RetainedSamples` |
+| `DeskDocuments.tsx` | `DeskDocumentsPanel`, `TemplateApprovals` |
+| `DeskTermSheet.tsx`, `DeskProduction.tsx`, `DeskInspection.tsx`, `DeskShipment.tsx`, `DeskTimeline.tsx`, `DeskAcceptance.tsx`, `DeskClaim.tsx` | One desk or logistics panel each |
+| `FinanceConsole.tsx`, `Payouts.tsx`, `Refunds.tsx`, `DocumentReleases.tsx`, `BankPack.tsx` | Finance sections (§4.5) |
+| `OnboardingTimeline.tsx`, `ReviewTrail.tsx`, `ClearQueue.tsx`, `SignupChart.tsx`, `TowerBackdrop.tsx` | Account history, review trail, empty-queue state, chart, backdrop |
+| `format.ts` | `fmtAgo` and formatting helpers |
+
+### 6.4 Business, account, market, products
+
+| Folder | Components |
+|---|---|
+| `components/business/` | `BusinessHero`, `KybSection`, `BrandingSection`, `QuickTour`, `ReviewConfirm` (`ReviewConfirmProvider`) |
+| `components/account/` | `PassportIdentityCard`, `CertificationsBlock`, `SendForVerificationBar`, `VerificationBadge`, `Combobox`, `countries.ts` |
+| `components/market/` | `MarketHero`, `CategoryTiles`, `ListingCard`, `LotPhoto`, `MarketAmbient`, `SellerFrost` (frosted seller identity), `completeness.ts` |
+| `components/products/` | `ListingForm`, `ProductFilters`, `PublicProductCard`, `MarketPagination`, `PhotoCarousel`, `CertificateLinks`, `ContactGate`, `RevealCard` (see §9) |
+| `components/trader/` | `CommandPalette` (⌘K) and `commands.tsx`, `BankAccounts`, `Beacon`, `LotThumb`, `lens.tsx` (Selling/Buying lens), `format.ts` |
+
+### 6.5 Motion (`components/motion/`)
+
+`Reveal`, `Stagger`, `StaggerItem`, `RouteTransition`, `useEnterView`, and
+`tokens.ts` (`EASE`, `SPRING`). Rules: opacity and a short rise only, no
+scale or rotation. Use CSS `animate-rise` for the first screen of
+server-rendered pages. Details are in `DESIGN.md` → Motion.
+
+### 6.6 Art, landing, legal, auth, other
+
+| Folder | Components |
+|---|---|
+| `components/art/` | `CommodityArt`, `CorridorMap`, `Photo`, `AmbientPhoto`, `ArtSvg`, isometric art (`IsoShip`, `IsoCrane`, `IsoWarehouse`, `IsoContainerStack`, `IsoGrainHeap`, `IsoRiceSack`), `tone.ts` |
+| `components/landing/` | `LandingHero`, `ProofBand`, `CommodityStrip`, `HowItWorks`, `CorridorSection`, `ClosingCta`, `LandingFooter`, `SectionHead`, `MountInView` |
+| `components/legal/` | `PolicyShell` |
+| `components/auth/` | `SignupSteps`, `PasswordInput` |
+| `components/fx/` | `FxContext` (display currency) |
+| `components/providers/`, `components/pwa/` | `MotionProvider`, `ServiceWorkerRegister` |
+
+---
+
+## 7. Patterns every screen follows
+
+| Concern | The pattern (copy it) | Example |
+|---|---|---|
+| **Data loading** | `const load = useCallback(async () => { try { setData(await api.x()) } catch { setData(null) } }, [deps]); useEffect(() => { void load() }, [load]);` Render `null` (or `Skeleton`) until loaded; cards return `null` when they don't apply | `components/trade/DealClaim.tsx` |
+| **States** | Loading → `Skeleton`; empty → `EmptyState`; error or blocked → `Notice tone="frozen"`; your move → `Notice tone="move"` or `Chip tone="move"` | `app/dashboard/requests/page.tsx` |
+| **Actions** | `act(fn, doneMessage)`: run, then `toast(done, "verified")`, reload; on error `toast(errorMessage(e, "Couldn’t …"), "frozen")` (`ApiError.message` on trader pages) | `components/admin/DeskClaim.tsx` |
+| **Confirmation** | Irreversible or consequential → `HoldButton`. Staff action with a reason → `RejectSheet`. Never `window.confirm` | `Payouts.tsx`, `DealAcceptance.tsx` |
+| **Permissions (console)** | Hide what the role can't do: `const { can } = useTower()` or `perms.includes("x.y")` from `adminApi.me()`. The server enforces it anyway; the UI only hides | `app/admin/finance/page.tsx`, `components/admin/Compliance.tsx` |
+| **Money** | Amounts are integer minor units plus a currency. Display with `money(minor, currency)`; parse input with `toMinor(text)` (both in `lib/trade.ts`). Never float maths | `DeskClaim.tsx` |
+| **Dates** | `formatDay()` from `lib/verification.ts`; `fmtAgo()` from `components/admin/format.ts` | — |
+| **Identity masking** | Show `companyCode`; frosted placeholders (`SellerFrost`, `.frost`) where a name would be | `app/products/[id]/page.tsx` |
+| **File upload** | `FormData` with `file` (and `kind`). Trader: `trade.addClaimEvidence`; admin: `adminApi.addClaimEvidence`. Hidden `<input type="file">` behind a `Button`, or `Dropzone` | `DealClaim.tsx` |
+| **Forms with unsaved changes** | `useUnsavedGuard` (`lib/useUnsavedGuard.ts`); the dock asks before navigating away | `TraderShell.tsx` |
+| **Page header** | Trader: `PageHeader` (eyebrow, title, subtitle). Console: `LaneHeader` | — |
+| **Credits** | Any action that spends credits uses `CreditButton` (shows the price and balance first) | `app/dashboard/requests/page.tsx` |
+
+### 7.1 API clients (`frontend/lib/`)
+
+| File | Who | Base and auth |
+|---|---|---|
+| `api.ts` | Trader account, KYB, listings, wallet, settings (`api.*`, `ApiError`, `API_BASE`) | `/api/v1`, cookie `cor1x_session` |
+| `trade.ts` | Trader trading: RFQs, offers, deals, claims, ratings, reports (`trade.*`, `money`, `toMinor`, types) | Same; a file upload omits the JSON content type |
+| `publicApi.ts` | Public market (`publicApi.*`) | No auth |
+| `adminApi.ts` | Every console call (`adminApi.*`, `AdminPermission`, types, `errorMessage`) | `/api/v1`, cookie `cor1x_admin` |
+| `apiBase.ts`, `useMe.ts`, `verification.ts`, `productFilters.ts`, `certifications.ts`, `media.ts`, `indiaStates.ts`, `cn.ts`, `useFocusField.ts`, `useUnsavedGuard.ts` | Helpers | — |
+
+`/api/*` is proxied to the backend by `next.config.mjs` (`API_PROXY_TARGET`,
+default `http://localhost:8000`). To add a call, add a typed method to the
+right client. Don't call `fetch` from a component.
+
+---
+
+## 8. Adding or changing a screen (checklist)
+
+1. **Find the backend route first** (`python .claude/skills/cor1x-backend/scripts/route_inventory.py`). Don't design a UI for an endpoint that doesn't exist.
+2. **Add a typed method** in the right `lib/*` client, with types mirroring the backend's camelCase response.
+3. **Pick the surface:** trader card in `components/trade/`, console panel in `components/admin/`. Follow the data-loading, states and actions patterns in §7.
+4. **Use the primitives (§6.1) and tokens (§5) only.** Lime is a fill, `text-accent` is lime-as-text, and glass is never content.
+5. **Mount it** in the page at the right place in the order (§4). Console: gate it by permission.
+6. **Run** `npx tsc --noEmit -p .` and `npm run lint`. Lint warnings for `setState` in effects are the existing pattern.
+7. **Check it in the browser** with one Playwright page at a time (hold buttons need animation frames). Verify the result in the database, not just the page text.
+8. **Update this file:** the route map, the component inventory and the composite-screen order.
+
+---
+
+## 9. Known inconsistencies (don't copy these, and don't "fix" them silently)
+
+| Where | What | Truth |
+|---|---|---|
+| `app/products/page.tsx` subtitle; `components/products/ContactGate.tsx`, `RevealCard.tsx`; `api.revealContact`; `POST /products/{id}/contact-reveal` | Copy and components from the old **contact reveal**, where a verified business could see a seller's contact | Retired: A-026 and A-030 (CX-083). The backend setting turns it off (`contactRevealEnabled: false`) and the reveal UI hides itself. The code was meant to be removed one sprint later and hasn't been. Never build on it; removing it is a separate task |
+| `components/ui/PasswordInput.tsx` and `components/auth/PasswordInput.tsx` | Two password inputs | Auth pages import the `auth` one. Use the existing import in the file you're editing |
+| `/dashboard/account` vs `/dashboard/business` | Two profile editors (the older "Passport" form and the newer business page) | `/dashboard/business` is in the dock; `/dashboard/account` is reached through it. Check which one a task means before editing |
+| `docs/03_admin_design_system.md` | The old admin design system | Superseded by Corridor Materials; the file only points to `DESIGN.md` |

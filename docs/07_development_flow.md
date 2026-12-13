@@ -122,6 +122,7 @@ corridor_1_x/
 │   ├── 05_security_review.md    controls A1… / B1… / C1… and their phases
 │   ├── 06_feature_catalogue.md  customer-facing list of what is built
 │   ├── 07_development_flow.md   this file
+│   ├── 08_ui_knowledge_base.md  every screen, layout, component and token
 │   └── tracker/                 cor1x-tracker.xlsx + index.html dashboard
 └── .claude/launch.json          run configs: frontend, backend, tracker
 ```
