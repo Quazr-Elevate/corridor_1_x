@@ -227,6 +227,7 @@ flowchart LR
 | **The API design** (REST rules, errors, pagination) | `.claude/skills/cor1x-backend/references/api-standard.md` |
 | **The backend architecture** (layers, modules, patterns) | `.claude/skills/cor1x-backend/references/architecture.md` and [`docs/07_development_flow.md`](docs/07_development_flow.md) |
 | **The security design** (controls and their evidence) | [`docs/05_security_review.md`](docs/05_security_review.md) and `.claude/skills/cor1x-backend/references/security.md` |
+| **Every screen, layout and component** (the UI knowledge base) | [`docs/08_ui_knowledge_base.md`](docs/08_ui_knowledge_base.md) |
 | **The visual / UI design** ("Corridor Materials") | [`frontend/DESIGN.md`](frontend/DESIGN.md) and the live style guide at https://portal-web-production-01fd.up.railway.app/styleguide |
 | **The business flow** | [`docs/01_how_it_works.md`](docs/01_how_it_works.md) |
 
