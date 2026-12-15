@@ -8,7 +8,7 @@ import { Icon } from "@/components/ui/Icon";
 import { useTraderTheme } from "@/lib/useTraderTheme";
 import s from "./TraderAuth.module.css";
 
-function Brand() {
+export function Brand() {
   return <span className={s.brand} role="img" aria-label="Corridor One X" />;
 }
 
@@ -34,6 +34,39 @@ function ThemeIcon({ sun }: { sun: boolean }) {
         <path d="M21 14A9.2 9.2 0 0 1 10 3 9.2 9.2 0 1 0 21 14Z" />
       )}
     </svg>
+  );
+}
+
+export function Appearance({
+  dark,
+  setDark,
+  className,
+}: {
+  dark: boolean;
+  setDark: (dark: boolean) => void;
+  className: string;
+}) {
+  return (
+    <div className={className} role="group" aria-label="Appearance">
+      <motion.button
+        {...press}
+        type="button"
+        onClick={() => setDark(false)}
+        aria-label="Daybreak"
+        aria-pressed={!dark}
+      >
+        <ThemeIcon sun />
+      </motion.button>
+      <motion.button
+        {...press}
+        type="button"
+        onClick={() => setDark(true)}
+        aria-label="Night Passage"
+        aria-pressed={dark}
+      >
+        <ThemeIcon sun={false} />
+      </motion.button>
+    </div>
   );
 }
 
@@ -103,26 +136,7 @@ export function TraderAuth({
         <div className={s.content}>
           <div className={s.identity}>
             <Brand />
-            <div className={s.modes} role="group" aria-label="Appearance">
-              <motion.button
-                {...press}
-                type="button"
-                onClick={() => setDark(false)}
-                aria-label="Daybreak"
-                aria-pressed={!dark}
-              >
-                <ThemeIcon sun />
-              </motion.button>
-              <motion.button
-                {...press}
-                type="button"
-                onClick={() => setDark(true)}
-                aria-label="Night Passage"
-                aria-pressed={dark}
-              >
-                <ThemeIcon sun={false} />
-              </motion.button>
-            </div>
+            <Appearance dark={dark} setDark={setDark} className={s.modes} />
           </div>
           {children}
         </div>
@@ -206,7 +220,8 @@ export function AuthSubmit({
 
 export function AuthPassword(props: Omit<InputProps, "type" | "trailing" | "leading">) {
   const [revealed, setRevealed] = useState(false);
-  const label = props.name === "confirmPassword" ? "confirmed password" : "password";
+  const label = props.name === "confirmPassword" ? "confirmed password"
+    : typeof props.label === "string" ? props.label.toLowerCase() : "password";
   return (
     <Input
       {...props}

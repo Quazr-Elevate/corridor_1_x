@@ -48,7 +48,8 @@ Trader sign-in, registration and recovery use the Daybreak and Night Passage the
 | **Trader authentication** | `TraderAuth` | `app/login/page.tsx`, `app/signup/page.tsx`, `app/forgot-password/page.tsx` | `/login`, `/signup`, `/forgot-password` | A responsive panel with the original wordmark, theme control and form |
 | **Daybreak or Night Passage · trader** | `TraderShell` (`components/shell/TraderShell.tsx`) | `app/dashboard/layout.tsx` (auth required) · `app/products/layout.tsx` (`requireAuth={false}`) | `/dashboard/*`, `/products/*` | The selected theme sets the portal colours and port photo. A **top cluster**, inline on mobile and sticky on laptops, shows the logo, the Selling/Buying lens on the Corridor home, a glass pill "Search or jump to… ⌘K" (`components/trader/CommandPalette.tsx`), the verification state and the avatar. A glass **bottom dock** with five places (§2.1) |
 | **Ink · Control Tower** | `TowerShell` (`components/shell/TowerShell.tsx`) | `app/admin/layout.tsx` (with `AccessReasonProvider`) | `/admin/*` except `/admin/login` | Dark ink over a night-port backdrop (`components/admin/TowerBackdrop.tsx`). A floating glass **rail** on the left from `md` up (a bottom dock on phones), filtered by the admin's permissions (§2.2). A sticky **mono status line** on top (e.g. the IST/GST clocks). Exposes `useTower()` with `me` and `can(perm)` |
-| **Night** | `NightShell` + `NightCard`, `NightCardFoot`, `NightEyebrow`, `NightDivider` (`components/shell/NightShell.tsx`) | Used directly by the pages | `/admin/login`, `app/error.tsx`, `app/not-found.tsx` | A full-bleed night-port photo with an ink gradient, warm glows, the wordmark top-left and a `glass-night` card. `tone="tower"` is the cooler variant for staff sign-in |
+| **Staff authentication** | `Bridge` | `app/admin/login/Bridge.tsx` | `/admin/login` | Dark navigation display with independent Daybreak and Night Passage lighting |
+| **Night** | `NightShell` + `NightCard`, `NightCardFoot`, `NightEyebrow`, `NightDivider` (`components/shell/NightShell.tsx`) | Used directly by the pages | `app/error.tsx`, `app/not-found.tsx` | A full-bleed night-port photo with an ink gradient, warm glows, the wordmark top-left and a `glass-night` card. `tone="tower"` is the cooler variant for staff sign-in |
 
 The **landing page** (`/`, `app/page.tsx`) uses its own landing sections (§6.6), not `NightShell`.
 
@@ -141,7 +142,7 @@ Columns:
 
 | Route | File | Purpose | Main sections and components | API (page level) |
 |---|---|---|---|---|
-| `/admin/login` | `app/admin/login/page.tsx` | Staff sign-in and first password change (Night, tower tone) | `NightShell`, `PasswordInput` | `adminApi.login`, `adminApi.changePassword` |
+| `/admin/login` | `app/admin/login/page.tsx` | Staff sign-in and first password change | `Bridge`, `AuthPassword`, `SignInTransition` | `adminApi.me`, `login`, `changePassword`, `logout` |
 | `/admin` | `app/admin/page.tsx` | **Tower home**: security alerts, compliance calendar, corridor map and queue tiles, sign-up chart, "needs attention" list | `SecurityAlerts` (in file), `CompliancePanel`, `CorridorMap`, `QueueTile`, `StationChart`, `SignupChart`, `AttentionRow` | `adminApi.stats`, `timeline`, `stuck`, `verifyQueue`, `pendingDocs`, `securityAlerts`, `acknowledgeSecurityAlert` |
 | `/admin/verify` | `app/admin/verify/page.tsx` | **KYB review**: queue, the business "paper", each document opened then approved or rejected, KYB expiry date, verify or reject the company. An access-reason dialog opens first | `QueueList`, `Paper`, `PaperRows`, `DocPaper`, `ClearQueue`, `RejectSheet`, `HoldButton`, `TwinFlags`, `KbdHints` | `adminApi.verifyQueue`, `user`, `approveDoc`, `rejectDoc`, `setDocExpiry`, `verifyUser`, `rejectUser` |
 | `/admin/users` | `app/admin/users/page.tsx` | Directory of accounts | `StatusChip`, `LastReview`, `Segmented` | (via helpers) |
@@ -286,6 +287,14 @@ From top to bottom:
 2. Count from the server's expiry duration, with a one-minute resend cooldown. The last digit moves focus to New password. Submit the code and password together with `api.resetPassword`.
 3. On success, clear the fields and open the lock over the transition to `/login?reset=1`. Only the email passes to sign-in, in memory. The trader signs in again.
 4. Run `python docs/testing/trader_recovery.py` with a local production build on port 3000. The test intercepts API traffic and covers error recovery, expiry, resend, reduced motion and sign-in.
+
+### 4.10 Control Tower sign-in (`/admin/login`, CX-192)
+
+1. Check the existing staff session. Go to the Control Tower if ready, or resume password setup without retaining a temporary password across reloads.
+2. `bridge.module.css` keeps the instrument dark. The exterior follows the staff lighting choice. The radar is decorative and pauses during text entry.
+3. When login requires a password change, carry the temporary password in memory. Check length (12 to 72 characters), difference and confirmation. Switching accounts calls staff logout first.
+4. After success, start navigation to `/admin` under the shared sign-in confirmation. The existing tower shell checks permissions.
+5. Run `python docs/testing/admin_login.py` against a production build on port 3000. The browser test intercepts API requests.
 
 ## 5. Design tokens (exact values)
 

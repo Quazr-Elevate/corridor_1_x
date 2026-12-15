@@ -96,6 +96,7 @@ Last updated: 15 December 2026 · Status key: ✅ built and tested · 🔜 plann
 ## 2. Corridor operations (admin console — "Control Tower")
 
 ### 2.1 Admin accounts and roles
+- Staff can switch between Daybreak and Night Passage on the bridge display, replace a temporary password at first sign-in or sign out to use another account.
 - ✅ **Named admin accounts** — no shared password.
 - ✅ Roles: **Super admin** (everything) and **Reviewer** (reviews businesses and documents). New roles can be added later.
 - ✅ Super admins create admins; a **temporary password** is shown once and must be changed (12+ characters) at first sign-in.

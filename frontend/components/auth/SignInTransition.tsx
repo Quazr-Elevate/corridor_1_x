@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import styles from "./SignInTransition.module.css";
 
 type Arrival = { dark: boolean; destination: string } & (
-  { from?: "/login" | "/signup" } | { from: "/forgot-password"; email: string }
+  { from?: "/login" | "/signup" | "/admin/login" } | { from: "/forgot-password"; email: string }
 );
 
 // Carry the reset email across this navigation only, without exposing it in a URL or storage.

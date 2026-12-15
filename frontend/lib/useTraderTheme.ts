@@ -2,37 +2,43 @@
 
 import { useSyncExternalStore } from "react";
 
-const key = "cor1x:trader-theme";
-let temporary: boolean | undefined;
+// Staff and traders can share a browser without changing each other's theme.
+function themeStore(key: string, defaultDark: boolean) {
+  let temporary: boolean | undefined;
 
-function read() {
-  if (temporary !== undefined) return temporary;
-  try {
-    return localStorage.getItem(key) === "dark";
-  } catch {
-    return false;
+  function read() {
+    if (temporary !== undefined) return temporary;
+    try {
+      const saved = localStorage.getItem(key);
+      return saved === null ? defaultDark : saved === "dark";
+    } catch {
+      return defaultDark;
+    }
   }
-}
 
-function subscribe(update: () => void) {
-  window.addEventListener("storage", update);
-  window.addEventListener(key, update);
-  return () => {
-    window.removeEventListener("storage", update);
-    window.removeEventListener(key, update);
+  function subscribe(update: () => void) {
+    window.addEventListener("storage", update);
+    window.addEventListener(key, update);
+    return () => {
+      window.removeEventListener("storage", update);
+      window.removeEventListener(key, update);
+    };
+  }
+
+  function setDark(dark: boolean) {
+    try {
+      localStorage.setItem(key, dark ? "dark" : "light");
+      temporary = undefined;
+    } catch {
+      temporary = dark;
+    }
+    window.dispatchEvent(new Event(key));
+  }
+
+  return function useTheme() {
+    return [useSyncExternalStore(subscribe, read, () => defaultDark), setDark] as const;
   };
 }
 
-function setDark(dark: boolean) {
-  try {
-    localStorage.setItem(key, dark ? "dark" : "light");
-    temporary = undefined;
-  } catch {
-    temporary = dark;
-  }
-  window.dispatchEvent(new Event(key));
-}
-
-export function useTraderTheme() {
-  return [useSyncExternalStore(subscribe, read, () => false), setDark] as const;
-}
+export const useTraderTheme = themeStore("cor1x:trader-theme", false);
+export const useStaffTheme = themeStore("cor1x:staff-theme", true);
