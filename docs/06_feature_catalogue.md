@@ -24,7 +24,7 @@ Last updated: 15 December 2026 · Status key: ✅ built and tested · 🔜 plann
 - ✅ **Up to five active sessions.** Signing in on a sixth device ends the oldest active session.
 - ✅ Automatic sign-out after **12 hours without activity**, and after **7 days** in any case.
 - ✅ **Lockout**: 5 wrong passwords → locked 15 minutes; again → 30 minutes; a third time → locked until Corridor support unlocks it.
-- ✅ **Forgot password**: emailed 6-digit code; resetting signs the account out everywhere.
+- ✅ **Forgot password** works in both themes. Request a six-digit code by email, then enter it with your new password. You can correct the email address or request another code after one minute. A successful reset signs you out on every device and returns you to sign-in.
 - ✅ **Change password** (current password required).
 - ✅ **Sign-in & security** panel: the signed-in device, its network and recent sign-in activity (successful sign-ins, wrong passwords, lockouts, password changes).
 - ✅ **Delete my account** (DPDP right to erasure): personal data erased, KYB documents removed, signed out.

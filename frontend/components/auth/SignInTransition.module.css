@@ -3,6 +3,8 @@
   inset: 0;
   z-index: 9999;
   --paper: white;
+  --check: #c4d82e;
+  --check-ink: #1e2604;
   color: #171916;
   font-family: "DM Sans", sans-serif;
 }
@@ -50,7 +52,7 @@
 }
 .message circle {
   fill: rgb(196 216 46 / 9%);
-  stroke: #c4d82e;
+  stroke: var(--check);
   transform: rotate(-90deg);
   transform-origin: center;
   stroke-dasharray: 1;
@@ -109,5 +111,58 @@
   }
   .arrival .cover {
     animation: fade 165ms 685ms ease-in-out forwards !important;
+  }
+}
+
+/* 31 rendered frames. The last frame is also the reduced-motion illustration. */
+.lock {
+  position: relative;
+  width: clamp(150px, 20svh, 220px);
+  aspect-ratio: 416 / 448;
+  background: url("/media/recovery/unlock.webp") right center / 3100% 100% no-repeat;
+}
+.lock svg {
+  position: absolute;
+  bottom: 0;
+  right: 6%;
+  width: 31%;
+  background: var(--paper);
+  border-radius: 50%;
+  animation-delay: 640ms;
+  animation-duration: 480ms;
+}
+.lock circle {
+  fill: var(--check);
+  animation-delay: 640ms;
+}
+.arrival .lock path {
+  stroke: var(--check-ink);
+  stroke-width: 6;
+  animation-delay: 800ms;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .arrival[data-recovery] .cover {
+    animation:
+      enter 230ms ease both,
+      fade 490ms 1510ms ease forwards;
+  }
+  .arrival[data-recovery] .message {
+    animation: fade 340ms 1380ms ease forwards;
+  }
+  .lock {
+    animation:
+      bloom 470ms 100ms ease both,
+      unlock 750ms 215ms steps(30) both;
+  }
+  .lock + strong {
+    animation-delay: 470ms;
+  }
+}
+@keyframes unlock {
+  from {
+    background-position-x: 0%;
+  }
+  to {
+    background-position-x: 100%;
   }
 }

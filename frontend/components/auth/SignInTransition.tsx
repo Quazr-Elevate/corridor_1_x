@@ -4,7 +4,16 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from "
 import { usePathname } from "next/navigation";
 import styles from "./SignInTransition.module.css";
 
-type Arrival = { dark: boolean; destination: string; from?: "/login" | "/signup" };
+type Arrival = { dark: boolean; destination: string } & (
+  { from?: "/login" | "/signup" } | { from: "/forgot-password"; email: string }
+);
+
+// Carry the reset email across this navigation only, without exposing it in a URL or storage.
+const ResetEmail = createContext("");
+export function useResetEmail() {
+  return useContext(ResetEmail);
+}
+
 const BeginSignIn = createContext<(arrival: Arrival) => void>(() => {});
 
 export function useSignInTransition() {
@@ -18,7 +27,9 @@ export function SignInTransition({ children }: { children: ReactNode }) {
   return (
     <BeginSignIn.Provider value={setArrival}>
       <div className="contents" inert={!!arrival}>
-        {children}
+        <ResetEmail.Provider value={arrival?.from === "/forgot-password" ? arrival.email : ""}>
+          {children}
+        </ResetEmail.Provider>
       </div>
       {arrival && <Confirmation {...arrival} finish={setArrival} />}
     </BeginSignIn.Provider>
@@ -32,6 +43,7 @@ function Confirmation({
   finish,
 }: Arrival & { finish: (value: null) => void }) {
   const path = usePathname();
+  const recovery = from === "/forgot-password";
   const [elapsed, setElapsed] = useState(false);
 
   useEffect(() => {
@@ -45,21 +57,31 @@ function Confirmation({
   }, [elapsed, path, finish, from]);
 
   return (
-    <div className={styles.arrival} data-dark={dark} role="status">
+    <div className={styles.arrival} data-dark={dark} data-recovery={recovery || undefined} role="status">
       {path === from && (
         <div className={styles.waiting} aria-hidden={!elapsed}>
-          <p>{from === "/signup" ? "Loading your business profile…" : "Loading your workspace…"}</p>
+          <p>
+            {recovery
+              ? "Loading sign-in…"
+              : from === "/signup"
+                ? "Loading your business profile…"
+                : "Loading your workspace…"}
+          </p>
           {elapsed && <a href={destination}>Continue</a>}
         </div>
       )}
       {!elapsed && (
         <div className={styles.cover}>
           <div className={styles.message}>
-            <svg viewBox="0 0 96 96" fill="none" strokeLinecap="round" aria-hidden="true">
-              <circle cx="48" cy="48" r="43" pathLength="1" strokeWidth="3" />
-              <path d="m28 48 13 13 27-28" pathLength="1" strokeWidth="5" strokeLinejoin="round" />
-            </svg>
-            <strong>{from === "/signup" ? "Account created" : "You’re signed in"}</strong>
+            <div className={recovery ? styles.lock : undefined} aria-hidden="true">
+              <svg viewBox="0 0 96 96" fill="none" strokeLinecap="round" aria-hidden="true">
+                <circle cx="48" cy="48" r="43" pathLength="1" strokeWidth="3" />
+                <path d="m28 48 13 13 27-28" pathLength="1" strokeWidth="5" strokeLinejoin="round" />
+              </svg>
+            </div>
+            <strong>
+              {recovery ? "Password reset" : from === "/signup" ? "Account created" : "You’re signed in"}
+            </strong>
           </div>
         </div>
       )}

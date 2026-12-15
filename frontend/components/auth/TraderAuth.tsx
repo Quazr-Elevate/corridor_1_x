@@ -65,20 +65,22 @@ export function TraderAuth({
   children,
   helpContent,
   step,
+  recovery = false,
 }: {
   children: ReactNode;
   helpContent: ReactNode;
   step?: number;
+  recovery?: boolean;
 }) {
   const [dark, setDark] = useTraderTheme();
   const help = useRef<HTMLDialogElement>(null);
-  const signup = step !== undefined;
-  const helpTitle = signup ? "Registration help" : "Sign-in help";
+  const multiStep = step !== undefined;
+  const helpTitle = recovery ? "Recovery help" : multiStep ? "Registration help" : "Sign-in help";
   return (
-    <div className={s.auth} data-dark={dark} data-step={step}>
+    <div className={s.auth} data-dark={dark} data-step={step} data-recovery={recovery || undefined}>
       <header>
         <Brand />
-        {signup ? (
+        {multiStep ? (
           <PressLink {...press} href="/login">
             <Icon name="arrow-left" size={17} />
             Back to sign in

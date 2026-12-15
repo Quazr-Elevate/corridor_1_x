@@ -10,7 +10,7 @@ This file is the short version for anyone writing UI in this repo.
 |---|---|---|
 | **Daybreak or Night Passage · trader** | `/dashboard/*`, `/products/*` | `TraderShell` (glass top cluster + bottom dock) |
 | **Ink · control tower** | `/admin/*` | `TowerShell` (glass rail on the left, mono status line) |
-| **Trader authentication** | `/login`, `/signup` | Daybreak or Night Passage, with inline mobile controls and a laptop port panel (A-091 and A-092) |
+| **Trader authentication** | `/login`, `/signup`, `/forgot-password` | Daybreak or Night Passage, with inline mobile controls and a laptop port panel (A-091 to A-093) |
 | **Night** | `/`, `/admin/login` | `NightShell` + `NightCard` (night glass over a drawn port scene) |
 
 Every colour class (`bg-surface`, `text-fg-2`, `text-accent`, `bg-amber-soft`, …)
@@ -23,6 +23,8 @@ Use the original transparent X and wordmark artwork. Nunito Sans sets the headin
 Start loading the destination as soon as authentication succeeds. Show a checkmark and fade into that page over two seconds, or 850 ms with reduced motion. Press feedback uses a damped spring, and checkboxes animate both ways in 200 ms. Keep the button label visible during a press.
 
 Use `TraderAuth` for the shared layout, password field, submit button and help. On registration, the step indicator stays above the form and the ship advances on the laptop route. Keep the six verification digits in one input for paste and autofill. The password meter measures length only.
+
+Registration and recovery share `VerificationCode` and `PasswordMeter`. In recovery, move focus to New password on the sixth digit. Keep the sign-out warning above the reset action. Show the lock opening only after success. Reduced motion uses the open lock without movement.
 
 ## Materials (one effect each)
 

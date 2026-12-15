@@ -398,3 +398,10 @@
   .auth[data-step] { --field-gap:7px; }
   .steps { margin-bottom:10px; }
 }
+
+.auth[data-recovery][data-step="0"] { --distance: 27%; }
+.auth[data-recovery][data-step="1"] { --distance: 73%; }
+@media (min-width:900px) {
+  .auth[data-recovery] main { align-items: center; }
+  .auth[data-recovery] .content { margin-top: 0; }
+}

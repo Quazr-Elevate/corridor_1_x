@@ -1,161 +1,317 @@
 "use client";
 
-import Link from "next/link";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
+import { preload } from "react-dom";
 import { api, ApiError } from "@/lib/api";
-import { NightCard, NightCardFoot, NightEyebrow, NightShell, nightLinkClass } from "@/components/shell/NightShell";
-import { Button } from "@/components/ui/Button";
+import { useTraderTheme } from "@/lib/useTraderTheme";
+import { AuthPassword, AuthSubmit, TraderAuth } from "@/components/auth/TraderAuth";
+import {
+  CODE_LENGTH,
+  RESEND_COOLDOWN_S,
+  VerificationCode,
+  PasswordMeter,
+  nextField,
+  passwordError,
+  useCodeClock,
+} from "@/components/auth/AuthFields";
+import { useSignInTransition } from "@/components/auth/SignInTransition";
+import { press, PressLink } from "@/components/motion/Press";
 import { Input } from "@/components/ui/Field";
-import { Notice } from "@/components/ui/Surface";
-import { PasswordInput } from "@/components/auth/PasswordInput";
+import { Icon } from "@/components/ui/Icon";
+import auth from "@/components/auth/TraderAuth.module.css";
+import s from "./recovery.module.css";
 
-const MIN_PASSWORD = 8;
+async function requestCode(email: string) {
+  const { expiresInSec, devCode } = await api.forgotPassword(email);
+  const now = Date.now();
+  return {
+    email,
+    expiresAt: now + expiresInSec * 1000,
+    resendAt: now + RESEND_COOLDOWN_S * 1000,
+    devCode,
+  };
+}
 
-/**
- * Forgot password — email → 6-digit code → new password. The first step
- * answers the same way whether or not the account exists. Resetting signs
- * the account out everywhere; a support lock stays until support unlocks it.
- */
+type Sent = Awaited<ReturnType<typeof requestCode>>;
+
+function message(error: unknown) {
+  if (error instanceof ApiError) return error.message;
+  return "We couldn’t connect. Check your connection and try again.";
+}
+
 export default function ForgotPasswordPage() {
-  const router = useRouter();
-  const [step, setStep] = useState<"email" | "reset">("email");
+  const [sent, setSent] = useState<Sent | null>(null);
   const [email, setEmail] = useState("");
-  const [code, setCode] = useState("");
-  const [password, setPassword] = useState("");
-  const [confirm, setConfirm] = useState("");
+  const reduce = useReducedMotion();
+
+  return (
+    <TraderAuth
+      recovery
+      step={sent ? 1 : 0}
+      helpContent={
+        <>
+          <h3>Where’s my code?</h3>
+          <p>
+            Check the work email you used to register, including your spam folder. If the address is
+            incorrect, choose Change. You can request another code after one minute.
+          </p>
+          <h3>Which code should I use?</h3>
+          <p>Use the most recent six-digit code. Keep it private, even if someone asks you for it.</p>
+          <h3>What happens after I reset?</h3>
+          <p>You’ll be signed out on every device. Sign in again with your new password.</p>
+        </>
+      }
+    >
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.div
+          key={sent ? "reset" : "request"}
+          initial={reduce ? false : { opacity: 0, x: sent ? 10 : -10 }}
+          animate={{ opacity: 1, x: 0, transition: { duration: reduce ? 0 : 0.35, ease: "easeOut" } }}
+          exit={{ opacity: 0, transition: { duration: reduce ? 0 : 0.125 } }}
+        >
+          {sent ? (
+            <Reset sent={sent} onChangeEmail={() => setSent(null)} />
+          ) : (
+            <Request email={email} onEmail={setEmail} onSent={setSent} />
+          )}
+        </motion.div>
+      </AnimatePresence>
+    </TraderAuth>
+  );
+}
+
+function Request({
+  email,
+  onEmail,
+  onSent,
+}: {
+  email: string;
+  onEmail: (email: string) => void;
+  onSent: (sent: Sent) => void;
+}) {
+  const [error, setError] = useState<string>();
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [info, setInfo] = useState<string | null>(null);
 
-  async function sendCode(e: FormEvent) {
-    e.preventDefault();
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
     if (busy) return;
-    setError(null);
-    setBusy(true);
-    try {
-      const r = await api.forgotPassword(email.trim().toLowerCase());
-      setInfo(r.devCode ? `${r.message} (dev code: ${r.devCode})` : r.message);
-      setStep("reset");
-    } catch (err) {
-      setError(err instanceof ApiError ? err.message : "We couldn’t reach the corridor. Try again.");
-    } finally {
-      setBusy(false);
+    const field = event.currentTarget.elements.namedItem("email") as HTMLInputElement;
+    const address = field.value.trim().toLowerCase();
+    if (!address || field.validity.typeMismatch) {
+      setError("Enter a valid work email.");
+      field.focus();
+      return;
     }
-  }
-
-  async function reset(e: FormEvent) {
-    e.preventDefault();
-    if (busy) return;
-    setError(null);
-    if (password.length < MIN_PASSWORD) return setError(`Use at least ${MIN_PASSWORD} characters.`);
-    if (password !== confirm) return setError("Passwords don’t match.");
+    onEmail(address);
+    setError(undefined);
     setBusy(true);
     try {
-      await api.resetPassword({ email: email.trim().toLowerCase(), code, newPassword: password });
-      router.replace("/login?reset=1");
+      onSent(await requestCode(address));
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "We couldn’t reach the corridor. Try again.");
+      setError(message(err));
       setBusy(false);
     }
   }
 
   return (
-    <NightShell>
-      <NightCard as="main">
-        <NightEyebrow highlight="Account">Reset password</NightEyebrow>
-        <h1 className="t-large mt-3 text-cream">
-          {step === "email" ? "Forgot your password?" : "Choose a new password."}
-        </h1>
-        <p className="t-callout mt-3 text-fg-2">
-          {step === "email"
-            ? "Enter your work email and we’ll send a 6-digit code."
-            : "Enter the code from your inbox. Resetting signs you out on every device."}
-        </p>
+    <form className={s.request} method="post" onSubmit={submit} noValidate aria-busy={busy}>
+      <div className={s.lock} aria-hidden="true" />
+      <h1>Forgot your password?</h1>
+      <p className={s.lead}>Enter your work email to request a 6-digit code.</p>
+      <Input
+        id="email"
+        label="Work email"
+        name="email"
+        type="email"
+        autoComplete="username"
+        inputMode="email"
+        autoCapitalize="none"
+        spellCheck={false}
+        required
+        autoFocus={!!email}
+        readOnly={busy}
+        error={error}
+        value={email}
+        onChange={(e) => {
+          onEmail(e.target.value);
+          setError(undefined);
+        }}
+        placeholder="you@company.com"
+        className={auth.field}
+        leading={<Icon name="mail" />}
+      />
+      <AuthSubmit busy={busy}>{busy ? "Requesting code…" : "Send code"}</AuthSubmit>
+      <div className={s.back}>
+        <PressLink {...press} href="/login">
+          <Icon name="arrow-left" size={17} />
+          Back to sign in
+        </PressLink>
+      </div>
+    </form>
+  );
+}
 
-        {step === "email" ? (
-          <form onSubmit={sendCode} className="mt-8 space-y-5">
-            <Input
-              night
-              size="lg"
-              label="Work email"
-              type="email"
-              name="email"
-              autoComplete="username"
-              inputMode="email"
-              autoCapitalize="none"
-              spellCheck={false}
-              required
-              autoFocus
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-            />
-            {error ? <Notice tone="frozen">{error}</Notice> : null}
-            <Button type="submit" variant="night" size="lg" block loading={busy} iconRight="arrow-right">
-              Send code
-            </Button>
-          </form>
-        ) : (
-          <form onSubmit={reset} className="mt-8 space-y-5">
-            {info ? <Notice tone="verified">{info}</Notice> : null}
-            <Input
-              night
-              size="lg"
-              label="6-digit code"
-              name="code"
-              autoComplete="one-time-code"
-              inputMode="numeric"
-              maxLength={12}
-              required
-              autoFocus
-              value={code}
-              onChange={(e) => setCode(e.target.value)}
-            />
-            <PasswordInput
-              night
-              size="lg"
-              label="New password"
-              name="new-password"
-              autoComplete="new-password"
-              required
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-            />
-            <PasswordInput
-              night
-              size="lg"
-              label="Confirm new password"
-              name="confirm-password"
-              autoComplete="new-password"
-              required
-              value={confirm}
-              onChange={(e) => setConfirm(e.target.value)}
-            />
-            {error ? <Notice tone="frozen">{error}</Notice> : null}
-            <Button type="submit" variant="night" size="lg" block loading={busy} iconRight="arrow-right">
-              Reset password
-            </Button>
-            <button
-              type="button"
-              className={`t-sub block w-full text-center ${nightLinkClass}`}
-              onClick={() => {
-                setStep("email");
-                setError(null);
-                setCode("");
-              }}
-            >
-              Use a different email or resend the code
-            </button>
-          </form>
+type Errors = Partial<Record<"code" | "password" | "confirm" | "form", string>>;
+
+function Reset({ sent, onChangeEmail }: { sent: Sent; onChangeEmail: () => void }) {
+  preload("/media/recovery/unlock.webp", { as: "image" });
+  const router = useRouter();
+  const begin = useSignInTransition();
+  const [dark] = useTraderTheme();
+  const [delivery, setDelivery] = useState(sent);
+  const { email, expiresAt, resendAt, devCode } = delivery;
+  const { cooldown, remaining, expired, setClock } = useCodeClock(expiresAt, resendAt);
+  const input = useRef<HTMLInputElement>(null);
+  const [code, setCode] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirm, setConfirm] = useState("");
+  const [errors, setErrors] = useState<Errors>({});
+  const [action, setAction] = useState<"reset" | "resend" | null>(null);
+  const pending = !!action;
+
+  async function resend() {
+    if (pending || Date.now() < resendAt) return;
+    setAction("resend");
+    setErrors({});
+    try {
+      const next = await requestCode(email);
+      setDelivery(next);
+      setCode("");
+      input.current?.focus();
+    } catch (err) {
+      setErrors({ form: message(err) });
+    } finally {
+      setClock(Date.now());
+      setAction(null);
+    }
+  }
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (pending || Date.now() >= expiresAt) return;
+    const form = event.currentTarget;
+    const issues: Errors = {};
+    if (code.length !== CODE_LENGTH) issues.code = "Enter all six digits.";
+    const problem = passwordError(password);
+    if (problem) issues.password = problem;
+    else if (confirm !== password) issues.confirm = "The passwords don’t match.";
+    setErrors(issues);
+    if (issues.code || issues.password || issues.confirm) {
+      const first = issues.code ? "code" : issues.password ? "password" : "confirmPassword";
+      form.querySelector<HTMLInputElement>(`[name=${first}]`)?.focus();
+      return;
+    }
+
+    setAction("reset");
+    try {
+      await api.resetPassword({ email, code, newPassword: password });
+    } catch (err) {
+      setAction(null);
+      if (err instanceof ApiError && err.status === 400) {
+        setErrors({ code: err.message });
+        input.current?.select();
+      } else {
+        setErrors({ form: message(err) });
+      }
+      return;
+    }
+    if (!form.isConnected) return;
+    setPassword("");
+    setConfirm("");
+    setCode("");
+    const destination = "/login?reset=1";
+    begin({ dark, from: "/forgot-password", destination, email });
+    router.replace(destination);
+  }
+
+  return (
+    <form method="post" className={s.reset} noValidate onSubmit={submit} aria-busy={pending}>
+      <h1>Reset your password</h1>
+      <p className={s.lead}>If an account exists, we’ll send a code to</p>
+      <div className={s.address}>
+        <strong>{email}</strong>
+        <motion.button
+          {...press}
+          type="button"
+          disabled={pending}
+          onClick={onChangeEmail}
+          aria-label="Change email"
+        >
+          Change
+        </motion.button>
+      </div>
+      <VerificationCode
+        inputRef={input}
+        code={code}
+        pending={pending}
+        cooldown={cooldown}
+        remaining={remaining}
+        resending={action === "resend"}
+        resend={resend}
+        error={expired ? "This code has expired. Request a new one." : errors.code}
+        onChange={(digits) => {
+          setCode(digits);
+          setErrors({ ...errors, code: undefined, form: undefined });
+          if (digits.length === CODE_LENGTH && !expired) {
+            input.current?.form?.querySelector<HTMLInputElement>("[name=password]")?.focus();
+          }
+        }}
+      />
+      <div className={s.status} role="status">
+        {delivery !== sent && "If another code arrives, use the latest one."}
+        {devCode && (
+          <>
+            {" "}
+            Debug verification code <strong>{devCode}</strong>
+          </>
         )}
-
-        <NightCardFoot>
-          Remembered it?{" "}
-          <Link href="/login" className={nightLinkClass}>
-            Back to sign in
-          </Link>
-        </NightCardFoot>
-      </NightCard>
-    </NightShell>
+      </div>
+      <AuthPassword
+        label="New password"
+        name="password"
+        autoComplete="new-password"
+        placeholder="At least 8 characters"
+        required
+        readOnly={pending}
+        value={password}
+        error={errors.password}
+        aria-describedby="password-min"
+        enterKeyHint="next"
+        onKeyDown={(e) => nextField(e, "[name=confirmPassword]")}
+        onChange={(e) => {
+          setPassword(e.target.value);
+          setErrors({ code: errors.code });
+        }}
+      />
+      <PasswordMeter password={password} />
+      <AuthPassword
+        label="Confirm new password"
+        name="confirmPassword"
+        autoComplete="new-password"
+        placeholder="Repeat password"
+        required
+        readOnly={pending}
+        value={confirm}
+        error={errors.confirm}
+        onChange={(e) => {
+          setConfirm(e.target.value);
+          setErrors({ ...errors, confirm: undefined, form: undefined });
+        }}
+      />
+      <p className={s.devices}>
+        <Icon name="shield" size={17} />
+        This signs you out on all devices.
+      </p>
+      {errors.form && (
+        <p className={auth.failure} role="alert">
+          {errors.form}
+        </p>
+      )}
+      <AuthSubmit busy={action === "reset"} disabled={expired || action === "resend"}>
+        {action === "reset" ? "Resetting password…" : "Reset password"}
+      </AuthSubmit>
+    </form>
   );
 }

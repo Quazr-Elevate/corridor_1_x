@@ -4,7 +4,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { TraderAuth, MarketLink, AuthPassword, AuthSubmit } from "@/components/auth/TraderAuth";
 import { Suspense, useRef, useState, type FormEvent } from "react";
 import { api, ApiError } from "@/lib/api";
-import { useSignInTransition } from "@/components/auth/SignInTransition";
+import { useResetEmail, useSignInTransition } from "@/components/auth/SignInTransition";
 import { press, PressLink } from "@/components/motion/Press";
 import { Input } from "@/components/ui/Field";
 import { Icon } from "@/components/ui/Icon";
@@ -31,8 +31,10 @@ function Credentials({ dark }: { dark: boolean }) {
   const router = useRouter();
   const params = useSearchParams();
   const begin = useSignInTransition();
-  const prefill = params.get("email") ?? "";
   const reset = params.get("reset") === "1";
+  const resetEmail = useResetEmail();
+  const [recoveryEmail] = useState(resetEmail);
+  const prefill = reset ? recoveryEmail : params.get("email") ?? "";
   const verified = params.get("verified") === "1";
   const busy = useRef(false);
   const [submitting, setSubmitting] = useState(false);
@@ -122,7 +124,7 @@ function Credentials({ dark }: { dark: boolean }) {
             label="Password"
             autoComplete="current-password"
             enterKeyHint="go"
-            autoFocus={!!prefill || passwordKey > 0}
+            autoFocus={(!reset && !!prefill) || passwordKey > 0}
             required
             readOnly={submitting}
             placeholder="Enter your password"

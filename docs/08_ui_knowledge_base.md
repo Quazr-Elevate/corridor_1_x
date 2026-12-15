@@ -20,7 +20,7 @@ which API calls it makes, the design tokens, and the component library.
    - `grep -n "<token>" frontend/tailwind.config.ts frontend/app/globals.css`
 
    If it isn't there, it doesn't exist: build it or ask; don't invent it.
-2. **Use the design tokens in §5.** The A-091 and A-092 authentication screens share scoped tokens and fonts in `components/auth/TraderAuth.module.css`. For other pages follow the existing rules. No hex colours, no arbitrary Tailwind
+2. **Use the design tokens in §5.** The A-091 to A-093 authentication screens share scoped tokens and fonts in `components/auth/TraderAuth.module.css`. For other pages follow the existing rules. No hex colours, no arbitrary Tailwind
    colours (`bg-blue-500`), no new fonts. Every colour is a semantic class
    backed by a CSS variable.
 3. **Use the primitives in §6.1** instead of raw HTML controls, for example
@@ -39,16 +39,16 @@ which API calls it makes, the design tokens, and the component library.
 
 ## 1. Surfaces and shells
 
-Trader sign-in and registration use the Daybreak and Night Passage themes introduced in A-091. The trader portal also reads this preference. Shared shells resolve their colours through CSS variables
+Trader sign-in, registration and recovery use the Daybreak and Night Passage themes introduced in A-091. The trader portal also reads this preference. Shared shells resolve their colours through CSS variables
 (`[data-surface="trader"]` or `[data-surface="tower"]` in
 `frontend/app/globals.css`), so one component renders correctly on any surface.
 
 | Surface | Shell (file) | Mounted by | Routes | Look and chrome |
 |---|---|---|---|---|
-| **Trader authentication** | `TraderAuth` | `app/login/page.tsx`, `app/signup/page.tsx` | `/login`, `/signup` | A responsive panel with the original wordmark, theme control and form |
+| **Trader authentication** | `TraderAuth` | `app/login/page.tsx`, `app/signup/page.tsx`, `app/forgot-password/page.tsx` | `/login`, `/signup`, `/forgot-password` | A responsive panel with the original wordmark, theme control and form |
 | **Daybreak or Night Passage · trader** | `TraderShell` (`components/shell/TraderShell.tsx`) | `app/dashboard/layout.tsx` (auth required) · `app/products/layout.tsx` (`requireAuth={false}`) | `/dashboard/*`, `/products/*` | The selected theme sets the portal colours and port photo. A **top cluster**, inline on mobile and sticky on laptops, shows the logo, the Selling/Buying lens on the Corridor home, a glass pill "Search or jump to… ⌘K" (`components/trader/CommandPalette.tsx`), the verification state and the avatar. A glass **bottom dock** with five places (§2.1) |
 | **Ink · Control Tower** | `TowerShell` (`components/shell/TowerShell.tsx`) | `app/admin/layout.tsx` (with `AccessReasonProvider`) | `/admin/*` except `/admin/login` | Dark ink over a night-port backdrop (`components/admin/TowerBackdrop.tsx`). A floating glass **rail** on the left from `md` up (a bottom dock on phones), filtered by the admin's permissions (§2.2). A sticky **mono status line** on top (e.g. the IST/GST clocks). Exposes `useTower()` with `me` and `can(perm)` |
-| **Night** | `NightShell` + `NightCard`, `NightCardFoot`, `NightEyebrow`, `NightDivider` (`components/shell/NightShell.tsx`) | Used directly by the pages | `/forgot-password`, `/admin/login`, `app/error.tsx`, `app/not-found.tsx` | A full-bleed night-port photo with an ink gradient, warm glows, the wordmark top-left and a `glass-night` card. `tone="tower"` is the cooler variant for staff sign-in |
+| **Night** | `NightShell` + `NightCard`, `NightCardFoot`, `NightEyebrow`, `NightDivider` (`components/shell/NightShell.tsx`) | Used directly by the pages | `/admin/login`, `app/error.tsx`, `app/not-found.tsx` | A full-bleed night-port photo with an ink gradient, warm glows, the wordmark top-left and a `glass-night` card. `tone="tower"` is the cooler variant for staff sign-in |
 
 The **landing page** (`/`, `app/page.tsx`) uses its own landing sections (§6.6), not `NightShell`.
 
@@ -114,7 +114,7 @@ Columns:
 | `/` | `app/page.tsx` | S | landing | Marketing landing | `LandingHero`, `ProofBand`, `CommodityStrip`, `HowItWorks`, `CorridorSection`, `ClosingCta`, `LandingFooter` | `publicApi.facets` |
 | `/login` | `app/login/page.tsx` | C | Daybreak or Night Passage | Trader sign-in | `Credentials`, `Input`, `PressButton`, `SignInTransition` | `api.login` |
 | `/signup` | `app/signup/page.tsx` | C | Daybreak or Night Passage | Company details → verify work email → password and consent | `SignupSteps`, `AuthPassword`, `Checkbox`, `Select` | `api.signupCode`, `api.signupVerify`, `api.signupComplete` |
-| `/forgot-password` | `app/forgot-password/page.tsx` | C | Night | Reset password by email code | `NightShell`, `PasswordInput` | `api.forgotPassword`, `api.resetPassword` |
+| `/forgot-password` | `app/forgot-password/page.tsx` | C | Daybreak or Night Passage | Work email → code and new password → sign-in | `TraderAuth`, `VerificationCode`, `AuthPassword`, `PasswordMeter` | `api.forgotPassword`, `api.resetPassword` |
 | `/products` | `app/products/page.tsx` | S | Trader (public) | **The market**: verified listings with filters, categories, pagination | `MarketHero`, `CategoryTiles`, `ProductFilters`, `PublicProductCard`, `MarketPagination`, `MarketAmbient` | `publicApi.facets`, `publicApi.listProducts` |
 | `/products/[id]` | `app/products/[id]/page.tsx` | S | Trader (public) | One lot: photos, specs, certificates, approximate price, the seller's company code | `PhotoCarousel`, `CertificateLinks`, `ContactGate` (see §9), `ApproxPrice`, `ReadField` | `publicApi.getProduct` |
 | `/privacy`, `/terms` | `app/privacy/page.tsx`, `app/terms/page.tsx` | S | `PolicyShell` | Legal text (to be replaced, CX-006) | `PolicyShell` | none |
@@ -280,6 +280,13 @@ From top to bottom:
 3. Show the confirmed email and company, two password fields, a minimum-length indicator and consent. A successful `api.signupComplete` starts the confirmation and immediately navigates to `/dashboard/business?welcome=1`.
 4. Run `python docs/testing/trader_signup.py` against a local production build on port 3000. The browser check intercepts all API requests.
 
+### 4.9 Trader password recovery (`/forgot-password`, CX-191)
+
+1. Request a code with `api.forgotPassword`. Use the same conditional wording for any address. Keep Change email separate from Resend code.
+2. Count from the server's expiry duration, with a one-minute resend cooldown. The last digit moves focus to New password. Submit the code and password together with `api.resetPassword`.
+3. On success, clear the fields and open the lock over the transition to `/login?reset=1`. Only the email passes to sign-in, in memory. The trader signs in again.
+4. Run `python docs/testing/trader_recovery.py` with a local production build on port 3000. The test intercepts API traffic and covers error recovery, expiry, resend, reduced motion and sign-in.
+
 ## 5. Design tokens (exact values)
 
 Source: `frontend/tailwind.config.ts` (class names) and `frontend/app/globals.css` (values).
@@ -407,7 +414,7 @@ server-rendered pages. Details are in `DESIGN.md` → Motion.
 | `components/art/` | `CommodityArt`, `CorridorMap`, `Photo`, `AmbientPhoto`, `ArtSvg`, isometric art (`IsoShip`, `IsoCrane`, `IsoWarehouse`, `IsoContainerStack`, `IsoGrainHeap`, `IsoRiceSack`), `tone.ts` |
 | `components/landing/` | `LandingHero`, `ProofBand`, `CommodityStrip`, `HowItWorks`, `CorridorSection`, `ClosingCta`, `LandingFooter`, `SectionHead`, `MountInView` |
 | `components/legal/` | `PolicyShell` |
-| `components/auth/` | `TraderAuth`, `AuthPassword`, `AuthSubmit`, `SignupSteps`, `PasswordInput`, `SignInTransition` |
+| `components/auth/` | `TraderAuth`, `AuthPassword`, `AuthSubmit`, `VerificationCode`, `PasswordMeter`, `SignupSteps`, `PasswordInput`, `SignInTransition` |
 | `components/fx/` | `FxContext` (display currency) |
 | `components/providers/`, `components/pwa/` | `MotionProvider`, `ServiceWorkerRegister` |
 
@@ -464,6 +471,6 @@ right client. Don't call `fetch` from a component.
 | Where | What | Truth |
 |---|---|---|
 | `app/products/page.tsx` subtitle; `components/products/ContactGate.tsx`, `RevealCard.tsx`; `api.revealContact`; `POST /products/{id}/contact-reveal` | Copy and components from the old **contact reveal**, where a verified business could see a seller's contact | Retired: A-026 and A-030 (CX-083). The backend setting turns it off (`contactRevealEnabled: false`) and the reveal UI hides itself. The code was meant to be removed one sprint later and hasn't been. Never build on it; removing it is a separate task |
-| `components/ui/PasswordInput.tsx` and `components/auth/PasswordInput.tsx` | Two password inputs | Sign-up and recovery pages import the `auth` one. Use the existing import in the file you're editing |
+| `components/ui/PasswordInput.tsx` and `components/auth/PasswordInput.tsx` | Two password inputs | Trader sign-in, registration and recovery use `AuthPassword` from `TraderAuth`. Check imports on other pages |
 | `/dashboard/account` vs `/dashboard/business` | Two profile editors (the older "Passport" form and the newer business page) | `/dashboard/business` is in the dock; `/dashboard/account` is reached through it. Check which one a task means before editing |
 | `docs/03_admin_design_system.md` | The old admin design system | Superseded by Corridor Materials; the file only points to `DESIGN.md` |
