@@ -11,10 +11,11 @@ Last updated: 15 December 2026 · Status key: ✅ built and tested · 🔜 plann
 ## 1. Traders (buyers and sellers)
 
 ### 1.1 Sign-up
-- ✅ Sign-up asks only for **name, company name, work email and password**.
+- ✅ Register in light or dark mode. Enter your name, company name, country of registration and work email. Correcting the email keeps your other details.
+- ✅ Paste or autofill the six-digit code, then create and confirm a password. The business profile loads while the account confirmation appears.
 - ✅ **Work email proof**: a 6-digit code is emailed (valid 10 minutes, 5 tries, one use). Free-mail and disposable addresses are refused.
 - ✅ The account is created only after the code is confirmed; acceptance of the Terms and Privacy Policy is recorded with date and version.
-- ✅ One company name can be registered only once.
+- ✅ The verification team checks for duplicate company names during business review.
 - ✅ A **quick tour** after sign-up (can be skipped).
 
 ### 1.2 Signing in and account security

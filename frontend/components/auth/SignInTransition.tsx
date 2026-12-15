@@ -4,14 +4,14 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from "
 import { usePathname } from "next/navigation";
 import styles from "./SignInTransition.module.css";
 
-type Arrival = { dark: boolean; destination: string };
+type Arrival = { dark: boolean; destination: string; from?: "/login" | "/signup" };
 const BeginSignIn = createContext<(arrival: Arrival) => void>(() => {});
 
 export function useSignInTransition() {
   return useContext(BeginSignIn);
 }
 
-// Login unmounts during navigation. The confirmation stays in the shared
+// The authentication form unmounts during navigation. The confirmation stays in the shared
 // layout so the authenticated page can mount and start fetching underneath.
 export function SignInTransition({ children }: { children: ReactNode }) {
   const [arrival, setArrival] = useState<Arrival | null>(null);
@@ -25,7 +25,12 @@ export function SignInTransition({ children }: { children: ReactNode }) {
   );
 }
 
-function Confirmation({ dark, destination, finish }: Arrival & { finish: (value: null) => void }) {
+function Confirmation({
+  dark,
+  destination,
+  from = "/login",
+  finish,
+}: Arrival & { finish: (value: null) => void }) {
   const path = usePathname();
   const [elapsed, setElapsed] = useState(false);
 
@@ -36,14 +41,14 @@ function Confirmation({ dark, destination, finish }: Arrival & { finish: (value:
   }, []);
 
   useEffect(() => {
-    if (elapsed && path !== "/login") finish(null);
-  }, [elapsed, path, finish]);
+    if (elapsed && path !== from) finish(null);
+  }, [elapsed, path, finish, from]);
 
   return (
     <div className={styles.arrival} data-dark={dark} role="status">
-      {path === "/login" && (
+      {path === from && (
         <div className={styles.waiting} aria-hidden={!elapsed}>
-          <p>Loading your workspace…</p>
+          <p>{from === "/signup" ? "Loading your business profile…" : "Loading your workspace…"}</p>
           {elapsed && <a href={destination}>Continue</a>}
         </div>
       )}
@@ -54,7 +59,7 @@ function Confirmation({ dark, destination, finish }: Arrival & { finish: (value:
               <circle cx="48" cy="48" r="43" pathLength="1" strokeWidth="3" />
               <path d="m28 48 13 13 27-28" pathLength="1" strokeWidth="5" strokeLinejoin="round" />
             </svg>
-            <strong>You’re signed in</strong>
+            <strong>{from === "/signup" ? "Account created" : "You’re signed in"}</strong>
           </div>
         </div>
       )}

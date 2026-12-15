@@ -201,6 +201,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function 
 export interface SelectProps
   extends Omit<SelectHTMLAttributes<HTMLSelectElement>, "size" | "onChange" | "value" | "defaultValue">,
     Common {
+  leading?: ReactNode;
   placeholder?: string;
   options: ReadonlyArray<{ value: string; label: string } | string>;
   value?: string;
@@ -221,7 +222,7 @@ type Opt = { value: string; label: string; disabled?: boolean };
  */
 export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select(
   {
-    label, hint, error, optional, required, night, className, inputClassName, action, options, placeholder, id,
+    label, hint, error, optional, required, night, className, inputClassName, action, leading, options, placeholder, id,
     value, size = "md", onChange, disabled, name, autoComplete, ...rest
   },
   ref,
@@ -344,6 +345,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
             inputClassName,
           )}
         >
+          {leading}
           <span className="min-w-0 flex-1 truncate">{chosen?.label ?? current}</span>
         </button>
         <Icon

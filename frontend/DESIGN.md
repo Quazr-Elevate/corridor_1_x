@@ -10,17 +10,19 @@ This file is the short version for anyone writing UI in this repo.
 |---|---|---|
 | **Daybreak or Night Passage · trader** | `/dashboard/*`, `/products/*` | `TraderShell` (glass top cluster + bottom dock) |
 | **Ink · control tower** | `/admin/*` | `TowerShell` (glass rail on the left, mono status line) |
-| **Trader sign-in** | `/login` | Daybreak or Night Passage, with inline mobile controls and a laptop port panel (A-091) |
-| **Night** | `/`, `/signup`, `/admin/login` | `NightShell` + `NightCard` (night glass over a drawn port scene) |
+| **Trader authentication** | `/login`, `/signup` | Daybreak or Night Passage, with inline mobile controls and a laptop port panel (A-091 and A-092) |
+| **Night** | `/`, `/admin/login` | `NightShell` + `NightCard` (night glass over a drawn port scene) |
 
 Every colour class (`bg-surface`, `text-fg-2`, `text-accent`, `bg-amber-soft`, …)
 resolves per surface through CSS variables, so components work on both.
 
-### Trader sign-in · Corridor Materials 2.0
+### Trader authentication · Corridor Materials 2.0
 
 Use the original transparent X and wordmark artwork. Nunito Sans sets the headings and DM Sans sets the controls. Keep the theme choice in the browser and carry it into the trader shell. On mobile, lime marks the selected theme, trading mode and destination. The password control exposes the current visibility state.
 
 Start loading the destination as soon as authentication succeeds. Show a checkmark and fade into that page over two seconds, or 850 ms with reduced motion. Press feedback uses a damped spring, and checkboxes animate both ways in 200 ms. Keep the button label visible during a press.
+
+Use `TraderAuth` for the shared layout, password field, submit button and help. On registration, the step indicator stays above the form and the ship advances on the laptop route. Keep the six verification digits in one input for paste and autofill. The password meter measures length only.
 
 ## Materials (one effect each)
 

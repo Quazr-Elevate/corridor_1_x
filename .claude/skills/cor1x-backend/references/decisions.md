@@ -113,6 +113,7 @@ If it changes the build plan's scope, say so to the user.
 | A-082 | **Staff country change** on a business that isn't a draft hands it back as "needs changes", naming the new country's required documents, and emails the owner (drafts are emailed only) | 27 Nov 2026 | User, KYB bug report |
 | A-083 | Tower dashboard shows **Listings** (all live, and waiting for review) and **Desk requests** (sent, and waiting on the desk) counters | 27 Nov 2026 | User request |
 | A-091 | **Trader sign-in (CX-189).** Use Daybreak and Night Passage, the original X and wordmark, Nunito Sans headings and DM Sans controls. Keep mobile controls on the form surface. After sign-in succeeds, load the requested page while the checkmark draws, then fade into the page within two seconds. Respect reduced motion. | 15 Dec 2026 | Approved Phase 2 screen 01 review, “Nice lets move to implementation” |
+| A-092 | **Trader registration (CX-190).** Reuse the A-091 authentication layout and theme. One form at a time collects company details, confirms the work email and sets the password with consent. Keep details when correcting an email. On success, show “Account created” while the business profile loads. | 15 Dec 2026 | Approved Phase 2 screen 02 visual review |
 
 ## Proposed: awaiting approval
 
