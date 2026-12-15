@@ -8,6 +8,8 @@ import { api, ApiError, type Me } from "@/lib/api";
 import { cn } from "@/lib/cn";
 import { canSubmit } from "@/lib/verification";
 import { MEDIA } from "@/lib/media";
+import { press, PressLink } from "@/components/motion/Press";
+import { useTraderTheme } from "@/lib/useTraderTheme";
 import { MeContext } from "@/lib/useMe";
 import { UnsavedGuardProvider, useUnsavedGuard } from "@/lib/useUnsavedGuard";
 import { AmbientPhoto } from "@/components/art/AmbientPhoto";
@@ -25,13 +27,13 @@ import { initials } from "@/components/trader/format";
 import { LensProvider, LensSwitch, useLens } from "@/components/trader/lens";
 
 /**
- * Trader surface (cream) — matches the approved portal (/corridor):
+ * Trader surface (Daybreak or Night Passage) — matches the approved portal (/corridor):
  *   • behind everything: the cream ground, the day-port photograph
  *     multiplied in (30%, blurred), drifting warm light and film grain
- *   • top cluster (sticky, fading into the page): the X disc + wordmark,
+ *   • top cluster (inline on mobile, sticky on laptops): the X disc + wordmark,
  *     the Selling/Buying lens on the Corridor home, and a glass pill with
  *     "Search or jump to… ⌘K", the verification state and the avatar
- *   • the glass dock at the bottom: the four places a trader lives
+ *   • the glass dock at the bottom: the five places a trader lives
  * Content sits on the cream in relief; glass is only for what floats.
  *
  * `requireAuth` (dashboard) bounces anonymous visitors to /login.
@@ -104,13 +106,14 @@ function TraderShellInner({ children, requireAuth }: { children: ReactNode; requ
 
   const signedIn = !!me;
   const showDock = signedIn;
+  const [dark] = useTraderTheme();
 
   return (
     <MeContext.Provider value={{ me, loading, error, refetch: fetchMe }}>
       <FxProvider>
       <LensProvider me={me}>
-        <div data-surface="trader" className="relative min-h-dvh text-fg">
-          <AmbientPhoto media={MEDIA.portDay} position="fixed" className="-z-10" />
+        <div data-surface="trader" data-night={dark} className="relative isolate min-h-dvh text-fg">
+          <AmbientPhoto media={dark ? MEDIA.portNight : MEDIA.portDay} blobs={!dark} position="fixed" className="-z-10" />
           <TopCluster me={me} loading={loading} pathname={pathname} />
           <main className={cn(MEASURE, "pt-2", showDock ? "pb-40" : "pb-20")}>
             {requireAuth && loading && !me ? (
@@ -129,7 +132,7 @@ function TraderShellInner({ children, requireAuth }: { children: ReactNode; requ
                 className="pointer-events-none fixed inset-x-0 bottom-0 z-30 h-36"
                 style={{
                   background:
-                    "linear-gradient(to top, var(--c-ground) 18%, rgb(244 241 236 / 0.7) 55%, rgb(244 241 236 / 0))",
+                    "linear-gradient(to top, var(--c-ground) 18%, color-mix(in srgb,var(--c-ground) 70%,transparent) 55%, transparent)",
                 }}
               />
               <Dock pathname={pathname} />
@@ -192,14 +195,14 @@ function TopCluster({ me, loading, pathname }: { me: Me | null; loading: boolean
   );
 
   return (
-    <header className="sticky top-0 z-40 pt-[env(safe-area-inset-top,0px)]">
+    <header className="relative top-0 z-40 min-[900px]:sticky pt-[env(safe-area-inset-top,0px)]">
       {/* Content slides under a fade into the ground, not under a bar. */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-28"
+        className="pointer-events-none absolute inset-x-0 top-0 hidden h-28 min-[900px]:block"
         style={{
           background:
-            "linear-gradient(to bottom, var(--c-ground) 10%, rgb(244 241 236 / 0.6) 55%, rgb(244 241 236 / 0))",
+            "linear-gradient(to bottom, var(--c-ground) 10%, color-mix(in srgb,var(--c-ground) 60%,transparent) 55%, transparent)",
         }}
       />
       <div className={cn(MEASURE, "relative flex items-center justify-between gap-2 py-4 sm:gap-3")}>
@@ -253,7 +256,7 @@ function SearchButton({ onOpen }: { onOpen: () => void }) {
     if (!mac) setMod("Ctrl");
   }, []);
   return (
-    <button
+    <motion.button {...press}
       type="button"
       onClick={onOpen}
       aria-label="Search or jump to"
@@ -267,7 +270,7 @@ function SearchButton({ onOpen }: { onOpen: () => void }) {
         <Kbd>{mod}</Kbd>
         <Kbd>K</Kbd>
       </span>
-    </button>
+    </motion.button>
   );
 }
 
@@ -331,6 +334,7 @@ function VerificationState({ me }: { me: Me }) {
 
 function AccountMenu({ me, onSignOut }: { me: Me; onSignOut: () => void }) {
   const [open, setOpen] = useState(false);
+  const [dark, setDark] = useTraderTheme();
   const ref = useRef<HTMLDivElement>(null);
   const router = useRouter();
   const reduce = useReducedMotion();
@@ -357,7 +361,7 @@ function AccountMenu({ me, onSignOut }: { me: Me; onSignOut: () => void }) {
 
   return (
     <div ref={ref} className="relative">
-      <button
+      <motion.button {...press}
         type="button"
         aria-haspopup="menu"
         aria-expanded={open}
@@ -366,7 +370,7 @@ function AccountMenu({ me, onSignOut }: { me: Me; onSignOut: () => void }) {
         aria-label="Account menu"
       >
         {initials(me)}
-      </button>
+      </motion.button>
       <AnimatePresence>
         {open ? (
           <motion.div
@@ -392,6 +396,9 @@ function AccountMenu({ me, onSignOut }: { me: Me; onSignOut: () => void }) {
             <MenuItem icon="vault" onClick={() => go("/dashboard/wallet")}>
               Wallet &amp; credits
             </MenuItem>
+            <MenuItem icon="eye" onClick={() => setDark(!dark)}>
+              {dark ? "Switch to Daybreak" : "Switch to Night Passage"}
+            </MenuItem>
             <MenuItem icon="settings" onClick={() => go("/dashboard/settings")}>
               Settings &amp; security
             </MenuItem>
@@ -414,7 +421,7 @@ function AccountMenu({ me, onSignOut }: { me: Me; onSignOut: () => void }) {
 
 function MenuItem({ icon, onClick, children }: { icon: IconName; onClick: () => void; children: ReactNode }) {
   return (
-    <button
+    <motion.button {...press}
       type="button"
       role="menuitem"
       onClick={onClick}
@@ -422,7 +429,7 @@ function MenuItem({ icon, onClick, children }: { icon: IconName; onClick: () => 
     >
       <Icon name={icon} size={17} />
       {children}
-    </button>
+    </motion.button>
   );
 }
 
@@ -441,7 +448,7 @@ function Dock({ pathname }: { pathname: string }) {
       {DOCK.map((d) => {
         const active = d.match(pathname);
         return (
-          <Link
+          <PressLink {...press}
             key={d.href}
             href={d.href}
             onClick={(e) => {
@@ -463,7 +470,7 @@ function Dock({ pathname }: { pathname: string }) {
             ) : null}
             <Icon name={d.icon} size={19} className="relative" />
             <span className="relative text-[11px] font-medium tracking-[-0.005em]">{d.label}</span>
-          </Link>
+          </PressLink>
         );
       })}
     </nav>
@@ -494,9 +501,9 @@ function ShellError({ message, onRetry }: { message: string; onRetry: () => void
       </span>
       <p className="t-title3 mt-5">We couldn&rsquo;t reach the corridor</p>
       <p className="t-callout mt-2 text-fg-2">{message}</p>
-      <button type="button" onClick={onRetry} className="t-callout mt-6 font-medium text-fg underline underline-offset-4">
+      <motion.button {...press} type="button" onClick={onRetry} className="t-callout mt-6 font-medium text-fg underline underline-offset-4">
         Try again
-      </button>
+      </motion.button>
     </div>
   );
 }

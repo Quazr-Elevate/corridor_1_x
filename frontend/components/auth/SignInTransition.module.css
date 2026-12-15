@@ -1,0 +1,113 @@
+.arrival {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  --paper: white;
+  color: #171916;
+  font-family: "DM Sans", sans-serif;
+}
+.arrival[data-dark="true"] {
+  --paper: #0c100f;
+  color: #fafbf7;
+}
+.cover,
+.waiting {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: var(--paper);
+}
+.waiting {
+  align-content: center;
+  gap: 16px;
+  animation: enter 150ms 240ms both;
+}
+.waiting a {
+  min-height: 44px;
+  text-decoration: underline;
+}
+.cover {
+  animation:
+    enter 230ms ease both,
+    fade 620ms 1380ms ease-in-out forwards;
+}
+.message {
+  display: grid;
+  justify-items: center;
+  gap: 20px;
+  animation: fade 470ms 1190ms ease forwards;
+}
+.message strong {
+  font:
+    700 clamp(28px, 3vw, 38px)/1.2 "Nunito Sans",
+    sans-serif;
+  letter-spacing: -0.035em;
+}
+.message svg {
+  width: clamp(78px, 9vw, 106px);
+  animation: bloom 670ms 130ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.message circle {
+  fill: rgb(196 216 46 / 9%);
+  stroke: #c4d82e;
+  transform: rotate(-90deg);
+  transform-origin: center;
+  stroke-dasharray: 1;
+  animation: trace 490ms 130ms ease-out both;
+}
+.message path {
+  stroke: #55620e;
+  stroke-dasharray: 1;
+  animation: trace 330ms 310ms ease-out both;
+}
+.arrival[data-dark="true"] path {
+  stroke: #d9ee65;
+}
+.message strong {
+  animation: caption 370ms 340ms ease-out both;
+}
+@keyframes enter {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes fade {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes trace {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes caption {
+  from {
+    opacity: 0;
+    transform: translateY(9px);
+  }
+}
+@keyframes bloom {
+  from {
+    opacity: 0;
+    transform: scale(0.76);
+  }
+  65% {
+    transform: scale(1.035);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .arrival * {
+    animation: none !important;
+  }
+  .arrival .cover {
+    animation: fade 165ms 685ms ease-in-out forwards !important;
+  }
+}

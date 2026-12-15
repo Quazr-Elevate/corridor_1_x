@@ -51,6 +51,7 @@
     color-scheme: light;
   }
 
+  [data-surface="trader"][data-night="true"],
   [data-surface="tower"] {
     --c-ground: #0a0a0a;
     --c-surface: #131313;
@@ -86,6 +87,14 @@
     color-scheme: dark;
   }
 
+  [data-surface="trader"][data-night="true"] {
+    --c-ground: #101211;
+    --c-surface: #1b1e1d;
+    --c-surface-2: #121413;
+    --c-fg: #fafbf7;
+    --c-fg-3: #bbc7c1;
+  }
+
   @media (prefers-contrast: more) {
     :root,
     [data-surface="trader"] {
@@ -94,6 +103,7 @@
       --c-fg-3: rgb(10 10 10 / 0.75);
       --c-line: rgb(10 10 10 / 0.2);
     }
+    [data-surface="trader"][data-night="true"],
     [data-surface="tower"] {
       --edge: rgb(255 255 255 / 0.25);
       --c-fg-3: #b4bcb0;
@@ -537,5 +547,27 @@
   .animate-draw {
     animation: none !important;
     stroke-dashoffset: 0 !important;
+  }
+}
+
+[data-surface="trader"] :is(button, a) {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* On small screens, keep the trader controls on the surface and
+   identify the current mode and destination with the same lime thumb. */
+@media (max-width: 899px) {
+  [data-surface="trader"] :is(
+    [aria-label="Lens"] [role="radio"][aria-checked="true"],
+    nav[aria-label="Primary"] a[aria-current="page"]
+  ) {
+    color: #151e10;
+  }
+  [data-surface="trader"] :is(
+    [aria-label="Lens"] [role="radio"][aria-checked="true"],
+    nav[aria-label="Primary"] a[aria-current="page"]
+  ) > .solid {
+    background: #c4d82e;
+    box-shadow: none;
   }
 }

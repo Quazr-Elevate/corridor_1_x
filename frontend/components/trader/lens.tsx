@@ -4,6 +4,7 @@ import { motion, useReducedMotion } from "framer-motion";
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import type { Me } from "@/lib/api";
 import { cn } from "@/lib/cn";
+import { press } from "@/components/motion/Press";
 import { SPRING } from "@/components/motion/tokens";
 import { XMark } from "@/components/ui/Logo";
 
@@ -84,7 +85,8 @@ export function LensSwitch({ className }: { className?: string }) {
       {OPTIONS.map((value, i) => {
         const on = lens === value;
         return (
-          <button
+          <motion.button
+            {...press}
             key={value}
             ref={(el) => {
               refs.current[i] = el;
@@ -116,7 +118,7 @@ export function LensSwitch({ className }: { className?: string }) {
               />
             ) : null}
             {LENS_LABEL[value]}
-          </button>
+          </motion.button>
         );
       })}
       <span

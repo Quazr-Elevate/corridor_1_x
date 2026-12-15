@@ -112,6 +112,7 @@ If it changes the build plan's scope, say so to the user.
 | A-081 | **No built-in per-country number checks.** The seeded GSTIN/PAN formats and the GSTIN 3–12 = PAN rule are switched off (0041); the reviewer and the upstream provider check numbers. The admin-defined pattern and rule settings (A-047) stay available but ship empty | 27 Nov 2026 | User, KYB bug report |
 | A-082 | **Staff country change** on a business that isn't a draft hands it back as "needs changes", naming the new country's required documents, and emails the owner (drafts are emailed only) | 27 Nov 2026 | User, KYB bug report |
 | A-083 | Tower dashboard shows **Listings** (all live, and waiting for review) and **Desk requests** (sent, and waiting on the desk) counters | 27 Nov 2026 | User request |
+| A-091 | **Trader sign-in (CX-189).** Use Daybreak and Night Passage, the original X and wordmark, Nunito Sans headings and DM Sans controls. Keep mobile controls on the form surface. After sign-in succeeds, load the requested page while the checkmark draws, then fade into the page within two seconds. Respect reduced motion. | 15 Dec 2026 | Approved Phase 2 screen 01 review, “Nice lets move to implementation” |
 
 ## Proposed: awaiting approval
 

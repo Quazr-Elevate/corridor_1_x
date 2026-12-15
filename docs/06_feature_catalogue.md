@@ -4,7 +4,7 @@
 language for Corridor One X (the customer). At hand-over it becomes the
 customer's *Platform features & security* document (exported to PDF).
 
-Last updated: 27 November 2026 · Status key: ✅ built and tested · 🔜 planned (phase noted)
+Last updated: 15 December 2026 · Status key: ✅ built and tested · 🔜 planned (phase noted)
 
 ---
 
@@ -19,7 +19,8 @@ Last updated: 27 November 2026 · Status key: ✅ built and tested · 🔜 plann
 
 ### 1.2 Signing in and account security
 - ✅ Email + password sign-in with a generic error (it never reveals whether an email has an account).
-- ✅ **One device at a time** — signing in on a new device signs the previous one out, wherever it is.
+- ✅ Choose a light or dark appearance and show or hide the password. After sign-in, a brief confirmation appears while the requested page loads.
+- ✅ **Up to five active sessions.** Signing in on a sixth device ends the oldest active session.
 - ✅ Automatic sign-out after **12 hours without activity**, and after **7 days** in any case.
 - ✅ **Lockout**: 5 wrong passwords → locked 15 minutes; again → 30 minutes; a third time → locked until Corridor support unlocks it.
 - ✅ **Forgot password**: emailed 6-digit code; resetting signs the account out everywhere.

@@ -354,7 +354,15 @@ export function Checkbox({
             checked ? "solid" : "well",
           )}
         >
-          {checked ? <Icon name="check" size={13} strokeWidth={2.2} /> : null}
+          <Icon
+            name="check"
+            size={13}
+            strokeWidth={2.2}
+            className={cn(
+              "origin-left transition-[opacity,transform] duration-200 ease-expo",
+              checked ? "scale-x-100 opacity-100" : "scale-x-0 opacity-0",
+            )}
+          />
         </span>
       </span>
       <span className="min-w-0">

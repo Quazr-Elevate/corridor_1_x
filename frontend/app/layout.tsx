@@ -1,13 +1,14 @@
 import type { Metadata, Viewport } from "next";
-import { Fragment_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import { ServiceWorkerRegister } from "@/components/pwa/ServiceWorkerRegister";
 import { MotionProvider } from "@/components/providers/MotionProvider";
+import { SignInTransition } from "@/components/auth/SignInTransition";
 
 // Fragment Mono — codes, labels, IDs. Switzer (the sans) is served by
 // Fontshare, which next/font can't self-host, so it's linked in <head>.
-const mono = Fragment_Mono({
-  subsets: ["latin"],
+const mono = localFont({
+  src: "../public/fonts/fragment-mono.woff2",
   weight: "400",
   variable: "--font-mono",
   display: "swap",
@@ -54,14 +55,15 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         <link rel="preconnect" href="https://api.fontshare.com" />
         <link rel="preconnect" href="https://cdn.fontshare.com" crossOrigin="" />
-        {/* eslint-disable-next-line @next/next/no-page-custom-font */}
         <link
           rel="stylesheet"
           href="https://api.fontshare.com/v2/css?f[]=switzer@400,500,600,700&display=swap"
         />
       </head>
       <body>
-        <MotionProvider>{children}</MotionProvider>
+        <MotionProvider>
+          <SignInTransition>{children}</SignInTransition>
+        </MotionProvider>
         <ServiceWorkerRegister />
       </body>
     </html>

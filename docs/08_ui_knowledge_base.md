@@ -20,7 +20,7 @@ which API calls it makes, the design tokens, and the component library.
    - `grep -n "<token>" frontend/tailwind.config.ts frontend/app/globals.css`
 
    If it isn't there, it doesn't exist: build it or ask; don't invent it.
-2. **Use only the design tokens in §5.** No hex colours, no arbitrary Tailwind
+2. **Use the design tokens in §5.** The A-091 login theme has scoped tokens and fonts in `app/login/login.module.css`. For other pages follow the existing rules. No hex colours, no arbitrary Tailwind
    colours (`bg-blue-500`), no new fonts. Every colour is a semantic class
    backed by a CSS variable.
 3. **Use the primitives in §6.1** instead of raw HTML controls, for example
@@ -39,21 +39,21 @@ which API calls it makes, the design tokens, and the component library.
 
 ## 1. Surfaces and shells
 
-There are three visual surfaces. Each is a shell component, mounted by a
-`layout.tsx`. Every colour class resolves per surface through CSS variables
+Trader sign-in uses the Daybreak and Night Passage themes introduced in A-091. The trader portal also reads this preference. Shared shells resolve their colours through CSS variables
 (`[data-surface="trader"]` or `[data-surface="tower"]` in
 `frontend/app/globals.css`), so one component renders correctly on any surface.
 
 | Surface | Shell (file) | Mounted by | Routes | Look and chrome |
 |---|---|---|---|---|
-| **Cream · trader** | `TraderShell` (`components/shell/TraderShell.tsx`) | `app/dashboard/layout.tsx` (auth required) · `app/products/layout.tsx` (`requireAuth={false}`) | `/dashboard/*`, `/products/*` | Cream ground with a blurred day-port photo, drifting light and grain. A sticky **top cluster**: logo, the Selling/Buying lens on the Corridor home, a glass pill "Search or jump to… ⌘K" (`components/trader/CommandPalette.tsx`), the verification state and the avatar. A glass **bottom dock** with five places (§2.1) |
+| **Trader sign-in** | `LoginPage` | `app/login/page.tsx` | `/login` | A responsive panel with the original wordmark, theme control and sign-in form |
+| **Daybreak or Night Passage · trader** | `TraderShell` (`components/shell/TraderShell.tsx`) | `app/dashboard/layout.tsx` (auth required) · `app/products/layout.tsx` (`requireAuth={false}`) | `/dashboard/*`, `/products/*` | The selected theme sets the portal colours and port photo. A **top cluster**, inline on mobile and sticky on laptops, shows the logo, the Selling/Buying lens on the Corridor home, a glass pill "Search or jump to… ⌘K" (`components/trader/CommandPalette.tsx`), the verification state and the avatar. A glass **bottom dock** with five places (§2.1) |
 | **Ink · Control Tower** | `TowerShell` (`components/shell/TowerShell.tsx`) | `app/admin/layout.tsx` (with `AccessReasonProvider`) | `/admin/*` except `/admin/login` | Dark ink over a night-port backdrop (`components/admin/TowerBackdrop.tsx`). A floating glass **rail** on the left from `md` up (a bottom dock on phones), filtered by the admin's permissions (§2.2). A sticky **mono status line** on top (e.g. the IST/GST clocks). Exposes `useTower()` with `me` and `can(perm)` |
-| **Night** | `NightShell` + `NightCard`, `NightCardFoot`, `NightEyebrow`, `NightDivider` (`components/shell/NightShell.tsx`) | Used directly by the pages | `/login`, `/signup`, `/forgot-password`, `/admin/login`, `app/error.tsx`, `app/not-found.tsx` | A full-bleed night-port photo with an ink gradient, warm glows, the wordmark top-left and a `glass-night` card. `tone="tower"` is the cooler variant for staff sign-in |
+| **Night** | `NightShell` + `NightCard`, `NightCardFoot`, `NightEyebrow`, `NightDivider` (`components/shell/NightShell.tsx`) | Used directly by the pages | `/signup`, `/forgot-password`, `/admin/login`, `app/error.tsx`, `app/not-found.tsx` | A full-bleed night-port photo with an ink gradient, warm glows, the wordmark top-left and a `glass-night` card. `tone="tower"` is the cooler variant for staff sign-in |
 
 The **landing page** (`/`, `app/page.tsx`) uses its own landing sections (§6.6), not `NightShell`.
 
 **Root layout** (`app/layout.tsx`):
-- loads `globals.css` and the Fragment Mono font;
+- loads `globals.css` and the local Fragment Mono font;
 - mounts `MotionProvider` (`components/providers/MotionProvider.tsx`) and `ServiceWorkerRegister` (`components/pwa/`).
 
 **Route transitions:** `app/{dashboard,products,admin}/template.tsx` wrap pages in `RouteTransition`, so the shell stays put while the content fades in.
@@ -112,7 +112,7 @@ Columns:
 | Route | File | R | Shell | Purpose | Key components | API |
 |---|---|---|---|---|---|---|
 | `/` | `app/page.tsx` | S | landing | Marketing landing | `LandingHero`, `ProofBand`, `CommodityStrip`, `HowItWorks`, `CorridorSection`, `ClosingCta`, `LandingFooter` | `publicApi.facets` |
-| `/login` | `app/login/page.tsx` | C | Night | Trader sign-in | `NightShell`, `NightCard`, `PasswordInput`, `Input`, `Button` | `api.login` |
+| `/login` | `app/login/page.tsx` | C | Daybreak or Night Passage | Trader sign-in | `Credentials`, `Input`, `PressButton`, `SignInTransition` | `api.login` |
 | `/signup` | `app/signup/page.tsx` | C | Night | Sign-up: email code → verify → complete | `SignupSteps`, `PasswordInput`, `Checkbox`, `Select` | `api.signupCode`, `api.signupVerify`, `api.signupComplete` |
 | `/forgot-password` | `app/forgot-password/page.tsx` | C | Night | Reset password by email code | `NightShell`, `PasswordInput` | `api.forgotPassword`, `api.resetPassword` |
 | `/products` | `app/products/page.tsx` | S | Trader (public) | **The market**: verified listings with filters, categories, pagination | `MarketHero`, `CategoryTiles`, `ProductFilters`, `PublicProductCard`, `MarketPagination`, `MarketAmbient` | `publicApi.facets`, `publicApi.listProducts` |
@@ -266,6 +266,13 @@ From top to bottom:
 
 ---
 
+### 4.7 Trader sign-in (`/login`, CX-189)
+
+1. Laptop shows the brand, market link and theme button beside the port route. Below 900 px, the logo and appearance control sit on the form surface. Compact phones omit the photo when the screen is short.
+2. Welcome, reset or verification confirmation, labelled email and password fields, password visibility and recovery, then Sign in. The market link follows on mobile. Registration and help remain separate from submission.
+3. A successful `api.login` starts navigation to a local return path or `/dashboard`. The root layout keeps the confirmation visible for two seconds while the destination fetches its own data. Slow navigation shows a loading state and a continuation link.
+4. Run `python docs/testing/trader_login.py` with a local production build on port 3000 for the browser checks.
+
 ## 5. Design tokens (exact values)
 
 Source: `frontend/tailwind.config.ts` (class names) and `frontend/app/globals.css` (values).
@@ -393,7 +400,7 @@ server-rendered pages. Details are in `DESIGN.md` → Motion.
 | `components/art/` | `CommodityArt`, `CorridorMap`, `Photo`, `AmbientPhoto`, `ArtSvg`, isometric art (`IsoShip`, `IsoCrane`, `IsoWarehouse`, `IsoContainerStack`, `IsoGrainHeap`, `IsoRiceSack`), `tone.ts` |
 | `components/landing/` | `LandingHero`, `ProofBand`, `CommodityStrip`, `HowItWorks`, `CorridorSection`, `ClosingCta`, `LandingFooter`, `SectionHead`, `MountInView` |
 | `components/legal/` | `PolicyShell` |
-| `components/auth/` | `SignupSteps`, `PasswordInput` |
+| `components/auth/` | `SignupSteps`, `PasswordInput`, `SignInTransition` |
 | `components/fx/` | `FxContext` (display currency) |
 | `components/providers/`, `components/pwa/` | `MotionProvider`, `ServiceWorkerRegister` |
 
@@ -450,6 +457,6 @@ right client. Don't call `fetch` from a component.
 | Where | What | Truth |
 |---|---|---|
 | `app/products/page.tsx` subtitle; `components/products/ContactGate.tsx`, `RevealCard.tsx`; `api.revealContact`; `POST /products/{id}/contact-reveal` | Copy and components from the old **contact reveal**, where a verified business could see a seller's contact | Retired: A-026 and A-030 (CX-083). The backend setting turns it off (`contactRevealEnabled: false`) and the reveal UI hides itself. The code was meant to be removed one sprint later and hasn't been. Never build on it; removing it is a separate task |
-| `components/ui/PasswordInput.tsx` and `components/auth/PasswordInput.tsx` | Two password inputs | Auth pages import the `auth` one. Use the existing import in the file you're editing |
+| `components/ui/PasswordInput.tsx` and `components/auth/PasswordInput.tsx` | Two password inputs | Sign-up and recovery pages import the `auth` one. Use the existing import in the file you're editing |
 | `/dashboard/account` vs `/dashboard/business` | Two profile editors (the older "Passport" form and the newer business page) | `/dashboard/business` is in the dock; `/dashboard/account` is reached through it. Check which one a task means before editing |
 | `docs/03_admin_design_system.md` | The old admin design system | Superseded by Corridor Materials; the file only points to `DESIGN.md` |
