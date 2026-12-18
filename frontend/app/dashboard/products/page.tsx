@@ -108,8 +108,8 @@ export default function ListingsPage() {
                   : "Listings can be submitted after verification"
             }
             action={
-              <LinkButton href="/dashboard/account" variant="secondary" size="sm" iconRight="arrow-right">
-                {status === "pending_verification" ? "View Passport" : "Finish verification"}
+              <LinkButton href="/dashboard/business" variant="secondary" size="sm" iconRight="arrow-right">
+                {status === "pending_verification" ? "View business profile" : "Finish verification"}
               </LinkButton>
             }
           >

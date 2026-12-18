@@ -159,6 +159,13 @@ CSS helpers (`globals.css`):
 - Let the saved verification report drive the dial. Label a different country’s requirements as a preview until saved. Paginate longer lists. Pair colour with an icon and text for every flagged item.
 - Show the company code only when verified. Keep document numbers masked until requested. Reserve hold-to-confirm for submission, removal and changes that reopen review.
 
+## Account & Passport · Soft Material B (CX-195)
+
+- On laptops, align the section list, active editor and reversible credential under the business banner. On phones, place the credential above the list and open one editor at a time. Keep the dock clear of save controls.
+- Use the original Corridor One X mark on the engraved card. Tilt the surface gently under a pointer. A tap or keyboard activation turns the card over in 890 ms. Crossfade the adjacent content in 250 ms. Reduced motion skips both effects and the tilt.
+- Buyer view shows the seller identity a buyer sees on the public catalogue. Hide the private contact, logo, company name and avatar initials. Leave the separate Buying portal switch available to dual-role traders.
+- Keep verification and legal records in Business profile. Ask before discarding edits. Keep unsaved values visible when a request fails.
+
 ## Voice
 
 Short, certain, plain. "Your move", "In review", "Verified". Phase-1 matching is

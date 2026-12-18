@@ -51,8 +51,8 @@ export default function NewListingPage() {
             tone="move"
             title="Submit after verification"
             action={
-              <LinkButton href="/dashboard/account" variant="secondary" size="sm">
-                Passport
+              <LinkButton href="/dashboard/business" variant="secondary" size="sm">
+                Business profile
               </LinkButton>
             }
           >

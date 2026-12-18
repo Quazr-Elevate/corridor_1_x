@@ -18,9 +18,11 @@ import { LotThumb } from "./LotThumb";
 const MARKET_COMMODITIES = ["Rice", "Sugar", "Wheat", "Pulses", "Spices"] as const;
 
 const PASSPORT_SECTIONS = [
-  { tab: "primary", label: "Primary info", keywords: "you contact name phone position" },
-  { tab: "company", label: "Company info", keywords: "legal name industry countries website" },
-  { tab: "business", label: "Business profile", keywords: "trade position seller buyer markets objective" },
+  { tab: "primary", label: "Personal details", keywords: "you contact name phone position" },
+  { tab: "company", label: "Business operations", keywords: "industry countries website" },
+  { tab: "business", label: "Trading preferences", keywords: "trade position seller buyer" },
+  { tab: "markets", label: "Target markets", keywords: "countries buyers" },
+  { tab: "introduction", label: "Company introduction", keywords: "about" },
   { tab: "certifications", label: "Documents & certificates", keywords: "stamps upload gst fssai iec" },
 ] as const;
 
@@ -151,12 +153,20 @@ export function buildCommands({
       run: () => go("/dashboard/products"),
     },
     {
+      id: "go-business-profile",
+      group: "Go to",
+      label: "Business profile",
+      keywords: "company verification address documents branding",
+      icon: "building",
+      run: () => go(PASSPORT_PATH),
+    },
+    {
       id: "go-passport",
       group: "Go to",
-      label: "Passport",
-      keywords: "account profile company verification",
+      label: "Account and Passport",
+      keywords: "account profile company",
       icon: "passport",
-      run: () => go(PASSPORT_PATH),
+      run: () => go(DETAILS_PATH),
     },
     {
       id: "go-settings",
@@ -176,7 +186,7 @@ export function buildCommands({
       label: s.label,
       keywords: `passport section ${s.keywords}`,
       icon: s.tab === "certifications" ? "doc-check" : "passport",
-      run: () => go(`${DETAILS_PATH}?tab=${s.tab}`),
+      run: () => go(s.tab === "certifications" ? PASSPORT_PATH + "#section-kyb" : `${DETAILS_PATH}?tab=${s.tab}`),
     });
   }
   for (const f of MANDATORY_FIELDS) {

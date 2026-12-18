@@ -113,9 +113,9 @@ function TraderShellInner({ children, requireAuth }: { children: ReactNode; requ
       <FxProvider>
       <LensProvider me={me}>
         {(pathname === "/dashboard" && (loading || (me && lensFor(me) === "selling"))) ||
-          (pathname === "/dashboard/business" && (loading || me)) ? (
+          ((pathname === "/dashboard/business" || pathname === "/dashboard/account") && (loading || me)) ? (
           <main data-surface="trader" data-night={dark} className="h-dvh overflow-clip bg-ground text-fg">
-            {me ? children : <div role="status" className="grid h-full place-items-center">{pathname === "/dashboard" ? "Loading Home…" : "Loading business profile…"}</div>}
+            {me ? children : <div role="status" className="grid h-full place-items-center">{pathname === "/dashboard" ? "Loading Home…" : pathname === "/dashboard/account" ? "Loading Passport…" : "Loading business profile…"}</div>}
           </main>
         ) : (
         <div data-surface="trader" data-night={dark} className="relative isolate min-h-dvh text-fg">

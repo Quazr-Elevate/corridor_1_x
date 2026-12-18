@@ -32,7 +32,9 @@ Last updated: 18 December 2026 · Status key: ✅ built and tested · 🔜 plann
 
 ### 1.3 Business profile & KYB (verification)
 - ✅ **Verification checklist** in Daybreak and Night Passage. Open the banner progress on mobile or use the laptop checklist to go straight to missing details. Verified businesses can copy their company code. Rejected businesses can open the review note and correct an individual document.
-- ✅ Business profile with **company name, logo, banner**, address, industry, operating countries, website and introduction; country is chosen on the profile (only countries Corridor has opened).
+- ✅ **Business profile** holds the company name, logo, banner, registered address and country. Only countries open for onboarding are available.
+- ✅ **Account & Passport** lets the trader edit contact details, business operations, web links, trading preferences, target markets and an introduction. The digital Passport shows the verification status and a verified trader can copy their company code.
+- ✅ **Buyer view** flips the Passport to show the public seller identity and a published listing from the catalogue. Drafts and private account information stay out of this preview.
 - ✅ **Documents per country** — the list (e.g. GSTIN, PAN, IEC, FSSAI for India) is set by Corridor admins; each row specifies **a number, a file, both, or either**; "Other" documents can be added.
 - ✅ Format checks on numbers; duplicates across businesses refused where a number must be unique.
 - ✅ **Sensitive numbers are encrypted** and shown masked (last 4 characters); the owner can reveal the full number on purpose.

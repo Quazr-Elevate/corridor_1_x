@@ -5,13 +5,14 @@ import { useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { api, type Me, type Wallet } from "@/lib/api";
 import { DETAILS_PATH, PASSPORT_PATH, statusMeta } from "@/lib/verification";
+import { useUnsavedGuard } from "@/lib/useUnsavedGuard";
 import { day, groups, itemPath, listingsPath, matchedPath, periods, sellerApi, type Group, type Period, type Queue, type SellerItem, type Summary } from "@/lib/sellerHome";
 
 const menus = { search: "Search Seller Home", profile: "Profile", alerts: "Notifications", help: "Help and support" };
 export type Panel = Group | keyof typeof menus;
 type Choose = (panel: Panel | null) => void;
 const links = {
-  "Business profile": PASSPORT_PATH, "Listings": listingsPath, "Matched requests": matchedPath,
+  "Business profile": PASSPORT_PATH, "Account and passport": DETAILS_PATH, "Listings": listingsPath, "Matched requests": matchedPath,
   "Wallet and credits": "/dashboard/wallet", "Settings": "/dashboard/settings",
 };
 const titles = { ...groups, ...menus };
@@ -97,7 +98,9 @@ export function SellerPanel({ me, panel, setPanel, summary, alerts, wallet }: {
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const router = useRouter();
-  const profile = usePathname() === PASSPORT_PATH;
+  const { confirmIfDirty } = useUnsavedGuard();
+  const path = usePathname();
+  const profile = path === PASSPORT_PATH;
   const buyer = useLens().lens === "buying";
   useEffect(() => {
     const node = ref.current!;
@@ -113,7 +116,7 @@ export function SellerPanel({ me, panel, setPanel, summary, alerts, wallet }: {
       onCancel={() => setPanel(null)} onClick={e => { if (e.target === e.currentTarget) setPanel(null); }}>
       <div onClick={e => { if ((e.target as Element).closest("a")) setPanel(null); }}>
         <div className="title-row">
-          <h2 id="seller-panel-title">{buyer && panel === "search" ? "Search" : titles[panel]}</h2>
+          <h2 id="seller-panel-title">{(buyer || path === DETAILS_PATH) && panel === "search" ? "Search" : titles[panel]}</h2>
           <button aria-label="Close" onClick={() => setPanel(null)}><Icon name="close" /></button>
         </div>
         {panel === "profile" ? <>
@@ -121,7 +124,7 @@ export function SellerPanel({ me, panel, setPanel, summary, alerts, wallet }: {
             : <Link className="line" href={PASSPORT_PATH}>Business profile <Icon name="passport" /></Link>}
           <Link className="line" href="/dashboard/settings">Settings <Icon name="settings" /></Link>
           <button className="line" onClick={() => setPanel("help")}>Help and support <Icon name="info" /></button>
-          <button className="line" onClick={signOut}>Sign out <Icon name="logout" /></button>
+          <button className="line" onClick={() => confirmIfDirty(signOut)}>Sign out <Icon name="logout" /></button>
         </> : panel === "help" ? <>
           <p>Review your business profile for verification steps and feedback. Check your wallet for credit prices before opening a new RFQ.</p>
           <Link className="line" href={profile ? PASSPORT_PATH + "#section-kyb" : PASSPORT_PATH}>Verification and documents →</Link>

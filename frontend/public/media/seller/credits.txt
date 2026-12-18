@@ -6,3 +6,6 @@ https://registry.opendata.aws/terrain-tiles/
 https://github.com/tilezen/joerd/blob/master/docs/attribution.md
 Terrain data includes contributions from NASA, SRTM, GEBCO and other providers listed by the dataset.
 Relief, colour treatment, route overlays and transport models rendered for this study.
+
+Passport front and reverse engravings use Natural Earth 1:10m land geometry (public domain).
+https://www.naturalearthdata.com/downloads/10m-physical-vectors/10m-land/

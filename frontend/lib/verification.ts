@@ -36,7 +36,7 @@ export const MANDATORY_KEYS = new Set(MANDATORY_FIELDS.map((f) => f.key));
 
 /** The Business profile page — company, branding and KYB documents. */
 export const PASSPORT_PATH = "/dashboard/business";
-/** The older, longer Passport page (trade profile, contact details). */
+/** Account & Passport handles contact details, trading preferences and the buyer preview. */
 export const DETAILS_PATH = "/dashboard/account";
 
 const KYB_PREFIX = "kyb:";

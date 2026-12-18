@@ -46,7 +46,7 @@ Trader sign-in, registration and recovery use the Daybreak and Night Passage the
 | Surface | Shell (file) | Mounted by | Routes | Look and chrome |
 |---|---|---|---|---|
 | **Trader authentication** | `TraderAuth` | `app/login/page.tsx`, `app/signup/page.tsx`, `app/forgot-password/page.tsx` | `/login`, `/signup`, `/forgot-password` | A responsive panel with the original wordmark, theme control and form |
-| **Daybreak or Night Passage · trader** | `TraderShell` (`components/shell/TraderShell.tsx`) | `app/dashboard/layout.tsx` (auth required) · `app/products/layout.tsx` (`requireAuth={false}`) | `/dashboard/*`, `/products/*` | Seller Home and Business profile share the portal frame (§4.11–4.12). Elsewhere the selected theme sets the portal colours and port photo. A **top cluster**, inline on mobile and sticky on laptops, shows the logo, a glass pill "Search or jump to… ⌘K" (`components/trader/CommandPalette.tsx`), the verification state and the avatar. A glass **bottom dock** with five places (§2.1) |
+| **Daybreak or Night Passage · trader** | `TraderShell` (`components/shell/TraderShell.tsx`) | `app/dashboard/layout.tsx` (auth required) · `app/products/layout.tsx` (`requireAuth={false}`) | `/dashboard/*`, `/products/*` | Seller Home, Business profile and Account & Passport share the portal frame (§4.11–4.13). Elsewhere the selected theme sets the portal colours and port photo. A **top cluster**, inline on mobile and sticky on laptops, shows the logo, a glass pill "Search or jump to… ⌘K" (`components/trader/CommandPalette.tsx`), the verification state and the avatar. A glass **bottom dock** with five places (§2.1) |
 | **Ink · Control Tower** | `TowerShell` (`components/shell/TowerShell.tsx`) | `app/admin/layout.tsx` (with `AccessReasonProvider`) | `/admin/*` except `/admin/login` | Dark ink over a night-port backdrop (`components/admin/TowerBackdrop.tsx`). A floating glass **rail** on the left from `md` up (a bottom dock on phones), filtered by the admin's permissions (§2.2). A sticky **mono status line** on top (e.g. the IST/GST clocks). Exposes `useTower()` with `me` and `can(perm)` |
 | **Staff authentication** | `Bridge` | `app/admin/login/Bridge.tsx` | `/admin/login` | Dark navigation display with independent Daybreak and Night Passage lighting |
 | **Night** | `NightShell` + `NightCard`, `NightCardFoot`, `NightEyebrow`, `NightDivider` (`components/shell/NightShell.tsx`) | Used directly by the pages | `app/error.tsx`, `app/not-found.tsx` | A full-bleed night-port photo with an ink gradient, warm glows, the wordmark top-left and a `glass-night` card. `tone="tower"` is the cooler variant for staff sign-in |
@@ -129,7 +129,7 @@ Columns:
 | `/dashboard/buying` | `app/dashboard/buying/page.tsx` | Existing buyer view, opened in a separate tab | `BuyerHome`, `BusinessHero`, `QuickTour` | Trader profile, documents, listings and market |
 | `/dashboard/requests/matched` | `app/dashboard/requests/matched/page.tsx` | Requests with Matched to you selected | `RequestsPage` | Matched RFQs and credit prices |
 | `/dashboard/business` | `app/dashboard/business/page.tsx` | Company profile, KYB documents and branding; send for verification | `BusinessProfile`, `CompanyForm`, `KybSection`, `BrandingSection`, `Progress`, `ReviewConfirmProvider` | `me`, `wallet`, `kyb/countries`, `kyb/document-types`, `me/verification-docs`, `me/business-profile`, `me/business/{slot}`, `me/submit-verification` |
-| `/dashboard/account` | `app/dashboard/account/page.tsx` | The "Passport": primary contact and company info (older, detailed form) | `PassportIdentityCard`, `CertificationsBlock`, `Combobox`, `VerificationBadge`, `SendForVerificationBar` | `api.kybCountries`, `api.saveBusinessProfile`, `api.saveCompanyInfo`, `api.savePrimaryContact` |
+| `/dashboard/account` | `app/dashboard/account/page.tsx` | Account & Passport (§4.13) | `Passport`, `AccountEditor`, `DigitalPassport`, `BuyerPreview` | `useMe`, `api.getWallet`, `api.saveBusinessProfile`, `api.saveCompanyInfo`, `api.savePrimaryContact`, `api.listProducts`, `publicApi.getProduct` |
 | `/dashboard/products` | `app/dashboard/products/page.tsx` | Own listings (grid or list) | `ListingCard`, `ListLotCard`, `EmptyWarehouseCard`, `Segmented` | `api.listProducts` |
 | `/dashboard/products/new` | `…/products/new/page.tsx` | New listing (submit only after verification) | `ListingForm` | (inside `ListingForm`) |
 | `/dashboard/products/[id]` | `…/products/[id]/page.tsx` | Edit a listing | `ListingForm` | (inside `ListingForm`) |
@@ -311,11 +311,19 @@ From top to bottom:
 
 ### 4.12 Business profile and verification (`/dashboard/business`, CX-194)
 
-1. New accounts can finish setup later. Verified businesses see their company code and review date. Rejected businesses see the review note and links to the flagged company fields or documents. The original Passport remains at `/dashboard/account`.
+1. New accounts can finish setup later. Verified businesses see their company code and review date. Rejected businesses see the review note and links to the flagged company fields or documents. Contact details and trade preferences live in Account & Passport at `/dashboard/account`.
 2. The laptop layout keeps sections, the active panel and a checklist alongside one another. Phones put the sections below the banner. Tapping the badge or progress opens the checklist. The shared navigation respects the current tab’s buying or selling mode.
 3. `me.verification` supplies the status, progress total, missing keys, labels and review feedback. The backend checks company name, registered address, country and active mandatory document types. Country selection previews the requirements from `kyb/document-types`. Save the country before changing its documents. The server can reject a country change if an existing document belongs to the old country.
 4. Document type flags specify number, file, both or either. The server validates formats and cross-document rules. Values remain masked until an explicit reveal. Changing a verified company field or required document requires confirmation. Branding is independent of verification.
 5. Run `PROFILE_TEST_ORIGIN=http://127.0.0.1:3194 python docs/testing/business_profile.py` against a local production build. The browser intercepts all API calls and uses synthetic accounts. Set `PROFILE_SCREENSHOTS` to an existing output directory to capture screenshots.
+
+### 4.13 Account & Passport (`/dashboard/account`, CX-195)
+
+1. Enter from Business profile or search for Passport. Phones show one editor at a time. Laptop users can change sections beside the digital Passport. Verify or correct the company name, registered address, country and documents in Business profile.
+2. Start with `/me`. Personal details use `/onboarding/contact`. Operations and web links share `/onboarding/company`, which requires the saved legal name. Trading preferences, target markets and introduction use `/onboarding/business`. This last endpoint replaces the full group, so preserve untouched fields, including temporarily hidden seller preferences. Refresh the account after a successful save.
+3. Flip or enlarge the card. Buyer view is a preview inside the seller’s session. The Buying portal switch opens a separate tab. For a verified seller with a code, choose the first published product ID and load the public product. Check the seller code and verification before rendering. Keep personal details, pending revisions, private branding and review notes off the listing.
+4. `?view=buyer` opens the public preview. Earlier `?tab=`, `?focus=`, `?doc=` and field hashes open their editor or redirect to Business profile.
+5. Run `PASSPORT_TEST_ORIGIN=http://127.0.0.1:3217 python docs/testing/passport.py` against a local production build. Requests use isolated fixtures. Set `PASSPORT_SCREENSHOTS` to an existing directory for captures.
 
 ## 5. Design tokens (exact values)
 
@@ -425,7 +433,7 @@ Full prop details for the primitives are in `frontend/DESIGN.md` →
 | Folder | Components |
 |---|---|
 | `components/business/` | `BusinessHero`, `KybSection`, `BrandingSection`, `QuickTour`, `ReviewConfirm` (`ReviewConfirmProvider`) |
-| `components/account/` | `PassportIdentityCard`, `CertificationsBlock`, `SendForVerificationBar`, `VerificationBadge`, `Combobox`, `countries.ts` |
+| `components/account/` | `Passport`, `AccountEditor`, `DigitalPassport`, `BuyerPreview`, `account.ts`, `countries.ts`, `passport.css` |
 | `components/market/` | `MarketHero`, `CategoryTiles`, `ListingCard`, `LotPhoto`, `MarketAmbient`, `SellerFrost` (frosted seller identity), `completeness.ts` |
 | `components/products/` | `ListingForm`, `ProductFilters`, `PublicProductCard`, `MarketPagination`, `PhotoCarousel`, `CertificateLinks`, `ContactGate`, `RevealCard` (see §9) |
 | `components/trader/` | `CommandPalette` (⌘K) and `commands.tsx`, `BankAccounts`, `Beacon`, `LotThumb`, `lens.tsx` (Selling/Buying lens), `format.ts` |
@@ -502,5 +510,5 @@ right client. Don't call `fetch` from a component.
 |---|---|---|
 | `app/products/page.tsx` subtitle; `components/products/ContactGate.tsx`, `RevealCard.tsx`; `api.revealContact`; `POST /products/{id}/contact-reveal` | Copy and components from the old **contact reveal**, where a verified business could see a seller's contact | Retired: A-026 and A-030 (CX-083). The backend setting turns it off (`contactRevealEnabled: false`) and the reveal UI hides itself. The code was meant to be removed one sprint later and hasn't been. Never build on it; removing it is a separate task |
 | `components/ui/PasswordInput.tsx` and `components/auth/PasswordInput.tsx` | Two password inputs | Trader sign-in, registration and recovery use `AuthPassword` from `TraderAuth`. Check imports on other pages |
-| `/dashboard/account` vs `/dashboard/business` | Two profile editors (the older "Passport" form and the newer business page) | `/dashboard/business` is in the dock; `/dashboard/account` is reached through it. Check which one a task means before editing |
+| `/dashboard/account` vs `/dashboard/business` | Contact and trade preferences vs company verification | Business profile links to Passport. Legacy document and registered address links under Account redirect to Business profile. |
 | `docs/03_admin_design_system.md` | The old admin design system | Superseded by Corridor Materials; the file only points to `DESIGN.md` |

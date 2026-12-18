@@ -170,7 +170,7 @@ export function ContactGate({
             title={inReview ? "Your company is in review" : "Verify your company to contact sellers"}
             action={
               inReview ? null : (
-                <LinkButton href="/dashboard/account" variant="secondary" size="sm" iconRight="arrow-right">
+                <LinkButton href="/dashboard/business" variant="secondary" size="sm" iconRight="arrow-right">
                   Get verified
                 </LinkButton>
               )
@@ -204,8 +204,8 @@ export function ContactGate({
             title={error.title}
             action={
               error.cta === "verify" ? (
-                <LinkButton href="/dashboard/account" variant="secondary" size="sm">
-                  Passport
+                <LinkButton href="/dashboard/business" variant="secondary" size="sm">
+                  Business profile
                 </LinkButton>
               ) : error.cta === "signin" ? (
                 <LinkButton href={`/login?next=${next}`} variant="secondary" size="sm">

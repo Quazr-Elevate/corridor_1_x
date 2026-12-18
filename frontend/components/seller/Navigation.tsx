@@ -7,7 +7,7 @@ import { Logo, XMark } from "@/components/ui/Logo";
 import { Icon } from "@/components/ui/Icon";
 import { assetUrl, type Me } from "@/lib/api";
 import { amount, day, itemPath, listingsPath, matchedPath, periods, type Group, type Sales, type Summary } from "@/lib/sellerHome";
-import { PASSPORT_PATH, statusMeta, verificationCounts } from "@/lib/verification";
+import { DETAILS_PATH, PASSPORT_PATH, statusMeta, verificationCounts } from "@/lib/verification";
 import type { Panel } from "./SellerPanel";
 
 const paths = {
@@ -62,11 +62,13 @@ function initials(name: string) {
   return name.trim().split(/\s+/).slice(0, 2).map(n => n[0]).join("").toUpperCase();
 }
 
-export function Navigation({ me, dark, toggle, credits, setPanel, alerts }: Base & {
-  credits: number | null; setPanel: (key: Panel) => void; alerts: number;
+export function Navigation({ me, dark, toggle, credits, setPanel, alerts, masked }: Base & {
+  masked?: boolean; credits: number | null; setPanel: (key: Panel) => void; alerts: number;
 }) {
   const { lens } = useLens();
-  const profile = usePathname() === PASSPORT_PATH;
+  const pathname = usePathname();
+  const account = pathname === DETAILS_PATH;
+  const profile = pathname === PASSPORT_PATH || account;
   const buyer = profile && lens === "buying";
   const home = homePath(me, lens);
   return (
@@ -77,7 +79,7 @@ export function Navigation({ me, dark, toggle, credits, setPanel, alerts }: Base
         {buyer ? <>
           <Link href="/products"><Icon name="grain" />Market</Link>
           <Link href="/dashboard/requests"><Glyph name="receipt" />Requests</Link>
-          <Link href="/dashboard/account"><Icon name="passport" />Passport</Link>
+          <Link href={DETAILS_PATH} aria-current={account ? "page" : undefined}><Icon name="passport" />Passport</Link>
         </> : <>
           <Link href={listingsPath}><Glyph name="box" />Listings</Link>
           <Link href={matchedPath}><Glyph name="receipt" />Requests</Link>
@@ -94,7 +96,7 @@ export function Navigation({ me, dark, toggle, credits, setPanel, alerts }: Base
         <Icon name="bell" />{alerts > 0 && <b>{alerts}</b>}
       </button>
       <button className="profile" aria-current={profile ? "page" : undefined} onClick={() => setPanel("profile")} aria-label="Profile menu">
-        {initials(me.primary.fullName || me.email)}
+        {masked ? <Icon name="user" /> : initials(me.primary.fullName || me.email)}
       </button>
     </header>
   );
