@@ -138,7 +138,7 @@ Columns:
 | `/dashboard/requests/[id]` | `app/dashboard/requests/[id]/page.tsx` | **The buyer's deal page**: the RFQ, offers (unlock with credits, choose), then every deal card (§4.1) | `RfqForm`, `RequestSheet`, `CreditButton`, deal cards | `api.getWallet`, `trade.listOffers`, `trade.unlockOffer`, `trade.chooseOffer`, `trade.dealChat`, `trade.deleteRfq` |
 | `/dashboard/requests/matched/[id]` | `app/dashboard/requests/matched/[id]/page.tsx` | **The seller's deal page**: the request as the seller sees it, the quote form, then the deal cards (§4.2) | `RequestSheet`, `ChoiceChips`, deal cards | `trade.getQuote`, `trade.saveQuote`, `trade.dealChat` |
 | `/dashboard/wallet` | `app/dashboard/wallet/page.tsx` | Credit balance, costs, plans, purchases and ledger | `CreditWallet`, `CreditSurface`, `Activity`, `Purchase` | `api.getWallet`, `api.listPlans`, `api.createPurchase`, `api.getLedger` |
-| `/dashboard/settings` | `app/dashboard/settings/page.tsx` | Profile, display currency, bank accounts, password, devices, delete account | `BankAccounts`, `PasswordInput`, `HoldButton`, `Segmented` | `api.updateMe`, `api.changePassword`, `api.signOutDevice`, `api.logout`, `api.deleteMe` |
+| `/dashboard/settings` | `app/dashboard/settings/page.tsx` | Overview, Security & access, Bank accounts, Preferences, Account closure | `Settings`, `Security`, `BankAccounts`, `Preferences`, `Closure` | `useMe`, `api.security`, `api.listBankAccounts`, `api.updateMe`, `api.deleteMe` and actions in §4.15 |
 
 ### 3.3 Control Tower (`/admin`, `TowerShell`)
 
@@ -332,6 +332,16 @@ From top to bottom:
 3. Add credits and Manage plan open the same sheet. Show a bottom sheet on phones and a side panel on laptops. Review one offer at a time and select the payment method in Razorpay. Unverified accounts go to Business profile. Unavailable checkout never submits an order.
 4. Send only the plan code with an idempotency key per purchase attempt. A dismissed checkout can reuse its order. Validate the price, currency and credit quantity before presenting it. The callback starts a check for a matching purchase ledger entry. After that entry posts, reload the wallet before confirming. The pending purchase ID can survive a reload in the same tab.
 5. A shortfall from a matched RFQ preserves the request ID. Return to the original row after confirmation. Spending to open it still requires an explicit action. Run `docs/testing/wallet.py` with `WALLET_TEST_ORIGIN` set to a local production build. The test intercepts API and Razorpay requests.
+
+### 4.15 Settings (`/dashboard/settings`, CX-197)
+
+1. **Overview** uses the signed-in identity and the current portal. Device, bank and wallet requests load independently and refresh when the tab becomes visible. A failed request leaves the other sections usable.
+2. **Security & access** shows active devices and recent sign-ins from `api.security`. Use `api.signOutDevice` for a remote device, `api.logout` for this one or `api.logoutAll` for every session. Changing a password through `api.changePassword` requires the current password and ends other sessions.
+3. **Bank accounts** reads `api.listBankAccounts`. A verified business can add or replace an INR, AED or USD account. Mask the review, check the current record again before `api.addBankAccount` and refresh the list after submission. Show rejection reasons and replaced accounts in history.
+4. **Preferences** stores Daybreak or Night Passage in the browser. Save display currency with `api.updateMe` and refresh the identity. The sample uses published exchange rates when available. Trade currency stays unchanged.
+5. **Account closure** explains the effect on the user and business. A continuous 1.2-second hold calls `api.deleteMe`. Only leave the portal after the server confirms closure.
+
+Existing links to `#password`, `#session`, `#bank-accounts`, `#currency` and `#delete-account` still open the relevant controls. Run `docs/testing/settings.py` with `SETTINGS_TEST_ORIGIN` pointing at a local production build. It intercepts API requests, including every account change.
 
 ## 5. Design tokens (exact values)
 

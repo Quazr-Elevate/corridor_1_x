@@ -172,6 +172,13 @@ CSS helpers (`globals.css`):
 - Place credit costs beside the balance on laptops. On phones share the lower section between Activity and Credit costs. Size the ledger page to its available height. Show two offers per page in the purchase sheet.
 - Review credits, duration, currency and the amount due before opening the hosted checkout. The payment provider handles payment details. Only animate confirmation when the posted purchase matches and the refreshed balance is available.
 
+## Settings · Soft Material B (CX-197)
+
+- Use one navigation rail and one task area on laptops. On phones the overview doubles as the section list. Keep Back within reach above the task and preserve the portal dock.
+- Show a brass lock in Daybreak and brushed steel in Night Passage. Pair device illustrations with text labels. Show the bank currency, masked number and verification state together.
+- Page devices, sign-ins and bank history to fit the available height. Keep forms short enough for the software keyboard. Respect reduced motion when changing sections, opening sheets and switching themes.
+- Keep account closure separate. Explain the consequences, offer Keep account and let users release the button early to cancel.
+
 ## Voice
 
 Short, certain, plain. "Your move", "In review", "Verified". Phase-1 matching is

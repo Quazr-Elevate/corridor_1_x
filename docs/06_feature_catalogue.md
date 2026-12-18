@@ -25,9 +25,9 @@ Last updated: 18 December 2026 · Status key: ✅ built and tested · 🔜 plann
 - ✅ Automatic sign-out after **12 hours without activity**, and after **7 days** in any case.
 - ✅ **Lockout**: 5 wrong passwords → locked 15 minutes; again → 30 minutes; a third time → locked until Corridor support unlocks it.
 - ✅ **Forgot password** works in both themes. Request a six-digit code by email, then enter it with your new password. You can correct the email address or request another code after one minute. A successful reset signs you out on every device and returns you to sign-in.
-- ✅ **Change password** (current password required).
-- ✅ **Sign-in & security** panel: the signed-in device, its network and recent sign-in activity (successful sign-ins, wrong passwords, lockouts, password changes).
-- ✅ **Delete my account** (DPDP right to erasure): personal data erased, KYB documents removed, signed out.
+- ✅ **Security & access** shows signed-in devices, network prefixes and recent activity. Traders can sign out here, on another device or everywhere. Changing the password requires the current password and ends other sessions.
+- ✅ **Preferences** saves Daybreak or Night Passage in this browser and the display currency on the account. Listings and filters use that currency. Trades keep their agreed currency.
+- ✅ **Account closure** supports the DPDP right to erasure. It explains which personal details are erased and which business records must be retained. Hold to confirm permanent closure and sign out everywhere or release early to cancel.
 - 🔜 Two-factor authentication with an authenticator app (Phase B, before launch).
 
 ### 1.3 Business profile & KYB (verification)
@@ -84,7 +84,7 @@ Last updated: 18 December 2026 · Status key: ✅ built and tested · 🔜 plann
 - ✅ **Letters of intent:** once the term sheet is agreed, each side receives its own letter of intent with Corridor One X, naming only itself, at its own price. It is read and signed in the app: the signer confirms they may sign for their company. Corridor One X countersigns. If both letters aren't signed within five business days, both lapse and new ones can be issued.
 - ✅ **Contracts:** after both letters are signed, the buyer receives a sales contract and the seller a purchase contract, each with Corridor One X. They are signed the same way. Both take effect at the same moment, when Corridor One X signs the second; the deal is then contracted. Contracts not signed within five business days of the letters lapse with them.
 - ✅ **Payment schedule:** when the contracts take effect, each side sees its own payments: the buyer what it pays Corridor One X and when, the seller what Corridor One X pays it, with a 10 % retention held until the buyer accepts the goods. Eight payment terms: advance, advance and balance against documents, cash against documents, letter of credit at sight, usance letter of credit, documents against acceptance, open account, escrow.
-- ✅ **Bank accounts:** a verified company adds its account for each currency in Settings; the number is stored encrypted and shown masked. Corridor One X verifies it before any payment uses it; a new account replaces the old one and is verified again.
+- ✅ **Bank accounts** lets a verified company add or replace an account per currency in Settings. The number is stored encrypted and shown masked. Review the details before submitting. Corridor One X verifies each new account before payment. Rejection reasons and replaced accounts remain available for review.
 - ✅ **Production updates (seller):** tell Corridor One X when the goods will be ready. A date after the contract's latest shipment date marks the shipment at risk and asks for force-majeure notice within 7 days; a notice that never comes is recorded.
 - ✅ **Shipping documents (buyer and seller):** each side sees and downloads its own invoice and packing list once logistics has them; the buyer gets its bill of lading and insurance certificate once its payment has cleared and Corridor One X releases them; never the other side's.
 - ✅ **Deal timeline (buyer and seller):** where the deal is from contract to close, when each step was reached, your own next step, and once shipped the vessel, ETA and your own bill of lading number; never the other side's.

@@ -248,7 +248,7 @@ export function HoldButton({
   );
 
   const begin = useCallback(() => {
-    if (disabled || loading || raf.current) return;
+    if (disabled || loading || fired.current || raf.current) return;
     setHint(false);
     fired.current = false;
     raf.current = requestAnimationFrame(tick);
@@ -261,6 +261,18 @@ export function HoldButton({
     },
     [],
   );
+
+  useEffect(() => {
+    function onVisibility() {
+      if (document.hidden) stop();
+    }
+    window.addEventListener("blur", stop);
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      window.removeEventListener("blur", stop);
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+  }, [stop]);
 
   const toneCls =
     tone === "commit"
@@ -275,11 +287,20 @@ export function HoldButton({
     <button
       type="button"
       disabled={disabled || loading}
-      onPointerDown={begin}
+      onPointerDown={(e) => {
+        if (e.button === 0 && e.isPrimary) begin();
+      }}
+      onPointerMove={(e) => {
+        if (!raf.current || !e.isPrimary) return;
+        const r = e.currentTarget.getBoundingClientRect();
+        if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) stop();
+      }}
+      onBlur={stop}
       onPointerUp={stop}
       onPointerLeave={stop}
       onPointerCancel={stop}
       onKeyDown={(e) => {
+        if (e.key === "Escape") stop();
         if ((e.key === " " || e.key === "Enter") && !e.repeat) {
           e.preventDefault();
           begin();

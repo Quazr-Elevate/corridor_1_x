@@ -157,7 +157,7 @@ Tests: 238 passing (47 new). Phase B (2FA before launch, private encrypted stora
 | C12 | Upload safety | Type from content, size limits | ✅ | Magic-byte sniffing (PDF/JPEG/PNG/WEBP), 10 MB / 5 MB limits, sanitised names, `nosniff`; disguised HTML refused (test) |
 | C13 | Malware scan of uploads | ClamAV | ❌ → B | Not present |
 | C14 | Path traversal | Blocked | ✅ | `/uploads/products/..%2F..%2F.env`, `/uploads/branding/..%2F..%2Fcor1x.db` → 404 |
-| C15 | Erasure on account deletion | Anonymise + remove KYB | ✅ | Personal fields anonymised, sessions revoked, KYB entries + files deleted (tests) |
+| C15 | Erasure on account deletion | Anonymise + remove KYB | ✅ | Personal fields anonymised, sessions revoked, KYB entries + files deleted (tests). Settings requires a 1.2-second hold to prevent accidental closure. `docs/testing/settings.py` checks early release, Escape, server errors and a single confirmed request against isolated responses (CX-197). |
 | C16 | Replaced files removed | No orphaned KYB copies | ✅ | Old file deleted when an entry or logo/banner is replaced; ⚠️ orphaned product photos remain (CX-015) |
 | C17 | No secrets in git | — | ✅ | No `.env`, keys or databases tracked; no key-like strings in code |
 | C18 | Database private network, TLS, least-privilege roles | — | 🔧 B | Railway configuration — not verifiable locally (CX-013) |
