@@ -46,7 +46,7 @@ Trader sign-in, registration and recovery use the Daybreak and Night Passage the
 | Surface | Shell (file) | Mounted by | Routes | Look and chrome |
 |---|---|---|---|---|
 | **Trader authentication** | `TraderAuth` | `app/login/page.tsx`, `app/signup/page.tsx`, `app/forgot-password/page.tsx` | `/login`, `/signup`, `/forgot-password` | A responsive panel with the original wordmark, theme control and form |
-| **Daybreak or Night Passage · trader** | `TraderShell` (`components/shell/TraderShell.tsx`) | `app/dashboard/layout.tsx` (auth required) · `app/products/layout.tsx` (`requireAuth={false}`) | `/dashboard/*`, `/products/*` | Seller Home, Business profile and Account & Passport share the portal frame (§4.11–4.13). Elsewhere the selected theme sets the portal colours and port photo. A **top cluster**, inline on mobile and sticky on laptops, shows the logo, a glass pill "Search or jump to… ⌘K" (`components/trader/CommandPalette.tsx`), the verification state and the avatar. A glass **bottom dock** with five places (§2.1) |
+| **Daybreak or Night Passage · trader** | `TraderShell` (`components/shell/TraderShell.tsx`) | `app/dashboard/layout.tsx` (auth required) · `app/products/layout.tsx` (`requireAuth={false}`) | `/dashboard/*`, `/products/*` | Seller Home, Business profile, Account & Passport and Credit Wallet share the portal frame (§4.11–4.14). Elsewhere the selected theme sets the portal colours and port photo. A **top cluster**, inline on mobile and sticky on laptops, shows the logo, a glass pill "Search or jump to… ⌘K" (`components/trader/CommandPalette.tsx`), the verification state and the avatar. A glass **bottom dock** with five places (§2.1) |
 | **Ink · Control Tower** | `TowerShell` (`components/shell/TowerShell.tsx`) | `app/admin/layout.tsx` (with `AccessReasonProvider`) | `/admin/*` except `/admin/login` | Dark ink over a night-port backdrop (`components/admin/TowerBackdrop.tsx`). A floating glass **rail** on the left from `md` up (a bottom dock on phones), filtered by the admin's permissions (§2.2). A sticky **mono status line** on top (e.g. the IST/GST clocks). Exposes `useTower()` with `me` and `can(perm)` |
 | **Staff authentication** | `Bridge` | `app/admin/login/Bridge.tsx` | `/admin/login` | Dark navigation display with independent Daybreak and Night Passage lighting |
 | **Night** | `NightShell` + `NightCard`, `NightCardFoot`, `NightEyebrow`, `NightDivider` (`components/shell/NightShell.tsx`) | Used directly by the pages | `app/error.tsx`, `app/not-found.tsx` | A full-bleed night-port photo with an ink gradient, warm glows, the wordmark top-left and a `glass-night` card. `tone="tower"` is the cooler variant for staff sign-in |
@@ -137,7 +137,7 @@ Columns:
 | `/dashboard/requests/new` | `…/requests/new/page.tsx` | Start an RFQ (choose a category) | `Select`, `Card` | `trade.createRfq` |
 | `/dashboard/requests/[id]` | `app/dashboard/requests/[id]/page.tsx` | **The buyer's deal page**: the RFQ, offers (unlock with credits, choose), then every deal card (§4.1) | `RfqForm`, `RequestSheet`, `CreditButton`, deal cards | `api.getWallet`, `trade.listOffers`, `trade.unlockOffer`, `trade.chooseOffer`, `trade.dealChat`, `trade.deleteRfq` |
 | `/dashboard/requests/matched/[id]` | `app/dashboard/requests/matched/[id]/page.tsx` | **The seller's deal page**: the request as the seller sees it, the quote form, then the deal cards (§4.2) | `RequestSheet`, `ChoiceChips`, deal cards | `trade.getQuote`, `trade.saveQuote`, `trade.dealChat` |
-| `/dashboard/wallet` | `app/dashboard/wallet/page.tsx` | Credit balance, plans, purchase, ledger | `CreditButton`, `Card` | `api.getWallet`, `api.listPlans`, `api.createPurchase`, `api.getLedger` |
+| `/dashboard/wallet` | `app/dashboard/wallet/page.tsx` | Credit balance, costs, plans, purchases and ledger | `CreditWallet`, `CreditSurface`, `Activity`, `Purchase` | `api.getWallet`, `api.listPlans`, `api.createPurchase`, `api.getLedger` |
 | `/dashboard/settings` | `app/dashboard/settings/page.tsx` | Profile, display currency, bank accounts, password, devices, delete account | `BankAccounts`, `PasswordInput`, `HoldButton`, `Segmented` | `api.updateMe`, `api.changePassword`, `api.signOutDevice`, `api.logout`, `api.deleteMe` |
 
 ### 3.3 Control Tower (`/admin`, `TowerShell`)
@@ -325,6 +325,14 @@ From top to bottom:
 4. `?view=buyer` opens the public preview. Earlier `?tab=`, `?focus=`, `?doc=` and field hashes open their editor or redirect to Business profile.
 5. Run `PASSPORT_TEST_ORIGIN=http://127.0.0.1:3217 python docs/testing/passport.py` against a local production build. Requests use isolated fixtures. Set `PASSPORT_SCREENSHOTS` to an existing directory for captures.
 
+### 4.14 Credit Wallet (`/dashboard/wallet`, CX-196)
+
+1. The credit pill opens one authenticated company wallet. Selling shows matched RFQ costs. Buying shows free requests and offer costs. All costs includes every action returned by the API. Asterisks identify provisional prices.
+2. Read the wallet, offers and first ledger batch concurrently. Use the API balance and plan expiry, including free and grace states. The activity controls filter credits added or spent and paginate older movements by offset. Open a row for its date, reference and before/after balances.
+3. Add credits and Manage plan open the same sheet. Show a bottom sheet on phones and a side panel on laptops. Review one offer at a time and select the payment method in Razorpay. Unverified accounts go to Business profile. Unavailable checkout never submits an order.
+4. Send only the plan code with an idempotency key per purchase attempt. A dismissed checkout can reuse its order. Validate the price, currency and credit quantity before presenting it. The callback starts a check for a matching purchase ledger entry. After that entry posts, reload the wallet before confirming. The pending purchase ID can survive a reload in the same tab.
+5. A shortfall from a matched RFQ preserves the request ID. Return to the original row after confirmation. Spending to open it still requires an explicit action. Run `docs/testing/wallet.py` with `WALLET_TEST_ORIGIN` set to a local production build. The test intercepts API and Razorpay requests.
+
 ## 5. Design tokens (exact values)
 
 Source: `frontend/tailwind.config.ts` (class names) and `frontend/app/globals.css` (values).
@@ -433,6 +441,7 @@ Full prop details for the primitives are in `frontend/DESIGN.md` →
 | Folder | Components |
 |---|---|
 | `components/business/` | `BusinessHero`, `KybSection`, `BrandingSection`, `QuickTour`, `ReviewConfirm` (`ReviewConfirmProvider`) |
+| `components/wallet/` | `CreditWallet`, `CreditSurface`, `Activity`, `Purchase`, `Controls`, `useWallet`, `useCheckout`, `wallet.ts`, `wallet.css` |
 | `components/account/` | `Passport`, `AccountEditor`, `DigitalPassport`, `BuyerPreview`, `account.ts`, `countries.ts`, `passport.css` |
 | `components/market/` | `MarketHero`, `CategoryTiles`, `ListingCard`, `LotPhoto`, `MarketAmbient`, `SellerFrost` (frosted seller identity), `completeness.ts` |
 | `components/products/` | `ListingForm`, `ProductFilters`, `PublicProductCard`, `MarketPagination`, `PhotoCarousel`, `CertificateLinks`, `ContactGate`, `RevealCard` (see §9) |

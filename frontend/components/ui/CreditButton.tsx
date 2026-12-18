@@ -51,6 +51,7 @@ export function costLine(cost: CreditCost): string {
  */
 export function CreditButton({
   wallet,
+  matchedId,
   action,
   onClick,
   children,
@@ -64,6 +65,7 @@ export function CreditButton({
 }: {
   /** null while the wallet loads: the button waits rather than guess a price. */
   wallet: Wallet | null;
+  matchedId?: string;
   action: SpendAction;
   onClick: () => void;
   children: ReactNode;
@@ -94,7 +96,7 @@ export function CreditButton({
         </Button>
         <p className="t-sub text-fg-3">
           You have {cost.balance}.{" "}
-          <Link href={WALLET_PATH} className="font-medium text-fg underline underline-offset-4">
+          <Link href={matchedId ? WALLET_PATH + "?match=" + encodeURIComponent(matchedId) : WALLET_PATH} className="font-medium text-fg underline underline-offset-4">
             Top up your wallet
           </Link>
         </p>

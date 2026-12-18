@@ -48,6 +48,14 @@ export default function RequestsPage() {
     void load();
   }, [load]);
 
+  // The list arrives after navigation. Returning from checkout only focuses
+  // the original request. Opening it still requires an explicit paid action.
+  useEffect(() => {
+    if (matched && window.location.hash.startsWith("#match-")) {
+      document.getElementById(window.location.hash.slice(1))?.focus();
+    }
+  }, [matched]);
+
   const open = async (row: MatchedRfqRow) => {
     setOpening(row.id);
     try {
@@ -128,7 +136,7 @@ export default function RequestsPage() {
       ) : (
         <ul className="mt-6 space-y-3">
           {matched.map((r) => (
-            <li key={r.id} className="relief flex flex-wrap items-center justify-between gap-4 rounded-[22px] px-5 py-4">
+            <li key={r.id} id={`match-${r.id}`} tabIndex={-1} className="relief focus:ring-2 focus:ring-accent flex flex-wrap items-center justify-between gap-4 rounded-[22px] px-5 py-4">
               <div className="min-w-0">
                 <p className="t-headline truncate text-fg">{r.productName}</p>
                 <p className="t-sub text-fg-3">
@@ -146,7 +154,7 @@ export default function RequestsPage() {
                   Open
                 </LinkButton>
               ) : (
-                <CreditButton wallet={wallet} action="RFQ_VIEW" size="md" loading={opening === r.id} onClick={() => void open(r)}>
+                <CreditButton wallet={wallet} matchedId={r.id} action="RFQ_VIEW" size="md" loading={opening === r.id} onClick={() => void open(r)}>
                   Open request
                 </CreditButton>
               )}

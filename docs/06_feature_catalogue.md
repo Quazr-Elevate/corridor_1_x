@@ -60,9 +60,9 @@ Last updated: 18 December 2026 · Status key: ✅ built and tested · 🔜 plann
 - ⛔ **Contact reveal is retired (M2).** Corridor One X is the counterparty for both sides, so a buyer is no longer handed the seller's name and email.
 
 ### 1.5 Credits (M2)
-- ✅ **Wallet:** one credit balance per company, with every movement listed.
+- ✅ **Credit Wallet:** one company balance across Buying and Selling. Separate plan credits from non-expiring credits, check costs and free requests, hide the balance, filter activity and open transaction details. The wallet fits on mobile and laptop in Daybreak and Night Passage.
 - ✅ **Free RFQs:** ten per verified company, tied to its registration number.
-- ✅ **Plans and top-ups:** bought by card or UPI through Razorpay. Credits arrive when the payment is confirmed. A plan that runs out keeps its benefits for seven days, then the company is on the Free plan; bought credits are kept.
+- ✅ **Plans and top-ups:** verified businesses can review a purchase before continuing to Razorpay when checkout is enabled. The wallet checks for the confirmed purchase before showing success. Traders can return to their original matched request without opening it automatically. Plan credits are spent first and expire at the end of the plan. Top-up credits never expire. Plan benefits continue through the grace period.
 - ⏳ Prices shown are placeholders until the client sets them. The tax invoice document is not built: it needs the company's GST details.
 
 ### 1.6 Requests for quotation (M3)

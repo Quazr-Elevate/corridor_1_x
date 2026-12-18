@@ -166,6 +166,12 @@ CSS helpers (`globals.css`):
 - Buyer view shows the seller identity a buyer sees on the public catalogue. Hide the private contact, logo, company name and avatar initials. Leave the separate Buying portal switch available to dual-role traders.
 - Keep verification and legal records in Business profile. Ask before discarding edits. Keep unsaved values visible when a request fails.
 
+## Credit Wallet · Soft Material B (CX-196)
+
+- Keep the balance visible on brushed champagne metal in Daybreak and dark titanium in Night Passage. Use the separate compass dial, needle and glass layers. Follow a pointer gently and skip movement when reduced motion is requested.
+- Place credit costs beside the balance on laptops. On phones share the lower section between Activity and Credit costs. Size the ledger page to its available height. Show two offers per page in the purchase sheet.
+- Review credits, duration, currency and the amount due before opening the hosted checkout. The payment provider handles payment details. Only animate confirmation when the posted purchase matches and the refreshed balance is available.
+
 ## Voice
 
 Short, certain, plain. "Your move", "In review", "Verified". Phase-1 matching is
