@@ -4,7 +4,7 @@
 language for Corridor One X (the customer). At hand-over it becomes the
 customer's *Platform features & security* document (exported to PDF).
 
-Last updated: 15 December 2026 · Status key: ✅ built and tested · 🔜 planned (phase noted)
+Last updated: 18 December 2026 · Status key: ✅ built and tested · 🔜 planned (phase noted)
 
 ---
 
@@ -90,6 +90,13 @@ Last updated: 15 December 2026 · Status key: ✅ built and tested · 🔜 plann
 - ⏳ The retention (10 %) and the four-month outlay cap are placeholders until the client and the bank confirm them.
 - ⏳ The letter and contract texts are drafts until a trade lawyer approves them; nothing is sent for signature before then.
 - ⏳ The sample fee is a placeholder (5 credits) until it is set from a courier quote.
+
+### 1.8 Seller Home
+- ✅ Companies that buy and sell start on Selling. Buying opens in a separate tab and leaves the seller's work in place.
+- ✅ See your business banner, verification progress, sales, active trades, unanswered requests and next payment. Sales use the seller's effective contracts and stay separate by currency.
+- ✅ Open a list of new matches, quotations to prepare, sample requests, negotiations, fulfilment work or listings needing review. Check the credit charge before opening a new match.
+- ✅ Compare the last seven days, thirty days or twelve months. See RFQs due in the next 24 hours and those missed in the selected period. Open either list directly from the chart.
+- ✅ Check the ports and expected arrival of a shipment. The route illustrates the share of scheduled travel time elapsed. The bell lists current account and trade updates.
 
 ---
 
@@ -213,6 +220,7 @@ Planned before launch (Phase B): two-factor authentication, private encrypted fi
 
 | Date | Added |
 |---|---|
+| 18 Dec 2026 | Seller Home in Daybreak and Night Passage (CX-193). |
 | Dec 2026 (M6, sprint S13) | Claims ladder with evidence, child claims, shortfall approval, seller offset and refunds; closing deals, ratings, retained sample release; direct-approach reports, pair watch, compliance calendar; data retention clean-up |
 | Nov 2026 (M4, sprint S8) | Choosing an offer, chat through the desk with the leak filter and suspension, counter-offers, sample chain of custody, versioned term sheet |
 | 31 Oct 2026 | Catalogue started. Phase A security: named admins and roles, one-device sessions, timeouts, lockout with support unlock, forgot password, sign-in activity, admin accounts page, security headers |

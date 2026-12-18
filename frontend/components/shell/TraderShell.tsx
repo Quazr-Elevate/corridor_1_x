@@ -24,7 +24,7 @@ import { ToastProvider } from "@/components/ui/Toast";
 import { CommandPalette } from "@/components/trader/CommandPalette";
 import { buildCommands, navigateTo } from "@/components/trader/commands";
 import { initials } from "@/components/trader/format";
-import { LensProvider, LensSwitch, useLens } from "@/components/trader/lens";
+import { LensProvider, homePath, lensFor, useLens } from "@/components/trader/lens";
 
 /**
  * Trader surface (Daybreak or Night Passage) — matches the approved portal (/corridor):
@@ -41,7 +41,7 @@ import { LensProvider, LensSwitch, useLens } from "@/components/trader/lens";
  */
 
 const DOCK: ReadonlyArray<{ href: string; label: string; icon: IconName; match: (p: string) => boolean }> = [
-  { href: "/dashboard", label: "Corridor", icon: "corridor", match: (p) => p === "/dashboard" },
+  { href: "/dashboard", label: "Corridor", icon: "corridor", match: (p) => p === "/dashboard" || p === "/dashboard/buying" },
   { href: "/products", label: "Market", icon: "grain", match: (p) => p.startsWith("/products") },
   { href: "/dashboard/products", label: "Listings", icon: "sack", match: (p) => p.startsWith("/dashboard/products") },
   { href: "/dashboard/requests", label: "Requests", icon: "match", match: (p) => p.startsWith("/dashboard/requests") },
@@ -112,6 +112,11 @@ function TraderShellInner({ children, requireAuth }: { children: ReactNode; requ
     <MeContext.Provider value={{ me, loading, error, refetch: fetchMe }}>
       <FxProvider>
       <LensProvider me={me}>
+        {pathname === "/dashboard" && (loading || (me && lensFor(me) === "selling")) ? (
+          <main data-surface="trader" data-night={dark} className="h-dvh overflow-clip bg-ground text-fg">
+            {me ? children : <div role="status" className="grid h-full place-items-center">Loading Home…</div>}
+          </main>
+        ) : (
         <div data-surface="trader" data-night={dark} className="relative isolate min-h-dvh text-fg">
           <AmbientPhoto media={dark ? MEDIA.portNight : MEDIA.portDay} blobs={!dark} position="fixed" className="-z-10" />
           <TopCluster me={me} loading={loading} pathname={pathname} />
@@ -135,10 +140,11 @@ function TraderShellInner({ children, requireAuth }: { children: ReactNode; requ
                     "linear-gradient(to top, var(--c-ground) 18%, color-mix(in srgb,var(--c-ground) 70%,transparent) 55%, transparent)",
                 }}
               />
-              <Dock pathname={pathname} />
+              <Dock pathname={pathname} me={me} />
             </>
           ) : null}
         </div>
+        )}
       </LensProvider>
       </FxProvider>
     </MeContext.Provider>
@@ -166,11 +172,11 @@ function useSignOut() {
 function TopCluster({ me, loading, pathname }: { me: Me | null; loading: boolean; pathname: string }) {
   const { confirmIfDirty } = useUnsavedGuard();
   const router = useRouter();
-  const { lens, setLens } = useLens();
+  const { lens } = useLens();
+  const home = homePath(me, lens);
   const signOut = useSignOut();
   const [paletteOpen, setPaletteOpen] = useState(false);
   const signedIn = !!me;
-  const onHome = pathname === "/dashboard";
 
   // ⌘K / Ctrl+K from anywhere on the trader surface.
   useEffect(() => {
@@ -190,8 +196,8 @@ function TopCluster({ me, loading, pathname }: { me: Me | null; loading: boolean
   );
 
   const commands = useMemo(
-    () => buildCommands({ me, lens, setLens, go, signOut }),
-    [me, lens, setLens, go, signOut],
+    () => buildCommands({ me, lens, go, signOut }),
+    [me, lens, go, signOut],
   );
 
   return (
@@ -208,10 +214,10 @@ function TopCluster({ me, loading, pathname }: { me: Me | null; loading: boolean
       <div className={cn(MEASURE, "relative flex items-center justify-between gap-2 py-4 sm:gap-3")}>
         <div className="flex min-w-0 items-center gap-2 sm:gap-5">
           <Link
-            href={signedIn ? "/dashboard" : "/"}
+            href={signedIn ? home : "/"}
             onClick={(e) => {
               e.preventDefault();
-              confirmIfDirty(() => router.push(signedIn ? "/dashboard" : "/"));
+              confirmIfDirty(() => router.push(signedIn ? home : "/"));
             }}
             aria-label="Corridor One X — home"
             className="flex shrink-0 items-center gap-2.5 rounded-full pr-1"
@@ -221,7 +227,9 @@ function TopCluster({ me, loading, pathname }: { me: Me | null; loading: boolean
             </span>
             <span className="hidden text-[15px] font-medium tracking-[-0.02em] lg:block">Corridor One X</span>
           </Link>
-          {signedIn && onHome ? <LensSwitch /> : null}
+          {me?.business.tradePosition === "both" && pathname === "/dashboard/buying" ? (
+            <Link href="/dashboard" target="_blank" rel="noopener noreferrer" className="relief-sm rounded-full px-4 py-2 text-sm">Selling ↗</Link>
+          ) : null}
         </div>
 
         <div className="glass flex shrink-0 items-center gap-0.5 rounded-full p-1 sm:gap-1">
@@ -435,7 +443,8 @@ function MenuItem({ icon, onClick, children }: { icon: IconName; onClick: () => 
 
 // ─── Dock ────────────────────────────────────────────────────────────
 
-function Dock({ pathname }: { pathname: string }) {
+function Dock({ pathname, me }: { pathname: string; me: Me | null }) {
+  const { lens } = useLens();
   const router = useRouter();
   const reduce = useReducedMotion();
   const { confirmIfDirty } = useUnsavedGuard();
@@ -447,13 +456,14 @@ function Dock({ pathname }: { pathname: string }) {
     >
       {DOCK.map((d) => {
         const active = d.match(pathname);
+        const href = d.href === "/dashboard" ? homePath(me, lens) : d.href;
         return (
           <PressLink {...press}
             key={d.href}
-            href={d.href}
+            href={href}
             onClick={(e) => {
               e.preventDefault();
-              confirmIfDirty(() => router.push(d.href));
+              confirmIfDirty(() => router.push(href));
             }}
             aria-current={active ? "page" : undefined}
             className={cn(

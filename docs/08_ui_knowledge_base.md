@@ -46,7 +46,7 @@ Trader sign-in, registration and recovery use the Daybreak and Night Passage the
 | Surface | Shell (file) | Mounted by | Routes | Look and chrome |
 |---|---|---|---|---|
 | **Trader authentication** | `TraderAuth` | `app/login/page.tsx`, `app/signup/page.tsx`, `app/forgot-password/page.tsx` | `/login`, `/signup`, `/forgot-password` | A responsive panel with the original wordmark, theme control and form |
-| **Daybreak or Night Passage · trader** | `TraderShell` (`components/shell/TraderShell.tsx`) | `app/dashboard/layout.tsx` (auth required) · `app/products/layout.tsx` (`requireAuth={false}`) | `/dashboard/*`, `/products/*` | The selected theme sets the portal colours and port photo. A **top cluster**, inline on mobile and sticky on laptops, shows the logo, the Selling/Buying lens on the Corridor home, a glass pill "Search or jump to… ⌘K" (`components/trader/CommandPalette.tsx`), the verification state and the avatar. A glass **bottom dock** with five places (§2.1) |
+| **Daybreak or Night Passage · trader** | `TraderShell` (`components/shell/TraderShell.tsx`) | `app/dashboard/layout.tsx` (auth required) · `app/products/layout.tsx` (`requireAuth={false}`) | `/dashboard/*`, `/products/*` | Seller Home uses its own frame (§4.11). Elsewhere the selected theme sets the portal colours and port photo. A **top cluster**, inline on mobile and sticky on laptops, shows the logo, a glass pill "Search or jump to… ⌘K" (`components/trader/CommandPalette.tsx`), the verification state and the avatar. A glass **bottom dock** with five places (§2.1) |
 | **Ink · Control Tower** | `TowerShell` (`components/shell/TowerShell.tsx`) | `app/admin/layout.tsx` (with `AccessReasonProvider`) | `/admin/*` except `/admin/login` | Dark ink over a night-port backdrop (`components/admin/TowerBackdrop.tsx`). A floating glass **rail** on the left from `md` up (a bottom dock on phones), filtered by the admin's permissions (§2.2). A sticky **mono status line** on top (e.g. the IST/GST clocks). Exposes `useTower()` with `me` and `can(perm)` |
 | **Staff authentication** | `Bridge` | `app/admin/login/Bridge.tsx` | `/admin/login` | Dark navigation display with independent Daybreak and Night Passage lighting |
 | **Night** | `NightShell` + `NightCard`, `NightCardFoot`, `NightEyebrow`, `NightDivider` (`components/shell/NightShell.tsx`) | Used directly by the pages | `app/error.tsx`, `app/not-found.tsx` | A full-bleed night-port photo with an ink gradient, warm glows, the wordmark top-left and a `glass-night` card. `tone="tower"` is the cooler variant for staff sign-in |
@@ -72,7 +72,7 @@ The **landing page** (`/`, `app/page.tsx`) uses its own landing sections (§6.6)
 
 | Label | Route | Icon | Active when the path… |
 |---|---|---|---|
-| Corridor | `/dashboard` | `corridor` | is exactly `/dashboard` |
+| Corridor | `/dashboard` | `corridor` | is `/dashboard` or `/dashboard/buying` |
 | Market | `/products` | `grain` | starts with `/products` |
 | Listings | `/dashboard/products` | `sack` | starts with `/dashboard/products` |
 | Requests | `/dashboard/requests` | `match` | starts with `/dashboard/requests` |
@@ -125,7 +125,9 @@ Columns:
 
 | Route | File | Purpose | Key components | API |
 |---|---|---|---|---|
-| `/dashboard` | `app/dashboard/page.tsx` | **Corridor home.** A Selling/Buying lens; verification state and next step ("Send your passport for review", "Corridor ops asked for changes"); own listings; market picks | `BusinessHero`, `QuickTour`, `LotThumb`, `Beacon`, `Progress`, `SolidPanel`, `Stagger` | `api.listProducts`, `api.listVerificationDocs`, `publicApi.facets`, `publicApi.listProducts` |
+| `/dashboard` | `app/dashboard/page.tsx` | Seller Home for sellers and dual-role accounts, buyer view for buyers | `SellerHome`, `QuickTour`, `BusinessBanner`, `ActionList`, `Shipments`, `Performance`, `SellerPanel` | `me`, `wallet`, `me/seller-home`, `me/seller-home/items` |
+| `/dashboard/buying` | `app/dashboard/buying/page.tsx` | Existing buyer view, opened in a separate tab | `BuyerHome`, `BusinessHero`, `QuickTour` | Trader profile, documents, listings and market |
+| `/dashboard/requests/matched` | `app/dashboard/requests/matched/page.tsx` | Requests with Matched to you selected | `RequestsPage` | Matched RFQs and credit prices |
 | `/dashboard/business` | `app/dashboard/business/page.tsx` | Company profile, KYB documents and branding; send for verification | `KybSection`, `BrandingSection`, `ReviewConfirmProvider`, `SendForVerificationBar`, `PageHeader` | `api.kybCountries`, `api.saveBusinessProfileV2` |
 | `/dashboard/account` | `app/dashboard/account/page.tsx` | The "Passport": primary contact and company info (older, detailed form) | `PassportIdentityCard`, `CertificationsBlock`, `Combobox`, `VerificationBadge`, `SendForVerificationBar` | `api.kybCountries`, `api.saveBusinessProfile`, `api.saveCompanyInfo`, `api.savePrimaryContact` |
 | `/dashboard/products` | `app/dashboard/products/page.tsx` | Own listings (grid or list) | `ListingCard`, `ListLotCard`, `EmptyWarehouseCard`, `Segmented` | `api.listProducts` |
@@ -295,6 +297,17 @@ From top to bottom:
 3. When login requires a password change, carry the temporary password in memory. Check length (12 to 72 characters), difference and confirmation. Switching accounts calls staff logout first.
 4. After success, start navigation to `/admin` under the shared sign-in confirmation. The existing tower shell checks permissions.
 5. Run `python docs/testing/admin_login.py` against a production build on port 3000. The browser test intercepts API requests.
+
+### 4.11 Seller Home (`/dashboard`, CX-193)
+
+1. Seller and dual-role accounts land on Selling. The Buying link opens `/dashboard/buying` with an independent tab preference. Authentication still uses the same session. The buyer screen retains its existing design.
+2. Home, Listings, Requests and Trades sit in the top control on laptops and the floating dock on phones. The business logo and verification badge open the business profile. The bell groups current status and work requiring attention. Its count tracks groups, without a stored read history.
+3. The six action rows open paginated lists. The first RFQ opening requires a confirmation with the wallet price. Reviewing lists and deadlines never calls the paid action. The missed list is historical.
+4. The map uses scheduled time from shipment to ETA. Mundra to Jebel Ali uses the Gulf relief map. Other port pairs use a schematic. Mobile switches between shipments and performance. Laptop shows both.
+5. The date ranges are UTC calendar days or months including the current day or month. Seven days use daily bars, thirty days use five-day bars, and twelve months use monthly bars. Sales sum effective seller contracts in minor units by currency. Select Sales value to cycle available currencies. Upcoming payment is the next open seller milestone after deductions.
+6. The response dial divides on-time quotations by on-time quotations plus missed matches during the period. Due in 24h looks forward independently. Pipeline tracks the cohort of confirmed matches during the period through quotation, selection and contract.
+7. `GET /v1/me/seller-home?period=30d` and `GET /v1/me/seller-home/items?group=due&period=30d&limit=4&offset=0` require a trader session. Responses are private and scoped to the current business. Deploy the backend first. If unavailable, Home keeps the link to matched requests and offers a retry.
+8. Run `python docs/testing/seller_home.py` against a local production build. Set `SELLER_TEST_ORIGIN` for another local port. Playwright intercepts all data requests and checks for unintended writes.
 
 ## 5. Design tokens (exact values)
 

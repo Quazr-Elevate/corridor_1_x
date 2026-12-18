@@ -146,6 +146,13 @@ CSS helpers (`globals.css`):
 - `animate-beacon` — the ring around a live point. `no-scrollbar` — hide the bar
   on horizontal scrollers.
 
+## Seller Home · Soft Material B (CX-193)
+
+- Keep the original X and wordmark. Use Nunito Sans for headings and DM Sans for interface copy. The portal switch uses the style-guide Switzer face, a 90° X rotation and separate springs for the thumb and mark.
+- Use the company banner above a graduated frosted layer. Reserve lime for active states, amber for upcoming deadlines and red for missed ones. Label each status in text.
+- Fit the overview to the dynamic viewport. Phones share one panel between Shipments and Performance. Laptops show actions, shipments and charts side by side. Keep long lists paginated.
+- Respect reduced motion. Use the route for elapsed time only. A seller must be able to see the actual ETA and open the trade.
+
 ## Voice
 
 Short, certain, plain. "Your move", "In review", "Verified". Phase-1 matching is

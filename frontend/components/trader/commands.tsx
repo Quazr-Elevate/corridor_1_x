@@ -5,7 +5,7 @@ import { commodityPhoto } from "@/lib/media";
 import { focusField } from "@/lib/useFocusField";
 import { DETAILS_PATH, MANDATORY_FIELDS, PASSPORT_PATH, fieldHref } from "@/lib/verification";
 import type { Command } from "./CommandPalette";
-import { LENS_LABEL, type Lens } from "./lens";
+import { homePath, LENS_LABEL, type Lens } from "./lens";
 import { LotThumb } from "./LotThumb";
 
 /**
@@ -53,13 +53,11 @@ export function navigateTo(href: string, push: (href: string) => void, confirmIf
 export function buildCommands({
   me,
   lens,
-  setLens,
   go,
   signOut,
 }: {
   me: Me | null;
   lens: Lens;
-  setLens: (l: Lens) => void;
   go: (href: string) => void;
   signOut: () => void;
 }): Command[] {
@@ -126,22 +124,23 @@ export function buildCommands({
       icon: "plus",
       run: () => go("/dashboard/products/new"),
     },
-    {
+  );
+  if (me.business.tradePosition === "both") {
+    out.push({
       id: "do-lens",
       group: "Do",
-      label: `Switch to ${LENS_LABEL[other]}`,
+      label: `Open ${LENS_LABEL[other]} in a new tab`,
       keywords: "lens mode selling buying",
       icon: "route",
       run: () => {
-        setLens(other);
-        go("/dashboard");
+        window.open(homePath(me, other), "_blank", "noopener,noreferrer");
       },
-    },
-  );
+    });
+  }
 
   // ── Go to ──
   out.push(
-    { id: "go-home", group: "Go to", label: "Corridor", hint: "Home", icon: "corridor", run: () => go("/dashboard") },
+    { id: "go-home", group: "Go to", label: "Corridor", hint: "Home", icon: "corridor", run: () => go(homePath(me, lens)) },
     { id: "go-market", group: "Go to", label: "Market", icon: "grain", run: () => go("/products") },
     {
       id: "go-listings",

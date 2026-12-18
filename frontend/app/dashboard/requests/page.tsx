@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { api, ApiError, type Wallet } from "@/lib/api";
 import { trade, type MatchedRfqRow, type Rfq } from "@/lib/trade";
@@ -24,7 +24,8 @@ type Tab = "mine" | "matched";
 export default function RequestsPage() {
   const router = useRouter();
   const toast = useToast();
-  const [tab, setTab] = useState<Tab>("mine");
+  const pathname = usePathname();
+  const [tab, setTab] = useState<Tab>(pathname.endsWith("/matched") ? "matched" : "mine");
   const [mine, setMine] = useState<Rfq[] | null>(null);
   const [matched, setMatched] = useState<MatchedRfqRow[] | null>(null);
   const [wallet, setWallet] = useState<Wallet | null>(null);

@@ -1,5 +1,6 @@
 "use client";
 
+import { SellerHome } from "@/components/seller/SellerHome";
 import Link from "next/link";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { api, type Me, type ProductRead, type VerificationDoc } from "@/lib/api";
@@ -101,6 +102,13 @@ interface HomeData {
 }
 
 export default function CorridorPage() {
+  const { me } = useMe();
+  const { lens } = useLens();
+  if (me && lens === "selling") return <SellerHome key={me.businessId} me={me} />;
+  return <BuyerHome />;
+}
+
+function BuyerHome() {
   const { me } = useMe();
   const { lens } = useLens();
   const data: HomeData = {

@@ -1,5 +1,6 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { motion, useReducedMotion } from "framer-motion";
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import type { Me } from "@/lib/api";
@@ -12,7 +13,7 @@ import { XMark } from "@/components/ui/Logo";
  * The trader's lens — Selling or Buying (reference: portal /corridor top
  * cluster). It decides what the Corridor home leads with: your listings
  * and seller moves, or the live market. Defaults from the business
- * profile's trade position; the choice is remembered per browser.
+ * profile's trade position; the two Home URLs are independent across tabs.
  */
 
 export type Lens = "selling" | "buying";
@@ -26,35 +27,49 @@ interface LensValue {
 
 const LensContext = createContext<LensValue>({ lens: "selling", setLens: () => {} });
 
-function lensFor(me: Me | null): Lens {
+export function lensFor(me: Me | null): Lens {
   const tp = me?.business.tradePosition;
   if (tp === "buyer") return "buying";
   if (tp === "seller" || tp === "both") return "selling";
   return me?.userType === "buyer" ? "buying" : "selling";
 }
 
-export function LensProvider({ me, children }: { me: Me | null; children: ReactNode }) {
-  const [stored, setStored] = useState<Lens | null>(null);
+/** Home links in the buyer tab stay in that tab after visiting a detail page. */
+export function homePath(me: Me | null, lens: Lens) {
+  return me?.business.tradePosition === "both" && lens === "buying" ? "/dashboard/buying" : "/dashboard";
+}
 
-  useEffect(() => {
-    try {
-      const v = window.localStorage.getItem(KEY);
-      if (v === "selling" || v === "buying") setStored(v);
-    } catch {
-      // Storage blocked (private window) — the profile default stands.
-    }
-  }, []);
+export function LensProvider({ me, children }: { me: Me | null; children: ReactNode }) {
+  const pathname = usePathname();
+  const [stored, setStored] = useState<Lens | null>(null);
 
   const setLens = useCallback((lens: Lens) => {
     setStored(lens);
     try {
-      window.localStorage.setItem(KEY, lens);
+      window.sessionStorage.setItem(KEY, lens);
     } catch {
       // Not remembered; still applies for this visit.
     }
   }, []);
 
-  const lens = stored ?? lensFor(me);
+  const onHome = pathname === "/dashboard" || pathname === "/dashboard/buying";
+  const dual = me?.business.tradePosition === "both";
+  const homeLens = pathname === "/dashboard/buying" ? "buying" : lensFor(me);
+  useEffect(() => {
+    if (!me || !dual) return;
+    if (onHome) {
+      setLens(homeLens);
+      return;
+    }
+    try {
+      const v = window.sessionStorage.getItem(KEY);
+      if (v === "selling" || v === "buying") setStored(v);
+    } catch {
+      // Use the profile default if storage is blocked.
+    }
+  }, [me, dual, onHome, homeLens, setLens]);
+
+  const lens = onHome || !dual ? homeLens : stored ?? homeLens;
   return <LensContext.Provider value={{ lens, setLens }}>{children}</LensContext.Provider>;
 }
 

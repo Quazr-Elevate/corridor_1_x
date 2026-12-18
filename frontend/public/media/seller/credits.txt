@@ -1,0 +1,8 @@
+Map sources
+Land outlines from Natural Earth, 1:10m land polygons, public domain
+https://www.naturalearthdata.com/
+Terrain elevation and bathymetry from the public AWS Terrain Tiles dataset (Terrarium)
+https://registry.opendata.aws/terrain-tiles/
+https://github.com/tilezen/joerd/blob/master/docs/attribution.md
+Terrain data includes contributions from NASA, SRTM, GEBCO and other providers listed by the dataset.
+Relief, colour treatment, route overlays and transport models rendered for this study.
