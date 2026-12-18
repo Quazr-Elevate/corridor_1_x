@@ -208,6 +208,7 @@ export interface VerificationDoc {
   uploadedAt: string;
   updatedAt: string | null;
   reviewedAt: string | null;
+  expiresOn?: string | null;
   /** Authenticated file route, or null when the entry has no file. */
   url: string | null;
 }

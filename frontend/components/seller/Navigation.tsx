@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
+import { usePathname } from "next/navigation";
+import { homePath, useLens } from "@/components/trader/lens";
 import { Logo, XMark } from "@/components/ui/Logo";
 import { Icon } from "@/components/ui/Icon";
 import { assetUrl, type Me } from "@/lib/api";
@@ -25,29 +27,31 @@ export function Glyph({ name }: { name: keyof typeof paths }) {
 }
 
 interface Base { me: Me; dark: boolean; toggle: () => void }
-function Theme({ dark, toggle }: Pick<Base, "dark" | "toggle">) {
+export function Theme({ dark, toggle }: Pick<Base, "dark" | "toggle">) {
   return <button className="theme" onClick={toggle} aria-label={dark ? "Switch to Daybreak" : "Switch to Night Passage"}>
     <Glyph name={dark ? "moon" : "sun"} /><span>{dark ? "Night Passage" : "Daybreak"}</span>
   </button>;
 }
 
-function PortalSwitch({ dual }: { dual: boolean }) {
-  const [buying, setBuying] = useState(false);
+function PortalSwitch({ dual, buyer }: { dual: boolean; buyer: boolean }) {
+  const [switching, setSwitching] = useState(false);
   useEffect(() => {
-    if (!buying) return;
-    const reset = () => setBuying(false);
+    if (!switching) return;
+    const reset = () => setSwitching(false);
     const timer = setTimeout(reset, 1070);
     window.addEventListener("focus", reset);
     return () => { clearTimeout(timer); window.removeEventListener("focus", reset); };
-  }, [buying]);
-  if (!dual) return <Link href="/dashboard/account" className="seller-label"><XMark size={12} /> Selling</Link>;
+  }, [switching]);
+  const buying = buyer !== switching;
+  if (!dual) return <Link href="/dashboard/account" className="seller-label"><XMark size={12} /> {buyer ? "Buying" : "Selling"}</Link>;
   return (
-    <div className="segment portal" data-buying={buying} role="group" aria-label="Trading mode">
+    <div className="segment portal" data-buying={buying} data-buyer={buyer} role="group" aria-label="Trading mode">
       <motion.span className="thumb" animate={{ x: buying ? "100%" : "0%" }}
         transition={{ type: "spring", stiffness: 420, damping: 36 }} />
-      <span aria-current="page">Selling</span>
+      {buyer ? <a href="/dashboard" target="_blank" rel="noopener noreferrer" aria-label="Selling, opens in a new tab" onClick={() => setSwitching(true)}>Selling</a> : <span aria-current="page">Selling</span>}
+      {buyer ? <span aria-current="page">Buying</span> :
       <a href="/dashboard/buying" target="_blank" rel="noopener noreferrer"
-        aria-label="Buying, opens in a new tab" onClick={() => setBuying(true)}>Buying</a>
+        aria-label="Buying, opens in a new tab" onClick={() => setSwitching(true)}>Buying</a>}
       <motion.span className="seam" animate={{ rotate: buying ? 90 : 0 }}
         transition={{ type: "spring", stiffness: 260, damping: 18 }}><XMark size={11} /></motion.span>
     </div>
@@ -61,17 +65,27 @@ function initials(name: string) {
 export function Navigation({ me, dark, toggle, credits, setPanel, alerts }: Base & {
   credits: number | null; setPanel: (key: Panel) => void; alerts: number;
 }) {
+  const { lens } = useLens();
+  const profile = usePathname() === PASSPORT_PATH;
+  const buyer = profile && lens === "buying";
+  const home = homePath(me, lens);
   return (
     <header className="topline">
-      <Logo href="/dashboard" variant="bare" className="wordmark" />
-      <nav className="segment primary-nav" aria-label="Seller navigation">
-        <Link href="/dashboard" aria-current="page"><Glyph name="home" />Home</Link>
-        <Link href={listingsPath}><Glyph name="box" />Listings</Link>
-        <Link href={matchedPath}><Glyph name="receipt" />Requests</Link>
-        <button onClick={() => setPanel("trades")}><Glyph name="trades" />Trades</button>
+      <Logo href={home} variant="bare" className="wordmark" />
+      <nav className="segment primary-nav" aria-label={buyer ? "Buyer navigation" : "Seller navigation"}>
+        <Link href={home} aria-current={profile ? undefined : "page"}><Glyph name="home" />Home</Link>
+        {buyer ? <>
+          <Link href="/products"><Icon name="grain" />Market</Link>
+          <Link href="/dashboard/requests"><Glyph name="receipt" />Requests</Link>
+          <Link href="/dashboard/account"><Icon name="passport" />Passport</Link>
+        </> : <>
+          <Link href={listingsPath}><Glyph name="box" />Listings</Link>
+          <Link href={matchedPath}><Glyph name="receipt" />Requests</Link>
+          <button onClick={() => setPanel("trades")}><Glyph name="trades" />Trades</button>
+        </>}
       </nav>
-      <PortalSwitch dual={me.business.tradePosition === "both"} />
-      <button aria-label="Search Seller Home" className="tool search" onClick={() => setPanel("search")}><Icon name="search" /></button>
+      <PortalSwitch buyer={buyer} dual={me.business.tradePosition === "both"} />
+      <button aria-label={profile ? "Search" : "Search Seller Home"} className="tool search" onClick={() => setPanel("search")}><Icon name="search" /></button>
       <Link href="/dashboard/wallet" className="tool balance" aria-label={`Credits, ${credits ?? "unavailable"}`}>
         <Icon name="vault" />{credits?.toLocaleString() ?? "—"}<span>credits</span>
       </Link>
@@ -79,7 +93,7 @@ export function Navigation({ me, dark, toggle, credits, setPanel, alerts }: Base
       <button className="tool alerts" aria-label="Notifications" onClick={() => setPanel("alerts")}>
         <Icon name="bell" />{alerts > 0 && <b>{alerts}</b>}
       </button>
-      <button className="profile" onClick={() => setPanel("profile")} aria-label="Profile menu">
+      <button className="profile" aria-current={profile ? "page" : undefined} onClick={() => setPanel("profile")} aria-label="Profile menu">
         {initials(me.primary.fullName || me.email)}
       </button>
     </header>

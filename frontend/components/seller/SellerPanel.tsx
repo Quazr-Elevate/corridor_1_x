@@ -1,9 +1,10 @@
+import { useLens } from "@/components/trader/lens";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { api, type Me, type Wallet } from "@/lib/api";
-import { PASSPORT_PATH, statusMeta } from "@/lib/verification";
+import { DETAILS_PATH, PASSPORT_PATH, statusMeta } from "@/lib/verification";
 import { day, groups, itemPath, listingsPath, matchedPath, periods, sellerApi, type Group, type Period, type Queue, type SellerItem, type Summary } from "@/lib/sellerHome";
 
 const menus = { search: "Search Seller Home", profile: "Profile", alerts: "Notifications", help: "Help and support" };
@@ -75,13 +76,18 @@ function QueueList({ group, period, wallet, setPanel }: {
 
 function Search({ setPanel }: { setPanel: Choose }) {
   const [query, setQuery] = useState("");
-  const results = [...Object.keys(links), ...Object.values(groups)]
+  const buyer = useLens().lens === "buying";
+  const destinations: Record<string, string> = buyer ? {
+    "Business profile": PASSPORT_PATH, Market: "/products", Requests: "/dashboard/requests",
+    Passport: "/dashboard/account", Wallet: "/dashboard/wallet", Settings: "/dashboard/settings",
+  } : links;
+  const results = [...Object.keys(destinations), ...(buyer ? [] : Object.values(groups))]
     .filter(label => label.toLowerCase().includes(query.toLowerCase().trim())).slice(0, 5);
   return <>
     <input type="search" aria-label="Search pages and actions" placeholder="Search pages and actions" value={query} onChange={e => setQuery(e.target.value)} />
     {!results.length && <p>No matching pages or actions.</p>}
-    {results.map(label => label in links
-      ? <Link className="line" key={label} href={links[label as keyof typeof links]}>{label}</Link>
+    {results.map(label => label in destinations
+      ? <Link className="line" key={label} href={destinations[label]}>{label}</Link>
       : <button key={label} className="line" onClick={() => setPanel((Object.keys(groups) as Group[]).find(k => groups[k] === label)!)}>{label}</button>)}
   </>;
 }
@@ -91,6 +97,8 @@ export function SellerPanel({ me, panel, setPanel, summary, alerts, wallet }: {
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const router = useRouter();
+  const profile = usePathname() === PASSPORT_PATH;
+  const buyer = useLens().lens === "buying";
   useEffect(() => {
     const node = ref.current!;
     node.showModal();
@@ -103,19 +111,20 @@ export function SellerPanel({ me, panel, setPanel, summary, alerts, wallet }: {
   return (
     <dialog ref={ref} className="paper seller-panel" aria-labelledby="seller-panel-title"
       onCancel={() => setPanel(null)} onClick={e => { if (e.target === e.currentTarget) setPanel(null); }}>
-      <div>
+      <div onClick={e => { if ((e.target as Element).closest("a")) setPanel(null); }}>
         <div className="title-row">
-          <h2 id="seller-panel-title">{titles[panel]}</h2>
+          <h2 id="seller-panel-title">{buyer && panel === "search" ? "Search" : titles[panel]}</h2>
           <button aria-label="Close" onClick={() => setPanel(null)}><Icon name="close" /></button>
         </div>
         {panel === "profile" ? <>
-          <Link className="line" href={PASSPORT_PATH}>Business profile <Icon name="passport" /></Link>
+          {profile ? <Link className="line" href={DETAILS_PATH}>Account and passport <Icon name="passport" /></Link>
+            : <Link className="line" href={PASSPORT_PATH}>Business profile <Icon name="passport" /></Link>}
           <Link className="line" href="/dashboard/settings">Settings <Icon name="settings" /></Link>
           <button className="line" onClick={() => setPanel("help")}>Help and support <Icon name="info" /></button>
           <button className="line" onClick={signOut}>Sign out <Icon name="logout" /></button>
         </> : panel === "help" ? <>
           <p>Review your business profile for verification steps and feedback. Check your wallet for credit prices before opening a new RFQ.</p>
-          <Link className="line" href={PASSPORT_PATH}>Verification and documents →</Link>
+          <Link className="line" href={profile ? PASSPORT_PATH + "#section-kyb" : PASSPORT_PATH}>Verification and documents →</Link>
           <Link className="line" href="/dashboard/wallet">Credits and payments →</Link>
           <Link className="line" href="/terms">Terms and contact details →</Link>
         </> : panel === "alerts" ? <>

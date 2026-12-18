@@ -1,9 +1,9 @@
 "use client";
 
 import { createContext, useCallback, useContext, useRef, useState, type ReactNode } from "react";
-import { Button } from "@/components/ui/Button";
+import { HoldButton } from "@/components/ui/Controls";
 import { Icon } from "@/components/ui/Icon";
-import { Sheet } from "@/components/ui/Sheet";
+import { ProfileDialog } from "./ProfileDialog";
 
 type Ask = (what: string) => Promise<boolean>;
 
@@ -40,31 +40,25 @@ export function ReviewConfirmProvider({ verified, children }: { verified: boolea
   return (
     <Ctx.Provider value={ask}>
       {children}
-      <Sheet
-        open={what !== null}
-        onClose={() => close(false)}
-        size="sm"
-        title="Send your business back for review?"
-        description={`Changing ${what ?? "this"} means Corridor ops checks your business again.`}
-        footer={
-          <>
-            <Button variant="quiet" onClick={() => close(false)}>
+      {what && (
+        <ProfileDialog title="Send back for review?" close={() => close(false)}>
+          <div className="notice warning">
+            <Icon name="alert" />
+            <p>
+              Changing {what} pauses your Verified badge and removes your listings from the market until Corridor
+              approves the change.
+            </p>
+          </div>
+          <div className="actions">
+            <button type="button" className="quiet" onClick={() => close(false)}>
               Cancel
-            </Button>
-            <Button onClick={() => close(true)}>Save and re-review</Button>
-          </>
-        }
-      >
-        <div className="flex items-start gap-3">
-          <span className="grid size-10 shrink-0 place-items-center rounded-full bg-amber-soft text-amber">
-            <Icon name="alert" size={18} />
-          </span>
-          <p className="t-callout text-fg-2">
-            Your Verified badge is paused and your lots leave the market until Corridor ops approves the change —
-            usually within a day.
-          </p>
-        </div>
-      </Sheet>
+            </button>
+            <HoldButton size="md" onCommit={() => close(true)}>
+              Confirm change
+            </HoldButton>
+          </div>
+        </ProfileDialog>
+      )}
     </Ctx.Provider>
   );
 }

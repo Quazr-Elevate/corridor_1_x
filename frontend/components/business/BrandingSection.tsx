@@ -1,152 +1,264 @@
 "use client";
 
-import { useRef, useState } from "react";
-import { api, ApiError, assetUrl } from "@/lib/api";
-import { cn } from "@/lib/cn";
-import { Button } from "@/components/ui/Button";
+import { useEffect, useRef, useState } from "react";
+import { api, ApiError, assetUrl, type Me } from "@/lib/api";
 import { Icon } from "@/components/ui/Icon";
+import { HoldButton } from "@/components/ui/Controls";
 import { useToast } from "@/components/ui/Toast";
+import { initials } from "./ProfileOverview";
+import { ProfileDialog } from "./ProfileDialog";
 
-const ACCEPT = "image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp";
-const MAX_MB = 5;
-
+const photos = {
+  Wheat: "/media/gen/wheat-1280.webp",
+  Spices: "/media/gen/spices-1280.webp",
+  Warehouse: "/media/gen/warehouse-1536.webp",
+};
 type Slot = "logo" | "banner";
 
-/**
- * Business image + banner. Both are public — they make the dashboard hero
- * (and later the company page) look like the business's own site.
- */
-export function BrandingSection({
-  logoUrl,
-  bannerUrl,
-  companyName,
-  onChanged,
-}: {
-  logoUrl: string | null;
-  bannerUrl: string | null;
-  companyName: string;
-  onChanged: () => void | Promise<void>;
-}) {
-  return (
-    <div className="grid gap-4 md:grid-cols-[220px_minmax(0,1fr)]">
-      <ImageSlot slot="logo" url={logoUrl} label="Business image" hint="Square logo · JPG, PNG or WEBP · 5 MB" onChanged={onChanged}>
-        {(src) =>
-          src ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={src} alt={`${companyName} logo`} className="size-full object-cover" />
-          ) : (
-            <span className="t-title1 text-fg-3">{initials(companyName)}</span>
-          )
-        }
-      </ImageSlot>
-      <ImageSlot slot="banner" url={bannerUrl} label="Banner" hint="Wide image, about 3:1 · JPG, PNG or WEBP · 5 MB" onChanged={onChanged} wide>
-        {(src) =>
-          src ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={src} alt={`${companyName} banner`} className="size-full object-cover" />
-          ) : (
-            <span className="t-sub flex items-center gap-2 text-fg-3">
-              <Icon name="image" size={18} /> No banner yet
-            </span>
-          )
-        }
-      </ImageSlot>
-    </div>
+function useImage() {
+  const [image, setImage] = useState<{ file: File; url: string }>();
+  const choose = (file?: File) => setImage(file && { file, url: URL.createObjectURL(file) });
+  useEffect(
+    () => () => {
+      if (image) URL.revokeObjectURL(image.url);
+    },
+    [image],
+  );
+  return [image, choose] as const;
+}
+
+// The branding endpoint stores an image, not a focal point. Export exactly
+// the selected 3:1 crop, keeping the original upload out of local storage.
+async function crop(src: string, y: number) {
+  const image = new Image();
+  image.src = src;
+  await image.decode();
+  const width = Math.min(image.naturalWidth, image.naturalHeight * 3);
+  const height = width / 3;
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.min(1920, width);
+  canvas.height = Math.round(canvas.width / 3);
+  const context = canvas.getContext("2d");
+  if (!context) throw Error();
+  context.drawImage(
+    image,
+    (image.naturalWidth - width) / 2,
+    ((image.naturalHeight - height) * y) / 100,
+    width,
+    height,
+    0,
+    0,
+    canvas.width,
+    canvas.height,
+  );
+  return new Promise<File>((resolve, reject) =>
+    canvas.toBlob(
+      (blob) => {
+        if (blob) resolve(new File([blob], "banner.jpg", { type: blob.type }));
+        else reject(Error());
+      },
+      "image/jpeg",
+      0.93,
+    ),
   );
 }
 
-function initials(name: string): string {
-  const parts = name.trim().split(/\s+/).filter(Boolean);
-  return (parts[0]?.[0] ?? "").concat(parts[1]?.[0] ?? "").toUpperCase() || "—";
-}
-
-function ImageSlot({
-  slot,
-  url,
-  label,
-  hint,
-  wide,
-  onChanged,
-  children,
+export function BrandingSection({
+  me,
+  name,
+  refresh,
+  onDirty,
 }: {
-  slot: Slot;
-  url: string | null;
-  label: string;
-  hint: string;
-  wide?: boolean;
-  onChanged: () => void | Promise<void>;
-  children: (src: string | null) => React.ReactNode;
+  onDirty: (dirty: boolean) => void;
+  me: Me;
+  name: string;
+  refresh: () => Promise<void>;
 }) {
   const toast = useToast();
   const input = useRef<HTMLInputElement>(null);
-  const [busy, setBusy] = useState<"upload" | "remove" | null>(null);
+  const [slot, setSlot] = useState<Slot>("logo");
+  const [logo, setLogo] = useImage();
+  const [banner, setBanner] = useImage();
+  const [sample, setSample] = useState("");
+  const [position, setPosition] = useState(50);
+  const [remove, setRemove] = useState<Slot>();
+  const [busy, setBusy] = useState(false);
+  const logoSrc = logo?.url || assetUrl(me.branding?.logoUrl);
+  const bannerSrc = banner?.url || sample || assetUrl(me.branding?.bannerUrl);
+  const changed = Boolean(sample || banner || logo);
+  useEffect(() => {
+    onDirty(changed);
+    return () => onDirty(false);
+  }, [changed, onDirty]);
 
-  async function upload(file: File) {
-    if (file.size > MAX_MB * 1024 * 1024) return toast(`Image must be under ${MAX_MB} MB.`, "frozen");
-    setBusy("upload");
+  async function save() {
+    if (busy) return;
+    setBusy(true);
+    let updated = false;
     try {
-      await api.uploadBranding(slot, file);
-      await onChanged();
-      toast(`${label} updated`, "verified");
+      if (remove) {
+        await api.deleteBranding(remove);
+        updated = true;
+      } else {
+        if (logo) {
+          await api.uploadBranding("logo", logo.file);
+          updated = true;
+          setLogo(undefined);
+        }
+        if (sample || banner) {
+          await api.uploadBranding("banner", await crop(bannerSrc, position));
+          updated = true;
+          setBanner(undefined);
+          setSample("");
+          setPosition(50);
+        }
+      }
+      toast("Branding updated", "verified");
     } catch (e) {
-      toast(e instanceof ApiError ? e.message : "Upload failed. Try again.", "frozen");
+      toast(e instanceof ApiError ? e.message : "Couldn’t update that image. Try again.", "frozen");
     } finally {
-      setBusy(null);
+      if (updated) await refresh();
+      setRemove(undefined);
+      setBusy(false);
     }
   }
 
-  async function remove() {
-    setBusy("remove");
-    try {
-      await api.deleteBranding(slot);
-      await onChanged();
-    } catch (e) {
-      toast(e instanceof ApiError ? e.message : "Couldn’t remove it.", "frozen");
-    } finally {
-      setBusy(null);
-    }
+  function pick(kind: Slot) {
+    setSlot(kind);
+    input.current?.click();
   }
-
+  const photo = (src: string) => (src ? `url(${JSON.stringify(src)})` : undefined);
   return (
-    <div>
-      <p className="t-label mb-2 text-fg-3">
-        {label} <span className="ml-1 normal-case tracking-normal">optional</span>
-      </p>
-      <button
-        type="button"
-        onClick={() => input.current?.click()}
-        className={cn(
-          "well group relative grid w-full place-items-center overflow-hidden rounded-[22px] transition-shadow",
-          wide ? "aspect-[3/1]" : "aspect-square",
-        )}
-        aria-label={url ? `Replace ${label.toLowerCase()}` : `Upload ${label.toLowerCase()}`}
-      >
-        {children(url ? assetUrl(url) : null)}
-        <span className="absolute inset-x-0 bottom-0 flex items-center justify-center gap-1.5 bg-ink/55 py-2 text-[13px] font-medium text-cream opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
-          <Icon name="upload" size={14} /> {url ? "Replace" : "Upload"}
+    <fieldset disabled={busy} className="sheetContent brandView">
+      <div className="bp-intro">
+        <div className="head">
+          <h2>Branding</h2>
+          {changed ? (
+            <button
+              className="smallPill"
+              onClick={() => {
+                setLogo(undefined);
+                setBanner(undefined);
+                setSample("");
+                setPosition(50);
+              }}
+            >
+              Reset
+            </button>
+          ) : (
+            (bannerSrc || logoSrc) && (
+              <div className="removeImages">
+                {logoSrc && (
+                  <button className="textlink" onClick={() => setRemove("logo")}>
+                    Remove logo
+                  </button>
+                )}
+                {bannerSrc && (
+                  <button className="textlink" onClick={() => setRemove("banner")}>
+                    Remove banner
+                  </button>
+                )}
+              </div>
+            )
+          )}
+        </div>
+        <p>Use images suitable for public display. JPG, PNG or WebP up to 5 MB.</p>
+      </div>
+      <div className="previewCover">
+        <div style={{ backgroundImage: photo(bannerSrc), backgroundPosition: `center ${position}%` }} />
+        <span className="mini-logo" style={{ backgroundImage: photo(logoSrc) }}>
+          {!logoSrc && initials(name)}
         </span>
-      </button>
+        <span>
+          <strong>{name}</strong>Business profile
+        </span>
+      </div>
+      <div className="coverChoices">
+        {Object.entries(photos).map(([label, url]) => (
+          <button
+            className="sample"
+            aria-label={label}
+            key={url}
+            aria-pressed={sample === url}
+            onClick={() => {
+              setBanner(undefined);
+              setSample(url);
+              setPosition(50);
+            }}
+            style={{ backgroundImage: photo(url) }}
+          >
+            <Icon name="check" />
+          </button>
+        ))}
+        <button className="sample" aria-label="Upload banner" onClick={() => pick("banner")}>
+          <Icon name="upload" />
+        </button>
+      </div>
+      {banner || sample ? (
+        <label className="position">
+          Position
+          <input
+            type="range"
+            aria-label="Banner position"
+            min={0}
+            max={100}
+            value={position}
+            onChange={(e) => setPosition(Number(e.target.value))}
+          />
+        </label>
+      ) : (
+        <span className="formHint">
+          <Icon name="info" />
+          Changing branding keeps your verification status.
+        </span>
+      )}
+      <div className="actions">
+        <button className="quiet" onClick={() => pick("logo")}>
+          <Icon name="image" />
+          Change logo
+        </button>
+        <button className="mainAction" disabled={!changed || busy} onClick={save}>
+          {busy ? "Saving…" : "Save branding"}
+          <Icon name="check" />
+        </button>
+      </div>
       <input
-        ref={input}
         type="file"
-        accept={ACCEPT}
-        className="sr-only"
+        hidden
+        ref={input}
+        accept="image/jpeg,image/png,image/webp"
         onChange={(e) => {
-          const f = e.target.files?.[0];
+          const file = e.target.files?.[0];
           e.target.value = "";
-          if (f) void upload(f);
+          if (!file) return;
+          if (
+            !["image/jpeg", "image/png", "image/webp"].includes(file.type) ||
+            !file.size ||
+            file.size > 5 * 1024 * 1024
+          ) {
+            return toast("Choose a JPG, PNG or WebP up to 5 MB.", "frozen");
+          }
+          if (slot === "logo") setLogo(file);
+          else {
+            setBanner(file);
+            setSample("");
+            setPosition(50);
+          }
         }}
       />
-      <div className="mt-2 flex items-center justify-between gap-2">
-        <p className="t-sub text-fg-3">{hint}</p>
-        {url ? (
-          <Button size="sm" variant="quiet" loading={busy === "remove"} onClick={remove}>
+      {remove && (
+        <ProfileDialog
+          title={`Remove ${remove}?`}
+          close={() => {
+            if (!busy) setRemove(undefined);
+          }}
+        >
+          <p>Remove this public image from your business profile?</p>
+          <HoldButton className="danger-hold" tone="danger" size="md" loading={busy} onCommit={save}>
             Remove
-          </Button>
-        ) : busy === "upload" ? (
-          <span className="t-sub text-fg-3">Uploading…</span>
-        ) : null}
-      </div>
-    </div>
+          </HoldButton>
+        </ProfileDialog>
+      )}
+    </fieldset>
   );
 }

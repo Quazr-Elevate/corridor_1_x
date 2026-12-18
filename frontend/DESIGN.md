@@ -153,6 +153,12 @@ CSS helpers (`globals.css`):
 - Fit the overview to the dynamic viewport. Phones share one panel between Shipments and Performance. Laptops show actions, shipments and charts side by side. Keep long lists paginated.
 - Respect reduced motion. Use the route for elapsed time only. A seller must be able to see the actual ETA and open the trade.
 
+## Business profile · Soft Material B (CX-194)
+
+- Share the portal navigation and company banner. On mobile, the banner opens the checklist and a segmented control switches between Company, Documents and Branding. On a laptop, keep the section list and verification progress in view.
+- Let the saved verification report drive the dial. Label a different country’s requirements as a preview until saved. Paginate longer lists. Pair colour with an icon and text for every flagged item.
+- Show the company code only when verified. Keep document numbers masked until requested. Reserve hold-to-confirm for submission, removal and changes that reopen review.
+
 ## Voice
 
 Short, certain, plain. "Your move", "In review", "Verified". Phase-1 matching is
