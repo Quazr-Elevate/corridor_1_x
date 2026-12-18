@@ -1,7 +1,6 @@
 import {
   createContext,
   useContext,
-  useCallback,
   useEffect,
   useRef,
   useState,
@@ -11,40 +10,7 @@ import {
 import { Icon, type IconName } from "@/components/ui/Icon";
 import { ApiError } from "@/lib/api";
 
-// Each source can fail independently. A newer request must win after a mutation.
-export function useResource<T>(request: () => Promise<T>) {
-  const [data, setData] = useState<T | null>(null);
-  const [failed, setFailed] = useState(false);
-  const active = useRef<Promise<T> | null>(null);
-  const reload = useCallback(() => {
-    const current = request();
-    active.current = current;
-    void current
-      .then((value) => {
-        if (active.current !== current) return;
-        setFailed(false);
-        setData(value);
-      })
-      .catch(() => {
-        if (active.current === current) {
-          setData(null);
-          setFailed(true);
-        }
-      });
-  }, [request]);
-  useEffect(() => {
-    reload();
-    function visible() {
-      if (document.visibilityState === "visible") reload();
-    }
-    document.addEventListener("visibilitychange", visible);
-    return () => {
-      document.removeEventListener("visibilitychange", visible);
-    };
-  }, [reload]);
-  return { data, reload, failed };
-}
-export type Resource<T> = ReturnType<typeof useResource<T>>;
+export { useResource, type Resource } from "@/lib/useResource";
 
 export function errorText(e: unknown, fallback: string) {
   return e instanceof ApiError && e.status < 500 ? e.message : fallback;

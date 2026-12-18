@@ -46,9 +46,10 @@ Last updated: 18 December 2026 · Status key: ✅ built and tested · 🔜 plann
 - ✅ **Verified badge** on the dashboard and in the market; email when approved or rejected.
 
 ### 1.4 Products & market
+- ✅ **My Listings** lets sellers search, filter and page their own inventory. Needs attention groups drafts, rejected listings and edits, paused products and expired prices. Compare pending changes with approved values or hold to discard them.
 - ✅ Product listings: name, category, grade, variety, HS code, origin country and state, packaging, quantity, unit, minimum order (MOQ), monthly capacity, lead time, a **price range** with currency and validity date, accepted incoterms, port of loading, description, 1–5 photos.
 - ✅ **Listing review (M1):** a listing starts as a draft, is submitted once the checklist is met and the business is verified, and reaches the market only when a reviewer approves it. The seller sees the reviewer's reason on a rejection, and can withdraw, pause, resume or delete a listing.
-- ✅ **Editing a published listing (M1):** price range, price validity, quantity and MOQ change at once; any other change waits for a reviewer while the published version stays live.
+- ✅ **Editing a published listing (M1):** price validity, quantity and MOQ update immediately. A change of more than 20% to either price bound, a currency change or an edit to product details goes to review. Buyers continue to see the approved version during review.
 - ✅ **Specifications (M1):** each category has a template of specification rows (Rice, Spices and Pulses to start); the seller states a value, whether it is a minimum, maximum or exact, and optionally the test method.
 - ✅ **Listing documents (M1):** certificate of analysis, quality test report and product certificate; internal until a reviewer approves one for download by verified buyers. Every download is logged.
 - ✅ **Who sees prices (M1):** the price range and price filters are for signed-in, verified businesses; everyone else sees "On request". The market shows the seller's state, never the city.

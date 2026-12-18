@@ -130,7 +130,7 @@ Columns:
 | `/dashboard/requests/matched` | `app/dashboard/requests/matched/page.tsx` | Requests with Matched to you selected | `RequestsPage` | Matched RFQs and credit prices |
 | `/dashboard/business` | `app/dashboard/business/page.tsx` | Company profile, KYB documents and branding; send for verification | `BusinessProfile`, `CompanyForm`, `KybSection`, `BrandingSection`, `Progress`, `ReviewConfirmProvider` | `me`, `wallet`, `kyb/countries`, `kyb/document-types`, `me/verification-docs`, `me/business-profile`, `me/business/{slot}`, `me/submit-verification` |
 | `/dashboard/account` | `app/dashboard/account/page.tsx` | Account & Passport (§4.13) | `Passport`, `AccountEditor`, `DigitalPassport`, `BuyerPreview` | `useMe`, `api.getWallet`, `api.saveBusinessProfile`, `api.saveCompanyInfo`, `api.savePrimaryContact`, `api.listProducts`, `publicApi.getProduct` |
-| `/dashboard/products` | `app/dashboard/products/page.tsx` | Own listings (grid or list) | `ListingCard`, `ListLotCard`, `EmptyWarehouseCard`, `Segmented` | `api.listProducts` |
+| `/dashboard/products` | `app/dashboard/products/page.tsx` | My Listings, six seller views | `Listings`, `Details`, `ProductSheet`, `QuickEdit`, `Revision` | `api.listProducts` and actions in §4.16 |
 | `/dashboard/products/new` | `…/products/new/page.tsx` | New listing (submit only after verification) | `ListingForm` | (inside `ListingForm`) |
 | `/dashboard/products/[id]` | `…/products/[id]/page.tsx` | Edit a listing | `ListingForm` | (inside `ListingForm`) |
 | `/dashboard/requests` | `app/dashboard/requests/page.tsx` | The buyer's RFQs and the seller's matched requests, tracking chips | `TrackingChip`, `CreditButton`, `Segmented` | `api.getWallet`, `trade.listRfqs`, `trade.listMatched`, `trade.openMatched` |
@@ -342,6 +342,17 @@ From top to bottom:
 5. **Account closure** explains the effect on the user and business. A continuous 1.2-second hold calls `api.deleteMe`. Only leave the portal after the server confirms closure.
 
 Existing links to `#password`, `#session`, `#bank-accounts`, `#currency` and `#delete-account` still open the relevant controls. Run `docs/testing/settings.py` with `SETTINGS_TEST_ORIGIN` pointing at a local production build. It intercepts API requests, including every account change.
+
+### 4.16 My Listings (`/dashboard/products`, CX-198)
+
+1. **Empty warehouse** appears only after a successful empty response. New listing opens the existing draft editor. The business verification link stays visible until verification succeeds.
+2. **All listings** uses `api.listProducts` for the signed-in business. Search name, grade, location or listing code. Filter by category or status. Page products according to measured row space. Selecting a product keeps it visible across resizes.
+3. **Needs attention** groups drafts, paused listings, rejections, rejected edits and published listings whose price date has passed. The expiry indicator leaves the server status unchanged.
+4. **Details** appear beside the laptop catalogue. Expand them or tap a phone row for the complete summary. Use `api.pauseProduct`, `resumeProduct`, `withdrawProduct` or `deleteProduct` after confirmation. Hold to delete. Full edits use the existing product route.
+5. **Price & stock** uses `api.updateProduct` with changed fields. Preserve both bounds of a range and the original currency. The catalogue API accepts decimal amounts. The interface checks the review threshold in integer minor units and displays the server result.
+6. **Changes in review** compares the approved product with `pendingRevision`. Page longer changes and hold to discard with `api.discardProductRevision`.
+
+Run `docs/testing/listings.py` with `LISTINGS_TEST_ORIGIN` set to the local production build. All API calls use isolated fixtures.
 
 ## 5. Design tokens (exact values)
 

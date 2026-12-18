@@ -179,6 +179,13 @@ CSS helpers (`globals.css`):
 - Page devices, sign-ins and bank history to fit the available height. Keep forms short enough for the software keyboard. Respect reduced motion when changing sections, opening sheets and switching themes.
 - Keep account closure separate. Explain the consequences, offer Keep account and let users release the button early to cancel.
 
+## My Listings · Soft Material B (CX-198)
+
+- Pair a paged catalogue with a selected product on laptops. Phones keep the floating dock and open a product sheet from a row. Fit complete rows to the available height.
+- Use the uploaded product image and the existing commodity fallback. Keep text labels beside status colours. Separate a live listing from its proposed edits.
+- Keep the original currency and unit beside the price. Give immediate feedback on review thresholds. Use a deliberate hold for deletion and discarding edits.
+- Animate the selected filter, product, sheets and theme. Respect reduced motion.
+
 ## Voice
 
 Short, certain, plain. "Your move", "In review", "Verified". Phase-1 matching is

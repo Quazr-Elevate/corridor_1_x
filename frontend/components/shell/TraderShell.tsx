@@ -104,6 +104,13 @@ function TraderShellInner({ children, requireAuth }: { children: ReactNode; requ
     return () => document.removeEventListener("visibilitychange", onVisible);
   }, [fetchMe]);
 
+  const fittedPages: Record<string, string> = {
+    "/dashboard/business": "business profile",
+    "/dashboard/account": "Passport",
+    "/dashboard/wallet": "wallet",
+    "/dashboard/settings": "settings",
+    "/dashboard/products": "listings",
+  };
   const signedIn = !!me;
   const showDock = signedIn;
   const [dark] = useTraderTheme();
@@ -113,9 +120,13 @@ function TraderShellInner({ children, requireAuth }: { children: ReactNode; requ
       <FxProvider>
       <LensProvider me={me}>
         {(pathname === "/dashboard" && (loading || (me && lensFor(me) === "selling"))) ||
-          ((pathname === "/dashboard/business" || pathname === "/dashboard/account" || pathname === "/dashboard/wallet" || pathname === "/dashboard/settings") && (loading || me)) ? (
+          (fittedPages[pathname] && (loading || me)) ? (
           <main data-surface="trader" data-night={dark} className="h-dvh overflow-clip bg-ground text-fg">
-            {me ? children : <div role="status" className="grid h-full place-items-center">{pathname === "/dashboard" ? "Loading Home…" : pathname === "/dashboard/account" ? "Loading Passport…" : pathname === "/dashboard/wallet" ? "Loading wallet…" : pathname === "/dashboard/settings" ? "Loading settings…" : "Loading business profile…"}</div>}
+            {me ? children : (
+              <div role="status" className="grid h-full place-items-center">
+                Loading {fittedPages[pathname] ?? "Home"}…
+              </div>
+            )}
           </main>
         ) : (
         <div data-surface="trader" data-night={dark} className="relative isolate min-h-dvh text-fg">
@@ -177,6 +188,13 @@ function TopCluster({ me, loading, pathname }: { me: Me | null; loading: boolean
   const home = homePath(me, lens);
   const signOut = useSignOut();
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const fittedPages: Record<string, string> = {
+    "/dashboard/business": "business profile",
+    "/dashboard/account": "Passport",
+    "/dashboard/wallet": "wallet",
+    "/dashboard/settings": "settings",
+    "/dashboard/products": "listings",
+  };
   const signedIn = !!me;
 
   // ⌘K / Ctrl+K from anywhere on the trader surface.
