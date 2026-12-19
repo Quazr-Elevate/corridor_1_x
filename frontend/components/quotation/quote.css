@@ -1,0 +1,2302 @@
+/* Shared material, controls and layout. */
+.quote-body {
+  --plate: #fcfbfa;
+  --seg: #f3f0eb;
+  --quiet: #686d66;
+  --line: #171b1717;
+  --green: #155d45;
+  --mint: #dff2e6;
+  --soft: #516500;
+  --groove: #dcdad1;
+  --title-ink: #141816;
+  --black-ink: #131709;
+  --wash: rgba(196, 216, 46, 0.125);
+  --paper-shadow: -5px -5px 18px #ffffffbb, 5px 7px 20px #6c573415, inset 0 0 0 1px #ffffffa8;
+  --rise: 0 4px 12px #38271121, inset 0 1px 1px #ffffff6b;
+  --inset: inset 3px 3px 8px #51360e22, inset -2px -2px 5px #fffc;
+  --ctrl: #fff;
+  --field-border: rgba(35, 46, 36, 0.15);
+  --low: #f4f3ef;
+  --base-green: #eaf3bd;
+  --amber: #82520b;
+  --amberbg: #fff0d7;
+  --glow: 0 4px 15px #76851218;
+  --flow: cubic-bezier(0.2, 0.74, 0.17, 1);
+  --spring: cubic-bezier(0.27, 1.53, 0.41, 1);
+  --pad: clamp(20px, 1.9vw, 32px);
+  --gap: clamp(12px, 1.15vw, 20px);
+  --radius: 24px;
+  --fs: clamp(14px, 1.06vw, 18px);
+  --sub: clamp(13px, 0.97vw, 16px);
+  --h2: clamp(21px, 1.68vw, 30px);
+  --focus-line: #a4be04;
+  &[data-mode="dark"] {
+    --plate: #1b1e1c;
+    --seg: #141514;
+    --line: #ffffff1a;
+    --quiet: #acb4ac;
+    --green: #95e4b8;
+    --mint: #203f32;
+    --soft: #dae972;
+    --groove: #3e4540;
+    --title-ink: #f4f3ee;
+    --wash: rgba(196, 216, 46, 0.1);
+    --paper-shadow: 0 7px 20px #0003, inset 0 0 0 1px #ffffff12;
+    --inset: inset 2px 3px 7px #000c, inset -1px -1px 3px #fff1;
+    --rise: 0 4px 12px #0006, inset 0 1px 1px #fff2;
+    --ctrl: #161917;
+    --field-border: rgba(203, 213, 206, 0.16);
+    --low: #252825;
+    --base-green: #343f1c;
+    --amber: #ffcd77;
+    --amberbg: #403323;
+    --focus-line: var(--lime);
+  }
+  h1,
+  h2,
+  h3 {
+    font: 760 var(--h2)/1.18 var(--title);
+    letter-spacing: -0.047em;
+  }
+  h2 {
+    color: var(--title-ink);
+  }
+  b,
+  strong {
+    font-weight: 670;
+  }
+  p,
+  small {
+    color: var(--muted);
+    font-size: var(--sub);
+    font-weight: 475;
+    line-height: 1.5;
+  }
+  .seg {
+    border-radius: 50px;
+    background: var(--seg);
+    box-shadow: var(--inset);
+    color: var(--muted);
+    height: 44px;
+    padding: 4px;
+    display: flex;
+    justify-content: center;
+  }
+  .seg > * {
+    flex: 1;
+    height: 100%;
+    justify-content: center;
+    border-radius: inherit;
+    position: relative;
+    gap: 6px;
+  }
+  .panel,
+  dialog {
+    background: var(--plate);
+    box-shadow: var(--paper-shadow);
+  }
+  --py: clamp(14px, 2.75dvh, 34px);
+  .pagehead,
+  .pname,
+  .mini,
+  .dismiss,
+  .between,
+  .kicker,
+  .inline,
+  .badge,
+  .buyer,
+  .pair,
+  .twins,
+  .control > span:first-child,
+  .input,
+  .payments,
+  .quantity .input,
+  .checkRow,
+  .checkRow i,
+  .amount h2,
+  .sum h2,
+  .docTotal h2,
+  .letter,
+  .productline,
+  .addressee,
+  .docLine,
+  .docTotal,
+  .ok,
+  .warn,
+  .tag,
+  .xmark {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+  }
+  .pagehead,
+  .between,
+  .pair,
+  .letter,
+  .addressee,
+  .productline,
+  .docTotal {
+    justify-content: space-between;
+  }
+  h1 {
+    font-size: clamp(30px, 2.72vw, 50px);
+  }
+  h3 {
+    font-size: clamp(18px, 1.4vw, 26px);
+    letter-spacing: -0.035em;
+  }
+  .pname {
+    gap: 14px;
+  }
+  .mini,
+  .dismiss,
+  .ghost,
+  .cta {
+    font-weight: 630;
+    background: var(--plate);
+    box-shadow: var(--rise);
+    border-radius: 40px;
+    padding: 0 17px;
+    height: 43px;
+    font-size: var(--sub);
+    justify-content: center;
+  }
+  .mini,
+  .dismiss {
+    width: 37px;
+    height: 37px;
+    padding: 0;
+    flex: none;
+  }
+  .pname .mini {
+    height: 42px;
+    width: 42px;
+  }
+  button svg {
+    width: 18px;
+    height: 18px;
+  }
+  .q-desk,
+  .workspace,
+  .editor,
+  .content,
+  .aside,
+  .panel,
+  .doclayout,
+  .pageWrap,
+  .editPane,
+  .quote-paper,
+  .control,
+  .input,
+  .twins > *,
+  .pairs,
+  .hero,
+  .docLine,
+  .docLine b,
+  .spec > * {
+    min-width: 0;
+    min-height: 0;
+  }
+  .workspace,
+  .doclayout {
+    display: grid;
+    height: 100%;
+    gap: var(--gap);
+    animation: quote-enter 0.42s var(--flow);
+  }
+  .workspace {
+    grid-template-columns: 26fr 44fr 30fr;
+  }
+  .panel,
+  .metal {
+    border-radius: var(--radius);
+    overflow: clip;
+    transition:
+      background-color 0.32s,
+      color 0.32s;
+  }
+  /* Buyer brief */
+  .request {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+  .hero {
+    position: relative;
+    overflow: hidden;
+    background: var(--low);
+  }
+  .hero img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .hero:after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(transparent 18%, #100e0622 40%, #100e07cf);
+  }
+  .heroTitle {
+    position: absolute;
+    inset: auto var(--pad) var(--py);
+    z-index: 1;
+    color: white;
+  }
+  .heroTitle h2 {
+    font-size: clamp(25px, 2.12vw, 40px);
+    color: inherit;
+    letter-spacing: -0.04em;
+    margin: 4px 0;
+  }
+  .heroTitle span {
+    font-weight: 520;
+    opacity: 0.92;
+    font-size: var(--sub);
+  }
+  .badge,
+  .tag {
+    width: fit-content;
+    font-size: clamp(12px, 0.9vw, 15px);
+    font-weight: 650;
+    padding: 5px 11px;
+    gap: 5px;
+    color: var(--soft);
+    background: var(--base-green);
+    border-radius: 90px;
+  }
+  .badge svg {
+    width: 15px;
+    height: 15px;
+  }
+  .clock {
+    background: var(--amberbg);
+    color: var(--amber);
+    white-space: nowrap;
+  }
+  .hero .clock {
+    position: absolute;
+    top: var(--py);
+    left: var(--pad);
+    background: #fff5e4ed;
+    color: #734600;
+    backdrop-filter: blur(10px);
+    padding: 7px 12px;
+  }
+  .requirements,
+  .editor,
+  .readiness,
+  .quote-paper {
+    padding: var(--py) var(--pad);
+  }
+  .requirements,
+  .readiness,
+  .quote-paper,
+  .content {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: var(--py);
+  }
+  .requirements .mini,
+  .readiness .mini {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    box-shadow: none;
+    background: var(--low);
+  }
+  .mini svg {
+    width: 16px;
+  }
+  .pairs {
+    display: grid;
+    gap: clamp(10px, 1.97dvh, 25px);
+  }
+  .pair b {
+    font-size: var(--fs);
+    font-weight: 620;
+    text-align: right;
+  }
+  .buyer,
+  .inline,
+  .kicker {
+    font-size: var(--sub);
+    gap: 7px;
+    color: var(--muted);
+    font-weight: 545;
+  }
+  .buyer {
+    border-top: 1px dashed var(--field-border);
+    padding-top: var(--py);
+  }
+  .buyer svg,
+  .inline svg,
+  .kicker svg {
+    width: 16px;
+    height: 16px;
+  }
+  /* Preparation */
+  .editor {
+    display: grid;
+    grid-template-rows: 46px minmax(0, 1fr) auto;
+    gap: clamp(17px, 3.45dvh, 50px);
+  }
+  .checkRow i {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 30px;
+    height: 30px;
+    background: var(--low);
+    font: 650 13px var(--ui);
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+  .ok {
+    background: var(--mint);
+    color: var(--green);
+  }
+  .tabs {
+    width: 100%;
+    font-size: var(--fs);
+    font-weight: 575;
+  }
+  .editPane {
+    animation: quote-enter 0.36s var(--flow);
+  }
+  .content {
+    height: 100%;
+    gap: clamp(10px, 2dvh, 30px);
+  }
+  .sect-title h2 {
+    font-size: clamp(25px, 2.2vw, 38px);
+  }
+  .sect-title p {
+    margin-top: 5px;
+  }
+  .control {
+    display: grid;
+    gap: 9px;
+    flex: 1;
+    font-size: var(--fs);
+    font-weight: 610;
+  }
+  .input,
+  textarea {
+    width: 100%;
+    border-radius: 16px;
+    height: clamp(46px, 6.45dvh, 70px);
+    border: 1px solid var(--field-border);
+    background: var(--ctrl);
+    padding: 0 16px;
+    justify-content: space-between;
+    transition:
+      border-color 0.25s,
+      box-shadow 0.25s,
+      background-color 0.3s;
+  }
+  .input:focus-within,
+  textarea:focus,
+  .input:focus-visible {
+    outline: none;
+    border-color: var(--focus-line);
+    box-shadow: 0 0 0 3px var(--wash);
+  }
+  .input input {
+    background: none;
+    border: 0;
+    outline: none;
+    width: 100%;
+    min-width: 0;
+    font-size: clamp(16px, 1.28vw, 24px);
+    font-weight: 560;
+    padding: 0;
+    line-height: 1.25;
+  }
+  input[type="date"] {
+    font-size: var(--fs);
+  }
+  .priceControl {
+    height: clamp(60px, 8.55dvh, 90px);
+  }
+  .priceControl input,
+  .quantity .input input {
+    font: 720 clamp(26px, 2.2vw, 40px) var(--title);
+    letter-spacing: -0.035em;
+  }
+  .units {
+    width: clamp(170px, 15vw, 264px);
+    height: 42px;
+    font-size: var(--sub);
+    flex: none;
+  }
+  .quantity .input {
+    justify-content: flex-start;
+    padding: 0 10px;
+  }
+  .quantity .input input {
+    text-align: right;
+    width: 44%;
+    font-size: clamp(20px, 1.65vw, 32px);
+  }
+  .quantity .input b {
+    margin-right: auto;
+    color: var(--muted);
+  }
+  .quantity .mini {
+    background: var(--low);
+    box-shadow: none;
+    width: 33px;
+    height: 33px;
+  }
+  .quantity .mini:last-child {
+    background: var(--base-green);
+    color: var(--soft);
+  }
+  .twins {
+    gap: var(--gap);
+  }
+  .actions {
+    justify-content: space-between;
+    gap: 14px;
+  }
+  .cta,
+  .ghost {
+    font-size: var(--fs);
+    font-weight: 675;
+    height: clamp(45px, 6.1dvh, 65px);
+    padding: 0 clamp(19px, 2vw, 34px);
+    gap: 12px;
+    border-radius: 90px;
+  }
+  .cta {
+    background: var(--lime);
+    color: var(--black-ink);
+    box-shadow: var(--glow);
+  }
+  .ghost {
+    box-shadow: inset 0 0 0 1px var(--line);
+    background: var(--low);
+  }
+  .actions .cta {
+    min-width: 46%;
+  }
+  .amount h2,
+  .sum h2,
+  .docTotal h2 {
+    font-size: clamp(30px, 2.85vw, 53px);
+    line-height: 1.23;
+    gap: 8px;
+    letter-spacing: -0.05em;
+    font-weight: 755;
+    align-items: baseline;
+    white-space: nowrap;
+  }
+  .docTotal h2 small,
+  .sum h2 small {
+    font: 620 var(--fs) var(--ui);
+    letter-spacing: -0.02em;
+  }
+  .amount > span {
+    font-size: var(--sub);
+    color: var(--muted);
+  }
+  /* Live quote and fulfilment */
+  .aside {
+    display: grid;
+    gap: var(--gap);
+    grid-template-rows: minmax(0, 1.05fr) minmax(0, 1fr);
+    min-height: 0;
+  }
+  .metal {
+    isolation: isolate;
+    position: relative;
+    background:
+      radial-gradient(ellipse at 84% 6%, #6470457a, transparent 70%), linear-gradient(128deg, #30362a, #10150f 70%);
+    box-shadow:
+      inset 1px 1px 1px #ffffff36,
+      0 9px 18px #20291224;
+    color: #fff;
+    padding: var(--py) var(--pad);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  &[data-mode="dark"] .metal {
+    background:
+      radial-gradient(ellipse at 94% 0%, #65774666, transparent 78%), linear-gradient(128deg, #292e25, #131710 78%);
+    box-shadow: inset 0 0 0 1px #f2ffb52b;
+  }
+  .etch {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    opacity: 0.36;
+    background: repeating-radial-gradient(
+      ellipse 79% 37% at 118% 15%,
+      transparent 0 7px,
+      #d9ed9f45 7.5px,
+      transparent 8.5px
+    );
+    mask-image: linear-gradient(230deg, #000, transparent 72%);
+  }
+  .metal h2,
+  .metal span,
+  .metal small {
+    color: white;
+  }
+  .sum span[data-math],
+  .metal small {
+    opacity: 0.7;
+    font-size: var(--sub);
+  }
+  .xmark {
+    color: var(--lime);
+    width: 25px;
+    height: 25px;
+  }
+  .xmark svg {
+    width: 100%;
+    height: 100%;
+  }
+  .supply {
+    display: grid;
+    gap: 10px;
+    font-size: var(--sub);
+  }
+  .supply b {
+    color: #e3f580;
+  }
+  .ticks {
+    height: clamp(16px, 2.7dvh, 32px);
+    mask-image: repeating-linear-gradient(90deg, black 0 4px, transparent 4px 7px);
+    background: #ffffff30;
+  }
+  .ticks i {
+    display: block;
+    height: 100%;
+    width: var(--pct);
+    background: linear-gradient(90deg, #b6c940, #e8fa87);
+    transition: width 0.3s var(--flow);
+  }
+  .checks {
+    display: grid;
+    flex: 1;
+  }
+  .checkRow {
+    justify-content: start;
+    gap: 12px;
+    font-size: var(--fs);
+    font-weight: 560;
+  }
+  .checkRow + .checkRow {
+    border-top: 1px solid var(--line);
+  }
+  .checkRow span {
+    margin-right: auto;
+  }
+  .checkRow > svg {
+    color: var(--muted);
+    width: 15px;
+  }
+  .checkRow i {
+    width: 25px;
+    height: 25px;
+    box-shadow: none;
+  }
+  .checkRow i.ok {
+    background: var(--mint);
+  }
+  .checkRow i.warn {
+    background: var(--amberbg);
+  }
+  .checkRow i svg {
+    width: 15px;
+    height: 15px;
+  }
+  .editor {
+    gap: clamp(12px, 2.2dvh, 24px);
+  }
+  .pricing .control {
+    gap: 6px;
+  }
+  .pricing .input:not(.priceControl) {
+    height: clamp(44px, 5.7dvh, 61px);
+  }
+  .spec {
+    display: grid;
+    grid-template-columns: 1.4fr 0.85fr 1fr 0.9fr;
+    gap: 12px;
+    align-items: center;
+    min-height: clamp(61px, 8dvh, 103px);
+    border-bottom: 1px solid var(--line);
+  }
+  .spec b {
+    font-size: var(--fs);
+    font-weight: 600;
+  }
+  .spec .input {
+    padding-inline: 10px;
+    gap: 4px;
+    height: 42px;
+    font-size: var(--sub);
+    color: var(--muted);
+  }
+  .spec input {
+    font-size: var(--fs);
+    color: var(--fg);
+  }
+  .spec.headings {
+    font-size: var(--sub);
+    color: var(--muted);
+    min-height: 36px;
+  }
+  .ok,
+  .warn {
+    font-size: var(--sub);
+    font-weight: 650;
+    gap: 5px;
+    border-radius: 36px;
+    justify-content: center;
+    width: fit-content;
+  }
+  .spec .ok,
+  .spec .warn {
+    padding: 6px 10px;
+  }
+  .warn {
+    color: var(--amber);
+    background: var(--amberbg);
+  }
+  .ok svg,
+  .warn svg {
+    width: 15px;
+    height: 15px;
+  }
+  .payments span,
+  .docLine b {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  textarea {
+    resize: none;
+    padding: 12px 15px;
+    height: clamp(66px, 10dvh, 112px);
+    font-size: var(--fs);
+    font-weight: 490;
+  }
+  /* Quotation document */
+  .doclayout {
+    grid-template-columns: minmax(0, 34fr) minmax(0, 66fr);
+  }
+  .pageWrap {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    gap: var(--gap);
+  }
+  .quote-paper {
+    --px: clamp(26px, 3vw, 65px);
+    padding: clamp(18px, 3.8dvh, 56px) var(--px);
+    background: linear-gradient(125deg, var(--wash), transparent 30%), var(--plate);
+    position: relative;
+    gap: 1dvh;
+    isolation: isolate;
+  }
+  .quote-paper:after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    right: 0;
+    width: 6px;
+    background: var(--lime);
+    opacity: 0.86;
+  }
+  .letter h2 {
+    font-size: clamp(29px, 2.85vw, 52px);
+    letter-spacing: -0.05em;
+  }
+  .letter .kicker {
+    color: var(--soft);
+    text-transform: uppercase;
+    letter-spacing: 0.125em;
+    font-size: clamp(10px, 0.82vw, 14px);
+    font-weight: 730;
+  }
+  .letter > div,
+  .productline > span,
+  .addressee > div {
+    display: grid;
+    gap: 4px;
+  }
+  .letter > div:last-child,
+  .addressee > div:last-child {
+    text-align: right;
+  }
+  .letter > div:last-child b {
+    font-variant-numeric: tabular-nums;
+    font-size: 1.1em;
+  }
+  .addressee {
+    padding: clamp(11px, 2.1dvh, 30px) 0;
+    border-top: 1px solid var(--line);
+  }
+  .productline {
+    background: var(--low);
+    border-radius: 16px;
+    padding: clamp(12px, 2dvh, 24px) var(--pad);
+  }
+  .productline b {
+    font-size: clamp(16px, 1.32vw, 24px);
+  }
+  .productline span:nth-child(3) {
+    text-align: right;
+  }
+  .clauses {
+    display: grid;
+    grid-template-rows: repeat(4, 1fr);
+    flex: 1;
+    min-height: 0;
+  }
+  .docLine {
+    justify-content: space-between;
+    font-size: var(--fs);
+    width: 100%;
+    border-radius: 0;
+    padding: 0 2px;
+  }
+  .docLine i {
+    flex: 1;
+    border-bottom: 1px dotted var(--groove);
+    margin-inline: 12px;
+  }
+  .docLine span {
+    color: var(--muted);
+  }
+  .docLine svg {
+    height: 15px;
+    width: 15px;
+    color: var(--quiet);
+    margin-left: 8px;
+  }
+  .docLine.warn {
+    color: var(--amber);
+    background: transparent;
+  }
+  .docTotal {
+    border-top: 1px dashed var(--field-border);
+    padding-top: clamp(13px, 2.2dvh, 27px);
+  }
+  .docTotal .kicker {
+    color: var(--fg);
+    font-weight: 640;
+    font-size: var(--fs);
+  }
+  .docActions {
+    justify-content: flex-end;
+  }
+  .docActions .cta {
+    min-width: 32%;
+  }
+  .privacy {
+    margin-right: auto;
+  }
+  dialog {
+    color: inherit;
+    margin: auto;
+    width: min(510px, 96vw);
+    max-height: 98dvh;
+    max-width: 100vw;
+    background: var(--plate);
+    border: 0;
+    border-radius: 26px;
+    padding: 0;
+    overflow: hidden;
+  }
+  dialog::backdrop {
+    background: #03090475;
+    backdrop-filter: blur(9px);
+  }
+  dialog[open] {
+    animation: quote-enter 0.38s var(--flow);
+  }
+  .q-sheet {
+    display: grid;
+    gap: 14px;
+    grid-template-columns: 100%;
+    padding: 27px;
+    position: relative;
+  }
+  .dismiss {
+    position: absolute;
+    z-index: 2;
+    right: 15px;
+    top: 15px;
+  }
+  @media (hover: hover) {
+    .cta:hover {
+      background: #d0e538;
+      transform: translateY(-1px);
+    }
+    .docLine:hover {
+      background: var(--wash);
+    }
+    .checkRow:hover,
+    .ghost:hover {
+      color: var(--soft);
+    }
+  }
+
+  @media (max-width: 1240px) {
+    .primaryNav {
+      width: 300px;
+    }
+    .primaryNav svg,
+    .wallet span {
+      display: none;
+    }
+    .roles {
+      width: 135px;
+      font-size: 13px;
+    }
+    .wallet {
+      padding: 0 10px;
+    }
+    .workspace {
+      grid-template-columns: 26fr 46fr 28fr;
+    }
+    --pad: clamp(13px, 1.55vw, 19px);
+    --gap: 12px;
+    .units {
+      width: 153px;
+    }
+    .spec {
+      gap: 6px;
+    }
+    .spec .ok,
+    .spec .warn {
+      padding: 5px 7px;
+    }
+    .input {
+      padding-inline: 11px;
+    }
+    .requirements .pair b {
+      font-size: 13px;
+    }
+  }
+  @media (min-width: 901px) and (max-height: 765px) {
+    --gap: 12px;
+    --py: 15px;
+    .editor {
+      gap: 16px;
+    }
+    .control {
+      gap: 6px;
+    }
+    .editor,
+    .readiness,
+    .requirements {
+      padding-block: 17px;
+    }
+    .content {
+      gap: 12px;
+    }
+    .pairs {
+      gap: 13px;
+    }
+    .priceControl {
+      height: 58px;
+    }
+    .sect-title h2 {
+      font-size: 24px;
+    }
+    .sect-title p {
+      margin-top: 2px;
+    }
+    .spec {
+      min-height: 55px;
+    }
+    .spec .input {
+      height: 38px;
+    }
+    .quote-paper {
+      padding-block: 21px;
+    }
+    .docTotal,
+    .addressee {
+      padding-block: 12px;
+    }
+    .docTotal {
+      padding-bottom: 0;
+    }
+  }
+  @media (min-width: 901px) and (max-height: 666px) {
+    --py: 10px;
+    --gap: 10px;
+    --radius: 18px;
+    .pagehead h1 {
+      font-size: 27px;
+    }
+    .editor,
+    .readiness,
+    .requirements {
+      padding-block: 12px;
+    }
+    .editor {
+      gap: 10px;
+      grid-template-rows: 38px minmax(0, 1fr) auto;
+    }
+    .sect-title p,
+    .heroTitle span {
+      display: none;
+    }
+    .content {
+      gap: 8px;
+    }
+    .control,
+    .pricing .control {
+      gap: 4px;
+    }
+    .input,
+    .pricing .input:not(.priceControl),
+    .cta,
+    .ghost,
+    .seg.tabs {
+      height: 38px;
+    }
+    .priceControl {
+      height: 48px;
+    }
+    .units {
+      height: 35px;
+    }
+    .spec {
+      min-height: 44px;
+    }
+    .spec.headings {
+      min-height: 26px;
+    }
+    .spec .input {
+      height: 34px;
+    }
+    .pairs {
+      gap: 11px;
+    }
+    .quote-paper {
+      padding-block: 16px;
+    }
+    .letter h2 {
+      font-size: 26px;
+    }
+    .productline {
+      padding: 10px 13px;
+    }
+    .sum h2 {
+      font-size: 29px;
+    }
+    .checkRow {
+      gap: 7px;
+    }
+    .checkRow i {
+      width: 22px;
+      height: 22px;
+    }
+  }
+  @media (max-width: 900px), (max-height: 535px) {
+    --radius: 21px;
+    --gap: clamp(8px, 1.35dvh, 17px);
+    --py: clamp(14px, 2.1dvh, 28px);
+    --pad: clamp(15px, 4.6vw, 26px);
+    .privacy {
+      display: none;
+    }
+    .pagehead h1 {
+      font-size: clamp(21px, 5.8vw, 31px);
+      white-space: nowrap;
+    }
+    .q-desk {
+      display: grid;
+      grid-template-rows: clamp(60px, 8.7dvh, 90px) minmax(0, 1fr);
+      gap: var(--gap);
+      margin: 0 auto;
+      width: 100%;
+      max-width: 680px;
+    }
+    .strip {
+      padding: 8px 12px;
+      justify-content: start;
+      text-align: left;
+      gap: 11px;
+    }
+    .strip img {
+      width: auto;
+      height: 100%;
+      aspect-ratio: 1;
+      object-fit: cover;
+      border-radius: 14px;
+    }
+    .strip .thumb-title {
+      display: grid;
+      margin-right: auto;
+      gap: 3px;
+    }
+    .strip b {
+      font: 750 clamp(16px, 4.35vw, 21px) var(--title);
+      letter-spacing: -0.035em;
+    }
+    .strip small {
+      font-size: 12px;
+    }
+    .strip > svg {
+      width: 14px;
+    }
+    .clock {
+      padding: 5px 8px;
+      font-size: 11px;
+    }
+    .workspace {
+      grid-template-columns: 1fr;
+      grid-template-rows: minmax(0, 1fr) clamp(65px, 9dvh, 88px);
+      gap: var(--gap);
+    }
+    .editor {
+      grid-template-rows: 38px minmax(0, 1fr) auto;
+      gap: clamp(13px, 2.2dvh, 25px);
+    }
+    .tabs {
+      height: 38px;
+      font-size: 13px;
+    }
+    .control {
+      gap: 7px;
+      font-size: 14px;
+    }
+    .input {
+      height: clamp(43px, 6dvh, 59px);
+      border-radius: 14px;
+    }
+    .priceControl {
+      height: clamp(51px, 7.5dvh, 75px);
+    }
+    .priceControl input {
+      font-size: 25px;
+    }
+    .units {
+      height: 36px;
+      width: 146px;
+      font-size: 12px;
+    }
+    .quantity .input input {
+      font-size: 20px;
+      width: 42%;
+    }
+    .quantity .mini {
+      height: 30px;
+      width: 30px;
+    }
+    .tag {
+      font-size: 11px;
+    }
+    .sect-title h2 {
+      font-size: 23px;
+    }
+    .sect-title p {
+      font-size: 13px;
+      margin-top: 3px;
+    }
+    .content {
+      gap: 12px;
+    }
+    .twins {
+      gap: 10px;
+    }
+    .input input:not(.priceControl input, .quantity input) {
+      font-size: 16px;
+    }
+    .actions {
+      gap: 11px;
+    }
+    .cta,
+    .ghost {
+      height: clamp(43px, 5.7dvh, 55px);
+      padding: 0 18px;
+      gap: 8px;
+    }
+    .actions .cta {
+      flex: 1;
+      min-width: 0;
+    }
+    .minisum {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 8px;
+    }
+    .minisum .amount h2 {
+      font-size: clamp(23px, 6vw, 32px);
+    }
+    .minisum .amount > small {
+      display: none;
+    }
+    .minisum .amount > span {
+      font-size: 12px;
+    }
+    .minisum {
+      background: radial-gradient(ellipse at 70% 2%, #414c2b, transparent 88%), #171b15;
+      padding: 0 var(--pad);
+      border-radius: var(--radius);
+    }
+    .minisum h2,
+    .minisum .supply b {
+      color: white;
+    }
+    .minisum .amount > span,
+    .minisum small {
+      color: #ffffffb8;
+    }
+    .matrix .spec {
+      grid-template-columns: 1.35fr 0.8fr 1fr 0.8fr;
+      gap: 6px;
+      min-height: clamp(49px, 7.6dvh, 78px);
+      font-size: 13px;
+    }
+    .spec b {
+      font-size: 13px;
+    }
+    .spec .input {
+      padding: 0 7px;
+      height: 40px;
+      gap: 0;
+      border-radius: 12px;
+    }
+    .spec.headings {
+      min-height: 29px;
+      font-size: 12px;
+    }
+    .spec .ok,
+    .spec .warn {
+      font-size: 12px;
+      gap: 2px;
+      padding: 5px 6px;
+    }
+    .ok svg,
+    .warn svg {
+      width: 13px;
+    }
+    .terms .inline {
+      font-size: 12px;
+    }
+    .terms textarea {
+      font-size: 16px;
+    }
+    .doclayout {
+      display: block;
+    }
+    .pageWrap {
+      height: 100%;
+    }
+    .quote-paper {
+      padding: var(--py) var(--pad);
+      gap: 10px;
+    }
+    .quote-paper:after {
+      width: 4px;
+    }
+    .letter h2 {
+      font-size: 25px;
+    }
+    .letter .kicker {
+      font-size: 10px;
+    }
+    .letter small,
+    .productline small,
+    .addressee small,
+    .docTotal small {
+      font-size: 12px;
+    }
+    .productline {
+      padding: 12px;
+      gap: 5px;
+    }
+    .productline b {
+      font-size: 14px;
+    }
+    .productline small {
+      font-size: 11px;
+    }
+    .productline > span:first-child small {
+      display: none;
+    }
+    .productline > span:first-child {
+      max-width: 26%;
+    }
+    .addressee {
+      padding: 10px 0;
+    }
+    .addressee b {
+      font-size: 14px;
+    }
+    .docLine {
+      font-size: 13px;
+      gap: 6px;
+    }
+    .docLine i {
+      margin-inline: 0;
+    }
+    .docLine svg {
+      margin-left: 0;
+      width: 14px;
+    }
+    .docLine b {
+      max-width: 64%;
+    }
+    .docTotal {
+      padding-top: 13px;
+    }
+    .docTotal > div > small {
+      display: none;
+    }
+    .docTotal h2 {
+      font-size: 24px;
+      gap: 5px;
+    }
+    .docTotal .kicker {
+      font-size: 12px;
+    }
+    .docTotal h2 small {
+      font-size: 12px;
+    }
+    dialog {
+      margin: auto auto 0;
+      max-width: 100vw;
+      width: min(100vw, 540px);
+      border-radius: 26px 26px 0 0;
+    }
+    .q-sheet {
+      padding: 22px 18px max(env(safe-area-inset-bottom), 20px);
+      gap: 14px;
+    }
+  }
+  @media (max-width: 365px) {
+    --pad: 12px;
+    --radius: 17px;
+    .pagehead h1 {
+      font-size: 19px;
+    }
+    .strip {
+      padding: 7px 9px;
+      gap: 7px;
+    }
+    .strip small {
+      font-size: 11px;
+    }
+    .strip > svg,
+    .clock svg {
+      display: none;
+    }
+    .units {
+      width: 132px;
+    }
+    .input {
+      padding: 0 9px;
+    }
+    .tag {
+      padding: 5px 7px;
+    }
+    .cta,
+    .ghost {
+      padding-inline: 13px;
+      font-size: 13px;
+    }
+    .control {
+      font-size: 13px;
+    }
+    .control > span:first-child {
+      gap: 5px;
+    }
+    .control small {
+      font-size: 12px;
+    }
+    .docTotal h2 {
+      font-size: 21px;
+    }
+    .docLine {
+      font-size: 12px;
+    }
+    .docTotal .kicker svg {
+      width: 14px;
+    }
+    .spec.headings,
+    .spec b {
+      font-size: 11px;
+    }
+    .spec .ok,
+    .spec .warn {
+      font-size: 11px;
+      padding-inline: 4px;
+    }
+    .spec .input {
+      padding-inline: 4px;
+    }
+    .spec svg {
+      display: none;
+    }
+    .sect-title p {
+      display: none;
+    }
+    .productline b {
+      font-size: 13px;
+    }
+    .productline small {
+      font-size: 10px;
+    }
+  }
+  @media (max-height: 746px) and (max-width: 900px) {
+    --py: 11px;
+    --gap: 8px;
+    .q-desk {
+      grid-template-rows: 56px minmax(0, 1fr);
+    }
+    .workspace {
+      grid-template-rows: minmax(0, 1fr) 58px;
+    }
+    .editor {
+      grid-template-rows: 35px minmax(0, 1fr) auto;
+      gap: 10px;
+    }
+    .content {
+      gap: 8px;
+    }
+    .control {
+      gap: 4px;
+    }
+    .sect-title p {
+      display: none;
+    }
+    .sect-title h2 {
+      font-size: 21px;
+    }
+    .priceControl {
+      height: 49px;
+    }
+    .minisum .amount h2 {
+      font-size: 21px;
+    }
+    .minisum .amount > span {
+      font-size: 11px;
+    }
+    .spec .input {
+      height: 35px;
+    }
+    .quote-paper {
+      gap: 7px;
+    }
+    .productline {
+      padding: 9px;
+    }
+    .letter h2 {
+      font-size: 22px;
+    }
+    .docTotal,
+    .addressee {
+      padding-block: 7px;
+    }
+  }
+  @media (max-height: 630px) and (max-width: 900px) {
+    .editor .sect-title,
+    .terms .inline {
+      display: none;
+    }
+    .input,
+    .pricing .input:not(.priceControl) {
+      height: 38px;
+    }
+    .priceControl {
+      height: 44px;
+    }
+    .control,
+    .control span {
+      font-size: 12px;
+    }
+    .units {
+      height: 33px;
+    }
+    .cta,
+    .ghost {
+      height: 38px;
+    }
+    .spec .input {
+      height: 32px;
+    }
+    .addressee,
+    .letter small,
+    .letter .kicker {
+      display: none;
+    }
+    .docTotal {
+      padding: 4px 0 0;
+    }
+    .productline {
+      padding: 6px 9px;
+    }
+    .quote-paper {
+      gap: 4px;
+    }
+    .editor {
+      gap: 6px;
+      grid-template-rows: 32px minmax(0, 1fr) auto;
+    }
+    .tabs {
+      height: 32px;
+    }
+    .control {
+      gap: 3px;
+    }
+    .terms textarea {
+      height: 49px;
+    }
+    .spec.headings {
+      min-height: 21px;
+    }
+    .q-sheet {
+      padding: 16px;
+      gap: 10px;
+    }
+  }
+  @media (max-height: 557px) and (max-width: 540px) {
+    --py: 9px;
+    --gap: 6px;
+    .pagehead h1 {
+      font-size: 17px;
+    }
+    .q-desk {
+      grid-template-rows: 42px minmax(0, 1fr);
+    }
+    .strip img {
+      width: 31px;
+      height: 31px;
+      border-radius: 9px;
+    }
+    .strip .thumb-title small,
+    .minisum .amount > span {
+      display: none;
+    }
+    .workspace {
+      grid-template-rows: minmax(0, 1fr) 44px;
+    }
+    .strip .clock {
+      font-size: 10px;
+    }
+    .editor .control span,
+    .editor .control label {
+      font-size: 12px;
+    }
+    .terms textarea {
+      height: 42px;
+    }
+    .terms .control {
+      gap: 2px;
+    }
+  }
+  @media (min-width: 541px) and (max-height: 535px) {
+    --gap: 6px;
+    --py: 10px;
+    --pad: 15px;
+    .q-desk {
+      display: grid;
+      max-width: 930px;
+      grid-template-columns: 28fr 72fr;
+      grid-template-rows: minmax(0, 1fr);
+    }
+    .strip {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      white-space: normal;
+      text-align: center;
+      padding: 8px;
+      gap: 8px;
+    }
+    .strip img {
+      width: 100%;
+      aspect-ratio: auto;
+      min-height: 25px;
+      flex: 1;
+      border-radius: 13px;
+    }
+    .strip .thumb-title {
+      margin: auto;
+    }
+    .strip > svg {
+      display: none;
+    }
+    .strip small {
+      font-size: 11px;
+    }
+    .pagehead h1 {
+      font-size: 21px;
+    }
+    .workspace {
+      grid-template-rows: minmax(0, 1fr) 40px;
+    }
+    .editor {
+      gap: 6px;
+      grid-template-rows: 29px minmax(0, 1fr) 35px;
+    }
+    .content.pricing {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 1fr 1fr;
+      gap: 6px;
+    }
+    .price,
+    .quantity {
+      align-self: center;
+    }
+    .priceControl,
+    .quantity .input {
+      height: 36px;
+    }
+    .priceControl input {
+      font-size: 17px;
+    }
+    .priceControl {
+      padding: 0 5px;
+    }
+    .units {
+      width: 101px;
+      font-size: 10px;
+      height: 27px;
+      padding: 2px;
+    }
+    .quantity .input input {
+      font-size: 16px;
+    }
+    .quantity .input {
+      padding: 0 6px;
+      gap: 5px;
+    }
+    .quantity .mini {
+      height: 22px;
+      width: 22px;
+    }
+    .mini svg {
+      width: 14px;
+    }
+    .twins {
+      grid-column: 1/-1;
+    }
+    .control,
+    .tag {
+      font-size: 11px;
+    }
+    .tag {
+      padding: 2px 5px;
+    }
+    .input,
+    .cta,
+    .ghost,
+    .tabs {
+      height: 33px;
+    }
+    .terms {
+      gap: 4px;
+    }
+    .terms textarea {
+      height: 33px;
+      padding: 5px 9px;
+    }
+    .minisum .amount > span,
+    .editor .sect-title,
+    .editor .terms .inline {
+      display: none;
+    }
+    .spec.headings {
+      min-height: 19px;
+    }
+    .spec .input {
+      height: 25px;
+      border-radius: 8px;
+    }
+    .quote-paper {
+      gap: 5px;
+    }
+    .letter h2 {
+      font-size: 20px;
+    }
+    .productline {
+      padding: 5px 9px;
+    }
+    .docTotal {
+      padding: 3px 0 0;
+    }
+    .addressee,
+    .letter .kicker {
+      display: none;
+    }
+    .q-sheet {
+      padding: 15px 20px;
+      gap: 9px;
+    }
+    .dismiss {
+      top: 8px;
+      right: 10px;
+      height: 31px;
+      width: 31px;
+    }
+  }
+
+  .content > .control {
+    flex: none;
+  }
+  @media (max-width: 900px), (max-height: 535px) {
+    .minisum .supply {
+      width: 26%;
+      gap: 5px;
+    }
+    .minisum .supply .between {
+      justify-content: flex-end;
+    }
+    .minisum .supply .between > span,
+    .minisum .supply .between:last-child {
+      display: none;
+    }
+    .minisum .supply b {
+      font-size: 12px;
+    }
+    .minisum .ticks {
+      height: 15px;
+      mask-image: repeating-linear-gradient(90deg, black 0 3px, transparent 3px 5px);
+    }
+    .minisum .cta {
+      padding: 0 14px;
+      font-size: 13px;
+      gap: 5px;
+    }
+    .editor .sect-title p {
+      display: none;
+    }
+    .editor .control {
+      gap: 5px;
+    }
+    .editor .content {
+      gap: 9px;
+    }
+  }
+  @media (max-width: 900px) and (max-height: 765px) {
+    .editor .terms textarea {
+      height: 47px;
+      padding: 7px 12px;
+    }
+    .editor .control {
+      gap: 4px;
+    }
+  }
+  @media (max-width: 900px) and (max-height: 670px) {
+    .editor .terms .inline {
+      display: none;
+    }
+  }
+  @media (max-width: 900px) and (max-height: 630px) {
+    .editor .content {
+      gap: 4px;
+    }
+  }
+  @media (max-height: 535px) and (min-width: 541px) {
+    .editor .matrix .spec.headings {
+      min-height: 16px;
+    }
+    .editor .matrix .spec .input {
+      height: 24px;
+    }
+  }
+  @media (max-height: 354px) and (min-width: 541px) {
+    .editor .terms > .control:not(label) {
+      grid-template-columns: auto 1fr;
+      align-items: center;
+      gap: 12px;
+    }
+    .editor .terms textarea {
+      height: 32px;
+      padding-top: 4px;
+    }
+    .editor .terms input[type="date"] {
+      font-size: 13px;
+    }
+  }
+}
+@keyframes quote-pop {
+  from {
+    transform: scale(0.91);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+@keyframes quote-enter {
+  from {
+    opacity: 0.3;
+    translate: 0 8px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+/* Integration with the seller navigation and shared fields. */
+.seller-home.quote-shell {
+  grid-template-rows: 44px minmax(0, 1fr);
+  gap: clamp(8px, 1.4dvh, 16px);
+}
+.seller-home .quote-body {
+  --lime: #c4d82e;
+  --fg: var(--ink);
+  --ui: "DM Sans", sans-serif;
+  display: grid;
+  min-height: 0;
+  min-width: 0;
+  grid-template-rows: clamp(40px, 7dvh, 80px) minmax(0, 1fr);
+  gap: var(--gap);
+  font: 500 var(--fs)/1.35 var(--ui);
+  & :is(.actions, .cta, .ghost, .strip, .q-pager, .quality-foot button, .options button) {
+    display: flex;
+    align-items: center;
+  }
+  & :is(button, a) {
+    white-space: nowrap;
+  }
+  .pagehead .pname {
+    margin-right: auto;
+  }
+  .pagehead .ghost {
+    height: 35px;
+    padding-inline: 12px;
+    gap: 4px;
+  }
+  .seg button[aria-pressed="true"] {
+    color: var(--ink);
+  }
+  .tabs button {
+    isolation: isolate;
+  }
+  .tabs i,
+  .units button[aria-pressed="true"] {
+    background: var(--plate);
+    box-shadow: var(--rise);
+  }
+  .tabs i {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+  }
+  .input > div:first-child:not(.units),
+  .quantity .input > div {
+    min-width: 0;
+    flex: 1;
+  }
+  .quantity .input input {
+    width: 100%;
+  }
+  .input input {
+    color: var(--ink);
+    box-shadow: none;
+    height: auto;
+    border-radius: 0;
+  }
+  .input :is(.mini, .units),
+  .pair small,
+  .badge {
+    flex: none;
+  }
+  textarea {
+    min-height: 0;
+    color: inherit;
+  }
+  .twins > * {
+    flex: 1;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .control {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .thumbnail {
+    position: relative;
+    display: block;
+    height: 100%;
+    aspect-ratio: 1;
+    flex: none;
+    overflow: hidden;
+    border-radius: 12px;
+  }
+  .thumbnail img {
+    width: 100%;
+    height: 100%;
+  }
+  .heroTitle {
+    z-index: 1;
+  }
+  .hero .clock {
+    z-index: 2;
+  }
+  .heroTitle h2 {
+    color: white;
+  }
+  :is(
+    .spec button > *,
+    .pair b,
+    .thumb-title > *,
+    .productline span > *,
+    .addressee b,
+    .letter b,
+    .heroTitle > *,
+    .sum h2,
+    .amount h2,
+    .docTotal h2
+  ) {
+    display: block;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+  }
+  :is(
+    .thumb-title,
+    .productline > span,
+    .addressee > div,
+    .letter > div,
+    .amount,
+    .docTotal > div,
+    .specList,
+    .matrix
+  ) {
+    min-width: 0;
+    min-height: 0;
+  }
+  .spec button {
+    text-align: left;
+    min-width: 0;
+  }
+  .spec .pending,
+  .quality-foot,
+  .q-pager {
+    color: var(--muted);
+    font-size: var(--sub);
+  }
+  .quality {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+  }
+  .matrix {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .specList {
+    display: flex;
+    flex-direction: column;
+  }
+  .editor .matrix .specList .spec:not(.headings) {
+    flex: 1;
+    min-height: 0;
+    max-height: 98px;
+  }
+  .quality-foot button,
+  .q-pager {
+    gap: 7px;
+  }
+  .quality-foot .warn {
+    padding: 5px 8px;
+    border-radius: 15px;
+  }
+  .q-pager {
+    justify-content: center;
+  }
+  .q-pager button {
+    display: grid;
+    place-items: center;
+    background: var(--low);
+    border-radius: 50%;
+    width: 34px;
+    height: 34px;
+  }
+  button:disabled {
+    opacity: 0.55;
+    cursor: default;
+  }
+  .options {
+    display: grid;
+    gap: 5px;
+  }
+  .options button {
+    justify-content: space-between;
+    padding: 8px 12px;
+    min-height: 40px;
+    white-space: normal;
+    text-align: left;
+    border-radius: 12px;
+    background: var(--low);
+  }
+  .options button[aria-pressed="true"] {
+    background: var(--base-green);
+    color: var(--soft);
+  }
+  .options svg {
+    flex: none;
+  }
+  .readout {
+    display: grid;
+    gap: 9px;
+  }
+  .readout p,
+  .q-sheet p {
+    overflow-wrap: anywhere;
+  }
+  .readout p {
+    border-top: 1px solid var(--line);
+    padding-top: 7px;
+    color: var(--ink);
+  }
+  .seal,
+  .loading {
+    display: grid;
+    place-items: center;
+  }
+  .seal {
+    margin: auto;
+    color: var(--green);
+    border-radius: 50%;
+    background: var(--mint);
+    width: 76px;
+    height: 76px;
+    animation: quote-pop 0.5s var(--spring);
+  }
+  .seal svg {
+    width: 42px;
+    height: 42px;
+  }
+  .loading {
+    grid-row: 1/-1;
+    align-content: center;
+    gap: 22px;
+  }
+  .docActions .submit {
+    position: relative;
+    overflow: hidden;
+  }
+  .docActions .submit span.relative {
+    display: flex;
+    align-items: center;
+  }
+  .docTotal h2.long-value,
+  .sum h2.long-value {
+    font-size: clamp(18px, 1.6vw, 30px);
+  }
+}
+@media (max-height: 705px) {
+  .seller-home.quote-shell {
+    --vertical: 8px;
+    gap: 7px;
+  }
+  .seller-home .quote-body {
+    grid-template-rows: 40px minmax(0, 1fr);
+    gap: 8px;
+  }
+}
+@media (max-width: 900px), (max-height: 535px) {
+  .seller-home.quote-shell {
+    --vertical: clamp(7px, 1.35dvh, 15px);
+    --edge: clamp(10px, 3.6vw, 24px);
+    grid-template-rows: 36px minmax(0, 1fr);
+    padding: var(--vertical) var(--edge) max(var(--vertical), env(safe-area-inset-bottom));
+  }
+  .seller-home.quote-shell .topline {
+    display: flex;
+    align-items: center;
+  }
+  .seller-home.quote-shell .topline :is(.primary-nav, .portal, .tool) {
+    display: none;
+  }
+  .seller-home.quote-shell .topline > .theme {
+    display: flex;
+    margin-left: auto;
+  }
+  .seller-home .quote-body {
+    grid-template-rows: 39px minmax(0, 1fr);
+    .pricing .shipping,
+    .privacy {
+      display: none;
+    }
+    .pagehead,
+    .pname {
+      gap: 8px;
+    }
+    .docActions {
+      gap: 7px;
+    }
+    .docActions .ghost {
+      padding-inline: 13px;
+    }
+    .docActions .submit {
+      padding-inline: 8px;
+    }
+    .spec {
+      grid-template-columns: 1.25fr 0.86fr 1fr 0.8fr;
+    }
+    .spec .input input {
+      font-size: 16px;
+    }
+    .minisum .amount h2.long-value,
+    .docTotal h2.long-value {
+      font-size: 16px;
+    }
+    .supply {
+      margin: 0 8px;
+    }
+    .minisum .cta {
+      flex: none;
+    }
+  }
+}
+@media (max-width: 390px) {
+  .quote-body .pagehead:has(.ghost) h1 {
+    font-size: 16px;
+  }
+  .seller-home .quote-body .docActions :is(.ghost, .submit) {
+    font-size: 13px;
+    padding-inline: 8px;
+  }
+}
+@media (max-height: 630px) {
+  .quote-body .options {
+    grid-template-columns: 1fr 1fr;
+  }
+  .quote-body .options button {
+    font-size: 12px;
+    padding: 4px 8px;
+  }
+}
+@media (max-height: 535px) {
+  .seller-home.quote-shell {
+    display: block;
+    padding-block: 5px;
+  }
+  .seller-home.quote-shell .topline {
+    display: none;
+  }
+  .seller-home .quote-body {
+    height: 100%;
+    grid-template-rows: 34px minmax(0, 1fr);
+    gap: 6px;
+  }
+  .quote-body .q-sheet {
+    padding: 10px 16px;
+    gap: 6px;
+  }
+  .quote-body .q-sheet h2 {
+    font-size: 18px;
+  }
+  .quote-body .q-sheet button.cta {
+    height: 31px;
+  }
+  .quote-body .readout p {
+    font-size: 12px;
+    line-height: 1.25;
+  }
+  .quote-body .options button {
+    min-height: 32px;
+  }
+  .quote-body .q-pager button {
+    width: 26px;
+    height: 26px;
+  }
+}
+@media (max-height: 535px) and (min-width: 541px) {
+  .seller-home .quote-body .thumbnail {
+    width: 100%;
+    height: auto;
+    flex: 1;
+  }
+  .quote-body .terms .control:not(.shipping .control) {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .quote-body * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+.seller-home .quote-body {
+  .quantity .input > div {
+    flex: 0 1 55%;
+  }
+  .pname .mini {
+    display: flex;
+  }
+  .heroTitle,
+  .requirements,
+  .pairs,
+  .pair,
+  .heroTitle h2 {
+    min-width: 0;
+  }
+  .heroTitle {
+    display: block;
+    right: var(--pad);
+  }
+  .heroTitle span {
+    margin-block: 4px;
+  }
+  .requirements {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .spec .ok,
+  .spec .warn {
+    justify-content: center;
+  }
+  .quote-paper .productline > span:first-child {
+    max-width: 35%;
+    text-align: left;
+  }
+  .strip .thumb-title {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .q-sheet h2 {
+    padding-right: 32px;
+  }
+  .q-sheet .options button {
+    gap: 4px;
+  }
+  .quote-paper .productline > span {
+    flex-shrink: 1;
+  }
+}
+@media (min-width: 901px) and (max-width: 1180px) {
+  .quote-body .privacy {
+    display: none;
+  }
+  .quote-body .requirements {
+    padding-inline: 12px;
+  }
+  .quote-body .docActions .cta {
+    flex: 1;
+    max-width: 280px;
+  }
+}
+@media (max-width: 900px), (max-height: 535px) {
+  .seller-home.quote-shell .topline :is(.profile, .theme) {
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+  }
+  .seller-home .quote-body .pname .mini {
+    height: 33px;
+    width: 33px;
+  }
+  .seller-home .quote-body .pagehead:has(.ghost) h1 {
+    font-size: clamp(15px, 4.7vw, 22px);
+  }
+  .seller-home .quote-body .pagehead .ghost {
+    font-size: 12px;
+    padding: 0 9px;
+  }
+  .quote-body .pagehead .ghost svg {
+    display: none;
+  }
+  .seller-home .quote-body .strip .thumbnail {
+    border-radius: 10px;
+  }
+  .seller-home .quote-body .strip .thumbnail img {
+    width: 100%;
+    height: 100%;
+  }
+}
+@media (min-width: 901px) and (max-height: 590px), (max-width: 900px) and (max-height: 630px) {
+  .seller-home .quote-body .sect-title {
+    display: none;
+  }
+  .seller-home .quote-body .editor .quality {
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+}
+@media (max-width: 540px) and (max-height: 550px) {
+  .seller-home .quote-body .strip {
+    padding-block: 4px;
+  }
+  .seller-home .quote-body .strip b {
+    font-size: 16px;
+  }
+}
+@media (max-height: 535px) and (min-width: 541px) {
+  .seller-home .quote-body .pricing .price .between small {
+    display: none;
+  }
+  .seller-home .quote-body .priceControl {
+    gap: 3px;
+  }
+  .seller-home .quote-body .priceControl input {
+    font-size: 15px;
+  }
+  .seller-home .quote-body .pricing {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .seller-home .quote-body .terms .control > span {
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 900px) and (min-height: 536px) {
+  .seller-home .quote-body .pagehead > .theme {
+    display: none;
+  }
+}
+@media (max-height: 535px) {
+  .seller-home .quote-body .pagehead > .theme {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+  }
+  .seller-home .quote-body .pagehead > .theme span {
+    display: none;
+  }
+  .seller-home .quote-body .pagehead:has(.ghost) h1 {
+    font-size: 15px;
+  }
+}
+@media (max-width: 360px) {
+  .seller-home .quote-body .pagehead:has(.ghost) {
+    gap: 4px;
+  }
+  .seller-home .quote-body .pagehead:has(.ghost) h1 {
+    font-size: 14px;
+  }
+  .seller-home .quote-body .pagehead:has(.ghost) .ghost {
+    padding: 0 6px;
+  }
+}
+
+@media (max-width: 370px) {
+  .seller-home .quote-body .minisum .supply {
+    width: 20%;
+    margin-inline: 4px;
+  }
+  .seller-home .quote-body .minisum .amount h2 {
+    font-size: 19px;
+  }
+  .seller-home .quote-body .minisum .cta {
+    padding-inline: 10px;
+  }
+}
+@media (max-width: 480px) {
+  .minisum:has(.long-value) .supply {
+    display: none;
+  }
+}

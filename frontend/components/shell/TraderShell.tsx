@@ -112,6 +112,7 @@ function TraderShellInner({ children, requireAuth }: { children: ReactNode; requ
     "/dashboard/products": "listings",
     "/dashboard/requests/matched": "RFQ matches",
   };
+  if (/^\/dashboard\/requests\/matched\/[^/]+$/.test(pathname)) fittedPages[pathname] = "quotation";
   const signedIn = !!me;
   const showDock = signedIn;
   const [dark] = useTraderTheme();

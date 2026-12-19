@@ -199,6 +199,13 @@ CSS helpers (`globals.css`):
 - Show the opening cost and the projected balance before a hold. Never spend credits when selecting a row, returning from the wallet or following a link to an unopened request.
 - Use the shared category photographs and a neutral warehouse image for missed requests without a category. Respect reduced motion when switching filters, previews and sheets.
 
+## Seller quotations · Approaches B and C (CX-201)
+
+- Keep the request, working values and live total in view. Use a photo strip and a compact total on mobile. Page the quality rows by available height.
+- Carry the same values into the review document. Flag partial supply and deviations in words. Each line returns to its section before submission. Use Details for long text.
+- Use the shared press-and-hold control for submission and revisions. Keep the saved document accessible after the desk locks it.
+- Animate the selection, fulfilment meter, total and document entrance. Respect reduced motion and preserve the user’s values when switching themes.
+
 ## Voice
 
 Short, certain, plain. "Your move", "In review", "Verified". Phase-1 matching is

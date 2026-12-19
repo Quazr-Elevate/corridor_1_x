@@ -136,7 +136,8 @@ Columns:
 | `/dashboard/requests` | `app/dashboard/requests/page.tsx` | Buyer requests and a link to the separate seller inbox | `TrackingChip` | `trade.listRfqs` |
 | `/dashboard/requests/new` | `…/requests/new/page.tsx` | Start an RFQ (choose a category) | `Select`, `Card` | `trade.createRfq` |
 | `/dashboard/requests/[id]` | `app/dashboard/requests/[id]/page.tsx` | **The buyer's deal page**: the RFQ, offers (unlock with credits, choose), then every deal card (§4.1) | `RfqForm`, `RequestSheet`, `CreditButton`, deal cards | `api.getWallet`, `trade.listOffers`, `trade.unlockOffer`, `trade.chooseOffer`, `trade.dealChat`, `trade.deleteRfq` |
-| `/dashboard/requests/matched/[id]` | `app/dashboard/requests/matched/[id]/page.tsx` | **The seller's deal page**: the request as the seller sees it, the quote form, then the deal cards (§4.2) | `RequestSheet`, `ChoiceChips`, deal cards | `trade.getQuote`, `trade.saveQuote`, `trade.dealChat` |
+| `/dashboard/requests/matched/[id]` | `app/dashboard/requests/matched/[id]/page.tsx` | Seller quotation (§4.19) | `Quotation`, `Review`, `HoldButton` | `trade.listMatched`, `trade.openMatched`, `trade.getQuote`, `trade.saveQuote`, `publicApi.categoryTemplate` |
+| `/dashboard/requests/matched/[id]/trade` | `app/dashboard/requests/matched/[id]/trade/page.tsx` | Seller trade (§4.2) | Deal cards | `trade.dealChat` and each card’s existing APIs |
 | `/dashboard/wallet` | `app/dashboard/wallet/page.tsx` | Credit balance, costs, plans, purchases and ledger | `CreditWallet`, `CreditSurface`, `Activity`, `Purchase` | `api.getWallet`, `api.listPlans`, `api.createPurchase`, `api.getLedger` |
 | `/dashboard/settings` | `app/dashboard/settings/page.tsx` | Overview, Security & access, Bank accounts, Preferences, Account closure | `Settings`, `Security`, `BankAccounts`, `Preferences`, `Closure` | `useMe`, `api.security`, `api.listBankAccounts`, `api.updateMe`, `api.deleteMe` and actions in §4.15 |
 
@@ -187,7 +188,7 @@ An offer card shows the seller's `companyCode` and `CompanyRatingBadge`
 (`components/trade/DealRating.tsx`, which shows nothing below three locked
 ratings), with `CreditButton` to unlock and a button to choose.
 
-### 4.2 Seller deal page (`/dashboard/requests/matched/[id]`)
+### 4.2 Seller deal page (`/dashboard/requests/matched/[id]/trade`)
 
 Order:
 1. `DealChat`
@@ -202,7 +203,7 @@ Order:
 10. `DealTermSheet`
 11. `DealSamples` (`side="seller"`)
 
-Above them: the request as the seller reads it (`RequestSheet`) and the quote form. The seller never sees claim details.
+The Trade link on the quotation opens these cards when the seller has access. View quotation returns to the request and submitted document. The seller never sees claim details.
 
 ### 4.3 Trade desk (`/admin/rfqs`)
 
@@ -372,9 +373,19 @@ Run `docs/testing/listing_editor.py` with `LISTINGS_TEST_ORIGIN` set to a local 
 
 The seller navigation opens the paged inbox. Phones use a sheet and laptops show the preview beside the list. New and Ready to quote use free matched rows and the opened flag. The sent queue identifies Quoted rows. Missed shows the last 30 days of the seller’s missed queue. It is read-only. The deadline filter selects the next 24 hours.
 
-Selecting a row is free. The first opening shows the server price and wallet balance, requires a hold, checks the current match again and posts through `trade.openMatched`. The server owns the debit. Already opened requests lead to the existing seller quote and deal page (§4.2). A link to an unopened request returns to the preview. The wallet and Seller Home use `#match-<id>` to select the request without paying.
+Selecting a row is free. The first opening shows the server price and wallet balance, requires a hold, checks the current match again and posts through `trade.openMatched`. The server owns the debit. Already opened requests lead to the quotation workspace (§4.19). A link to an unopened request returns to the preview. The wallet and Seller Home use `#match-<id>` to select the request without paying.
 
 Run `docs/testing/rfq_matches.py` against a local build with `LISTINGS_TEST_ORIGIN` set. All API responses are intercepted.
+
+### 4.19 Seller quotation (`/dashboard/requests/matched/[id]`, CX-201)
+
+Check the free match list before reopening a request. An unopened match returns to its inbox preview. Load the masked request and existing quote together. Only a 404 from the quote lookup means there is no quote. A missing category template blocks editing when the RFQ contains limits.
+
+Approach B keeps the buyer brief, current input and computed total visible together. Pricing uses the requested unit, caps partial supply at the requested amount and offers the buyer’s Incoterms. Quality asks for the intersection of the buyer limits and required template parameters. Show deviations and let the server judge the submitted values. Terms accepts one to five payment methods. Empty validity uses the platform setting.
+
+Approach C shows the document with editable lines and a paged detail sheet. Drafts live in memory. Only the shared hold control sends a PUT. Show the returned document, including the actual validity date and quality results. Use the server’s editable flag for revisions. A concurrent lock refreshes the saved document.
+
+Run `docs/testing/quotations.py` with `LISTINGS_TEST_ORIGIN` pointing to a local Next build. The fixture intercepts API traffic, including all submissions.
 
 ## 5. Design tokens (exact values)
 
