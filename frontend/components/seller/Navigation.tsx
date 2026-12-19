@@ -70,7 +70,7 @@ export function Navigation({ me, dark, toggle, credits, setPanel, alerts, masked
   const account = pathname === DETAILS_PATH;
   const profile = pathname === PASSPORT_PATH || account;
   const wallet = pathname === "/dashboard/wallet";
-  const listings = pathname === listingsPath;
+  const listings = pathname === listingsPath || pathname.startsWith(listingsPath + "/");
   const shared = profile || wallet || pathname === "/dashboard/settings";
   const buyer = shared && lens === "buying";
   const home = homePath(me, lens);
@@ -90,7 +90,7 @@ export function Navigation({ me, dark, toggle, credits, setPanel, alerts, masked
         </>}
       </nav>
       <PortalSwitch buyer={buyer} dual={me.business.tradePosition === "both"} />
-      <button aria-label={listings ? "Search listings" : shared ? "Search" : "Search Seller Home"} className="tool search" onClick={() => setPanel("search")}><Icon name="search" /></button>
+      <button aria-label={pathname === listingsPath ? "Search listings" : shared ? "Search" : "Search Seller Home"} className="tool search" onClick={() => setPanel("search")}><Icon name="search" /></button>
       <Link href="/dashboard/wallet" className="tool balance" aria-current={wallet ? "page" : undefined} aria-label={`Credits, ${credits ?? "unavailable"}`}>
         <Icon name="vault" />{credits?.toLocaleString() ?? "—"}<span>credits</span>
       </Link>

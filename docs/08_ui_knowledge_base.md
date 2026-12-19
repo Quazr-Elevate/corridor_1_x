@@ -131,8 +131,8 @@ Columns:
 | `/dashboard/business` | `app/dashboard/business/page.tsx` | Company profile, KYB documents and branding; send for verification | `BusinessProfile`, `CompanyForm`, `KybSection`, `BrandingSection`, `Progress`, `ReviewConfirmProvider` | `me`, `wallet`, `kyb/countries`, `kyb/document-types`, `me/verification-docs`, `me/business-profile`, `me/business/{slot}`, `me/submit-verification` |
 | `/dashboard/account` | `app/dashboard/account/page.tsx` | Account & Passport (§4.13) | `Passport`, `AccountEditor`, `DigitalPassport`, `BuyerPreview` | `useMe`, `api.getWallet`, `api.saveBusinessProfile`, `api.saveCompanyInfo`, `api.savePrimaryContact`, `api.listProducts`, `publicApi.getProduct` |
 | `/dashboard/products` | `app/dashboard/products/page.tsx` | My Listings, six seller views | `Listings`, `Details`, `ProductSheet`, `QuickEdit`, `Revision` | `api.listProducts` and actions in §4.16 |
-| `/dashboard/products/new` | `…/products/new/page.tsx` | New listing (submit only after verification) | `ListingForm` | (inside `ListingForm`) |
-| `/dashboard/products/[id]` | `…/products/[id]/page.tsx` | Edit a listing | `ListingForm` | (inside `ListingForm`) |
+| `/dashboard/products/new` | `…/products/new/page.tsx` | New listing (submit only after verification) | `ListingForm` | See §4.17 |
+| `/dashboard/products/[id]` | `…/products/[id]/page.tsx` | Edit a listing | `ListingForm` | See §4.17 |
 | `/dashboard/requests` | `app/dashboard/requests/page.tsx` | The buyer's RFQs and the seller's matched requests, tracking chips | `TrackingChip`, `CreditButton`, `Segmented` | `api.getWallet`, `trade.listRfqs`, `trade.listMatched`, `trade.openMatched` |
 | `/dashboard/requests/new` | `…/requests/new/page.tsx` | Start an RFQ (choose a category) | `Select`, `Card` | `trade.createRfq` |
 | `/dashboard/requests/[id]` | `app/dashboard/requests/[id]/page.tsx` | **The buyer's deal page**: the RFQ, offers (unlock with credits, choose), then every deal card (§4.1) | `RfqForm`, `RequestSheet`, `CreditButton`, deal cards | `api.getWallet`, `trade.listOffers`, `trade.unlockOffer`, `trade.chooseOffer`, `trade.dealChat`, `trade.deleteRfq` |
@@ -353,6 +353,20 @@ Existing links to `#password`, `#session`, `#bank-accounts`, `#currency` and `#d
 6. **Changes in review** compares the approved product with `pendingRevision`. Page longer changes and hold to discard with `api.discardProductRevision`.
 
 Run `docs/testing/listings.py` with `LISTINGS_TEST_ORIGIN` set to the local production build. All API calls use isolated fixtures.
+
+### 4.17 Create & Edit Listing (`/dashboard/products/new` and `/dashboard/products/[id]`, CX-199)
+
+Both pages use `ListingForm` and `components/editor`. The desktop rail and phone step buttons share the same position. The buyer preview uses local form values and uploaded photos. Sample imagery never counts as a cover. Steps and long lists page within the available height.
+
+1. **Product** collects the name, category, variety, grade and packaging. Origin and details include the country list from `api.kybCountries`, region, HS code and description. Confirm a category switch before clearing specifications.
+2. **Quality** loads `publicApi.categoryTemplate` for the selected category. Each parameter has an operator, value and optional test method. A failed load offers a retry and blocks submission.
+3. **Supply & pricing** separates stock, pricing and delivery terms. A fixed price sends equal bounds. A range keeps both values. Use the original currency and units.
+4. **Photos & documents** uses `uploadProductPhoto` and the certificate upload and deletion APIs. Photo order sets the cover. Attaching a document requires a saved listing and can save a new draft first. A replacement is internal until approved.
+5. **Review** links missing requirements to their fields. Create with `api.createProduct` and send changed fields with `api.updateProduct`. Valid edits to saved drafts autosave. Hold to submit with `api.submitProduct`.
+6. **Published or paused** starts from approved fields plus any pending revision. Compare changes, then hold to save or discard the proposed edits. The server decides what takes effect immediately.
+7. **Status** shows reviewer feedback, directs unverified sellers to Business Profile and makes submissions read-only until withdrawn through `api.withdrawProduct`.
+
+Run `docs/testing/listing_editor.py` with `LISTINGS_TEST_ORIGIN` set to a local production build. The test intercepts all API calls.
 
 ## 5. Design tokens (exact values)
 

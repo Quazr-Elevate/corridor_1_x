@@ -47,6 +47,7 @@ Last updated: 18 December 2026 · Status key: ✅ built and tested · 🔜 plann
 
 ### 1.4 Products & market
 - ✅ **My Listings** lets sellers search, filter and page their own inventory. Needs attention groups drafts, rejected listings and edits, paused products and expired prices. Compare pending changes with approved values or hold to discard them.
+- ✅ **Create & Edit Listing** guides sellers through product details, category specifications, supply and pricing, files and review. Open the buyer preview to check the cover and commercial terms. Save the initial draft explicitly. Valid edits to an existing draft save automatically. Published changes have a separate comparison and confirmation.
 - ✅ Product listings: name, category, grade, variety, HS code, origin country and state, packaging, quantity, unit, minimum order (MOQ), monthly capacity, lead time, a **price range** with currency and validity date, accepted incoterms, port of loading, description, 1–5 photos.
 - ✅ **Listing review (M1):** a listing starts as a draft, is submitted once the checklist is met and the business is verified, and reaches the market only when a reviewer approves it. The seller sees the reviewer's reason on a rejection, and can withdraw, pause, resume or delete a listing.
 - ✅ **Editing a published listing (M1):** price validity, quantity and MOQ update immediately. A change of more than 20% to either price bound, a currency change or an edit to product details goes to review. Buyers continue to see the approved version during review.

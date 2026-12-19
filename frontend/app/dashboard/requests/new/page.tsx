@@ -4,7 +4,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";
 import { ApiError } from "@/lib/api";
 import { trade } from "@/lib/trade";
-import { PRODUCT_CATEGORIES } from "@/components/products/ListingForm";
+import { PRODUCT_CATEGORIES } from "@/components/editor/model";
 import { Button } from "@/components/ui/Button";
 import { Input, Select } from "@/components/ui/Field";
 import { Card, Notice, Skeleton } from "@/components/ui/Surface";

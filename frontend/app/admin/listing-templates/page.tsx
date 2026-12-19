@@ -12,7 +12,7 @@ import { Input, Select } from "@/components/ui/Field";
 import { Notice, Skeleton } from "@/components/ui/Surface";
 import { useToast } from "@/components/ui/Toast";
 import { LaneHeader } from "@/components/admin/tower";
-import { PRODUCT_CATEGORIES } from "@/components/products/ListingForm";
+import { PRODUCT_CATEGORIES } from "@/components/editor/model";
 
 const OPERATORS = [
   { value: "MAX", label: "Maximum" },

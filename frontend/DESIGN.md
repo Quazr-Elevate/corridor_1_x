@@ -186,6 +186,12 @@ CSS helpers (`globals.css`):
 - Keep the original currency and unit beside the price. Give immediate feedback on review thresholds. Use a deliberate hold for deletion and discarding edits.
 - Animate the selected filter, product, sheets and theme. Respect reduced motion.
 
+## Create & Edit Listing · Approach C (CX-199)
+
+- Place listing steps, the active form and buyer preview alongside each other on laptops. On phones, expand the photo strip for the preview and replace the dock with step navigation.
+- Keep Back and the next action visible. Page long lists and compact forms. Use a moving selection indicator and support reduced motion.
+- Label draft saves separately from publication. Show approved and proposed values together, including which changes need review. Keep verification and reviewer feedback actionable.
+
 ## Voice
 
 Short, certain, plain. "Your move", "In review", "Verified". Phase-1 matching is

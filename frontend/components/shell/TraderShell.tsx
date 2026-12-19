@@ -120,7 +120,7 @@ function TraderShellInner({ children, requireAuth }: { children: ReactNode; requ
       <FxProvider>
       <LensProvider me={me}>
         {(pathname === "/dashboard" && (loading || (me && lensFor(me) === "selling"))) ||
-          (fittedPages[pathname] && (loading || me)) ? (
+          ((fittedPages[pathname] || pathname.startsWith("/dashboard/products/")) && (loading || me)) ? (
           <main data-surface="trader" data-night={dark} className="h-dvh overflow-clip bg-ground text-fg">
             {me ? children : (
               <div role="status" className="grid h-full place-items-center">
