@@ -127,6 +127,7 @@ If it changes the build plan's scope, say so to the user.
 | A-103 | **Prepare and submit quotation (CX-201).** Use Approach B for pricing, quality and terms, then Approach C for document review and deliberate submission. Fit both themes on phones and laptops. Keep the server’s quote, required limits, privacy rules and desk lock. Retain deal tools separately. | 19 Dec 2026 | Seller quotation implementation approval |
 | A-104 | **Seller negotiation (CX-202).** Use B for prices and comparisons, A for chat and C for the negotiation history. Fit Daybreak and Night Passage on phones and laptops. Keep the desk relay, company codes and API permissions. | 19 Dec 2026 | Seller negotiation implementation approval |
 | A-105 | **Seller sample requests and dispatch (CX-203).** Combine the B parcel journey with the A pending queue and the C sample history. Fit both themes on mobile and laptop. Confirm dispatch with the existing seller API and keep onward tracking private. | 19 Dec 2026 | Seller sample implementation approval |
+| A-106 | **Seller term sheet review and acceptance (CX-204).** Use B’s review workspace with A’s commercial summary and C’s version history. Compare seller-visible terms with the agreed version when available. Show the effect of mutual acceptance before the seller holds to approve. Fit both themes on mobile and laptop. | 19 Dec 2026 | Seller term sheet implementation approval |
 
 ## Proposed: awaiting approval
 

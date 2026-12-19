@@ -7,7 +7,7 @@ import { api, type Me } from "@/lib/api";
 import { useTraderTheme } from "@/lib/useTraderTheme";
 import { useResource } from "@/lib/useResource";
 import { useDirtyFlag, useUnsavedGuard } from "@/lib/useUnsavedGuard";
-import { itemPath, matchedPath, samplePath } from "@/lib/sellerHome";
+import { itemPath, matchedPath, samplePath, termPath } from "@/lib/sellerHome";
 import { trade, fromMinor, money, type ChatMessage, type Quote, type RfqSellerView } from "@/lib/trade";
 import { Navigation, Theme } from "@/components/seller/Navigation";
 import { SellerPanel, type Panel } from "@/components/seller/SellerPanel";
@@ -227,7 +227,7 @@ function Workspace({
           accept
             ? {
                 kind: "Offer accepted",
-                text: "Your decision has been recorded. Check trade tools for the term sheet.",
+                text: "Your decision has been recorded. Open the term sheet from the trade menu.",
               }
             : { kind: "Offer declined", text: "Your decision has been recorded." },
         );
@@ -333,7 +333,7 @@ function Workspace({
               <Link className="commit" href={tools}>
                 Open trade tools <Icon name="arrow-right" />
               </Link>
-              <p>Payments, shipping, documents, production and term sheets</p>
+              <Link className="secondary" href={termPath(r.id)}>Review term sheet</Link>
               <button
                 className="secondary"
                 onClick={() => {

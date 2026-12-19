@@ -219,6 +219,11 @@ CSS helpers (`globals.css`):
 - Use the two Blender renders in `public/media/samples` for Daybreak and Night Passage. Keep the product thumbnail separate from the parcel. Animate progress only when a milestone changes. Respect reduced motion.
 - Keep one dispatch task visible. On compact screens, put the queue and receipt in separate sheets. Page long text and history, keep the tracking number fully visible for confirmation and use the shared hold control.
 
+### Seller term sheets (A-106)
+
+- Use the B comparison workspace, A commercial summary and C version timeline. On compact displays, keep the decision controls visible below the section switcher. Use pages for long terms and history.
+- Identify each side of a comparison by version and status. Keep earlier versions read-only. Explain replacement before the shared hold action and show confirmation only after a server response.
+
 ## Voice
 
 Short, certain, plain. "Your move", "In review", "Verified". Phase-1 matching is

@@ -139,6 +139,7 @@ Columns:
 | `/dashboard/requests/matched/[id]` | `app/dashboard/requests/matched/[id]/page.tsx` | Seller quotation (§4.19) | `Quotation`, `Review`, `HoldButton` | `trade.listMatched`, `trade.openMatched`, `trade.getQuote`, `trade.saveQuote`, `publicApi.categoryTemplate` |
 | `/dashboard/requests/matched/[id]/trade` | `app/dashboard/requests/matched/[id]/trade/page.tsx` | Seller negotiation (§4.20) | `Negotiation`, `Market`, `Conversation`, `History` | `trade.dealChat`, `trade.listCounters`, `trade.sendDealMessage`, `trade.proposeCounter`, `trade.answerCounter` |
 | `/dashboard/requests/matched/[id]/trade/samples` | `app/dashboard/requests/matched/[id]/trade/samples/page.tsx` | Seller sample requests and dispatch (§4.21) | `Samples`, `RequestQueue`, `Journey`, `Receipt`, `Dispatch` | `sellerApi.items`, `trade.listMatched`, `trade.openMatched`, `trade.dealChat`, `trade.listSamples`, `trade.dispatchSample` |
+| `/dashboard/requests/matched/[id]/trade/terms` | `app/dashboard/requests/matched/[id]/trade/terms/page.tsx` | Seller term sheet (§4.22) | `Terms`, `Workspace`, `History` | `trade.listMatched`, `trade.openMatched`, `trade.dealChat`, `trade.listTermSheets`, `trade.acceptTermSheet`, `trade.declineTermSheet` |
 | `/dashboard/requests/matched/[id]/trade/tools` | `app/dashboard/requests/matched/[id]/trade/tools/page.tsx` | Seller trade tools (§4.2) | Deal cards | `trade.dealChat` and each card’s existing APIs |
 | `/dashboard/wallet` | `app/dashboard/wallet/page.tsx` | Credit balance, costs, plans, purchases and ledger | `CreditWallet`, `CreditSurface`, `Activity`, `Purchase` | `api.getWallet`, `api.listPlans`, `api.createPurchase`, `api.getLedger` |
 | `/dashboard/settings` | `app/dashboard/settings/page.tsx` | Overview, Security & access, Bank accounts, Preferences, Account closure | `Settings`, `Security`, `BankAccounts`, `Preferences`, `Closure` | `useMe`, `api.security`, `api.listBankAccounts`, `api.updateMe`, `api.deleteMe` and actions in §4.15 |
@@ -200,9 +201,8 @@ Order:
 5. `DealPayments` (`side="seller"`)
 6. `DealShippingDocuments`
 7. `DealDocuments`
-8. `DealTermSheet`
 
-The link above these cards opens Sample requests and dispatch (§4.21). Open these cards from the negotiation menu. Back to negotiation returns to the offer view. The seller never sees claim details.
+The links above these cards open Sample requests and dispatch (§4.21) and Term sheet (§4.22). Open these cards from the negotiation menu. Back to negotiation returns to the offer view. The seller never sees claim details.
 
 ### 4.3 Trade desk (`/admin/rfqs`)
 
@@ -405,6 +405,16 @@ The queue pages four pending requests at a time. It appears alongside the parcel
 Require a writable trade, a requested sample and an actual hub address. The server’s default address notice cannot be used for dispatch. Keep drafts in memory, normalize whitespace, review the courier reference and hold to confirm. Send only the courier reference. On an uncertain response, reload the sample before another attempt. Refresh the queue and status on return to the tab and every 15 seconds while visible.
 
 Run `docs/testing/samples.py` with `LISTINGS_TEST_ORIGIN` set to a local production build. All sample data and dispatches are simulated in the browser fixture.
+
+### 4.22 Seller term sheet review and acceptance (CX-204)
+
+From Negotiation → Trade menu → Review term sheet, reopen an already unlocked seller match. The buyer keeps the existing request card. The first issue opens Commercial. For revisions, compare the seller-visible terms against the earlier agreed version or the last visible predecessor. The reference identifies the exact document and is excluded from the count of changed fields.
+
+The product summary, review sections and decision panel share one viewport. Tap a value to read the full text. Changes page in pairs and History lists three versions at a time. Selecting an earlier version opens it read-only. Return to Latest for decisions.
+
+Only a writable seller can answer an issued version they have yet to accept. Recheck access, version, reference and buyer acceptance before submitting. Hold to send the full reference or decline with a reason of 10–500 characters. Reconcile from the API after a decision, including conflicts or lost responses. Never retry a decision automatically. Mutual acceptance replaces the prior agreement and voids its issued documents.
+
+Run `docs/testing/term_sheets.py` with `LISTINGS_TEST_ORIGIN` set to a local Next production build. The browser fixture simulates all API traffic.
 
 ## 5. Design tokens (exact values)
 
