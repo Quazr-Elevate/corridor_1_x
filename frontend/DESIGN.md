@@ -206,6 +206,13 @@ CSS helpers (`globals.css`):
 - Use the shared press-and-hold control for submission and revisions. Keep the saved document accessible after the desk locks it.
 - Animate the selection, fulfilment meter, total and document entrance. Respect reduced motion and preserve the user’s values when switching themes.
 
+## Seller negotiation · Commercial workspace (CX-202)
+
+- Use B’s product, price and comparison view with A’s conversation alongside it. On compact screens keep the offer in view and open Messages from the product strip. Keep the negotiated price in the seller’s currency per quoted unit.
+- Offer and History share a spring selector. C’s timeline pages four entries at a time. Separate the selected past round from the offer the seller can answer. Keep the photo behind the banner text and controls.
+- Page long text and conversation history. A sheet holds one task at a time. Use the shared hold control for acceptance and counter submission, a confirmation for decline and reduced-motion equivalents throughout.
+- Keep the fixed workspace in both Daybreak and Night Passage. Trade tools retain their existing dedicated layout.
+
 ## Voice
 
 Short, certain, plain. "Your move", "In review", "Verified". Phase-1 matching is

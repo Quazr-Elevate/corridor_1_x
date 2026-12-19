@@ -52,7 +52,7 @@ export function ActionList({ summary, show }: Props) {
 
 // This is a time-based illustration. Only plot ports covered by the local
 // relief map. Other routes use a schematic without geographical coordinates.
-function Voyage({ item, elapsed }: { item: SellerItem; elapsed: number | null }) {
+export function Voyage({ item, elapsed }: { item: Pick<SellerItem, "origin" | "destination">; elapsed: number | null }) {
   const gulf = !!item.origin?.toLowerCase().includes("mundra") && !!item.destination?.toLowerCase().includes("jebel ali");
   const track = gulf
     ? "M452 212 Q416 227 421 247 C393 324 298 302 232 224 C202 188 203 167 164 160 Q126 148 124 108 Q116 76 106 99 Q98 125 80 143"

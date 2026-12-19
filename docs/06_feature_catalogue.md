@@ -77,6 +77,7 @@ Last updated: 18 December 2026 · Status key: ✅ built and tested · 🔜 plann
 - ✅ **Offers (buyers):** each offer shows the seller's code, lead time, incoterm and specifications met for free. Unlocking shows the price and terms and costs credits once. The buyer never sees what the seller quoted.
 
 ### 1.7 Negotiation (M4)
+- ✅ Sellers can open Trade from their quotation to compare prices and totals, message the buyer through the desk and review each offer. They can send a counter, accept or decline. The trade menu opens samples, documents, payments and other trade tools.
 - ✅ **Choose an offer:** the buyer goes ahead with one unlocked offer. Negotiation opens with that seller; the other sellers are told their quote wasn't taken.
 - ✅ **Chat through Corridor One X:** each side writes to Corridor One X in its own thread. A clean message reaches the other side under the sender's company code. One that may name a company waits for Corridor One X; one with a phone number, email or link is refused.
 - ✅ **Three refused messages in 90 days suspend the company** from writing, quoting and requesting. Reading stays open. Only a desk manager can lift it.

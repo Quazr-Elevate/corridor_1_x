@@ -137,7 +137,8 @@ Columns:
 | `/dashboard/requests/new` | `…/requests/new/page.tsx` | Start an RFQ (choose a category) | `Select`, `Card` | `trade.createRfq` |
 | `/dashboard/requests/[id]` | `app/dashboard/requests/[id]/page.tsx` | **The buyer's deal page**: the RFQ, offers (unlock with credits, choose), then every deal card (§4.1) | `RfqForm`, `RequestSheet`, `CreditButton`, deal cards | `api.getWallet`, `trade.listOffers`, `trade.unlockOffer`, `trade.chooseOffer`, `trade.dealChat`, `trade.deleteRfq` |
 | `/dashboard/requests/matched/[id]` | `app/dashboard/requests/matched/[id]/page.tsx` | Seller quotation (§4.19) | `Quotation`, `Review`, `HoldButton` | `trade.listMatched`, `trade.openMatched`, `trade.getQuote`, `trade.saveQuote`, `publicApi.categoryTemplate` |
-| `/dashboard/requests/matched/[id]/trade` | `app/dashboard/requests/matched/[id]/trade/page.tsx` | Seller trade (§4.2) | Deal cards | `trade.dealChat` and each card’s existing APIs |
+| `/dashboard/requests/matched/[id]/trade` | `app/dashboard/requests/matched/[id]/trade/page.tsx` | Seller negotiation (§4.20) | `Negotiation`, `Market`, `Conversation`, `History` | `trade.dealChat`, `trade.listCounters`, `trade.sendDealMessage`, `trade.proposeCounter`, `trade.answerCounter` |
+| `/dashboard/requests/matched/[id]/trade/tools` | `app/dashboard/requests/matched/[id]/trade/tools/page.tsx` | Seller trade tools (§4.2) | Deal cards | `trade.dealChat` and each card’s existing APIs |
 | `/dashboard/wallet` | `app/dashboard/wallet/page.tsx` | Credit balance, costs, plans, purchases and ledger | `CreditWallet`, `CreditSurface`, `Activity`, `Purchase` | `api.getWallet`, `api.listPlans`, `api.createPurchase`, `api.getLedger` |
 | `/dashboard/settings` | `app/dashboard/settings/page.tsx` | Overview, Security & access, Bank accounts, Preferences, Account closure | `Settings`, `Security`, `BankAccounts`, `Preferences`, `Closure` | `useMe`, `api.security`, `api.listBankAccounts`, `api.updateMe`, `api.deleteMe` and actions in §4.15 |
 
@@ -188,22 +189,20 @@ An offer card shows the seller's `companyCode` and `CompanyRatingBadge`
 (`components/trade/DealRating.tsx`, which shows nothing below three locked
 ratings), with `CreditButton` to unlock and a button to choose.
 
-### 4.2 Seller deal page (`/dashboard/requests/matched/[id]/trade`)
+### 4.2 Seller trade tools (`/dashboard/requests/matched/[id]/trade/tools`)
 
 Order:
-1. `DealChat`
-2. `DealCounters`
-3. `DealProduction` (ready dates, force-majeure notice)
-4. `DealTimeline`
-5. `DealRating`
-6. `ReportApproach`
-7. `DealPayments` (`side="seller"`)
-8. `DealShippingDocuments`
-9. `DealDocuments`
-10. `DealTermSheet`
-11. `DealSamples` (`side="seller"`)
+1. `DealProduction` (ready dates, force-majeure notice)
+2. `DealTimeline`
+3. `DealRating`
+4. `ReportApproach`
+5. `DealPayments` (`side="seller"`)
+6. `DealShippingDocuments`
+7. `DealDocuments`
+8. `DealTermSheet`
+9. `DealSamples` (`side="seller"`)
 
-The Trade link on the quotation opens these cards when the seller has access. View quotation returns to the request and submitted document. The seller never sees claim details.
+Open these cards from the negotiation menu. Back to negotiation returns to the offer view. The seller never sees claim details.
 
 ### 4.3 Trade desk (`/admin/rfqs`)
 
@@ -386,6 +385,16 @@ Approach B keeps the buyer brief, current input and computed total visible toget
 Approach C shows the document with editable lines and a paged detail sheet. Drafts live in memory. Only the shared hold control sends a PUT. Show the returned document, including the actual validity date and quality results. Use the server’s editable flag for revisions. A concurrent lock refreshes the saved document.
 
 Run `docs/testing/quotations.py` with `LISTINGS_TEST_ORIGIN` pointing to a local Next build. The fixture intercepts API traffic, including all submissions.
+
+### 4.20 Seller negotiation (`/dashboard/requests/matched/[id]/trade`, CX-202)
+
+Trade on the quotation opens this workspace. Check the match list first so an unopened request returns to the inbox without spending credits. Load the masked request, seller quote and deal code. Require a seller-side chat for that code. Fetch chat and counters together on entry, on return to the tab, after writes and every 15 seconds while visible. A failed refresh blocks writes. Never replay a failed submission automatically.
+
+Offer compares the original quotation with the outstanding buyer proposal, or the latest entry when none is actionable. A seller counter awaiting desk review can coexist with an open buyer offer. The chart shows up to four recent prices in the same currency. Selecting a point changes the chart readout only. An omitted quantity leaves the total and difference blank. History pages through all rounds and exposes full details, dates and notes.
+
+Messages use the existing relay, company codes and delivery statuses. Page through earlier messages or open a bubble for its full text. Drafts live in memory. Hold to submit a reviewed counter or accept an incoming offer. Decline requires confirmation. Check the current offer and write permissions before submitting. The server decides whether a trade remains open. Trade menu → Open trade tools leads to §4.2.
+
+Run `docs/testing/negotiations.py` against a local production build using `LISTINGS_TEST_ORIGIN`. The browser fixture intercepts API traffic and simulates all writes.
 
 ## 5. Design tokens (exact values)
 

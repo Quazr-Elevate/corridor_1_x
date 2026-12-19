@@ -72,6 +72,7 @@ export function Navigation({ me, dark, toggle, credits, setPanel, alerts, masked
   const wallet = pathname === "/dashboard/wallet";
   const listings = pathname === listingsPath || pathname.startsWith(listingsPath + "/");
   const matches = pathname === matchedPath || pathname.startsWith(matchedPath + "/");
+  const negotiating = matches && pathname.endsWith("/trade");
   const shared = profile || wallet || pathname === "/dashboard/settings";
   const buyer = shared && lens === "buying";
   const home = homePath(me, lens);
@@ -86,8 +87,8 @@ export function Navigation({ me, dark, toggle, credits, setPanel, alerts, masked
           <Link href={DETAILS_PATH} aria-current={account ? "page" : undefined}><Icon name="passport" />Passport</Link>
         </> : <>
           <Link href={listingsPath} aria-current={listings ? "page" : undefined}><Glyph name="box" />Listings</Link>
-          <Link href={matchedPath} aria-current={matches ? "page" : undefined}><Glyph name="receipt" />Requests</Link>
-          <button onClick={() => setPanel("trades")}><Glyph name="trades" />Trades</button>
+          <Link href={matchedPath} aria-current={matches && !negotiating ? "page" : undefined}><Glyph name="receipt" />Requests</Link>
+          <button aria-current={negotiating ? "page" : undefined} onClick={() => setPanel("trades")}><Glyph name="trades" />Trades</button>
         </>}
       </nav>
       <PortalSwitch buyer={buyer} dual={me.business.tradePosition === "both"} />

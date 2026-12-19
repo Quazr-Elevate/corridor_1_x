@@ -125,6 +125,7 @@ If it changes the build plan's scope, say so to the user.
 | A-101 | **Create & Edit Listing (CX-199, Phase 2 screens 11 and 12).** Use Approach C in both themes. Pair five paged steps with a buyer preview, compare proposed edits with approved values and show review or verification guidance. Keep draft, review, document visibility and price rules on the existing catalogue APIs. | 19 Dec 2026 | Create & Edit Listing visual review and implementation approval |
 | A-102 | **RFQ Matches (CX-200, Phase 2 screen 13).** Use Approach B with C’s labelled deadline bars in both themes. Pair a paged inbox with a free preview on laptops and a sheet on phones. Confirm the current credit cost before first opening. Keep quotes, masked identities and missed deadlines on existing APIs. | 19 Dec 2026 | Seller RFQ Matches visual review and implementation approval |
 | A-103 | **Prepare and submit quotation (CX-201).** Use Approach B for pricing, quality and terms, then Approach C for document review and deliberate submission. Fit both themes on phones and laptops. Keep the server’s quote, required limits, privacy rules and desk lock. Retain deal tools separately. | 19 Dec 2026 | Seller quotation implementation approval |
+| A-104 | **Seller negotiation (CX-202).** Use B for prices and comparisons, A for chat and C for the negotiation history. Fit Daybreak and Night Passage on phones and laptops. Keep the desk relay, company codes and API permissions. | 19 Dec 2026 | Seller negotiation implementation approval |
 
 ## Proposed: awaiting approval
 
