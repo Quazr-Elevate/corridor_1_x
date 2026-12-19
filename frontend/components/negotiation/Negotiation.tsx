@@ -7,7 +7,7 @@ import { api, type Me } from "@/lib/api";
 import { useTraderTheme } from "@/lib/useTraderTheme";
 import { useResource } from "@/lib/useResource";
 import { useDirtyFlag, useUnsavedGuard } from "@/lib/useUnsavedGuard";
-import { contractPath, itemPath, matchedPath, letterPath, samplePath, termPath } from "@/lib/sellerHome";
+import { productionPath, contractPath, itemPath, matchedPath, letterPath, samplePath, termPath } from "@/lib/sellerHome";
 import { trade, fromMinor, money, type ChatMessage, type Quote, type RfqSellerView } from "@/lib/trade";
 import { Navigation, Theme } from "@/components/seller/Navigation";
 import { SellerPanel, type Panel } from "@/components/seller/SellerPanel";
@@ -235,6 +235,7 @@ function Workspace({
       show({ kind: "Check trade", text: readable(e) });
     }
   }
+  const inProduction = ["CONTRACTED", "ADVANCE_PAID", "IN_PRODUCTION", "INSPECTED"].includes(chat.dealStatus);
   const actions = (
     <div className="actions">
       {canWrite && current.incoming ? (
@@ -269,8 +270,8 @@ function Workspace({
           {changed ? "Resume" : own ? "Revise" : "Counter"}
         </button>
       ) : (
-        <Link className="commit" href={tools}>
-          Trade tools
+        <Link className="commit" href={inProduction ? productionPath(r.id) : tools}>
+          {inProduction ? "Production" : "Trade tools"}
         </Link>
       )}
     </div>

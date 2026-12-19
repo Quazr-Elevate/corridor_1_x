@@ -142,6 +142,7 @@ Columns:
 | `/dashboard/requests/matched/[id]/trade/terms` | `app/dashboard/requests/matched/[id]/trade/terms/page.tsx` | Seller term sheet (§4.22) | `Terms`, `Workspace`, `History` | `trade.listMatched`, `trade.openMatched`, `trade.dealChat`, `trade.listTermSheets`, `trade.acceptTermSheet`, `trade.declineTermSheet` |
 | `/dashboard/requests/matched/[id]/trade/loi` | `app/dashboard/requests/matched/[id]/trade/loi/page.tsx` | Seller letter of intent (§4.23) | `SellerLetter`, `Reader`, `SignatureRecord` | `trade.listMatched`, `trade.openMatched`, `trade.dealChat`, `trade.listDocuments`, `trade.listTermSheets`, `trade.signDocument` |
 | `/dashboard/requests/matched/[id]/trade/contract` | `app/dashboard/requests/matched/[id]/trade/contract/page.tsx` | Seller purchase contract (§4.24) | `SellerContract`, `Review`, `Reader`, `Record` | `trade.listMatched`, `trade.openMatched`, `trade.dealChat`, `trade.listDocuments`, `trade.listTermSheets`, `trade.signDocument` |
+| `/dashboard/requests/matched/[id]/trade/production` | `app/dashboard/requests/matched/[id]/trade/production/page.tsx` | Seller shipment readiness (§4.25) | `SellerProduction`, `Journey`, `History`, `Calendar` | `trade.listMatched`, `trade.openMatched`, `trade.dealChat`, `trade.listDocuments`, `trade.listTermSheets`, `trade.production`, `trade.postProductionUpdate`, `trade.forceMajeureNotice` |
 | `/dashboard/requests/matched/[id]/trade/tools` | `app/dashboard/requests/matched/[id]/trade/tools/page.tsx` | Seller trade tools (§4.2) | Deal cards | `trade.dealChat` and each card’s existing APIs |
 | `/dashboard/wallet` | `app/dashboard/wallet/page.tsx` | Credit balance, costs, plans, purchases and ledger | `CreditWallet`, `CreditSurface`, `Activity`, `Purchase` | `api.getWallet`, `api.listPlans`, `api.createPurchase`, `api.getLedger` |
 | `/dashboard/settings` | `app/dashboard/settings/page.tsx` | Overview, Security & access, Bank accounts, Preferences, Account closure | `Settings`, `Security`, `BankAccounts`, `Preferences`, `Closure` | `useMe`, `api.security`, `api.listBankAccounts`, `api.updateMe`, `api.deleteMe` and actions in §4.15 |
@@ -196,7 +197,7 @@ ratings), with `CreditButton` to unlock and a button to choose.
 ### 4.2 Seller trade tools (`/dashboard/requests/matched/[id]/trade/tools`)
 
 Order:
-1. `DealProduction` (ready dates, force-majeure notice)
+1. Links to samples, term sheet, letter of intent, purchase contract and production (§4.25)
 2. `DealTimeline`
 3. `DealRating`
 4. `ReportApproach`
@@ -437,6 +438,16 @@ The chat API returns `canWrite: false` at `LOI_SIGNED`. That flag controls negot
 
 Run `docs/testing/seller_contract.py` and `docs/testing/seller_loi.py` with `LISTINGS_TEST_ORIGIN` set to the local Next production build. Their fixtures intercept API traffic.
 
+### 4.25 Seller production updates and shipment readiness (CX-207)
+
+Open the workspace from an active purchase contract, negotiation or seller trade tools. Resolve an already opened match and check the seller side. Only show commercial details from a term sheet linked to the effective contract. The production response supplies the shipment deadline, update history and open risk.
+
+The seller can post a date and note during CONTRACTED, ADVANCE_PAID and IN_PRODUCTION. A planned date during CONTRACTED does not clear production to start. Logistics owns inspection and shipment. Calendar days use date-only arithmetic. Notice timestamps display in IST. The seven-day first inspection booking lead follows execution/inspection.py. The server provides the separate notice deadline.
+
+Review before sending and recheck the deal and risk before either write. A date after the latest shipment date flags risk. A further delay retains the original deadline. A date on or before the deadline clears the risk. Keep held notes visible to the author. A notice requires a one-second hold and late filing preserves any recorded miss.
+
+Run `docs/testing/seller_production.py` with `LISTINGS_TEST_ORIGIN` set to the local Next build. All browser fixture calls are intercepted.
+
 ## 5. Design tokens (exact values)
 
 Source: `frontend/tailwind.config.ts` (class names) and `frontend/app/globals.css` (values).
@@ -521,7 +532,8 @@ Full prop details for the primitives are in `frontend/DESIGN.md` →
 | File | What |
 |---|---|
 | `SellerContract`, `Review`, `Record` | Seller purchase contract and signature record (§4.24). The document reader is shared with the seller letter. |
-| `DealChat`, `DealCounters`, `DealSamples`, `DealTermSheet`, `DealDocuments`, `DealPayments`, `DealProduction`, `DealShippingDocuments`, `DealTimeline`, `DealAcceptance`, `DealClaim`, `DealRating` (also `CompanyRatingBadge`), `ReportApproach` | One card each (§4.1, §4.2) |
+| `SellerProduction`, `Meter`, `Week`, `Calendar`, `Journey`, `History` | Seller readiness workspace (§4.25). |
+| `DealChat`, `DealCounters`, `DealSamples`, `DealTermSheet`, `DealDocuments`, `DealPayments`, `DealShippingDocuments`, `DealTimeline`, `DealAcceptance`, `DealClaim`, `DealRating` (also `CompanyRatingBadge`), `ReportApproach` | One card each (§4.1, §4.2) |
 | `RfqForm.tsx` | The RFQ editor |
 | `parts.tsx` | `RequestSheet` (a request as a seller reads it; also used by the desk), `TrackingChip` |
 

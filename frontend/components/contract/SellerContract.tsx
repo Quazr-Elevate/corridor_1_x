@@ -6,7 +6,7 @@ import { api, type Me } from "@/lib/api";
 import { money, type DealDocument } from "@/lib/trade";
 import { useTraderTheme } from "@/lib/useTraderTheme";
 import { useResource } from "@/lib/useResource";
-import { itemPath, letterPath, termPath } from "@/lib/sellerHome";
+import { itemPath, letterPath, productionPath, termPath } from "@/lib/sellerHome";
 import { Navigation, Theme } from "@/components/seller/Navigation";
 import { SellerPanel, type Panel } from "@/components/seller/SellerPanel";
 import { Icon } from "@/components/ui/Icon";
@@ -286,7 +286,7 @@ function Contract({
               {earlier ? (
                 latest
               ) : doc.status === "effective" ? (
-                <Link className="ts-main" href={itemPath(id) + "/trade/tools#prod-title"}>
+                <Link className="ts-main" href={productionPath(id)}>
                   View production
                 </Link>
               ) : doc.status === "void" ? (

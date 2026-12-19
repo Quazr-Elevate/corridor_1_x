@@ -235,6 +235,12 @@ CSS helpers (`globals.css`):
 - On mobile, use sheets for the summary, risk links and progress. Keep the action below the pages in portrait and beside them in compact landscape.
 - Use the shared page turn, spring selector and signing desk. Mark each signature and activation from its server timestamp. Respect reduced motion throughout.
 
+### Seller production and shipment readiness (A-109)
+
+- Use B’s production note and date comparison in the centre, with the lot and purchase contract at left. Pair A’s shipment journey with paged history at right. On phones, switch between Update, History and Journey without losing the draft.
+- Use C’s calendar to mark the proposed date, first inspection booking cutoff and purchase deadline. Show the difference in days as text and move the marker as the date changes. Reserve red for days after the deadline.
+- Review the draft before sending. Require a one-second hold for a force majeure notice. Keep the action next to the form in compact landscape. Respect reduced motion and keep feedback clear of the controls.
+
 ## Voice
 
 Short, certain, plain. "Your move", "In review", "Verified". Phase-1 matching is

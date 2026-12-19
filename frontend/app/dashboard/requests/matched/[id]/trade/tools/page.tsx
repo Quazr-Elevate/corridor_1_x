@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
-import { contractPath, itemPath, letterPath, samplePath, termPath } from "@/lib/sellerHome";
+import { productionPath, contractPath, itemPath, letterPath, samplePath, termPath } from "@/lib/sellerHome";
 import { loadRequest } from "@/components/quotation/model";
 import { trade, type DealChat as Chat } from "@/lib/trade";
 import { Notice, Skeleton } from "@/components/ui/Surface";
@@ -12,7 +12,6 @@ import { DealShippingDocuments } from "@/components/trade/DealShippingDocuments"
 import { DealTimeline } from "@/components/trade/DealTimeline";
 import { ReportApproach } from "@/components/trade/ReportApproach";
 import { DealRating } from "@/components/trade/DealRating";
-import { DealProduction } from "@/components/trade/DealProduction";
 
 export default function SellerToolsPage() {
   const { id } = useParams<{ id: string }>();
@@ -56,7 +55,7 @@ function Trade({ id }: { id: string }) {
           <Link className="t-callout block font-medium" href={termPath(id)}>Review term sheet →</Link>
           <Link className="t-callout block font-medium" href={letterPath(id)}>Letter of intent →</Link>
           <Link className="t-callout block font-medium" href={contractPath(id)}>Purchase contract →</Link>
-          <DealProduction dealCode={chat.dealCode} />
+          <Link id="prod-title" className="t-callout block font-medium" href={productionPath(id)}>Production and shipment readiness →</Link>
           <DealTimeline dealCode={chat.dealCode} />
           <DealRating dealCode={chat.dealCode} />
           <ReportApproach dealCode={chat.dealCode} />
