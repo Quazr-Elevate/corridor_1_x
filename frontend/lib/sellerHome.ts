@@ -75,6 +75,7 @@ export function remaining(deadline: string, asOf: string) {
 export const matchedPath = "/dashboard/requests/matched";
 export const itemPath = (id: string) => `${matchedPath}/${encodeURIComponent(id)}`;
 export const samplePath = (id: string) => itemPath(id) + "/trade/samples";
+export const contractPath = (id: string) => itemPath(id) + "/trade/contract";
 export const letterPath = (id: string) => itemPath(id) + "/trade/loi";
 export const termPath = (id: string) => itemPath(id) + "/trade/terms";
 export const listingsPath = "/dashboard/products";

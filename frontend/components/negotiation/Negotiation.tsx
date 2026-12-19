@@ -7,7 +7,7 @@ import { api, type Me } from "@/lib/api";
 import { useTraderTheme } from "@/lib/useTraderTheme";
 import { useResource } from "@/lib/useResource";
 import { useDirtyFlag, useUnsavedGuard } from "@/lib/useUnsavedGuard";
-import { itemPath, matchedPath, letterPath, samplePath, termPath } from "@/lib/sellerHome";
+import { contractPath, itemPath, matchedPath, letterPath, samplePath, termPath } from "@/lib/sellerHome";
 import { trade, fromMinor, money, type ChatMessage, type Quote, type RfqSellerView } from "@/lib/trade";
 import { Navigation, Theme } from "@/components/seller/Navigation";
 import { SellerPanel, type Panel } from "@/components/seller/SellerPanel";
@@ -337,16 +337,19 @@ function Workspace({
                 <Link className="secondary" href={termPath(r.id)}>Review term sheet</Link>
                 <Link className="secondary" href={letterPath(r.id)}>Letter of intent</Link>
               </div>
-              <button
-                className="secondary"
-                onClick={() => {
-                  refresh();
-                  close();
-                }}
-              >
-                <Icon name="refresh" />
-                Refresh
-              </button>
+              <div className="actions">
+                <Link className="secondary" href={contractPath(r.id)}>Purchase contract</Link>
+                <button
+                  className="secondary"
+                  onClick={() => {
+                    refresh();
+                    close();
+                  }}
+                >
+                  <Icon name="refresh" />
+                  Refresh
+                </button>
+              </div>
             </>
           )}
           {sheet.kind === "Message" && (

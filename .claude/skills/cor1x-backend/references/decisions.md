@@ -129,6 +129,7 @@ If it changes the build plan's scope, say so to the user.
 | A-105 | **Seller sample requests and dispatch (CX-203).** Combine the B parcel journey with the A pending queue and the C sample history. Fit both themes on mobile and laptop. Confirm dispatch with the existing seller API and keep onward tracking private. | 19 Dec 2026 | Seller sample implementation approval |
 | A-106 | **Seller term sheet review and acceptance (CX-204).** Use B’s review workspace with A’s commercial summary and C’s version history. Compare seller-visible terms with the agreed version when available. Show the effect of mutual acceptance before the seller holds to approve. Fit both themes on mobile and laptop. | 19 Dec 2026 | Seller term sheet implementation approval |
 | A-107 | **Seller letter of intent (CX-205).** Pair B’s guided review with A’s paper and seal, then use C’s signing desk for the final hold. Page the issued text in both themes on mobile and laptop. Distinguish the seller signature from the Corridor One X countersignature. | 19 Dec 2026 | Seller LOI implementation approval |
+| A-108 | **Seller purchase contract (CX-206).** Use B’s guided review with A’s paper and seal and C’s risk links. Page the seller’s issued contract in both themes on phones and laptops. Confirm authority before the one-second hold. Show countersignature, activation and voiding separately using the existing APIs. | 19 Dec 2026 | Seller purchase contract implementation approval |
 
 ## Proposed: awaiting approval
 

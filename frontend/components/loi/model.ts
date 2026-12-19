@@ -4,7 +4,7 @@ import { trade, type DealDocument, type TermSheet } from "@/lib/trade";
 import { findMatch } from "@/components/matches/model";
 
 type Context = { code: string; category: string };
-export type Feed = Context & { letters: DealDocument[]; terms: TermSheet[]; writable: boolean };
+export type Feed = Context & { documents: DealDocument[]; terms: TermSheet[]; writable: boolean };
 export function referencedTerms(doc: DealDocument, terms: TermSheet[]) {
   // LOI_SELL prints the first twelve characters of the agreed sheet reference.
   const ref =
@@ -22,7 +22,7 @@ export function referencedTerms(doc: DealDocument, terms: TermSheet[]) {
     )
   );
 }
-async function read(context: Context): Promise<Feed> {
+async function read(context: Context, kind: DealDocument["kind"]): Promise<Feed> {
   const { code } = context;
   const [chat, docs, terms] = await Promise.all([
     trade.dealChat(code),
@@ -32,13 +32,15 @@ async function read(context: Context): Promise<Feed> {
   if (chat.side !== "seller" || chat.dealCode !== code) throw new ApiError("Seller access unavailable", 403);
   return {
     ...context,
-    letters: docs.filter((d) => d.kind === "loi"),
+    documents: docs.filter((d) => d.kind === kind),
     terms,
-    writable: chat.canWrite && !chat.suspended,
+    // Chat closes at LOI_SIGNED, precisely when purchase contracts can be issued.
+    writable: !chat.suspended && (kind === "contract" ? chat.dealStatus === "LOI_SIGNED" : chat.canWrite),
   };
 }
 
-export function useLetters(id: string) {
+export function useSellerDocuments(id: string, kind: DealDocument["kind"]) {
+  const noun = kind === "loi" ? "letter" : "contract";
   const [data, setData] = useState<Feed>();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -59,7 +61,7 @@ export function useLetters(id: string) {
         if (!rfq.dealCode || rfq.id !== id) throw new ApiError("Unavailable", 404);
         context.current = { code: rfq.dealCode, category: rfq.category };
       }
-      const updated = await read(context.current);
+      const updated = await read(context.current, kind);
       if (seq === ticket.current) {
         setData(updated);
         setError("");
@@ -70,10 +72,10 @@ export function useLetters(id: string) {
       setError(
         e instanceof ApiError && [401, 403, 404].includes(e.status)
           ? "This trade is unavailable."
-          : "Couldn’t load your letter.",
+          : `Couldn’t load your ${noun}.`,
       );
     }
-  }, [id]);
+  }, [id, kind, noun]);
   useEffect(() => {
     const update = () => {
       if (!document.hidden) void refresh();
@@ -104,9 +106,9 @@ export function useLetters(id: string) {
     writing.current = true;
     setBusy(true);
     try {
-      const fresh = await read(context.current);
+      const fresh = await read(context.current, kind);
       if (seq !== ticket.current) return;
-      const latest = fresh.letters[0];
+      const latest = fresh.documents[0];
       if (
         !fresh.writable ||
         latest?.id !== doc.id ||
@@ -114,12 +116,14 @@ export function useLetters(id: string) {
         latest.body !== doc.body ||
         latest.contentSha256 !== doc.contentSha256 ||
         latest.expiresAt !== doc.expiresAt ||
+        latest.valueMinor !== doc.valueMinor ||
+        latest.currency !== doc.currency ||
         !(Date.parse(doc.expiresAt) > Date.now())
       ) {
         setData(fresh);
         setNotice({
           title: "Review required",
-          message: "The letter or your access changed. No signature was sent.",
+          message: `The ${noun} or your access changed. No signature was sent.`,
         });
         return;
       }
@@ -130,12 +134,13 @@ export function useLetters(id: string) {
       });
       if (seq !== ticket.current) return;
       if (
+        signed.kind !== kind ||
         signed.id !== doc.id ||
         signed.contentSha256 !== doc.contentSha256 ||
         signed.status !== "party_signed"
       )
         throw new Error("Unexpected signature response");
-      setData({ ...fresh, letters: [signed, ...fresh.letters.slice(1)] });
+      setData({ ...fresh, documents: [signed, ...fresh.documents.slice(1)] });
       setNotice({
         title: "You signed",
         message: "Your signature is recorded. Corridor One X countersigns next.",

@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { XMark } from "@/components/ui/Logo";
 
@@ -24,8 +24,7 @@ function sections(text: string) {
   const next = text.search(/^4\. Next step\s*$/m);
   return payment > 0 && next > payment ? [0, payment, next, text.length] : [0, text.length];
 }
-function measure(text: string, probe: HTMLElement, height: number) {
-  const breaks = sections(text);
+function measure(text: string, probe: HTMLElement, height: number, breaks: number[]) {
   const pages: Page[] = [];
   for (let group = 0; group < breaks.length - 1; group++) {
     let start = breaks[group];
@@ -64,7 +63,8 @@ function visit(pages: Page[], page: number, seen: Set<number>): Progress {
   return { pages, page, seen: next };
 }
 
-export function useReader(text: string) {
+export function useReader(text: string, sectionBreaks?: number[]) {
+  const breaks = useMemo(() => sectionBreaks ?? sections(text), [sectionBreaks, text]);
   const area = useRef<HTMLDivElement>(null),
     probe = useRef<HTMLDivElement>(null);
   const [large, enlarge] = useState(false);
@@ -76,7 +76,7 @@ export function useReader(text: string) {
         old.pages,
         Math.max(
           0,
-          old.pages.findIndex((p) => p.start === start),
+          old.pages.findIndex((p) => p.start <= start && start < p.end),
         ),
         old.seen,
       ),
@@ -88,7 +88,7 @@ export function useReader(text: string) {
     let live = true;
     const resize = () => {
       if (!live || !node.clientWidth || !node.clientHeight) return;
-      const result = measure(text, sample, node.clientHeight);
+      const result = measure(text, sample, node.clientHeight, breaks);
       setProgress((old) => {
         const offset = old.pages[old.page]?.start ?? 0;
         const index = result.findIndex((p) => offset >= p.start && offset < p.end);
@@ -103,19 +103,37 @@ export function useReader(text: string) {
       live = false;
       observer.disconnect();
     };
-  }, [large, text]);
-  const unread = pages.find((p) => {
+  }, [large, text, breaks]);
+  const isUnread = (p: Page) => {
     for (let i = p.start; i < p.end; i++) if (!seen.has(i)) return true;
     return false;
-  });
-  return { area, probe, large, enlarge, pages, page, current, jump, unread, ready: !!current && !unread };
+  };
+  const unread = pages.find(isUnread);
+  const reviewed = breaks
+    .slice(1)
+    .map((_, i) => pages.length > 0 && !pages.some((p) => p.group === i && isUnread(p)));
+  return {
+    reviewed,
+    area,
+    probe,
+    large,
+    enlarge,
+    pages,
+    page,
+    current,
+    jump,
+    unread,
+    ready: !!current && !unread,
+  };
 }
 
 export function Reader({
   reader,
   text,
   history,
+  contract,
 }: {
+  contract?: { tabs: string[]; groups: string[] };
   reader: ReturnType<typeof useReader>;
   text: string;
   history: () => void;
@@ -125,21 +143,24 @@ export function Reader({
   function turn(delta: number) {
     if (pages[page + delta]) jump(pages[page + delta].start);
   }
-  const tabs = sections(text).length === 4;
+  const tabs = contract?.tabs ?? (sections(text).length === 4 ? ["Goods", "Payment", "Obligations"] : []);
   const body = current ? text.slice(current.start, current.end) : "";
   return (
-    <article className="loi-page" aria-label="Issued letter">
+    <article className="loi-page" aria-label={contract ? "Issued purchase contract" : "Issued letter"}>
       <div className="loi-title">
         <Seal />
-        <h2>Letter of intent to sell</h2>
+        <h2>{contract ? contract.groups[current?.group ?? 0] : "Letter of intent to sell"}</h2>
         <button className="ts-pill" onClick={history}>
           <Icon name="clock" />
           History
         </button>
       </div>
-      {tabs && (
-        <div className="loi-tabs" style={{ "--index": current?.group ?? 0 } as CSSProperties}>
-          {["Goods", "Payment", "Obligations"].map((name, i) => (
+      {tabs.length > 0 && (
+        <div
+          className="loi-tabs"
+          style={{ "--count": tabs.length, "--index": current?.group ?? 0 } as CSSProperties}
+        >
+          {tabs.map((name, i) => (
             <button
               key={name}
               disabled={!current}
@@ -169,7 +190,11 @@ export function Reader({
         <div className="loi-copy loi-probe" ref={probe} aria-hidden="true" />
         <div className="loi-copy" key={current?.start} aria-live="polite">
           {body
-            .split(/^(Between|[1-4]\. [^\n]{1,32}|6\. Notes|LETTER OF INTENT TO SELL)$/gm)
+            .split(
+              contract
+                ? /^(Between$|PURCHASE CONTRACT$|(?:[1-9]|1[0-3])\. [^:\n]{1,22}:)/gm
+                : /^(Between|[1-4]\. [^\n]{1,32}|6\. Notes|LETTER OF INTENT TO SELL)$/gm,
+            )
             .map((part, i) => (i % 2 ? <span key={i}>{part}</span> : part))}
         </div>
       </div>

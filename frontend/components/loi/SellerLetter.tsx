@@ -16,7 +16,7 @@ import { Dialog, Pager } from "@/components/quotation/Fields";
 import { LotCover } from "@/components/market/LotPhoto";
 import { fields } from "@/components/terms/model";
 import { TextPages } from "@/components/negotiation/Conversation";
-import { referencedTerms, useLetters, type Feed } from "./model";
+import { referencedTerms, useSellerDocuments, type Feed } from "./model";
 import { Reader, Seal, useReader } from "./Reader";
 
 const date = new Intl.DateTimeFormat("en-GB", {
@@ -35,17 +35,17 @@ const labels = {
   effective: "In effect",
   void: "Void",
 };
-type Model = ReturnType<typeof useLetters>;
+type Model = ReturnType<typeof useSellerDocuments>;
 
 export function SellerLetter({ me, id }: { me: Me; id: string }) {
   const [dark, setDark] = useTraderTheme(),
     toggle = () => setDark(!dark);
   const { data: wallet } = useResource(api.getWallet);
   const [panel, setPanel] = useState<Panel | null>(null);
-  const model = useLetters(id);
+  const model = useSellerDocuments(id, "loi");
   const { data, refresh, error, busy, notice, setNotice } = model;
   const [selected, select] = useState<string>();
-  const doc = data?.letters.find((d) => d.id === selected) ?? data?.letters[0];
+  const doc = data?.documents.find((d) => d.id === selected) ?? data?.documents[0];
   return (
     <div className="seller-home term-home loi-home" data-mode={dark ? "dark" : "light"}>
       <Navigation
@@ -78,7 +78,7 @@ export function SellerLetter({ me, id }: { me: Me; id: string }) {
               doc.contentSha256,
               doc.expiresAt,
               data.writable,
-              data.letters[0].id,
+              data.documents[0].id,
             ].join(":")}
             {...{ data, doc, select, id, model }}
           />
@@ -180,7 +180,7 @@ function Workspace({
   const standard = doc.body.startsWith(title + "\n");
   const body = standard ? doc.body.slice(title.length) : doc.body;
   const reader = useReader(body);
-  const earlier = data.letters[0].id !== doc.id;
+  const earlier = data.documents[0].id !== doc.id;
   const status =
     doc.status === "issued"
       ? expired
@@ -234,7 +234,7 @@ function Workspace({
   const action = (compact: boolean) => {
     if (earlier)
       return (
-        <button className="ts-second" onClick={() => select(data.letters[0].id)}>
+        <button className="ts-second" onClick={() => select(data.documents[0].id)}>
           Latest letter
         </button>
       );
@@ -323,7 +323,7 @@ function Workspace({
           {sheet === "History" && (
             <>
               <div className="loi-history">
-                {data.letters.slice(historyPage * 3, historyPage * 3 + 3).map((d, i) => (
+                {data.documents.slice(historyPage * 3, historyPage * 3 + 3).map((d, i) => (
                   <button
                     key={d.id}
                     aria-pressed={d.id === doc.id}
@@ -340,7 +340,7 @@ function Workspace({
                   </button>
                 ))}
               </div>
-              <Pager page={historyPage} count={Math.ceil(data.letters.length / 3)} set={setHistoryPage} />
+              <Pager page={historyPage} count={Math.ceil(data.documents.length / 3)} set={setHistoryPage} />
               <button className="ts-second" onClick={record}>
                 {doc.status === "void" ? "Why void?" : "Signature record"}
               </button>

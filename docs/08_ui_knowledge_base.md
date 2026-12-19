@@ -141,6 +141,7 @@ Columns:
 | `/dashboard/requests/matched/[id]/trade/samples` | `app/dashboard/requests/matched/[id]/trade/samples/page.tsx` | Seller sample requests and dispatch (§4.21) | `Samples`, `RequestQueue`, `Journey`, `Receipt`, `Dispatch` | `sellerApi.items`, `trade.listMatched`, `trade.openMatched`, `trade.dealChat`, `trade.listSamples`, `trade.dispatchSample` |
 | `/dashboard/requests/matched/[id]/trade/terms` | `app/dashboard/requests/matched/[id]/trade/terms/page.tsx` | Seller term sheet (§4.22) | `Terms`, `Workspace`, `History` | `trade.listMatched`, `trade.openMatched`, `trade.dealChat`, `trade.listTermSheets`, `trade.acceptTermSheet`, `trade.declineTermSheet` |
 | `/dashboard/requests/matched/[id]/trade/loi` | `app/dashboard/requests/matched/[id]/trade/loi/page.tsx` | Seller letter of intent (§4.23) | `SellerLetter`, `Reader`, `SignatureRecord` | `trade.listMatched`, `trade.openMatched`, `trade.dealChat`, `trade.listDocuments`, `trade.listTermSheets`, `trade.signDocument` |
+| `/dashboard/requests/matched/[id]/trade/contract` | `app/dashboard/requests/matched/[id]/trade/contract/page.tsx` | Seller purchase contract (§4.24) | `SellerContract`, `Review`, `Reader`, `Record` | `trade.listMatched`, `trade.openMatched`, `trade.dealChat`, `trade.listDocuments`, `trade.listTermSheets`, `trade.signDocument` |
 | `/dashboard/requests/matched/[id]/trade/tools` | `app/dashboard/requests/matched/[id]/trade/tools/page.tsx` | Seller trade tools (§4.2) | Deal cards | `trade.dealChat` and each card’s existing APIs |
 | `/dashboard/wallet` | `app/dashboard/wallet/page.tsx` | Credit balance, costs, plans, purchases and ledger | `CreditWallet`, `CreditSurface`, `Activity`, `Purchase` | `api.getWallet`, `api.listPlans`, `api.createPurchase`, `api.getLedger` |
 | `/dashboard/settings` | `app/dashboard/settings/page.tsx` | Overview, Security & access, Bank accounts, Preferences, Account closure | `Settings`, `Security`, `BankAccounts`, `Preferences`, `Closure` | `useMe`, `api.security`, `api.listBankAccounts`, `api.updateMe`, `api.deleteMe` and actions in §4.15 |
@@ -201,9 +202,8 @@ Order:
 4. `ReportApproach`
 5. `DealPayments` (`side="seller"`)
 6. `DealShippingDocuments`
-7. `DealDocuments`
 
-The links above these cards open Sample requests and dispatch (§4.21) and Term sheet (§4.22). Open these cards from the negotiation menu. Back to negotiation returns to the offer view. The seller never sees claim details.
+The links above these cards open Sample requests and dispatch (§4.21), Term sheet (§4.22), Letter of intent (§4.23) and Purchase contract (§4.24). Open these cards from the negotiation menu. Back to negotiation returns to the offer view. The seller never sees claim details.
 
 ### 4.3 Trade desk (`/admin/rfqs`)
 
@@ -419,13 +419,23 @@ Run `docs/testing/term_sheets.py` with `LISTINGS_TEST_ORIGIN` set to a local Nex
 
 ### 4.23 Seller letter of intent (CX-205)
 
-Negotiation → Trade menu → Letter of intent reopens a paid seller match. Seller trade tools link to the same route and retain the existing contract card. Buyers keep their own document card.
+Negotiation → Trade menu → Letter of intent reopens a paid seller match. Seller trade tools link to the letter and purchase contract routes. Buyers keep their own document card.
 
 Page the issued text at the selected reading size. The standard template has shortcuts for Goods, Payment and Obligations. Other templates keep sequential paging. The value and expiry come from the letter. Supplementary terms require the quoted version, reference prefix and currency to match. History includes void letters and signature times.
 
 Only the current issued, unexpired letter on a writable seller trade can be signed. After reviewing every page, enter a role and confirm authority. A one-second hold rechecks access and the exact document before sending the signature once. Reconcile uncertain responses from the documents API. Keep countersigning separate.
 
 Run `docs/testing/seller_loi.py` against a local Next production build with `LISTINGS_TEST_ORIGIN` set. The fixture intercepts all API requests.
+
+### 4.24 Seller purchase contract (CX-206)
+
+Open Purchase contract from the negotiation menu or seller trade tools. Reopen only a previously opened match. The seller document feed filters for contracts and keeps the buyer document card separate. Until issuance, link to the letter of intent.
+
+The shared reader pages the issued body at its measured size and tracks visited text across rotations. The purchase v1 template has five groups. Only recognised clauses supply shortcuts for late delivery, quality shortfall, claim timing and quantity tolerance. Unknown templates use sequential pages. Supplementary commercial terms require a matching version, reference prefix and currency.
+
+The chat API returns `canWrite: false` at `LOI_SIGNED`. That flag controls negotiation. Only the latest issued, unexpired contract for an unsuspended seller at this stage offers signing. After the review, require role and authority, then recheck the exact contract and seller access before the hold submits one signature. Refresh the record on an uncertain result. A seller signature waits for Corridor One X. A countersigned copy may still await activation. Only `effective` opens production. A void copy has a separate reason and stays readable.
+
+Run `docs/testing/seller_contract.py` and `docs/testing/seller_loi.py` with `LISTINGS_TEST_ORIGIN` set to the local Next production build. Their fixtures intercept API traffic.
 
 ## 5. Design tokens (exact values)
 
@@ -510,6 +520,7 @@ Full prop details for the primitives are in `frontend/DESIGN.md` →
 
 | File | What |
 |---|---|
+| `SellerContract`, `Review`, `Record` | Seller purchase contract and signature record (§4.24). The document reader is shared with the seller letter. |
 | `DealChat`, `DealCounters`, `DealSamples`, `DealTermSheet`, `DealDocuments`, `DealPayments`, `DealProduction`, `DealShippingDocuments`, `DealTimeline`, `DealAcceptance`, `DealClaim`, `DealRating` (also `CompanyRatingBadge`), `ReportApproach` | One card each (§4.1, §4.2) |
 | `RfqForm.tsx` | The RFQ editor |
 | `parts.tsx` | `RequestSheet` (a request as a seller reads it; also used by the desk), `TrackingChip` |

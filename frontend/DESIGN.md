@@ -229,6 +229,12 @@ CSS helpers (`globals.css`):
 - Combine the guided review, ruled paper and seal. Keep the commercial summary and signature beside the reader on laptop. On compact screens, put the summary in a sheet and keep the action below the letter or beside it in landscape.
 - Reserve the realistic folder and pen for confirmation. Keep the role, deal reference and amount visible. Use the shared hold control and show the seal only after the server confirms signing. Respect reduced motion.
 
+### Seller purchase contract (A-108)
+
+- Frame A’s ruled paper and seal with B’s commercial summary and review progress. Keep C’s risk figures next to the document and let each one open its clause.
+- On mobile, use sheets for the summary, risk links and progress. Keep the action below the pages in portrait and beside them in compact landscape.
+- Use the shared page turn, spring selector and signing desk. Mark each signature and activation from its server timestamp. Respect reduced motion throughout.
+
 ## Voice
 
 Short, certain, plain. "Your move", "In review", "Verified". Phase-1 matching is

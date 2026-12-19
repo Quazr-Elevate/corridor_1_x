@@ -48,7 +48,7 @@
  & .loi-tabs{position:relative;isolation:isolate;display:flex;background:var(--well);padding:4px;box-shadow:var(--inset);border-radius:40px;font-size:var(--small)}
  & .loi-tabs button{flex:1;height:clamp(31px,4dvh,46px);border-radius:inherit;color:var(--muted)}
  & .loi-tabs button[aria-pressed=true]{color:var(--ink)}
- & .loi-tabs:before{content:"";position:absolute;inset:4px auto 4px 4px;width:calc((100% - 8px)/3);z-index:-1;background:var(--stock);box-shadow:var(--shadow);border-radius:inherit;transform:translateX(calc(var(--index)*100%));transition:transform .4s cubic-bezier(.23,1.22,.31,1)}
+ & .loi-tabs:before{content:"";position:absolute;inset:4px auto 4px 4px;width:calc((100% - 8px)/var(--count,3));z-index:-1;background:var(--stock);box-shadow:var(--shadow);border-radius:inherit;transform:translateX(calc(var(--index)*100%));transition:transform .4s cubic-bezier(.23,1.22,.31,1)}
  & .loi-area{position:relative;flex:1;min-height:0;touch-action:pan-y pinch-zoom;font-size:clamp(15px,1.17vw,21px);line-height:1.5}
  & .loi-area[data-large=true]{font-size:clamp(19px,1.46vw,26px)}
  & .loi-copy{white-space:pre-line;overflow-wrap:anywhere;animation:loi-turn .36s var(--ease)}
