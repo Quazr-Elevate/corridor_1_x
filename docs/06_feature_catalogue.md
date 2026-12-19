@@ -95,6 +95,7 @@ Last updated: 18 December 2026 · Status key: ✅ built and tested · 🔜 plann
 - ✅ **Payments received:** a buyer's payment is marked received when it reaches Corridor One X's bank from the buyer's verified account for the exact amount due.
 - ⏳ The retention (10 %) and the four-month outlay cap are placeholders until the client and the bank confirm them.
 - ⏳ The letter and contract texts are drafts until a trade lawyer approves them; nothing is sent for signature before then.
+- ✅ Sellers can open pending sample requests from Home, copy the hub address, review their courier reference and hold to confirm dispatch. Sample history shows the hub handoff, their own tracking reference and the buyer’s feedback.
 - ⏳ The sample fee is a placeholder (5 credits) until it is set from a courier quote.
 
 ### 1.8 Seller Home

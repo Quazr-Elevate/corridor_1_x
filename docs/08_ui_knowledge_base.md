@@ -138,6 +138,7 @@ Columns:
 | `/dashboard/requests/[id]` | `app/dashboard/requests/[id]/page.tsx` | **The buyer's deal page**: the RFQ, offers (unlock with credits, choose), then every deal card (§4.1) | `RfqForm`, `RequestSheet`, `CreditButton`, deal cards | `api.getWallet`, `trade.listOffers`, `trade.unlockOffer`, `trade.chooseOffer`, `trade.dealChat`, `trade.deleteRfq` |
 | `/dashboard/requests/matched/[id]` | `app/dashboard/requests/matched/[id]/page.tsx` | Seller quotation (§4.19) | `Quotation`, `Review`, `HoldButton` | `trade.listMatched`, `trade.openMatched`, `trade.getQuote`, `trade.saveQuote`, `publicApi.categoryTemplate` |
 | `/dashboard/requests/matched/[id]/trade` | `app/dashboard/requests/matched/[id]/trade/page.tsx` | Seller negotiation (§4.20) | `Negotiation`, `Market`, `Conversation`, `History` | `trade.dealChat`, `trade.listCounters`, `trade.sendDealMessage`, `trade.proposeCounter`, `trade.answerCounter` |
+| `/dashboard/requests/matched/[id]/trade/samples` | `app/dashboard/requests/matched/[id]/trade/samples/page.tsx` | Seller sample requests and dispatch (§4.21) | `Samples`, `RequestQueue`, `Journey`, `Receipt`, `Dispatch` | `sellerApi.items`, `trade.listMatched`, `trade.openMatched`, `trade.dealChat`, `trade.listSamples`, `trade.dispatchSample` |
 | `/dashboard/requests/matched/[id]/trade/tools` | `app/dashboard/requests/matched/[id]/trade/tools/page.tsx` | Seller trade tools (§4.2) | Deal cards | `trade.dealChat` and each card’s existing APIs |
 | `/dashboard/wallet` | `app/dashboard/wallet/page.tsx` | Credit balance, costs, plans, purchases and ledger | `CreditWallet`, `CreditSurface`, `Activity`, `Purchase` | `api.getWallet`, `api.listPlans`, `api.createPurchase`, `api.getLedger` |
 | `/dashboard/settings` | `app/dashboard/settings/page.tsx` | Overview, Security & access, Bank accounts, Preferences, Account closure | `Settings`, `Security`, `BankAccounts`, `Preferences`, `Closure` | `useMe`, `api.security`, `api.listBankAccounts`, `api.updateMe`, `api.deleteMe` and actions in §4.15 |
@@ -200,9 +201,8 @@ Order:
 6. `DealShippingDocuments`
 7. `DealDocuments`
 8. `DealTermSheet`
-9. `DealSamples` (`side="seller"`)
 
-Open these cards from the negotiation menu. Back to negotiation returns to the offer view. The seller never sees claim details.
+The link above these cards opens Sample requests and dispatch (§4.21). Open these cards from the negotiation menu. Back to negotiation returns to the offer view. The seller never sees claim details.
 
 ### 4.3 Trade desk (`/admin/rfqs`)
 
@@ -395,6 +395,16 @@ Offer compares the original quotation with the outstanding buyer proposal, or th
 Messages use the existing relay, company codes and delivery statuses. Page through earlier messages or open a bubble for its full text. Drafts live in memory. Hold to submit a reviewed counter or accept an incoming offer. Decline requires confirmation. Check the current offer and write permissions before submitting. The server decides whether a trade remains open. Trade menu → Open trade tools leads to §4.2.
 
 Run `docs/testing/negotiations.py` against a local production build using `LISTINGS_TEST_ORIGIN`. The browser fixture intercepts API traffic and simulates all writes.
+
+### 4.21 Seller sample requests and dispatch (CX-203)
+
+Seller Home → Sample requests opens the first pending request when available. The seller panel links to each trade directly. For past samples use the quotation’s Trade menu → Samples, or the link in Trade tools. A link to an unopened match goes back to its inbox preview without spending credits. Check the seller side and deal code before displaying sample data.
+
+The queue pages four pending requests at a time. It appears alongside the parcel on laptops and under Requests on compact screens. The seller stays on the selected sample after dispatch. History lists the deal’s samples newest first, including the seller’s tracking reference, the four seller-visible milestones and the buyer’s verdict and note. Group all onward stages under At the hub. Never show onward identifiers or invent an ETA.
+
+Require a writable trade, a requested sample and an actual hub address. The server’s default address notice cannot be used for dispatch. Keep drafts in memory, normalize whitespace, review the courier reference and hold to confirm. Send only the courier reference. On an uncertain response, reload the sample before another attempt. Refresh the queue and status on return to the tab and every 15 seconds while visible.
+
+Run `docs/testing/samples.py` with `LISTINGS_TEST_ORIGIN` set to a local production build. All sample data and dispatches are simulated in the browser fixture.
 
 ## 5. Design tokens (exact values)
 

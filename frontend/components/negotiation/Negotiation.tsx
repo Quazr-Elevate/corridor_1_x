@@ -7,7 +7,7 @@ import { api, type Me } from "@/lib/api";
 import { useTraderTheme } from "@/lib/useTraderTheme";
 import { useResource } from "@/lib/useResource";
 import { useDirtyFlag, useUnsavedGuard } from "@/lib/useUnsavedGuard";
-import { itemPath, matchedPath } from "@/lib/sellerHome";
+import { itemPath, matchedPath, samplePath } from "@/lib/sellerHome";
 import { trade, fromMinor, money, type ChatMessage, type Quote, type RfqSellerView } from "@/lib/trade";
 import { Navigation, Theme } from "@/components/seller/Navigation";
 import { SellerPanel, type Panel } from "@/components/seller/SellerPanel";
@@ -326,13 +326,14 @@ function Workspace({
               <small>
                 {code} · {chat.dealStatus.replaceAll("_", " ")}
               </small>
-              <Link className="secondary" href={href}>
-                View quotation
-              </Link>
+              <div className="actions">
+                <Link className="secondary" href={href}>View quotation</Link>
+                <Link className="secondary" href={samplePath(r.id)}>Samples</Link>
+              </div>
               <Link className="commit" href={tools}>
                 Open trade tools <Icon name="arrow-right" />
               </Link>
-              <p>Payments, samples, shipping, documents, production and term sheets</p>
+              <p>Payments, shipping, documents, production and term sheets</p>
               <button
                 className="secondary"
                 onClick={() => {

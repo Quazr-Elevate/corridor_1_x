@@ -6,7 +6,7 @@ import { Icon } from "@/components/ui/Icon";
 import { api, type Me, type Wallet } from "@/lib/api";
 import { DETAILS_PATH, PASSPORT_PATH, statusMeta } from "@/lib/verification";
 import { useUnsavedGuard } from "@/lib/useUnsavedGuard";
-import { day, groups, itemPath, listingsPath, matchedPath, periods, sellerApi, type Group, type Period, type Queue, type SellerItem, type Summary } from "@/lib/sellerHome";
+import { day, groups, itemPath, samplePath, listingsPath, matchedPath, periods, sellerApi, type Group, type Period, type Queue, type SellerItem, type Summary } from "@/lib/sellerHome";
 
 const menus = { search: "Search Seller Home", profile: "Profile", alerts: "Notifications", help: "Help and support" };
 export type Panel = Group | keyof typeof menus;
@@ -65,7 +65,7 @@ function QueueList({ group, period, wallet, setPanel }: {
       const arrow = <Icon name="chevron-right" />;
       if (item.state === "new") return <button className="line" key={item.id} onClick={() => setConfirm(item)}>{content}{arrow}</button>;
       return <Link key={item.id} className="line" prefetch={false}
-        href={group === "health" ? listingsPath + "/" + item.id : itemPath(item.id)}>{content}{arrow}</Link>;
+        href={group === "samples" ? samplePath(item.id) : group === "health" ? listingsPath + "/" + item.id : itemPath(item.id)}>{content}{arrow}</Link>;
     })}
     {(offset > 0 || page.total > pageSize) && <div className="cycle">
       <button aria-label="Previous page" disabled={!offset} onClick={() => load(offset-pageSize)}><Icon name="chevron-left" /></button>

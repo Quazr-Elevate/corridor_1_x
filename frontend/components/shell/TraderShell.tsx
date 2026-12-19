@@ -114,6 +114,7 @@ function TraderShellInner({ children, requireAuth }: { children: ReactNode; requ
   };
   if (/^\/dashboard\/requests\/matched\/[^/]+$/.test(pathname)) fittedPages[pathname] = "quotation";
   if (/^\/dashboard\/requests\/matched\/[^/]+\/trade$/.test(pathname)) fittedPages[pathname] = "negotiation";
+  if (/^\/dashboard\/requests\/matched\/[^/]+\/trade\/samples$/.test(pathname)) fittedPages[pathname] = "sample dispatch";
   const signedIn = !!me;
   const showDock = signedIn;
   const [dark] = useTraderTheme();

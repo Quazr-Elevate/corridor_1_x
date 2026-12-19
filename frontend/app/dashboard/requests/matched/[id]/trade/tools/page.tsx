@@ -3,11 +3,10 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
-import { itemPath } from "@/lib/sellerHome";
+import { itemPath, samplePath } from "@/lib/sellerHome";
 import { loadRequest } from "@/components/quotation/model";
 import { trade, type DealChat as Chat } from "@/lib/trade";
 import { Notice, Skeleton } from "@/components/ui/Surface";
-import { DealSamples } from "@/components/trade/DealSamples";
 import { DealTermSheet } from "@/components/trade/DealTermSheet";
 import { DealDocuments } from "@/components/trade/DealDocuments";
 import { DealPayments } from "@/components/trade/DealPayments";
@@ -53,6 +52,9 @@ function Trade({ id }: { id: string }) {
         <Skeleton className="h-48" />
       ) : (
         <>
+          <Link className="t-callout block font-medium" href={samplePath(id)}>
+            Sample requests and dispatch →
+          </Link>
           <DealProduction dealCode={chat.dealCode} />
           <DealTimeline dealCode={chat.dealCode} />
           <DealRating dealCode={chat.dealCode} />
@@ -61,7 +63,6 @@ function Trade({ id }: { id: string }) {
           <DealShippingDocuments dealCode={chat.dealCode} />
           <DealDocuments dealCode={chat.dealCode} canWrite={!chat.suspended} />
           <DealTermSheet dealCode={chat.dealCode} canWrite={chat.canWrite} />
-          <DealSamples dealCode={chat.dealCode} side="seller" canWrite={chat.canWrite} />
         </>
       )}
     </div>

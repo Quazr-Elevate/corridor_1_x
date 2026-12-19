@@ -1,11 +1,12 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { useEffect, useState } from "react";
 import { api, ApiError, type Wallet, type Me } from "@/lib/api";
 import { useTraderTheme } from "@/lib/useTraderTheme";
-import { matchedPath, sellerApi, type Group, type Period, type Summary } from "@/lib/sellerHome";
+import { matchedPath, samplePath, sellerApi, type Group, type Period, type Summary } from "@/lib/sellerHome";
 import { QuickTour } from "@/components/business/QuickTour";
 import { BusinessBanner, Navigation } from "./Navigation";
 import { Performance } from "./Performance";
@@ -72,7 +73,12 @@ export function SellerHome({ me }: { me: Me }) {
     if (!summary || !series) return;
     setCurrency(summary.sales[(summary.sales.indexOf(series) + 1) % summary.sales.length].currency);
   };
-  const show = (group: Group) => setPanel(group);
+  const router = useRouter();
+  const show = (group: Group) => {
+    const first = summary?.queues.samples.items[0];
+    if (group === "samples" && first) router.push(samplePath(first.id));
+    else setPanel(group);
+  };
   const alerts = (["due", "matches", "samples", "health", "missed"] as const)
     .filter(key => summary?.queues[key].total);
   const toggle = () => setDark(!dark);

@@ -213,6 +213,12 @@ CSS helpers (`globals.css`):
 - Page long text and conversation history. A sheet holds one task at a time. Use the shared hold control for acceptance and counter submission, a confirmation for decline and reduced-motion equivalents throughout.
 - Keep the fixed workspace in both Daybreak and Night Passage. Trade tools retain their existing dedicated layout.
 
+## Seller sample dispatch · Sample Journey (CX-203)
+
+- Pair B’s parcel studio and four milestones with A’s pending request queue and C’s receipt history. The rendered parcel illustrates the process. The API supplies the product, destination and events.
+- Use the two Blender renders in `public/media/samples` for Daybreak and Night Passage. Keep the product thumbnail separate from the parcel. Animate progress only when a milestone changes. Respect reduced motion.
+- Keep one dispatch task visible. On compact screens, put the queue and receipt in separate sheets. Page long text and history, keep the tracking number fully visible for confirmation and use the shared hold control.
+
 ## Voice
 
 Short, certain, plain. "Your move", "In review", "Verified". Phase-1 matching is
