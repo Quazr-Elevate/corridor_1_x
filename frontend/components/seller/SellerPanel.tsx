@@ -43,11 +43,11 @@ function QueueList({ group, period, wallet, setPanel }: {
   if (confirm) return <>
     <h3>{confirm.product}</h3>
     <p>{cost === undefined ? "Check the current opening price in Requests."
-      : `Opening this request uses ${cost} credit${cost !== 1 ? "s" : ""}. Reopening it is free.`}</p>
+      : `Opening this request uses ${cost} credit${cost !== 1 ? "s" : ""}. You can preview it for free before confirming.`}</p>
     {wallet && cost !== undefined
       ? wallet.balance >= cost
-        ? <Link className="primary" prefetch={false} href={itemPath(confirm.id)}>Open for {cost} credit{cost !== 1 && "s"}</Link>
-        : <Link className="primary" href="/dashboard/wallet">View wallet</Link>
+        ? <Link className="primary" prefetch={false} href={matchedPath + "#match-" + encodeURIComponent(confirm.id)}>Open for {cost} credit{cost !== 1 && "s"}</Link>
+        : <Link className="primary" href={"/dashboard/wallet?match=" + encodeURIComponent(confirm.id)}>View wallet</Link>
       : <Link className="primary" href={matchedPath}>View requests</Link>}
     <button className="line" onClick={() => setConfirm(undefined)}>Cancel</button>
   </>;
@@ -120,6 +120,8 @@ export function SellerPanel({ me, panel, setPanel, summary, alerts, wallet }: {
           <button aria-label="Close" onClick={() => setPanel(null)}><Icon name="close" /></button>
         </div>
         {panel === "profile" ? <>
+          {path === matchedPath && me.business.tradePosition === "both" &&
+            <a className="line rfq-profile-shortcut" href="/dashboard/buying" target="_blank" rel="noopener noreferrer">Buying · New tab <Icon name="arrow-right" /></a>}
           {profile ? <Link className="line" href={DETAILS_PATH}>Account and passport <Icon name="passport" /></Link>
             : <Link className="line" href={PASSPORT_PATH}>Business profile <Icon name="passport" /></Link>}
           <Link className="line" href="/dashboard/settings">Settings <Icon name="settings" /></Link>

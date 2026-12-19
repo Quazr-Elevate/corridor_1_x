@@ -110,6 +110,7 @@ function TraderShellInner({ children, requireAuth }: { children: ReactNode; requ
     "/dashboard/wallet": "wallet",
     "/dashboard/settings": "settings",
     "/dashboard/products": "listings",
+    "/dashboard/requests/matched": "RFQ matches",
   };
   const signedIn = !!me;
   const showDock = signedIn;
@@ -194,6 +195,7 @@ function TopCluster({ me, loading, pathname }: { me: Me | null; loading: boolean
     "/dashboard/wallet": "wallet",
     "/dashboard/settings": "settings",
     "/dashboard/products": "listings",
+    "/dashboard/requests/matched": "RFQ matches",
   };
   const signedIn = !!me;
 

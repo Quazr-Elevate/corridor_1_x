@@ -1,8 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { findMatch } from "@/components/matches/model";
+import { matchedPath } from "@/lib/sellerHome";
 import { ApiError } from "@/lib/api";
 import { DEAL_CURRENCIES, PAYMENT_TERMS, fromMinor, money, toMinor, trade, type DealChat as Chat, type PaymentTerms, type Quote, type RfqSellerView } from "@/lib/trade";
 import { cn } from "@/lib/cn";
@@ -52,6 +54,7 @@ function meetsLimit(value: string, limit: string, operator: string): boolean | n
 export default function MatchedRequestPage() {
   const { id } = useParams<{ id: string }>();
   const toast = useToast();
+  const router = useRouter();
   const [rfq, setRfq] = useState<RfqSellerView | null>(null);
   const [quote, setQuote] = useState<Quote | null>(null);
   // Present once the buyer chose this seller's offer (A-074); 404 otherwise.
@@ -73,11 +76,18 @@ export default function MatchedRequestPage() {
 
   useEffect(() => {
     let live = true;
-    // Opening is free from here: the first opening was paid for on the list.
-    trade
-      .openMatched(id)
-      .then(async (view) => {
+    // A bookmarked URL must never start a first-time credit spend.
+    findMatch(id)
+      .then((row) => {
         if (!live) return;
+        if (!row?.opened) {
+          router.replace(matchedPath + "#match-" + encodeURIComponent(id));
+          return;
+        }
+        return trade.openMatched(id);
+      })
+      .then(async (view) => {
+        if (!live || !view) return;
         setRfq(view);
         if (view.dealCode) void trade.dealChat(view.dealCode).then((c) => live && setChat(c)).catch(() => undefined);
         setQuantity(view.quantity ? String(Number(view.quantity)) : "");
@@ -110,7 +120,7 @@ export default function MatchedRequestPage() {
     return () => {
       live = false;
     };
-  }, [id]);
+  }, [id, router]);
 
   const save = async () => {
     if (!rfq) return;
@@ -153,7 +163,7 @@ export default function MatchedRequestPage() {
 
   return (
     <div className="pt-6 sm:pt-10">
-      <Link href="/dashboard/requests" className="t-sub inline-flex items-center gap-1.5 text-fg-3 hover:text-fg">
+      <Link href={matchedPath + "#match-" + encodeURIComponent(id)} className="t-sub inline-flex items-center gap-1.5 text-fg-3 hover:text-fg">
         <Icon name="arrow-left" size={15} />
         Requests
       </Link>

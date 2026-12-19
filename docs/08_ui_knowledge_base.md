@@ -127,13 +127,13 @@ Columns:
 |---|---|---|---|---|
 | `/dashboard` | `app/dashboard/page.tsx` | Seller Home for sellers and dual-role accounts, buyer view for buyers | `SellerHome`, `QuickTour`, `BusinessBanner`, `ActionList`, `Shipments`, `Performance`, `SellerPanel` | `me`, `wallet`, `me/seller-home`, `me/seller-home/items` |
 | `/dashboard/buying` | `app/dashboard/buying/page.tsx` | Existing buyer view, opened in a separate tab | `BuyerHome`, `BusinessHero`, `QuickTour` | Trader profile, documents, listings and market |
-| `/dashboard/requests/matched` | `app/dashboard/requests/matched/page.tsx` | Requests with Matched to you selected | `RequestsPage` | Matched RFQs and credit prices |
+| `/dashboard/requests/matched` | `app/dashboard/requests/matched/page.tsx` | Seller RFQ Matches (§4.18) | `Matches`, `Deadline`, `Preview`, `HoldButton` | `trade.listMatched`, `sellerApi.items`, `api.getWallet`, `trade.openMatched` |
 | `/dashboard/business` | `app/dashboard/business/page.tsx` | Company profile, KYB documents and branding; send for verification | `BusinessProfile`, `CompanyForm`, `KybSection`, `BrandingSection`, `Progress`, `ReviewConfirmProvider` | `me`, `wallet`, `kyb/countries`, `kyb/document-types`, `me/verification-docs`, `me/business-profile`, `me/business/{slot}`, `me/submit-verification` |
 | `/dashboard/account` | `app/dashboard/account/page.tsx` | Account & Passport (§4.13) | `Passport`, `AccountEditor`, `DigitalPassport`, `BuyerPreview` | `useMe`, `api.getWallet`, `api.saveBusinessProfile`, `api.saveCompanyInfo`, `api.savePrimaryContact`, `api.listProducts`, `publicApi.getProduct` |
 | `/dashboard/products` | `app/dashboard/products/page.tsx` | My Listings, six seller views | `Listings`, `Details`, `ProductSheet`, `QuickEdit`, `Revision` | `api.listProducts` and actions in §4.16 |
 | `/dashboard/products/new` | `…/products/new/page.tsx` | New listing (submit only after verification) | `ListingForm` | See §4.17 |
 | `/dashboard/products/[id]` | `…/products/[id]/page.tsx` | Edit a listing | `ListingForm` | See §4.17 |
-| `/dashboard/requests` | `app/dashboard/requests/page.tsx` | The buyer's RFQs and the seller's matched requests, tracking chips | `TrackingChip`, `CreditButton`, `Segmented` | `api.getWallet`, `trade.listRfqs`, `trade.listMatched`, `trade.openMatched` |
+| `/dashboard/requests` | `app/dashboard/requests/page.tsx` | Buyer requests and a link to the separate seller inbox | `TrackingChip` | `trade.listRfqs` |
 | `/dashboard/requests/new` | `…/requests/new/page.tsx` | Start an RFQ (choose a category) | `Select`, `Card` | `trade.createRfq` |
 | `/dashboard/requests/[id]` | `app/dashboard/requests/[id]/page.tsx` | **The buyer's deal page**: the RFQ, offers (unlock with credits, choose), then every deal card (§4.1) | `RfqForm`, `RequestSheet`, `CreditButton`, deal cards | `api.getWallet`, `trade.listOffers`, `trade.unlockOffer`, `trade.chooseOffer`, `trade.dealChat`, `trade.deleteRfq` |
 | `/dashboard/requests/matched/[id]` | `app/dashboard/requests/matched/[id]/page.tsx` | **The seller's deal page**: the request as the seller sees it, the quote form, then the deal cards (§4.2) | `RequestSheet`, `ChoiceChips`, deal cards | `trade.getQuote`, `trade.saveQuote`, `trade.dealChat` |
@@ -367,6 +367,14 @@ Both pages use `ListingForm` and `components/editor`. The desktop rail and phone
 7. **Status** shows reviewer feedback, directs unverified sellers to Business Profile and makes submissions read-only until withdrawn through `api.withdrawProduct`.
 
 Run `docs/testing/listing_editor.py` with `LISTINGS_TEST_ORIGIN` set to a local production build. The test intercepts all API calls.
+
+### 4.18 RFQ Matches (`/dashboard/requests/matched`, CX-200)
+
+The seller navigation opens the paged inbox. Phones use a sheet and laptops show the preview beside the list. New and Ready to quote use free matched rows and the opened flag. The sent queue identifies Quoted rows. Missed shows the last 30 days of the seller’s missed queue. It is read-only. The deadline filter selects the next 24 hours.
+
+Selecting a row is free. The first opening shows the server price and wallet balance, requires a hold, checks the current match again and posts through `trade.openMatched`. The server owns the debit. Already opened requests lead to the existing seller quote and deal page (§4.2). A link to an unopened request returns to the preview. The wallet and Seller Home use `#match-<id>` to select the request without paying.
+
+Run `docs/testing/rfq_matches.py` against a local build with `LISTINGS_TEST_ORIGIN` set. All API responses are intercepted.
 
 ## 5. Design tokens (exact values)
 

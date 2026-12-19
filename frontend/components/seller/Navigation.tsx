@@ -71,6 +71,7 @@ export function Navigation({ me, dark, toggle, credits, setPanel, alerts, masked
   const profile = pathname === PASSPORT_PATH || account;
   const wallet = pathname === "/dashboard/wallet";
   const listings = pathname === listingsPath || pathname.startsWith(listingsPath + "/");
+  const matches = pathname === matchedPath;
   const shared = profile || wallet || pathname === "/dashboard/settings";
   const buyer = shared && lens === "buying";
   const home = homePath(me, lens);
@@ -78,19 +79,19 @@ export function Navigation({ me, dark, toggle, credits, setPanel, alerts, masked
     <header className="topline">
       <Logo href={home} variant="bare" className="wordmark" />
       <nav className="segment primary-nav" aria-label={buyer ? "Buyer navigation" : "Seller navigation"}>
-        <Link href={home} aria-current={shared || listings ? undefined : "page"}><Glyph name="home" />Home</Link>
+        <Link href={home} aria-current={shared || listings || matches ? undefined : "page"}><Glyph name="home" />Home</Link>
         {buyer ? <>
           <Link href="/products"><Icon name="grain" />Market</Link>
           <Link href="/dashboard/requests"><Glyph name="receipt" />Requests</Link>
           <Link href={DETAILS_PATH} aria-current={account ? "page" : undefined}><Icon name="passport" />Passport</Link>
         </> : <>
           <Link href={listingsPath} aria-current={listings ? "page" : undefined}><Glyph name="box" />Listings</Link>
-          <Link href={matchedPath}><Glyph name="receipt" />Requests</Link>
+          <Link href={matchedPath} aria-current={matches ? "page" : undefined}><Glyph name="receipt" />Requests</Link>
           <button onClick={() => setPanel("trades")}><Glyph name="trades" />Trades</button>
         </>}
       </nav>
       <PortalSwitch buyer={buyer} dual={me.business.tradePosition === "both"} />
-      <button aria-label={pathname === listingsPath ? "Search listings" : shared ? "Search" : "Search Seller Home"} className="tool search" onClick={() => setPanel("search")}><Icon name="search" /></button>
+      <button aria-label={matches ? "Search RFQ matches" : pathname === listingsPath ? "Search listings" : shared ? "Search" : "Search Seller Home"} className="tool search" onClick={() => setPanel("search")}><Icon name="search" /></button>
       <Link href="/dashboard/wallet" className="tool balance" aria-current={wallet ? "page" : undefined} aria-label={`Credits, ${credits ?? "unavailable"}`}>
         <Icon name="vault" />{credits?.toLocaleString() ?? "—"}<span>credits</span>
       </Link>

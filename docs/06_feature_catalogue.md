@@ -71,7 +71,7 @@ Last updated: 18 December 2026 · Status key: ✅ built and tested · 🔜 plann
 - ✅ **Draft a request** from a listing or for the open market: product, grade, specification limits, quantity, packaging, certificates needed, incoterms, payment terms, delivery country, port and window, a target price and notes. A draft is free and can be written before verification.
 - ✅ **Submit** once verified. It takes one of the ten free requests, or credits. The request shows what is still missing before it can be sent.
 - ✅ **Preview** exactly what a seller will read. The target price and the buyer's name are never shown to a seller.
-- ✅ **Matched requests** for sellers: the desk sends a request only to sellers whose listing meets it. Opening one costs credits once.
+- ✅ **Matched requests** for sellers: the desk sends a request only to sellers whose listing meets it. Preview the quantity, destination, delivery date and time left for free. Check the credit cost before holding to open. Reopen for free, prepare a quotation, review sent quotes or check missed requests from the last 30 days.
 - ✅ A request the desk refuses, or that no seller fits, is **refunded** automatically.
 - ✅ **Quote (sellers):** price, quantity, incoterm, port, lead time, payment terms, validity, and whether each required specification is met. One quote per request, changeable until Corridor One X starts pricing it.
 - ✅ **Offers (buyers):** each offer shows the seller's code, lead time, incoterm and specifications met for free. Unlocking shows the price and terms and costs credits once. The buyer never sees what the seller quoted.

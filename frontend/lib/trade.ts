@@ -468,7 +468,8 @@ export const trade = {
   sendDealMessage: (dealCode: string, body: string) =>
     call<ChatMessage>(`/deals/${dealCode}/chat`, { method: "POST", body: JSON.stringify({ body }) }),
 
-  listMatched: () => call<{ total: number; items: MatchedRfqRow[] }>("/matched-rfqs"),
+  listMatched: (offset = 0, limit = 200) =>
+    call<{ total: number; items: MatchedRfqRow[] }>(`/matched-rfqs?offset=${offset}&limit=${limit}`, { cache: "no-store" }),
   openMatched: (rfqId: string) => call<RfqSellerView>(`/matched-rfqs/${rfqId}/open`, { method: "POST" }),
   getQuote: (rfqId: string) => call<Quote>(`/matched-rfqs/${rfqId}/quote`),
   saveQuote: (rfqId: string, body: QuoteInput) =>

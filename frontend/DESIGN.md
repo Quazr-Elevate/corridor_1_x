@@ -192,6 +192,13 @@ CSS helpers (`globals.css`):
 - Keep Back and the next action visible. Page long lists and compact forms. Use a moving selection indicator and support reduced motion.
 - Label draft saves separately from publication. Show approved and proposed values together, including which changes need review. Keep verification and reviewer feedback actionable.
 
+## RFQ Matches · Approach B (CX-200)
+
+- Pair the seller inbox with the selected free preview on laptops. On phones open the same preview in a sheet above the dock. Page by the available height.
+- Use Approach C’s deadline bar to show time remaining in the last 24 hours. Show the actual time beside it. Amber means 12 hours or less. Closed requests carry the date instead of a bar.
+- Show the opening cost and the projected balance before a hold. Never spend credits when selecting a row, returning from the wallet or following a link to an unopened request.
+- Use the shared category photographs and a neutral warehouse image for missed requests without a category. Respect reduced motion when switching filters, previews and sheets.
+
 ## Voice
 
 Short, certain, plain. "Your move", "In review", "Verified". Phase-1 matching is

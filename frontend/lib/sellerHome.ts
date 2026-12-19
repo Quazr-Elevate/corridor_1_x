@@ -44,7 +44,7 @@ export interface Summary {
 export const sellerApi = {
   summary: (period: Period, signal: AbortSignal) =>
     jsonFetch<Summary>(`/me/seller-home?period=${period}`, { signal, cache: "no-store" }),
-  items: (group: Group, period: Period, offset: number, limit: number, signal: AbortSignal) =>
+  items: (group: Group, period: Period, offset: number, limit: number, signal?: AbortSignal) =>
     jsonFetch<Queue>(`/me/seller-home/items?group=${group}&period=${period}&offset=${offset}&limit=${limit}`,
       { signal, cache: "no-store" }),
 };
