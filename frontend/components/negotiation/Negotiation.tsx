@@ -7,7 +7,7 @@ import { api, type Me } from "@/lib/api";
 import { useTraderTheme } from "@/lib/useTraderTheme";
 import { useResource } from "@/lib/useResource";
 import { useDirtyFlag, useUnsavedGuard } from "@/lib/useUnsavedGuard";
-import { productionPath, contractPath, itemPath, matchedPath, letterPath, samplePath, termPath } from "@/lib/sellerHome";
+import { shippingPath, productionPath, contractPath, itemPath, matchedPath, letterPath, samplePath, termPath } from "@/lib/sellerHome";
 import { trade, fromMinor, money, type ChatMessage, type Quote, type RfqSellerView } from "@/lib/trade";
 import { Navigation, Theme } from "@/components/seller/Navigation";
 import { SellerPanel, type Panel } from "@/components/seller/SellerPanel";
@@ -235,7 +235,8 @@ function Workspace({
       show({ kind: "Check trade", text: readable(e) });
     }
   }
-  const inProduction = ["CONTRACTED", "ADVANCE_PAID", "IN_PRODUCTION", "INSPECTED"].includes(chat.dealStatus);
+  const inProduction = ["CONTRACTED", "ADVANCE_PAID", "IN_PRODUCTION"].includes(chat.dealStatus);
+  const shipping = ["INSPECTED", "SHIPPED", "ARRIVED", "DELIVERED", "ACCEPTED", "SETTLED", "CLOSED", "DISPUTED"].includes(chat.dealStatus);
   const actions = (
     <div className="actions">
       {canWrite && current.incoming ? (
@@ -270,8 +271,8 @@ function Workspace({
           {changed ? "Resume" : own ? "Revise" : "Counter"}
         </button>
       ) : (
-        <Link className="commit" href={inProduction ? productionPath(r.id) : tools}>
-          {inProduction ? "Production" : "Trade tools"}
+        <Link className="commit" href={shipping ? shippingPath(r.id) : inProduction ? productionPath(r.id) : tools}>
+          {shipping ? "Shipping" : inProduction ? "Production" : "Trade tools"}
         </Link>
       )}
     </div>

@@ -6,7 +6,7 @@ import { formatDay } from "@/lib/verification";
 import { Chip, type ChipTone } from "@/components/ui/Chip";
 import { Card } from "@/components/ui/Surface";
 
-const KIND: Record<Milestone["kind"], string> = {
+export const KIND: Record<Milestone["kind"], string> = {
   advance: "Advance",
   balance: "Balance",
   cad: "Cash against documents",
@@ -22,12 +22,17 @@ const EVENT: Record<Milestone["dueEvent"], string> = {
   documents: "the shipping documents",
   acceptance: "you accept the goods",
 };
-const STATUS: Record<Milestone["status"], { label: string; tone: ChipTone }> = {
+export const STATUS: Record<Milestone["status"], { label: string; tone: ChipTone }> = {
   open: { label: "Open", tone: "move" },
   cleared: { label: "Received", tone: "verified" },
   paid: { label: "Paid", tone: "verified" },
   void: { label: "Void", tone: "neutral" },
 };
+
+export function dueLabel(m: Milestone, side: "seller" | "buyer") {
+  const event = side === "seller" && m.dueEvent === "acceptance" ? "the buyer accepts the goods" : EVENT[m.dueEvent];
+  return m.dueAt ? `Due ${formatDay(m.dueAt)}` : m.dueDays ? `Due ${m.dueDays} days after ${event}` : `Due on ${event}`;
+}
 
 /**
  * The payments on this side of the deal (CX-110): for the buyer, what it
@@ -45,9 +50,6 @@ export function DealPayments({ dealCode, side }: { dealCode: string; side: "buye
   }, [dealCode]);
 
   if (!items?.length) return null;
-  const event = (m: Milestone) =>
-    side === "seller" && m.dueEvent === "acceptance" ? "the buyer accepts the goods" : EVENT[m.dueEvent];
-
   return (
     <Card as="section" aria-labelledby="pay-title" className="rounded-[26px] p-5 sm:p-6">
       <h2 id="pay-title" className="t-title3 text-fg">
@@ -62,7 +64,7 @@ export function DealPayments({ dealCode, side }: { dealCode: string; side: "buye
                 {KIND[m.kind]} · <span className="t-code">{money(m.amountMinor, m.currency)}</span>
               </p>
               <p className="t-sub text-fg-3">
-                {m.dueAt ? `Due ${formatDay(m.dueAt)}` : m.dueDays ? `Due ${m.dueDays} days after ${event(m)}` : `Due on ${event(m)}`}
+                {dueLabel(m, side)}
               </p>
             </div>
             <Chip tone={STATUS[m.status].tone} size="sm" noIcon>

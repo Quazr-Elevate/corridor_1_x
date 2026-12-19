@@ -241,6 +241,12 @@ CSS helpers (`globals.css`):
 - Use C’s calendar to mark the proposed date, first inspection booking cutoff and purchase deadline. Show the difference in days as text and move the marker as the date changes. Reserve red for days after the deadline.
 - Review the draft before sending. Require a one-second hold for a force majeure notice. Keep the action next to the form in compact landscape. Respect reduced motion and keep feedback clear of the controls.
 
+### Seller shipping documents and tracking (A-110)
+
+- Keep B’s cargo, route and files alongside each other on laptops. Switch between Tracking, Files and History on mobile. Keep the action beside the page in short landscape windows.
+- Open A’s maritime animation from the route during transit. Clearly mark the illustration and provide pause and reduced motion. Reserve arrived and delivered states for confirmed milestones.
+- Use C’s folder and restrained page turn for the issued copy. Reflow generated text on resize or text enlargement and fit one PDF page or image at a time. Preserve the original download.
+
 ## Voice
 
 Short, certain, plain. "Your move", "In review", "Verified". Phase-1 matching is

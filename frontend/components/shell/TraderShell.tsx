@@ -119,6 +119,7 @@ function TraderShellInner({ children, requireAuth }: { children: ReactNode; requ
   if (/^\/dashboard\/requests\/matched\/[^/]+\/trade\/production$/.test(pathname)) fittedPages[pathname] = "shipment readiness";
   if (/^\/dashboard\/requests\/matched\/[^/]+\/trade\/loi$/.test(pathname)) fittedPages[pathname] = "letter of intent";
   if (/^\/dashboard\/requests\/matched\/[^/]+\/trade\/terms$/.test(pathname)) fittedPages[pathname] = "term sheet";
+  if (/^\/dashboard\/requests\/matched\/[^/]+\/trade\/shipping$/.test(pathname)) fittedPages[pathname] = "shipment tracking";
   const signedIn = !!me;
   const showDock = signedIn;
   const [dark] = useTraderTheme();

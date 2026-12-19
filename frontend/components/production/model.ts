@@ -12,19 +12,27 @@ export async function readProduction(code: string) {
   return { production, suspended: chat.suspended };
 }
 
-export async function loadProduction(id: string) {
+export async function openedTrade(id: string) {
   // Opening a new match costs credits. Only resolve one the seller already opened.
   if (!(await findMatch(id))?.opened) throw new ApiError("Trade unavailable", 404);
   const rfq = await trade.openMatched(id);
   const code = rfq.dealCode;
   if (!code || rfq.id !== id) throw new ApiError("Trade unavailable", 404);
-  const [state, docs, terms] = await Promise.all([
-    readProduction(code),
+  return { code, rfq };
+}
+
+export async function contractTerms(code: string) {
+  const [docs, terms] = await Promise.all([
     trade.listDocuments(code).catch(() => []),
     trade.listTermSheets(code).catch(() => []),
   ]);
   const doc = docs.find((d) => d.kind === "contract" && d.status === "effective");
-  const sheet = doc && matchingSheet(doc, terms, indexContract(doc.body, code).reference);
+  return doc && matchingSheet(doc, terms, indexContract(doc.body, code).reference);
+}
+
+export async function loadProduction(id: string) {
+  const { code, rfq } = await openedTrade(id);
+  const [state, sheet] = await Promise.all([readProduction(code), contractTerms(code)]);
   return { ...state, rfq, code, sheet };
 }
 

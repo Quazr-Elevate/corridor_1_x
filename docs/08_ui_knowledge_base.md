@@ -143,6 +143,7 @@ Columns:
 | `/dashboard/requests/matched/[id]/trade/loi` | `app/dashboard/requests/matched/[id]/trade/loi/page.tsx` | Seller letter of intent (§4.23) | `SellerLetter`, `Reader`, `SignatureRecord` | `trade.listMatched`, `trade.openMatched`, `trade.dealChat`, `trade.listDocuments`, `trade.listTermSheets`, `trade.signDocument` |
 | `/dashboard/requests/matched/[id]/trade/contract` | `app/dashboard/requests/matched/[id]/trade/contract/page.tsx` | Seller purchase contract (§4.24) | `SellerContract`, `Review`, `Reader`, `Record` | `trade.listMatched`, `trade.openMatched`, `trade.dealChat`, `trade.listDocuments`, `trade.listTermSheets`, `trade.signDocument` |
 | `/dashboard/requests/matched/[id]/trade/production` | `app/dashboard/requests/matched/[id]/trade/production/page.tsx` | Seller shipment readiness (§4.25) | `SellerProduction`, `Journey`, `History`, `Calendar` | `trade.listMatched`, `trade.openMatched`, `trade.dealChat`, `trade.listDocuments`, `trade.listTermSheets`, `trade.production`, `trade.postProductionUpdate`, `trade.forceMajeureNotice` |
+| `/dashboard/requests/matched/[id]/trade/shipping` | `app/dashboard/requests/matched/[id]/trade/shipping/page.tsx` | Seller shipping documents and tracking (§4.26) | `SellerShipping`, `Voyage`, `Marine`, `History`, `Reader`, `Schedule` | `trade.listMatched`, `trade.openMatched`, `trade.dealChat`, `trade.listDocuments`, `trade.listTermSheets`, `trade.production`, `trade.timeline`, `trade.shippingDocuments`, `trade.shippingDocumentUrl`, `trade.listMilestones` |
 | `/dashboard/requests/matched/[id]/trade/tools` | `app/dashboard/requests/matched/[id]/trade/tools/page.tsx` | Seller trade tools (§4.2) | Deal cards | `trade.dealChat` and each card’s existing APIs |
 | `/dashboard/wallet` | `app/dashboard/wallet/page.tsx` | Credit balance, costs, plans, purchases and ledger | `CreditWallet`, `CreditSurface`, `Activity`, `Purchase` | `api.getWallet`, `api.listPlans`, `api.createPurchase`, `api.getLedger` |
 | `/dashboard/settings` | `app/dashboard/settings/page.tsx` | Overview, Security & access, Bank accounts, Preferences, Account closure | `Settings`, `Security`, `BankAccounts`, `Preferences`, `Closure` | `useMe`, `api.security`, `api.listBankAccounts`, `api.updateMe`, `api.deleteMe` and actions in §4.15 |
@@ -197,14 +198,12 @@ ratings), with `CreditButton` to unlock and a button to choose.
 ### 4.2 Seller trade tools (`/dashboard/requests/matched/[id]/trade/tools`)
 
 Order:
-1. Links to samples, term sheet, letter of intent, purchase contract and production (§4.25)
-2. `DealTimeline`
-3. `DealRating`
-4. `ReportApproach`
-5. `DealPayments` (`side="seller"`)
-6. `DealShippingDocuments`
+1. Links to samples (§4.21), term sheet (§4.22), letter of intent (§4.23), purchase contract (§4.24), production (§4.25) and shipping (§4.26)
+2. `DealRating`
+3. `ReportApproach`
+4. `DealPayments` (`side="seller"`)
 
-The links above these cards open Sample requests and dispatch (§4.21), Term sheet (§4.22), Letter of intent (§4.23) and Purchase contract (§4.24). Open these cards from the negotiation menu. Back to negotiation returns to the offer view. The seller never sees claim details.
+The seller’s timeline and files share the shipment tracking workspace. Open these cards from the negotiation menu. Back to negotiation returns to the offer view. The seller never sees claim details.
 
 ### 4.3 Trade desk (`/admin/rfqs`)
 
@@ -448,6 +447,16 @@ Review before sending and recheck the deal and risk before either write. A date 
 
 Run `docs/testing/seller_production.py` with `LISTINGS_TEST_ORIGIN` set to the local Next build. All browser fixture calls are intercepted.
 
+### 4.26 Seller shipping documents and shipment tracking (CX-208)
+
+Open from the shipment on Seller Home, seller trade tools, negotiation or shipment readiness. Resolve an already opened match and confirm seller access before requesting the party timeline and shipping files. The effective purchase contract identifies the agreed term sheet for the cargo and port labels. Other routes use a schematic when the Mundra to Jebel Ali map does not apply.
+
+The timeline controls progress, actual dates and the next step. The vessel view is available during SHIPPED. A passed ETA leaves arrival unconfirmed. Hide the estimated marker when the estimate has passed or timing is unavailable. Preserve the last recorded step on cancelled and disputed deals. The payment sheet pages through the seller’s contract schedule. Scheduled amounts may differ from payouts after claim offsets.
+
+Fetch a file only on selection. Display the server’s original generated text in measured pages, images at fit size and uploaded PDFs one page at a time using a locally bundled PDF.js worker. Download the same bytes and release the object URL and worker on exit. Distinguish an empty file list from a failed request. The seller’s bill of lading may be absent. Logistics retains control of issuance, shipping and arrival.
+
+Run `docs/testing/seller_shipping.py` against a local Next build with `LISTINGS_TEST_ORIGIN` set. Browser fixtures intercept all APIs.
+
 ## 5. Design tokens (exact values)
 
 Source: `frontend/tailwind.config.ts` (class names) and `frontend/app/globals.css` (values).
@@ -532,6 +541,7 @@ Full prop details for the primitives are in `frontend/DESIGN.md` →
 | File | What |
 |---|---|
 | `SellerContract`, `Review`, `Record` | Seller purchase contract and signature record (§4.24). The document reader is shared with the seller letter. |
+| `SellerShipping`, `Voyage`, `Marine`, `Reader`, `Schedule` | Seller shipment tracking and file review (§4.26). |
 | `SellerProduction`, `Meter`, `Week`, `Calendar`, `Journey`, `History` | Seller readiness workspace (§4.25). |
 | `DealChat`, `DealCounters`, `DealSamples`, `DealTermSheet`, `DealDocuments`, `DealPayments`, `DealShippingDocuments`, `DealTimeline`, `DealAcceptance`, `DealClaim`, `DealRating` (also `CompanyRatingBadge`), `ReportApproach` | One card each (§4.1, §4.2) |
 | `RfqForm.tsx` | The RFQ editor |

@@ -6,7 +6,7 @@ import { api, ApiError, type Me } from "@/lib/api";
 import { trade, type Production } from "@/lib/trade";
 import { useTraderTheme } from "@/lib/useTraderTheme";
 import { useResource } from "@/lib/useResource";
-import { contractPath, itemPath } from "@/lib/sellerHome";
+import { contractPath, itemPath, shippingPath } from "@/lib/sellerHome";
 import { Navigation, Theme } from "@/components/seller/Navigation";
 import { SellerPanel, type Panel } from "@/components/seller/SellerPanel";
 import { Icon } from "@/components/ui/Icon";
@@ -429,8 +429,8 @@ function Workspace({ data, id, busy, lock, announce, save, reload }: Props) {
         Plan ready date
       </button>
     ) : (
-      <Link className="ts-main" href={itemPath(id) + "/trade/tools"}>
-        Trade timeline
+      <Link className="ts-main" href={shippingPath(id)}>
+        Track shipment
       </Link>
     );
   }

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/ui/Icon";
-import { day, groups, itemPath, remaining, sellerApi, type Group, type SellerItem, type Summary } from "@/lib/sellerHome";
+import { day, groups, shippingPath, remaining, sellerApi, type Group, type SellerItem, type Summary } from "@/lib/sellerHome";
 import { Glyph } from "./Navigation";
 
 interface Props { summary: Summary; show: (key: Group) => void }
@@ -82,7 +82,7 @@ export function Voyage({ item, elapsed }: { item: Pick<SellerItem, "origin" | "d
       </svg>
       <span className="origin"><b>{item.origin || "Departure"}</b></span>
       <span className="destination"><b>{item.destination || "Arrival"}</b></span>
-      <span className="vessel" ref={ship} />
+      {elapsed !== null && <span className="vessel" ref={ship} />}
       <span className="map-caption">{gulf ? "Arabian Sea" : "Route illustration"}</span>
     </span>
   );
@@ -123,7 +123,7 @@ export function Shipments({ summary, show }: Props) {
         </div>
       </div>
       {item ? (
-        <Link className="cargo" key={item.id} href={itemPath(item.id)} aria-live="polite"
+        <Link className="cargo" key={item.id} href={shippingPath(item.id)} aria-live="polite"
           aria-label={`${item.product}, ${item.origin} to ${item.destination}, estimated arrival ${item.eta ?? "pending"}`}>
           <Voyage item={item} elapsed={elapsed} />
           <div className="cargo-info">

@@ -76,6 +76,7 @@ export const matchedPath = "/dashboard/requests/matched";
 export const itemPath = (id: string) => `${matchedPath}/${encodeURIComponent(id)}`;
 export const samplePath = (id: string) => itemPath(id) + "/trade/samples";
 export const contractPath = (id: string) => itemPath(id) + "/trade/contract";
+export const shippingPath = (id: string) => itemPath(id) + "/trade/shipping";
 export const productionPath = (id: string) => itemPath(id) + "/trade/production";
 export const letterPath = (id: string) => itemPath(id) + "/trade/loi";
 export const termPath = (id: string) => itemPath(id) + "/trade/terms";
