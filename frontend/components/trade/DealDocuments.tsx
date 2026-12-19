@@ -73,16 +73,17 @@ function SignForm({ dealCode, doc, onSigned }: { dealCode: string; doc: DealDocu
  * reads and signs only its own document; the signature carries the hash
  * of the exact text shown. The other side's document is never shown here.
  */
-export function DealDocuments({ dealCode, canWrite }: { dealCode: string; canWrite: boolean }) {
+export function DealDocuments({ dealCode, canWrite, contractsOnly }: { dealCode: string; canWrite: boolean; contractsOnly?: boolean }) {
   const [items, setItems] = useState<DealDocument[] | null>(null);
 
   const load = useCallback(async () => {
     try {
-      setItems(await trade.listDocuments(dealCode));
+      const docs = await trade.listDocuments(dealCode);
+      setItems(contractsOnly ? docs.filter((doc) => doc.kind === "contract") : docs);
     } catch {
       setItems([]);
     }
-  }, [dealCode]);
+  }, [contractsOnly, dealCode]);
 
   useEffect(() => {
     void load();

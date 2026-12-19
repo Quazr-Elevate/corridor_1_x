@@ -224,6 +224,11 @@ CSS helpers (`globals.css`):
 - Use the B comparison workspace, A commercial summary and C version timeline. On compact displays, keep the decision controls visible below the section switcher. Use pages for long terms and history.
 - Identify each side of a comparison by version and status. Keep earlier versions read-only. Explain replacement before the shared hold action and show confirmation only after a server response.
 
+### Seller letter of intent (A-107)
+
+- Combine the guided review, ruled paper and seal. Keep the commercial summary and signature beside the reader on laptop. On compact screens, put the summary in a sheet and keep the action below the letter or beside it in landscape.
+- Reserve the realistic folder and pen for confirmation. Keep the role, deal reference and amount visible. Use the shared hold control and show the seal only after the server confirms signing. Respect reduced motion.
+
 ## Voice
 
 Short, certain, plain. "Your move", "In review", "Verified". Phase-1 matching is

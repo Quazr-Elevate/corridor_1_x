@@ -7,7 +7,7 @@ import { api, type Me } from "@/lib/api";
 import { useTraderTheme } from "@/lib/useTraderTheme";
 import { useResource } from "@/lib/useResource";
 import { useDirtyFlag, useUnsavedGuard } from "@/lib/useUnsavedGuard";
-import { itemPath, matchedPath, samplePath, termPath } from "@/lib/sellerHome";
+import { itemPath, matchedPath, letterPath, samplePath, termPath } from "@/lib/sellerHome";
 import { trade, fromMinor, money, type ChatMessage, type Quote, type RfqSellerView } from "@/lib/trade";
 import { Navigation, Theme } from "@/components/seller/Navigation";
 import { SellerPanel, type Panel } from "@/components/seller/SellerPanel";
@@ -333,7 +333,10 @@ function Workspace({
               <Link className="commit" href={tools}>
                 Open trade tools <Icon name="arrow-right" />
               </Link>
-              <Link className="secondary" href={termPath(r.id)}>Review term sheet</Link>
+              <div className="actions">
+                <Link className="secondary" href={termPath(r.id)}>Review term sheet</Link>
+                <Link className="secondary" href={letterPath(r.id)}>Letter of intent</Link>
+              </div>
               <button
                 className="secondary"
                 onClick={() => {

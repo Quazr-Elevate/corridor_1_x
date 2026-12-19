@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
-import { itemPath, samplePath, termPath } from "@/lib/sellerHome";
+import { itemPath, letterPath, samplePath, termPath } from "@/lib/sellerHome";
 import { loadRequest } from "@/components/quotation/model";
 import { trade, type DealChat as Chat } from "@/lib/trade";
 import { Notice, Skeleton } from "@/components/ui/Surface";
@@ -55,13 +55,14 @@ function Trade({ id }: { id: string }) {
             Sample requests and dispatch →
           </Link>
           <Link className="t-callout block font-medium" href={termPath(id)}>Review term sheet →</Link>
+          <Link className="t-callout block font-medium" href={letterPath(id)}>Letter of intent →</Link>
           <DealProduction dealCode={chat.dealCode} />
           <DealTimeline dealCode={chat.dealCode} />
           <DealRating dealCode={chat.dealCode} />
           <ReportApproach dealCode={chat.dealCode} />
           <DealPayments dealCode={chat.dealCode} side="seller" />
           <DealShippingDocuments dealCode={chat.dealCode} />
-          <DealDocuments dealCode={chat.dealCode} canWrite={!chat.suspended} />
+          <DealDocuments contractsOnly dealCode={chat.dealCode} canWrite={!chat.suspended} />
         </>
       )}
     </div>

@@ -1,0 +1,161 @@
+/* Extend the term sheet workspace so the document and its signing controls share a viewport. */
+.loi-home .terms.loi {
+ --stock:#fffdf7;--gold:#886525;--foil:#b4985f;--desk:#dfd7c7;
+ & .loi-grid{display:grid;grid-template-columns:minmax(0,25fr) minmax(0,47fr) minmax(0,28fr);gap:var(--gap);min-height:0}
+ & .loi-mobile{display:none}
+ & :is(.loi-commercial,.loi-sign){justify-content:space-between}
+ & .loi-photo{position:relative;isolation:isolate;margin:calc(-1 * var(--pad));margin-bottom:0;padding:var(--pad);display:flex;align-items:end;flex:1;min-height:0;border-radius:var(--radius) var(--radius) 0 0;overflow:clip}
+ & .loi-photo:after{content:"";position:absolute;inset:0;background:linear-gradient(#150e0708,#150e07d9)}
+ & .loi-goods{position:relative;z-index:1;color:white;width:100%}
+ & .loi-photo small{color:white;letter-spacing:.09em}
+ & .loi-photo h2{margin:5px 0}
+ & :is(.loi-photo h2,.loi-goods span,.loi-fact b,.loi-mobile button span,.loi-dock b){display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+ & .loi-value strong{display:block;font:780 clamp(21px,1.85vw,38px)/1.24 var(--title);letter-spacing:-.047em;overflow-wrap:anywhere}
+ & .loi-summary{display:grid;gap:var(--space)}
+ & .loi-fact{display:flex;align-items:center;justify-content:space-between;gap:8px}
+ & .loi-fact+.loi-fact{border-top:1px solid var(--rule);padding-top:var(--space)}
+ & .loi-fact small{white-space:nowrap}
+ & .loi-form{display:grid;gap:var(--space)}
+ & .loi-form :is(label,span){color:var(--ink);font:560 clamp(13px,1vw,16px)/1.4 "DM Sans",sans-serif;text-transform:none;letter-spacing:normal}
+ & .loi-form input:not([type=checkbox]){background:var(--well);border:1px solid var(--rule);border-radius:15px;font-size:16px;color:var(--ink);box-shadow:none}
+ & .loi-form input:not([type=checkbox]):focus{border-color:var(--highlight);outline:0}
+ & .loi-form input::placeholder{color:var(--muted);opacity:.74}
+ & .loi-form input:checked+span{background:var(--green);color:#141909}
+ & .loi-form input:not(:checked)+span{background:var(--well);border:1px solid var(--rule)}
+ & .loi-deadline,& .loi-record>div{display:flex;align-items:center;gap:10px}
+ & .loi-deadline{padding-block:var(--space);border-block:1px solid var(--rule)}
+ & :is(.loi-deadline,.loi-record) i{background:var(--amber-bg);color:var(--amber);border-radius:14px;width:38px;height:38px;flex:none}
+ & .loi-record i{background:var(--well);color:var(--muted)}
+ & .loi-record i[data-signed=true]{background:var(--mint);color:var(--ok)}
+ & .loi-record{display:grid;gap:var(--space)}
+ & :is(.loi-record,.loi-deadline,.loi-history,.loi-dock) small{display:block}
+ & .loi-history button{padding:10px;width:100%;justify-content:space-between;text-align:left;border-radius:14px}
+ & .loi-history button[aria-pressed=true]{background:var(--well)}
+ & .pageText{overflow-wrap:anywhere}
+ & .loi-page,& .loi-receipt{
+  isolation:isolate;position:relative;min-width:0;min-height:0;display:flex;flex-direction:column;gap:var(--space);
+  background:radial-gradient(ellipse at top left,#c4a76811,transparent 60%),var(--stock);padding:calc(var(--pad) + 6px);border-radius:14px;
+  box-shadow:0 2px 0 var(--paper),0 4px 0 var(--rule),0 6px 0 var(--paper),0 12px 25px #26190720;
+  outline:1px solid color-mix(in srgb,var(--foil) 50%,transparent);outline-offset:-8px;
+ }
+ & :is(.loi-page,.loi-receipt):before{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;background:url("/media/seller/loi-paper.svg");opacity:.09}
+ & .loi-title{display:flex;align-items:center;gap:12px}
+ & .loi-title h2{font-size:clamp(18px,1.72vw,33px)}
+ & .loi-title button{margin-left:auto;font-size:13px;flex:none}
+ & .loi-seal{position:relative;display:grid;place-items:center;color:var(--gold);width:clamp(43px,4.3vw,82px);aspect-ratio:1;flex:none;filter:drop-shadow(0 2px 1px #6e4b1924)}
+ & .loi-seal svg:first-child{position:absolute;width:100%;height:100%}
+ & .loi-seal svg:last-child{width:32%;height:32%}
+ & .loi-tabs{position:relative;isolation:isolate;display:flex;background:var(--well);padding:4px;box-shadow:var(--inset);border-radius:40px;font-size:var(--small)}
+ & .loi-tabs button{flex:1;height:clamp(31px,4dvh,46px);border-radius:inherit;color:var(--muted)}
+ & .loi-tabs button[aria-pressed=true]{color:var(--ink)}
+ & .loi-tabs:before{content:"";position:absolute;inset:4px auto 4px 4px;width:calc((100% - 8px)/3);z-index:-1;background:var(--stock);box-shadow:var(--shadow);border-radius:inherit;transform:translateX(calc(var(--index)*100%));transition:transform .4s cubic-bezier(.23,1.22,.31,1)}
+ & .loi-area{position:relative;flex:1;min-height:0;touch-action:pan-y pinch-zoom;font-size:clamp(15px,1.17vw,21px);line-height:1.5}
+ & .loi-area[data-large=true]{font-size:clamp(19px,1.46vw,26px)}
+ & .loi-copy{white-space:pre-line;overflow-wrap:anywhere;animation:loi-turn .36s var(--ease)}
+ & .loi-copy span{color:var(--gold);text-shadow:.3px 0 currentColor}
+ & .loi-probe{position:absolute;inset:0 0 auto;visibility:hidden;animation:none;pointer-events:none}
+ & .loi-controls{border-top:1px solid var(--rule);padding-top:var(--space);position:relative;display:flex;justify-content:center;align-items:center;gap:14px;font-size:var(--small)}
+ & .loi-controls button{background:var(--stock)}
+ & .loi-controls button:last-child{position:absolute;right:0;font-size:15px}
+ & .loi-controls button[aria-pressed=true]{background:var(--hint);color:var(--hint-ink)}
+ & dialog:has(.loi-ceremony){width:min(630px,94vw)}
+ & .loi-ceremony{position:relative;isolation:isolate;overflow:clip;padding:var(--space) 18%;border-radius:18px;background:radial-gradient(ellipse at top left,#fff2,transparent),var(--desk)}
+ & .loi-ceremony:after{content:"";position:absolute;right:8%;top:6%;height:88%;aspect-ratio:240/2000;background:url("/media/seller/loi-pen.webp") center/contain no-repeat;transform:rotate(19deg);filter:drop-shadow(4px 5px 3px #17100966);animation:loi-pen .65s var(--ease)}
+ & .loi-folio{position:absolute;left:-12%;width:42%;height:130%;top:7%;transform:rotate(-12deg);border-radius:15px;background:linear-gradient(110deg,#1c312b,#31463f);border:4px double #7e7954;box-shadow:5px 6px 14px #15150559;color:#ebce96;font-size:11px;letter-spacing:.15em;writing-mode:vertical-rl;text-indent:16px;padding-right:17%}
+ & .loi-receipt{gap:5px;padding:23px;text-align:center;align-items:center}
+ & .loi-receipt>div{overflow-wrap:anywhere;font-size:14px}
+ & .loi-receipt strong{font-size:19px}
+ & .loi-imprint{margin:auto;animation:terms-check .6s var(--ease)}
+ & .loi-imprint .loi-seal{width:80px}
+}
+.loi-home[data-mode=dark] .terms.loi{--stock:#212420;--gold:#e5c992;--foil:#b29451;--desk:#3b3e37}
+@keyframes loi-turn{from{opacity:.2;transform:perspective(800px) rotateY(-4deg) translateX(6px)}}
+@keyframes loi-pen{from{transform:translate(16px,-18px) rotate(30deg);opacity:.1}}
+@media(max-width:1120px),(max-height:680px){
+ .loi-home .terms.loi{
+ & .loi-title{gap:7px}
+ & .loi-title button{padding:0 10px}
+ & .loi-sign .ts-line{flex-wrap:wrap;gap:4px}
+ & .loi-sign .ts-tag{font-size:11px}
+ & .loi-record i,& .loi-deadline i{width:28px;height:28px;border-radius:9px}
+ & .loi-deadline b{font-size:13px}
+ & .loi-photo h2{font-size:21px}
+ & .loi-page{padding:16px}
+ & .loi-area{font-size:15px;line-height:1.4}
+ }
+}
+@media(max-width:900px),(max-height:520px){
+ .loi-home .terms.loi{
+ & .loi-grid{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto}
+ & .loi-mobile{display:flex;align-items:center}
+ & .loi-commercial,& .loi-sign{display:none}
+ & .loi-title{gap:8px}
+ & .loi-title h2{font-size:clamp(16px,4.3vw,24px)}
+ & .loi-title button{height:32px;font-size:12px}
+ & .loi-mobile .ts-pill{max-width:55%;height:32px;background:var(--paper);box-shadow:var(--shadow)}
+ & .loi-dock{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:9px;padding:11px;box-shadow:var(--shadow);border-radius:22px}
+ & .loi-dock button:last-child{padding:0 15px;gap:5px}
+ & .loi-dock small{font-size:11px}
+ & .loi-controls{gap:10px;font-size:12px}
+ & .loi-page{padding:clamp(15px,4.8vw,28px);gap:clamp(10px,1.65dvh,18px)}
+ & .loi-seal{width:37px}
+ & .loi-area{font-size:clamp(15px,4vw,20px);line-height:1.48}
+ & .loi-summary{gap:12px}
+ }
+}
+@media(max-width:550px){
+ .loi-home .terms.loi{
+ & .loi-ceremony{padding:45px 10px 14px}
+ & .loi-folio{top:7%;left:4%;width:47%;transform:rotate(-5deg);writing-mode:initial;padding:9px 0;white-space:nowrap;font-size:10px;text-indent:10px}
+ & .loi-ceremony:after{height:210px;top:-83px;right:16%;transform:rotate(75deg);z-index:-1}
+ & .loi-receipt{padding:18px 13px}
+ & .ts-bar{gap:8px}
+ & .ts-bar h1{font-size:22px}
+ }
+}
+@media(max-width:370px),(max-height:630px){
+ .loi-home .terms.loi{
+ & .loi-page{padding:14px;gap:8px}
+ & .loi-title h2{font-size:15px}
+ & .loi-title button svg,& .loi-dock button:last-child svg{display:none}
+ & .loi-tabs button{height:27px;font-size:11px}
+ & .loi-dock{padding:7px;gap:6px}
+ & .loi-dock button:last-child{font-size:13px;padding-inline:11px}
+ & .loi-dock small{font-size:10px}
+ & .loi-controls{padding-top:7px;gap:9px}
+ & .loi-controls button{min-width:33px;height:33px}
+ & .loi-title .loi-seal{width:31px}
+ & .loi-area{font-size:14px;line-height:1.37}
+ & .loi-receipt{padding:16px;gap:2px}
+ & .loi-receipt .loi-seal{width:29px}
+ & .q-sheet{gap:9px;padding:16px}
+ & .loi-sign{gap:6px}
+ & .loi-sign h3{font-size:16px}
+ }
+}
+@media(max-height:520px) and (min-width:521px){
+ .loi-home .terms.loi{
+ & .loi-grid{grid-template-columns:minmax(0,1fr) minmax(164px,28%);grid-template-rows:auto minmax(0,1fr)}
+ & .loi-page{grid-area:1/1/3/2;gap:5px;padding:12px}
+ & .loi-mobile.ts-line{flex-direction:column;gap:5px}
+ & .loi-mobile .ts-pill{max-width:100%}
+ & .loi-dock{display:flex;flex-direction:column;justify-content:center;gap:5px;text-align:center}
+ & .loi-dock small{font-size:11px}
+ & .loi-dock button:first-child{height:30px}
+ & .loi-controls{padding-top:3px}
+ & .loi-area{line-height:1.3}
+ & .loi-tabs button{height:23px}
+ & .loi-history button{padding:5px}
+ & .loi-receipt{padding:13px;gap:1px}
+ & .loi-receipt .loi-seal,& .loi-receipt small{display:none}
+ & .loi-receipt>div{font-size:12px}
+ & .loi-ceremony{padding:6px 14%}
+ & .loi-receipt>div{line-height:1.12;font-size:11px}
+ & .q-sheet .ts-hold{height:41px}
+ & .q-sheet{padding:10px 17px;gap:6px}
+ & .q-sheet .dismiss{top:5px}
+ & .loi-summary{gap:6px}
+ & .loi-fact+.loi-fact{padding-top:4px}
+ }
+}
+@media(prefers-reduced-motion:reduce){.loi-home .terms.loi .loi-ceremony:after{animation:none}}
