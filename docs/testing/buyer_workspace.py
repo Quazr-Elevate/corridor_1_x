@@ -466,7 +466,8 @@ def run(browser):
         OFFER["status"] = original
     click("Refresh trade")
     choose.wait_for()
-    hold("Choose offer")
+    with p.expect_response("**/CX-AE-0012/choose"):
+        hold("Choose offer")
     assert f.chosen and f.unlocked
     section("messages")
     p.get_by_label("Message", exact=True).fill("Confirmed, thank you.")
@@ -474,17 +475,19 @@ def run(browser):
         click("Refresh trade")
     p.locator('[aria-label="Refresh trade"]:enabled').wait_for()
     assert p.get_by_label("Message", exact=True).input_value() == "Confirmed, thank you."
-    click("Send")
-    p.wait_for_timeout(300)
+    with p.expect_response(lambda res: res.url.endswith(DEAL + "/chat") and res.request.method == "POST"):
+        click("Send")
     assert f.calls[-1][1:] == (DEAL + "/chat", {"body": "Confirmed, thank you."})
     section("counters")
     click("Propose")
     check("proposal")
     p.locator("dialog input").first.fill("802.55")
-    hold("Send proposal")
+    with p.expect_response(lambda res: res.url.endswith(DEAL + "/counters") and res.request.method == "POST"):
+        hold("Send proposal")
     assert f.calls[-1][2]["priceMinor"] == 80255
     section("terms")
-    hold("Accept version")
+    with p.expect_response(lambda res: res.url.endswith(DEAL + "/term-sheets/1/accept") and res.request.method == "POST"):
+        hold("Accept version")
     assert f.calls[-1][2] == {"contentSha256": "a" * 64}
     p.set_viewport_size({"width": 1366, "height": 768})
     section("loi")
@@ -497,7 +500,8 @@ def run(browser):
     p.get_by_label("Signing role").fill("Director")
     assert p.locator('button[aria-label^="Sign document"]').is_disabled()
     p.locator("dialog input[type=checkbox]").evaluate("e=>e.click()")
-    hold("Sign document")
+    with p.expect_response(lambda res: res.url.endswith(DEAL + "/documents/loi/sign") and res.request.method == "POST"):
+        hold("Sign document")
     assert f.calls[-1][2] == {
         "contentSha256": "b" * 64,
         "signerRole": "Director",
