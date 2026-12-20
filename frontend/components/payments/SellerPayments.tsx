@@ -5,7 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { useCallback, useState, type CSSProperties } from "react";
 import { api, ApiError, type Me } from "@/lib/api";
 import { money, paymentLabel, type Milestone } from "@/lib/trade";
-import { contractPath, itemPath, shippingPath } from "@/lib/sellerHome";
+import { disputePath, contractPath, itemPath, shippingPath } from "@/lib/sellerHome";
 import { useTraderTheme } from "@/lib/useTraderTheme";
 import { useResource } from "@/lib/useResource";
 import { Navigation, Theme } from "@/components/seller/Navigation";
@@ -13,13 +13,14 @@ import { SellerPanel, type Panel } from "@/components/seller/SellerPanel";
 import { Icon } from "@/components/ui/Icon";
 import { Dialog } from "@/components/quotation/Fields";
 import { TextPages } from "@/components/negotiation/Conversation";
-import { LotCover } from "@/components/market/LotPhoto";
+import { Contract } from "./Contract";
 import { KIND, STATUS } from "@/components/trade/DealPayments";
 import { condition, guidance, loadSchedule, settings, type Schedule } from "./model";
 
 function returnPath(id: string, source: string | null) {
   switch (source) {
     case "contract": return contractPath(id);
+    case "disputes": return disputePath(id);
     case "shipping": return shippingPath(id);
     case "home": return "/dashboard";
     case "tools": return itemPath(id) + "/trade/tools";
@@ -94,29 +95,6 @@ function Kind({ item }: { item: Milestone }) {
 
 function Badge({ item }: { item: Milestone }) {
   return <span className="pay-badge">{STATUS[item.status].label}</span>;
-}
-
-function Contract({ data }: { data: Schedule }) {
-  const { product, category, id, sheet, currency, total, code } = data;
-  const value = money(total, currency);
-  return (
-    <section className="paper pay-contract">
-      <Link className="pay-cover" href={contractPath(id)} aria-label={"Purchase contract for " + product}>
-        <span className="pay-photo"><LotCover category={category} priority /></span>
-        <div><small>{code} · SELLER</small><h2>{product}</h2></div>
-        <b>{value}</b><Icon name="chevron-right" />
-      </Link>
-      <div className="pay-facts">
-        <div><small>Contract value · {currency}</small><strong>{value}</strong></div>
-        {sheet && <dl>
-          <div><dt>Quantity</dt><dd>{sheet.quantity} {sheet.unit}</dd></div>
-          <div><dt>Unit price</dt><dd>{money(sheet.priceMinor, currency)}</dd></div>
-          <div><dt>Terms</dt><dd>{paymentLabel(sheet.paymentTerms)}</dd></div>
-        </dl>}
-        <Link className="ts-second" href={contractPath(id)}><Icon name="file" /> Purchase contract</Link>
-      </div>
-    </section>
-  );
 }
 
 function Bank({ data }: { data: Schedule }) {

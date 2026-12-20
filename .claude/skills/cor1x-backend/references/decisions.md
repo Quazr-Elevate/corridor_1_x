@@ -133,6 +133,7 @@ If it changes the build plan's scope, say so to the user.
 | A-109 | **Seller production and shipment readiness (CX-207).** Use B’s update workspace with A’s shipment journey and C’s deadline calendar. Fit mobile and laptop in both themes. Review dates before sending and hold to file a notice. Keep risk, clearance and inspection under existing server rules. | 19 Dec 2026 | Seller production implementation approval |
 | A-110 | **Seller shipping documents and tracking (CX-208).** Combine B’s shipment workspace, A’s maritime animation and C’s paged document reader on mobile and laptop in both themes. Use the seller’s own issued files and timeline. Distinguish illustrated progress, ETA and confirmed arrival. | 19 Dec 2026 | Seller shipping implementation approval |
 | A-111 | **Seller payment schedule and payout tracking (CX-209).** Use B’s instalment journey with A’s amount emphasis and C’s contract share breakdown. Distinguish the original schedule from adjusted payments on Home. Finance records payment and the seller checks receipt with their bank. | 20 Dec 2026 | Seller payment implementation approval |
+| A-112 | **Seller disputes and claims (CX-210).** B’s resolution workspace combines A’s payment gauge and C’s animated document folder. Use the seller timeline, original payment milestones, effective purchase contract and seller shipping files. Unpaid payouts pause during a dispute. Claim details and actions remain private to the buyer and authorised staff. | 20 Dec 2026 | Seller disputes implementation approval |
 
 ## Proposed: awaiting approval
 

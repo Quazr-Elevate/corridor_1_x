@@ -7,7 +7,7 @@ import { api, type Me } from "@/lib/api";
 import { useTraderTheme } from "@/lib/useTraderTheme";
 import { useResource } from "@/lib/useResource";
 import { useDirtyFlag, useUnsavedGuard } from "@/lib/useUnsavedGuard";
-import { shippingPath, productionPath, contractPath, itemPath, matchedPath, letterPath, samplePath, termPath } from "@/lib/sellerHome";
+import { disputePath, shippingPath, productionPath, contractPath, itemPath, matchedPath, letterPath, samplePath, termPath } from "@/lib/sellerHome";
 import { trade, fromMinor, money, type ChatMessage, type Quote, type RfqSellerView } from "@/lib/trade";
 import { Navigation, Theme } from "@/components/seller/Navigation";
 import { SellerPanel, type Panel } from "@/components/seller/SellerPanel";
@@ -271,8 +271,8 @@ function Workspace({
           {changed ? "Resume" : own ? "Revise" : "Counter"}
         </button>
       ) : (
-        <Link className="commit" href={shipping ? shippingPath(r.id) : inProduction ? productionPath(r.id) : tools}>
-          {shipping ? "Shipping" : inProduction ? "Production" : "Trade tools"}
+        <Link className="commit" href={chat.dealStatus === "DISPUTED" ? disputePath(r.id) : shipping ? shippingPath(r.id) : inProduction ? productionPath(r.id) : tools}>
+          {chat.dealStatus === "DISPUTED" ? "Dispute" : shipping ? "Shipping" : inProduction ? "Production" : "Trade tools"}
         </Link>
       )}
     </div>

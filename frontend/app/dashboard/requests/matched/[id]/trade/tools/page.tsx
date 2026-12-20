@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
-import { paymentPath, shippingPath, productionPath, contractPath, itemPath, letterPath, samplePath, termPath } from "@/lib/sellerHome";
+import { disputePath, paymentPath, shippingPath, productionPath, contractPath, itemPath, letterPath, samplePath, termPath } from "@/lib/sellerHome";
 import { loadRequest } from "@/components/quotation/model";
 import { trade, type DealChat as Chat } from "@/lib/trade";
 import { Notice, Skeleton } from "@/components/ui/Surface";
@@ -55,6 +55,7 @@ function Trade({ id }: { id: string }) {
           <Link id="prod-title" className="t-callout block font-medium" href={productionPath(id)}>Production and shipment readiness →</Link>
           <Link className="t-callout block font-medium" href={shippingPath(id)}>Shipping documents and tracking →</Link>
           <Link className="t-callout block font-medium" href={paymentPath(id, "tools")}>Payment schedule and payouts →</Link>
+          <Link className="t-callout block font-medium" href={disputePath(id, "tools")}>Disputes and claims →</Link>
           <DealRating dealCode={chat.dealCode} />
           <ReportApproach dealCode={chat.dealCode} />
         </>

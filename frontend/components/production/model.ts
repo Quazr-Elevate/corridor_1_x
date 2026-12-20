@@ -22,12 +22,17 @@ export async function openedTrade(id: string) {
 }
 
 export async function contractTerms(code: string) {
+  return (await purchaseContext(code)).sheet;
+}
+
+export async function purchaseContext(code: string) {
   const [docs, terms] = await Promise.all([
     trade.listDocuments(code).catch(() => []),
     trade.listTermSheets(code).catch(() => []),
   ]);
   const doc = docs.find((d) => d.kind === "contract" && d.status === "effective");
-  return doc && matchingSheet(doc, terms, indexContract(doc.body, code).reference);
+  const index = doc && indexContract(doc.body, code);
+  return { contract: doc, sheet: doc && index && matchingSheet(doc, terms, index.reference), index };
 }
 
 export async function loadProduction(id: string) {

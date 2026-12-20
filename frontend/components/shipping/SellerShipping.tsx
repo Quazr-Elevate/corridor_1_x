@@ -9,7 +9,7 @@ import { condition } from "@/components/payments/model";
 import { KIND, STATUS } from "@/components/trade/DealPayments";
 import { useTraderTheme } from "@/lib/useTraderTheme";
 import { useResource } from "@/lib/useResource";
-import { contractPath, paymentPath, itemPath, productionPath } from "@/lib/sellerHome";
+import { contractPath, paymentPath, disputePath, itemPath, productionPath } from "@/lib/sellerHome";
 import { Navigation, Theme } from "@/components/seller/Navigation";
 import { SellerPanel, type Panel } from "@/components/seller/SellerPanel";
 import { Voyage } from "@/components/seller/Workspace";
@@ -244,7 +244,9 @@ function Workspace({
     .filter(Boolean)
     .join(" · ");
   const action =
-    stopped || late ? (
+    t.status === "DISPUTED" ? (
+      <Link className="ts-main" href={disputePath(id, "shipping")}>View dispute <Icon name="arrow-right" /></Link>
+    ) : stopped || late ? (
       <button className="ts-main" onClick={() => show("Shipment update")}>
         {late ? "Check status" : "View details"} <Icon name="arrow-right" />
       </button>

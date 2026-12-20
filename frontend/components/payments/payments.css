@@ -6,8 +6,8 @@
   & [data-tone] { --tone:var(--pay-blue); --tint:var(--pay-sky) }
   & :is([data-tone=paid],[data-tone=verified]) { --tone:var(--ok); --tint:var(--mint) }
   & [data-tone=retention] { --tone:var(--violet); --tint:var(--violet-bg) }
-  & :is([data-tone=rejected],[data-tone=hold]) { --tone:var(--red); --tint:var(--red-bg) }
-  & :is([data-tone=pending],[data-tone=attention]) { --tone:var(--amber); --tint:var(--amber-bg) }
+  & [data-tone=rejected] { --tone:var(--red); --tint:var(--red-bg) }
+  & :is([data-tone=hold],[data-tone=pending],[data-tone=attention]) { --tone:var(--amber); --tint:var(--amber-bg) }
   & [data-tone=void] { --tone:var(--muted); --tint:var(--well) }
   & .pay-grid {
     display:grid; min-height:0; grid-template-columns:27fr 39fr 34fr;

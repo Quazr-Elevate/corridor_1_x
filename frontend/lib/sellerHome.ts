@@ -76,8 +76,10 @@ export const matchedPath = "/dashboard/requests/matched";
 export const itemPath = (id: string) => `${matchedPath}/${encodeURIComponent(id)}`;
 export const samplePath = (id: string) => itemPath(id) + "/trade/samples";
 export const contractPath = (id: string) => itemPath(id) + "/trade/contract";
-export const paymentPath = (id: string, from: "home" | "tools" | "contract" | "shipping") =>
+export const paymentPath = (id: string, from: "home" | "tools" | "contract" | "shipping" | "disputes") =>
   itemPath(id) + "/trade/payments?from=" + from;
+export const disputePath = (id: string, from: "home" | "tools" | "payments" | "shipping" | "trade" = "trade") =>
+  itemPath(id) + "/trade/disputes?from=" + from;
 export const shippingPath = (id: string) => itemPath(id) + "/trade/shipping";
 export const productionPath = (id: string) => itemPath(id) + "/trade/production";
 export const letterPath = (id: string) => itemPath(id) + "/trade/loi";

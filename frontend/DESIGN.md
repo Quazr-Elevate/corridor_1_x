@@ -253,6 +253,12 @@ CSS helpers (`globals.css`):
 - Use A’s amount emphasis and C’s proportional breakdown. Keep values steady while the selection moves. Respect reduced motion.
 - Show original terms, paid records, void entries and dispute holds separately. Link to bank verification in Settings. Reserve receipt confirmation for the bank.
 
+### Seller disputes and claims (A-112)
+
+- Use B’s resolution workspace, A’s payment gauge and C’s animated folder. On laptop keep the trade and payment impact beside the overview or documents. Switch between Overview, Payments and Documents on compact screens.
+- Use amber for a temporary hold. Give paid, void and retained instalments separate labels. Keep the contract amounts visible before adjustments and explain the next step without inferring an investigation stage or deadline.
+- Use the original X on the folder. Open the recognised claim clause and link to the full contract. Keep trade files in the shared paged reader. Respect reduced motion.
+
 ## Voice
 
 Short, certain, plain. "Your move", "In review", "Verified". Phase-1 matching is

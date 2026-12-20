@@ -145,6 +145,7 @@ Columns:
 | `/dashboard/requests/matched/[id]/trade/production` | `app/dashboard/requests/matched/[id]/trade/production/page.tsx` | Seller shipment readiness (§4.25) | `SellerProduction`, `Journey`, `History`, `Calendar` | `trade.listMatched`, `trade.openMatched`, `trade.dealChat`, `trade.listDocuments`, `trade.listTermSheets`, `trade.production`, `trade.postProductionUpdate`, `trade.forceMajeureNotice` |
 | `/dashboard/requests/matched/[id]/trade/shipping` | `app/dashboard/requests/matched/[id]/trade/shipping/page.tsx` | Seller shipping documents and tracking (§4.26) | `SellerShipping`, `Voyage`, `Marine`, `History`, `Reader`, `Schedule` | `trade.listMatched`, `trade.openMatched`, `trade.dealChat`, `trade.listDocuments`, `trade.listTermSheets`, `trade.production`, `trade.timeline`, `trade.shippingDocuments`, `trade.shippingDocumentUrl`, `trade.listMilestones` |
 | `/dashboard/requests/matched/[id]/trade/payments` | `app/dashboard/requests/matched/[id]/trade/payments/page.tsx` | Seller payment schedule (§4.27) | `SellerPayments`, `Journey`, `Bank` | `trade.listMatched`, `trade.openMatched`, `trade.dealChat`, `trade.listMilestones`, `trade.timeline`, `trade.listDocuments`, `trade.listTermSheets`, `api.listBankAccounts` |
+| `/dashboard/requests/matched/[id]/trade/disputes` | `app/dashboard/requests/matched/[id]/trade/disputes/page.tsx` | Seller disputes and claims (§4.28) | `SellerDisputes`, `Gauge`, `Documents`, `Reader` | `trade.listMatched`, `trade.openMatched`, `trade.dealChat`, `trade.timeline`, `trade.listMilestones`, `trade.listDocuments`, `trade.listTermSheets`, `trade.shippingDocuments`, `trade.shippingDocumentUrl` |
 | `/dashboard/requests/matched/[id]/trade/tools` | `app/dashboard/requests/matched/[id]/trade/tools/page.tsx` | Seller trade tools (§4.2) | Deal cards | `trade.dealChat` and each card’s existing APIs |
 | `/dashboard/wallet` | `app/dashboard/wallet/page.tsx` | Credit balance, costs, plans, purchases and ledger | `CreditWallet`, `CreditSurface`, `Activity`, `Purchase` | `api.getWallet`, `api.listPlans`, `api.createPurchase`, `api.getLedger` |
 | `/dashboard/settings` | `app/dashboard/settings/page.tsx` | Overview, Security & access, Bank accounts, Preferences, Account closure | `Settings`, `Security`, `BankAccounts`, `Preferences`, `Closure` | `useMe`, `api.security`, `api.listBankAccounts`, `api.updateMe`, `api.deleteMe` and actions in §4.15 |
@@ -199,7 +200,7 @@ ratings), with `CreditButton` to unlock and a button to choose.
 ### 4.2 Seller trade tools (`/dashboard/requests/matched/[id]/trade/tools`)
 
 Order:
-1. Links to samples (§4.21), term sheet (§4.22), letter of intent (§4.23), purchase contract (§4.24), production (§4.25), shipping (§4.26) and payments (§4.27)
+1. Links to samples (§4.21), term sheet (§4.22), letter of intent (§4.23), purchase contract (§4.24), production (§4.25), shipping (§4.26), payments (§4.27) and disputes (§4.28)
 2. `DealRating`
 3. `ReportApproach`
 
@@ -464,6 +465,16 @@ Open the schedule from Home, an effective purchase contract, shipping’s quick 
 Home shows the next open amount after claim offsets. The seller milestone feed only supplies original contractual amounts. A paid entry records the finance team's action. Bank receipt, references, staff approvals and individual adjustments are unavailable. Show the current masked account for the currency separately. Open Settings for verification issues. Keep paid records readable during disputes and cancellations. A void milestone alone does not establish cancellation.
 
 Run `docs/testing/seller_payments.py` with `LISTINGS_TEST_ORIGIN` set to the local production build. Browser fixtures intercept all APIs.
+
+### 4.28 Seller disputes and claims (CX-210)
+
+Open the workspace from Trade tools. A disputed trade also links here from Active trades on Seller Home, the negotiation action, shipment tracking and an unpaid instalment on the payment schedule. Resolve only previously opened matches, verify the seller side and check the timeline’s deal code.
+
+The seller timeline determines the hold. Show the latest three confirmed milestones and use the seller’s next step. Only open instalments contribute to the open or held amount. Select a row to inspect its original contract amount and payment condition. A return to accepted status does not reveal the outcome of any previous claim. The seller never requests the buyer’s claim or acceptance data, evidence, internal recoveries or bank records.
+
+Show the exact claims clause when the effective purchase contract matches the recognised template. Otherwise link to the contract reader. Load the seller file list on the Documents tab, three entries at a time. Fetch the original file on selection and reuse the paged shipping reader.
+
+Run `docs/testing/seller_disputes.py` with `LISTINGS_TEST_ORIGIN` set to the local production build. Browser fixtures intercept all APIs.
 
 ## 5. Design tokens (exact values)
 

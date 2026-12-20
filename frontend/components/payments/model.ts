@@ -1,22 +1,26 @@
 import { api, ApiError, type BankAccount } from "@/lib/api";
 import { trade, type Milestone } from "@/lib/trade";
-import { contractTerms, openedTrade } from "@/components/production/model";
-import { contractPath, shippingPath } from "@/lib/sellerHome";
+import { purchaseContext, openedTrade } from "@/components/production/model";
+import { disputePath, contractPath, shippingPath } from "@/lib/sellerHome";
 import { formatDay } from "@/lib/verification";
 
 export type Schedule = Awaited<ReturnType<typeof loadSchedule>>;
 export const settings = "/dashboard/settings#bank-accounts";
 
-export async function loadSchedule(id: string) {
+export function loadSchedule(id: string) {
+  return loadPaymentTrade(id, true);
+}
+
+export async function loadPaymentTrade(id: string, includeBank = false) {
   const { code, rfq } = await openedTrade(id);
   const chat = await trade.dealChat(code);
   if (chat.side !== "seller" || chat.dealCode !== code) throw new ApiError("Trade unavailable", 404);
 
-  const [items, timeline, accounts, terms] = await Promise.all([
+  const [items, timeline, { sheet: terms, contract, index }, accounts] = await Promise.all([
     trade.listMilestones(code),
     trade.timeline(code),
-    api.listBankAccounts().catch(() => null),
-    contractTerms(code),
+    purchaseContext(code),
+    includeBank ? api.listBankAccounts().catch(() => null) : null,
   ]);
   if (timeline.dealCode !== code) throw new ApiError("Trade unavailable", 404);
   const currency = items[0]?.currency;
@@ -28,6 +32,7 @@ export async function loadSchedule(id: string) {
   return {
     code, id, items, timeline, total, currency, sheet,
     category: rfq.category, product: sheet?.product || rfq.productName,
+    contract, index,
     bank: accounts ? currentAccount(accounts, currency) : null,
   };
 }
@@ -56,7 +61,7 @@ export function guidance({ id, timeline, bank }: Schedule, m: Milestone) {
   if (timeline.status === "CANCELLED")
     return { ...contract, tone: "void", title: "Trade cancelled", note: "This schedule shows the original terms of the cancelled trade." };
   if (timeline.status === "DISPUTED")
-    return { ...shipment, label: "View trade status", tone: "hold", title: "Payment on hold", note: "Open payments are paused during the dispute review." };
+    return { href: disputePath(id, "payments"), label: "View dispute", tone: "hold", title: "Payment on hold", note: "Open payments are paused during the dispute review." };
   if (bank === undefined || bank?.status === "rejected")
     return { href: settings, label: bank ? "Review account" : "Add account", tone: "attention",
       title: bank ? "Bank details need review" : "Bank account needed",
