@@ -1,10 +1,6 @@
 .market{
  --sz:clamp(13px,1.1vw,18px);--p:clamp(14px,min(1.55vw,2.55dvh),28px);
  & .wordmark{display:flex;align-items:center}
- & .portal[data-buying=true] [aria-current],& .portal[data-buying=false] a{color:var(--ground)}
- & .portal[data-buying=true] a,& .portal[data-buying=false] [aria-current]{color:var(--muted)}
- & .portal [aria-current]{padding:0 0 0 5px}
- & .portal a{padding:0 5px 0 0}
 }
 .market {
  grid-template-rows:44px auto minmax(0,1fr);--s:clamp(13px,min(1.23vw,2dvh),19px);--p:clamp(14px,min(1.8vw,2.8dvh),32px);

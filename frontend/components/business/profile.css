@@ -483,10 +483,6 @@
   & .bp-body,& .bp-identity,& .bp-sheet { font-size:var(--fs); line-height:1.4; letter-spacing:-.017em }
   & .bp-view { height:100%; animation:bp-enter .32s var(--ease) }
   & .topline .profile { box-shadow:var(--shadow),0 0 0 2px var(--ground),0 0 0 3.5px var(--green) }
-  & .portal[data-buyer=true] [aria-current] { padding:0 0 0 5px }
-  & .portal[data-buyer=true] a { padding:0 5px 0 0 }
-  & .portal[data-buyer=true][data-buying=true] [aria-current],& .portal[data-buyer=true][data-buying=false] a { color:var(--ground) }
-  & .portal[data-buyer=true][data-buying=true] a,& .portal[data-buyer=true][data-buying=false] [aria-current] { color:var(--muted) }
   & .bp-field>div:first-child { margin-bottom:0 }
   & .bp-field label { color:var(--ink); font:inherit; line-height:1.4; text-transform:none; letter-spacing:inherit }
   & .bp-field .field { min-height:0 }

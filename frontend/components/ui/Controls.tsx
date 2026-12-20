@@ -5,6 +5,7 @@ import {
   useCallback,
   useEffect,
   useId,
+  useLayoutEffect,
   useRef,
   useState,
   type ReactNode,
@@ -206,60 +207,70 @@ export function HoldButton({
 }) {
   const sz = HOLD_SIZES[size];
   const [progress, setProgress] = useState(0);
-  const raf = useRef<number | null>(null);
-  const start = useRef<number | null>(null);
+  const press = useRef<{ source: number | string; frame: number; timer: number } | null>(null);
   const fired = useRef(false);
-  // A plain click does nothing here, so say why instead of staying silent.
   const [hint, setHint] = useState(false);
   const hintTimer = useRef<number | null>(null);
 
-  const stop = useCallback(() => {
-    const pressed = raf.current != null;
-    if (raf.current) cancelAnimationFrame(raf.current);
-    raf.current = null;
-    start.current = null;
-    if (!fired.current) {
-      setProgress(0);
-      if (pressed) {
-        setHint(true);
-        if (hintTimer.current) window.clearTimeout(hintTimer.current);
-        hintTimer.current = window.setTimeout(() => setHint(false), 2200);
-      }
-    }
+  const cancel = useCallback(() => {
+    if (!press.current) return;
+    cancelAnimationFrame(press.current.frame);
+    window.clearTimeout(press.current.timer);
+    press.current = null;
   }, []);
 
-  const tick = useCallback(
-    (t: number) => {
-      if (start.current == null) start.current = t;
-      const p = Math.min(1, (t - start.current) / holdMs);
-      setProgress(p);
-      if (p >= 1) {
-        fired.current = true;
-        raf.current = null;
-        void Promise.resolve(onCommit()).finally(() => {
-          fired.current = false;
-          setProgress(0);
-        });
+  const stop = useCallback(() => {
+    if (!press.current) return;
+    cancel();
+    setProgress(0);
+    setHint(true);
+    if (hintTimer.current != null) window.clearTimeout(hintTimer.current);
+    hintTimer.current = window.setTimeout(() => setHint(false), 2200);
+  }, [cancel]);
+
+  // Time the hold from the input event. A slow first paint must not extend it.
+  function begin(source: number | string, button: HTMLButtonElement) {
+    if (disabled || loading || fired.current || press.current) return;
+    setHint(false);
+    const started = performance.now();
+    function paint() {
+      if (!press.current) return;
+      setProgress(Math.min(1, (performance.now() - started) / holdMs));
+      press.current.frame = requestAnimationFrame(paint);
+    }
+    const timer = window.setTimeout(async () => {
+      if (!press.current) return;
+      if (document.hidden || !button.isConnected || button.disabled || button.closest("[inert]")) {
+        stop();
         return;
       }
-      raf.current = requestAnimationFrame(tick);
-    },
-    [holdMs, onCommit],
-  );
+      cancel();
+      fired.current = true;
+      setProgress(1);
+      try {
+        await onCommit();
+      } finally {
+        fired.current = false;
+        setProgress(0);
+      }
+    }, holdMs);
+    press.current = { source, timer, frame: requestAnimationFrame(paint) };
+  }
 
-  const begin = useCallback(() => {
-    if (disabled || loading || fired.current || raf.current) return;
-    setHint(false);
-    fired.current = false;
-    raf.current = requestAnimationFrame(tick);
-  }, [disabled, loading, tick]);
+  function release(source: number | string) {
+    if (press.current?.source === source) stop();
+  }
 
-  useEffect(
+  useLayoutEffect(() => {
+    if (disabled || loading) stop();
+  }, [disabled, loading, stop]);
+
+  useLayoutEffect(
     () => () => {
-      if (raf.current) cancelAnimationFrame(raf.current);
-      if (hintTimer.current) window.clearTimeout(hintTimer.current);
+      cancel();
+      if (hintTimer.current != null) window.clearTimeout(hintTimer.current);
     },
-    [],
+    [cancel],
   );
 
   useEffect(() => {
@@ -288,26 +299,26 @@ export function HoldButton({
       type="button"
       disabled={disabled || loading}
       onPointerDown={(e) => {
-        if (e.button === 0 && e.isPrimary) begin();
+        if (e.button === 0 && e.isPrimary) begin(e.pointerId, e.currentTarget);
       }}
       onPointerMove={(e) => {
-        if (!raf.current || !e.isPrimary) return;
+        if (press.current?.source !== e.pointerId) return;
         const r = e.currentTarget.getBoundingClientRect();
         if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) stop();
       }}
       onBlur={stop}
-      onPointerUp={stop}
-      onPointerLeave={stop}
-      onPointerCancel={stop}
+      onPointerUp={(e) => release(e.pointerId)}
+      onPointerLeave={(e) => release(e.pointerId)}
+      onPointerCancel={(e) => release(e.pointerId)}
       onKeyDown={(e) => {
         if (e.key === "Escape") stop();
         if ((e.key === " " || e.key === "Enter") && !e.repeat) {
           e.preventDefault();
-          begin();
+          begin(e.key, e.currentTarget);
         }
       }}
       onKeyUp={(e) => {
-        if (e.key === " " || e.key === "Enter") stop();
+        release(e.key);
       }}
       onContextMenu={(e) => e.preventDefault()}
       aria-label={typeof children === "string" ? `${children} — press and hold` : undefined}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { createContext, useContext, useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useMe } from "@/lib/useMe";
 import { ApiError, api } from "@/lib/api";
@@ -26,9 +26,14 @@ export function errorText(e: unknown) {
     : "Connection interrupted. Check the latest status before trying again.";
 }
 
+// A manual trade refresh also invalidates reads in the visible section.
+// Keep components mounted so the buyer's unsent edits survive.
+export const TradeRevision = createContext(0);
+
 // Key the read by the resource being shown. A late result can't replace another request.
 export function useRead<T>(key: string, read: () => Promise<T>, poll = 0) {
-  const [value, set] = useState<{ key: string; data?: T; error?: string }>();
+  const revision = useContext(TradeRevision);
+  const [value, set] = useState<{ key: string; revision: number; version: number; data?: T; error?: string }>();
   const [version, bump] = useState(0);
   const fn = useRef(read);
   useLayoutEffect(() => {
@@ -42,9 +47,9 @@ export function useRead<T>(key: string, read: () => Promise<T>, poll = 0) {
     async function run() {
       try {
         const data = await fn.current();
-        if (live) set({ key, data });
+        if (live) set({ key, revision, version, data });
       } catch (e) {
-        if (live) set({ key, error: errorText(e) });
+        if (live) set({ key, revision, version, error: errorText(e) });
       }
       if (live && poll) timer = window.setTimeout(tick, poll);
     }
@@ -57,8 +62,10 @@ export function useRead<T>(key: string, read: () => Promise<T>, poll = 0) {
       live = false;
       clearTimeout(timer);
     };
-  }, [key, version, poll]);
+  }, [key, version, revision, poll]);
   return {
+    version,
+    pending: value?.key !== key || value.revision !== revision || value.version !== version,
     data: value?.key === key ? value.data : undefined,
     error: value?.key === key ? value.error : undefined,
     refresh,

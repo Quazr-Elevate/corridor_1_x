@@ -26,11 +26,13 @@ export function Offers({
   rfq,
   offers,
   chosen,
+  refreshing,
   refresh,
 }: {
   rfq: Rfq;
   offers: Offer[];
   chosen: boolean;
+  refreshing: boolean;
   refresh: () => void;
 }) {
   const [id, pick] = useState(() => window.location.hash.replace(/^#offer-/, ""));
@@ -101,7 +103,7 @@ export function Offers({
         <CompanyRatingBadge key={o.id} companyCode={o.sellerCode} />
       </div>
       <Facts key={o.id} items={lines(o)} />
-      {!chosen && live && rfq.dealCode && (
+      {!refreshing && !chosen && live && rfq.dealCode && (
         <footer key={o.id}>
           {o.unlocked ? (
             <>

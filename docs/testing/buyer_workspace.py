@@ -452,10 +452,28 @@ def run(browser):
     visit("/t1#offer-o1")
     check("locked")
     hold("Unlock offer")
+    # A refreshed RFQ may have the same ID while an unlocked offer has expired.
+    choose = p.get_by_role("button", name="Choose offer", exact=False)
+    choose.wait_for()
+    original = OFFER["status"]
+    try:
+        OFFER["status"] = "expired"
+        with p.expect_response("**/rfqs/t1/offers"):
+            click("Refresh trade")
+        p.locator(".bs-price").get_by_text("expired", exact=True).wait_for()
+        assert choose.count() == 0 and not f.chosen
+    finally:
+        OFFER["status"] = original
+    click("Refresh trade")
+    choose.wait_for()
     hold("Choose offer")
     assert f.chosen and f.unlocked
     section("messages")
     p.get_by_label("Message", exact=True).fill("Confirmed, thank you.")
+    with p.expect_response("**/CX-AE-0012/chat"):
+        click("Refresh trade")
+    p.locator('[aria-label="Refresh trade"]:enabled').wait_for()
+    assert p.get_by_label("Message", exact=True).input_value() == "Confirmed, thank you."
     click("Send")
     p.wait_for_timeout(300)
     assert f.calls[-1][1:] == (DEAL + "/chat", {"body": "Confirmed, thank you."})

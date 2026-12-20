@@ -90,14 +90,16 @@
   .control,textarea{display:flex;align-items:center;gap:12px;box-shadow:0 2px 3px #00000003,inset 0 0 0 1px var(--field-border);height:var(--field-h);color:var(--muted);background:var(--ctrl);border-radius:15px;padding:0 16px;transition:box-shadow .3s,background-color .26s}
   .control:focus-within,textarea:focus{box-shadow:inset 0 0 0 1px var(--focus-line),0 0 0 3px #bfd33516}
   .pp-body :where(input,select,textarea,fieldset){border:none;margin:0;outline:none}
-  .control input,.control select{background:none;width:100%;padding:0;height:100%;color:var(--fg);appearance:none}
-  select option{background:var(--plate);color:var(--fg)}
-  .picker select{padding:0 40px 0 16px}
-  .control select+svg{position:absolute;pointer-events:none;right:16px;width:16px}
+  .control input{background:none;width:100%;padding:0;height:100%;color:var(--fg);appearance:none}
+  .picker>div:first-child{margin:0}
+  .picker label{font:inherit;color:var(--fg);letter-spacing:inherit;text-transform:none}
+  .picker [role=combobox],.phone [role=combobox]{height:var(--field-h);font:inherit;color:var(--fg);border:0;background:var(--ctrl);border-radius:15px;box-shadow:inset 0 0 0 1px var(--field-border)}
+  .picker [role=combobox]:focus-visible{box-shadow:inset 0 0 0 1px var(--focus-line)}
+  .phone>div{width:90px;flex:none}
+  .phone [role=combobox]{background:none;box-shadow:none;padding:0 24px 0 14px}
+  .phone button+svg{right:2px}
   .control:has(input[readonly]){background:var(--low);box-shadow:none}
   .control input[readonly]{color:var(--muted)}
-  .phone select{width:82px;flex:none;padding-left:16px}
-  .phone select+svg{left:56px}
   .phone input{border-left:1px solid var(--line);height:54%;padding-left:14px}
   fieldset,legend{padding:0}
   legend{margin-bottom:10px}
@@ -336,7 +338,6 @@
    &.editing:has(input:focus,textarea:focus) .topline{display:none}
    &.editing:has(input:focus,textarea:focus){grid-template-rows:minmax(0,1fr);padding-bottom:10px}
   }
-  .control.picker{position:relative;padding:0}
   .control.phone{position:relative;padding-left:0}
   .foot{flex-direction:column;align-items:stretch;justify-content:center;gap:5px}
   .actions{margin-top:auto}

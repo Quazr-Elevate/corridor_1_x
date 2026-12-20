@@ -167,9 +167,10 @@ def journey(browser, w, h, theme, outcome):
         expect(p.locator("dialog")).to_contain_text("No signature was sent")
         assert not f.writes
     else:
+        # Signing rechecks authority and the document on the server first.
+        expect(p.locator("dialog")).to_contain_text("You signed" if outcome == "success" else "Check signature status")
         assert f.writes == [("/api/v1/deals/CX-4821/documents/purchase-1/sign",
                              dict(contentSha256="a"*64, signerRole="Director", authorityConfirmed=True))]
-        expect(p.locator("dialog")).to_contain_text("You signed" if outcome == "success" else "Check signature status")
         click(p, "Done")
         if outcome != "conflict":
             expect(p.get_by_text("Awaiting Corridor", exact=True)).to_be_visible()

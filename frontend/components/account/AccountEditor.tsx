@@ -2,6 +2,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { ENTITY_TYPE_SHORT, type EntityType } from "@/lib/api";
 import { PASSPORT_PATH } from "@/lib/verification";
+import { Select } from "@/components/ui/Field";
 import { Icon, type IconName } from "@/components/ui/Icon";
 import { COUNTRIES, DIAL_OPTIONS, countryName } from "./countries";
 import {
@@ -23,6 +24,7 @@ const help = {
 };
 
 type EditorProps = {
+  dark: boolean;
   section: Section;
   value: Values;
   change: (patch: Partial<Values>) => void;
@@ -144,18 +146,17 @@ export function AccountEditor(props: EditorProps) {
   }
   function select(id: string, label: string, key: "industry" | "exportStatus" | "sellerType", list: string[]) {
     return (
-      <label className="account-field">
-        <span>{label}</span>
-        <span className="control picker">
-          <select id={id} value={v[key]} onChange={(e) => change({ [key]: e.target.value })}>
-            <option value="">Select</option>
-            {[...new Set([...list, v[key]])].filter(Boolean).map((x) => (
-              <option key={x}>{x}</option>
-            ))}
-          </select>
-          <Icon name="chevron-down" />
-        </span>
-      </label>
+      <Select
+        id={id}
+        label={label}
+        floating
+        night={props.dark}
+        className="account-field picker"
+        placeholder="Select"
+        options={[...new Set([...list, v[key]])].filter(Boolean)}
+        value={v[key]}
+        onChange={(e) => change({ [key]: e.target.value })}
+      />
     );
   }
   function fields() {
@@ -193,19 +194,15 @@ export function AccountEditor(props: EditorProps) {
             </label>
             <div className="account-field">
               <label htmlFor="phone">Phone</label>
-              <span className="control phone">
-                <select
+              <div className="control phone">
+                <Select
+                  floating
+                  night={props.dark}
                   value={v.dial}
                   aria-label="Calling code"
+                  options={DIAL_OPTIONS.map((o) => o.value)}
                   onChange={(e) => change({ dial: e.target.value })}
-                >
-                  {DIAL_OPTIONS.map((o) => (
-                    <option key={o.value} value={o.value}>
-                      {o.value}
-                    </option>
-                  ))}
-                </select>
-                <Icon name="chevron-down" />
+                />
                 <input
                   id="phone"
                   type="tel"
@@ -214,7 +211,7 @@ export function AccountEditor(props: EditorProps) {
                   value={v.phone}
                   onChange={(e) => change({ phone: e.target.value })}
                 />
-              </span>
+              </div>
             </div>
           </>
         );
@@ -227,24 +224,17 @@ export function AccountEditor(props: EditorProps) {
           </>
         ) : (
           <>
-            <label className="account-field">
-              <span>Entity type</span>
-              <span className="control picker">
-                <select
-                  id="entity-type"
-                  value={v.entityType ?? ""}
-                  onChange={(e) => change({ entityType: (e.target.value || null) as EntityType | null })}
-                >
-                  <option value="">Select</option>
-                  {Object.entries(ENTITY_TYPE_SHORT).map(([k, t]) => (
-                    <option key={k} value={k}>
-                      {t}
-                    </option>
-                  ))}
-                </select>
-                <Icon name="chevron-down" />
-              </span>
-            </label>
+            <Select
+              id="entity-type"
+              label="Entity type"
+              floating
+              night={props.dark}
+              className="account-field picker"
+              placeholder="Select"
+              value={v.entityType ?? ""}
+              options={Object.entries(ENTITY_TYPE_SHORT).map(([value, label]) => ({ value, label }))}
+              onChange={(e) => change({ entityType: (e.target.value || null) as EntityType | null })}
+            />
             {select("industry", "Industry", "industry", INDUSTRIES)}
             <Options
               id="operating-countries"

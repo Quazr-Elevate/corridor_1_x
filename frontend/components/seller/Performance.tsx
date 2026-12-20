@@ -1,10 +1,11 @@
 import { motion } from "framer-motion";
 import { useState } from "react";
+import { Select } from "@/components/ui/Field";
 import { Icon } from "@/components/ui/Icon";
 import { amount, day, periods, remaining, type Group, type Period, type Sales, type Summary } from "@/lib/sellerHome";
 
 type Props = {
-  summary: Summary; series?: Sales; setPeriod: (period: Period) => void; show: (key: Group) => void;
+  dark: boolean; summary: Summary; series?: Sales; setPeriod: (period: Period) => void; show: (key: Group) => void;
 };
 
 function SalesChart({ summary, series }: Pick<Props, "summary" | "series">) {
@@ -83,7 +84,7 @@ function Deadlines({ summary, show }: Pick<Props, "summary" | "show">) {
   );
 }
 
-export function Performance({ summary, series, setPeriod, show }: Props) {
+export function Performance({ dark, summary, series, setPeriod, show }: Props) {
   const [pipeline, setPipeline] = useState(false);
   const { period, matched, quoted, negotiated, contracted } = summary;
   const stages = { Matched: matched, Quoted: quoted, Negotiated: negotiated, Contracted: contracted };
@@ -100,11 +101,15 @@ export function Performance({ summary, series, setPeriod, show }: Props) {
               {k.toUpperCase()}
             </button>)}
           </div>
-          <label className="range-picker">
-            <select aria-label="Sales and RFQ period" value={period} onChange={e => setPeriod(e.target.value as Period)}>
-              {keys.map(k => <option key={k} value={k}>{periods[k]}</option>)}
-            </select><Icon name="chevron-down" size={14} />
-          </label>
+          <Select
+            floating
+            night={dark}
+            className="range-picker"
+            aria-label="Sales and RFQ period"
+            value={period}
+            options={keys.map(value => ({ value, label: periods[value] }))}
+            onChange={e => setPeriod(e.target.value as Period)}
+          />
         </div>
         <SalesChart summary={summary} series={series} key={period + series?.currency} />
       </div>

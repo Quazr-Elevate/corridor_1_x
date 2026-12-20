@@ -4,6 +4,7 @@ import {
   forwardRef,
   useEffect,
   useId,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -203,6 +204,8 @@ export interface SelectProps
     Common {
   leading?: ReactNode;
   placeholder?: string;
+  /** Lift menus out of fixed-height dashboard panels. */
+  floating?: boolean;
   options: ReadonlyArray<{ value: string; label: string } | string>;
   value?: string;
   /** Called like a native select's change handler: read `e.target.value`. */
@@ -223,7 +226,7 @@ type Opt = { value: string; label: string; disabled?: boolean };
 export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select(
   {
     label, hint, error, optional, required, night, className, inputClassName, action, leading, options, placeholder, id,
-    value, size = "md", onChange, disabled, name, autoComplete, ...rest
+    value, size = "md", onChange, disabled, name, autoComplete, floating, ...rest
   },
   ref,
 ) {
@@ -247,6 +250,34 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
   const buttonRef = useRef<HTMLButtonElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
   const typed = useRef({ text: "", at: 0 });
+
+  useLayoutEffect(() => {
+    const list = listRef.current;
+    const trigger = buttonRef.current;
+    if (!floating || !open || !list || !trigger || !list.showPopover) return;
+    const position = () => {
+      const box = trigger.getBoundingClientRect();
+      const below = window.innerHeight - box.bottom;
+      const up = below < 300 && box.top > below;
+      const width = Math.min(window.innerWidth - 24, Math.max(box.width, 168));
+      Object.assign(list.style, {
+        position: "fixed", margin: "0", width: width + "px",
+        left: Math.max(12, Math.min(box.left, window.innerWidth - width - 12)) + "px",
+        right: "auto",
+        top: up ? "auto" : box.bottom + 6 + "px",
+        bottom: up ? window.innerHeight - box.top + 6 + "px" : "auto",
+        maxHeight: Math.min(288, (up ? box.top : below) - 14) + "px",
+      });
+    };
+    position();
+    list.showPopover();
+    window.addEventListener("resize", position);
+    window.addEventListener("scroll", position, true);
+    return () => {
+      window.removeEventListener("resize", position);
+      window.removeEventListener("scroll", position, true);
+    };
+  }, [open, floating]);
 
   const pick = (o: Opt) => {
     if (o.disabled) return;
@@ -328,6 +359,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
           id={fid}
           type="button"
           role="combobox"
+          aria-label={rest["aria-label"]}
           aria-haspopup="listbox"
           aria-expanded={open}
           aria-controls={listId}
@@ -383,6 +415,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
         {open ? (
           <ul
             ref={listRef}
+            popover={floating ? "manual" : undefined}
             id={listId}
             role="listbox"
             aria-labelledby={fid}

@@ -5,7 +5,7 @@ import { ApiError } from "@/lib/api";
 import { trade, type Rfq, type DealChat } from "@/lib/trade";
 import { requests, quantity } from "@/components/buyer/model";
 import { RfqForm } from "@/components/trade/RfqForm";
-import { Facts, Frame, Hero, Icon, Wait, photo, useRead, Switcher, Pager, useCapacity } from "./Kit";
+import { Facts, Frame, Hero, Icon, TradeRevision, Wait, photo, useRead, Switcher, Pager, useCapacity } from "./Kit";
 import { requestRows } from "./Request";
 import { Offers } from "./Offers";
 import { Messages, Counters, Samples } from "./Negotiation";
@@ -117,23 +117,26 @@ export function Workspace({ id, quality }: { id: string; quality: boolean }) {
       </Frame>
     );
   return (
-    <Deal
-      rfq={r}
-      reload={() => {
-        change(undefined);
-        record.refresh();
-      }}
-    />
+    <TradeRevision.Provider value={record.version}>
+      <Deal
+        rfq={r}
+        pending={record.pending}
+        reload={() => {
+          change(undefined);
+          record.refresh();
+        }}
+      />
+    </TradeRevision.Provider>
   );
 }
-function Deal({ rfq: r, reload }: { rfq: Rfq; reload: () => void }) {
+function Deal({ rfq: r, pending, reload }: { rfq: Rfq; pending: boolean; reload: () => void }) {
   const [hash, H] = useState(() => location.hash.slice(1));
   useEffect(() => {
     const read = () => H(location.hash.slice(1));
     window.addEventListener("hashchange", read);
     return () => window.removeEventListener("hashchange", read);
   }, []);
-  const status = useRead(r.id, async () => {
+  const status = useRead(JSON.stringify([r.id, r.dealCode]), async () => {
     const [offers, chat] = await Promise.all([
       trade.listOffers(r.id),
       r.dealCode
@@ -154,6 +157,7 @@ function Deal({ rfq: r, reload }: { rfq: Rfq; reload: () => void }) {
         </section>
       </Frame>
     );
+  const refreshing = pending || status.pending;
   const { offers, chat } = status.data,
     items = chat ? sections : sections.slice(0, 2);
   const selected = hash.startsWith("offer-") ? 0 : anchors.indexOf(hash);
@@ -175,7 +179,7 @@ function Deal({ rfq: r, reload }: { rfq: Rfq; reload: () => void }) {
     <Frame
       title={r.dealCode ?? "Request"}
       tools={
-        <button aria-label="Refresh trade" className="round" onClick={reload}>
+        <button aria-label="Refresh trade" className="round" disabled={refreshing} aria-busy={refreshing} onClick={reload}>
           <Icon name="refresh" />
         </button>
       }
@@ -212,10 +216,11 @@ function Deal({ rfq: r, reload }: { rfq: Rfq; reload: () => void }) {
               </button>
             </div>
           </div>
-          <div className="bs-pane" key={active}>
+          <div className="bs-pane" key={active} inert={refreshing} aria-busy={refreshing}>
             {active === 0 ? (
               <Offers
                 rfq={r}
+                refreshing={refreshing}
                 chosen={!!chat}
                 offers={offers}
                 refresh={() => {

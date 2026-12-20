@@ -101,7 +101,7 @@ export function SellerHome({ me }: { me: Me }) {
                 </button>)}
             </div>
             <Shipments {...{ summary, show }} />
-            <Performance {...{ summary, series, show, setPeriod }} />
+            <Performance {...{ dark, summary, series, show, setPeriod }} />
           </div>
           {error && <button role="status" className="stale" onClick={retry}>{error} Retry</button>}
         </div>

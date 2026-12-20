@@ -174,6 +174,28 @@ def hold(p):
     p.keyboard.up("Space")
 
 
+def delayed_frame(b):
+    """A full keyboard hold must work even when the renderer skips frames."""
+    ctx, p, f, errors = start(b, 390, 844, "dark")
+    click(p, "Accept")
+    button = p.locator("dialog .commit")
+    button.focus()
+    p.clock.install()
+    p.keyboard.down("Space")
+    p.clock.fast_forward(200)
+    p.keyboard.up("Space")
+    p.clock.fast_forward(1400)
+    assert not f.writes
+    p.keyboard.down("Space")
+    # The clock runs each pending timer and frame only once across the jump.
+    p.clock.fast_forward(1250)
+    p.keyboard.up("Space")
+    expect(p.locator("dialog h2")).to_have_text("Offer accepted")
+    assert f.writes == [("counters/c3/answer", {"accept": True})]
+    assert not errors, errors
+    ctx.close()
+
+
 def journey(b, w, h, theme):
     ctx, p, f, errors = start(b, w, h, theme, "no-preference")
     mobile = w <= 900 or h <= 535
@@ -332,6 +354,7 @@ if __name__ == "__main__":
         browser = pw.chromium.launch(
             executable_path=which("chromium"), args=["--no-sandbox"]
         )
+        delayed_frame(browser)
         boundaries(browser)
         for width, height, mode in [
             (1440, 900, "light"),

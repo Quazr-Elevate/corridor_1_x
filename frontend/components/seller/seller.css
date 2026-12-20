@@ -86,10 +86,14 @@
   & .primary-nav { width:clamp(340px,32vw,540px); margin:0 auto; height:44px }
   & .primary-nav svg { width:16px }
   & .portal { width:165px; height:44px; font:500 14px/1 "Portal Switzer",sans-serif; letter-spacing:-.01em; isolation:isolate; box-shadow:var(--shadow) }
-  & .portal [aria-current] { box-shadow:none; background:none; font-weight:500; padding-right:5px }
-  & .portal a { padding-left:5px }
-  & .portal[data-buying=false] [aria-current],& .portal[data-buying=true] a { color:var(--ground) }
-  & .portal[data-buying=true] [aria-current] { color:var(--muted) }
+  & .portal [aria-current] { box-shadow:none; background:none; font-weight:500 }
+  & .portal :is(a,[aria-current]) { color:var(--muted) }
+  & .portal[data-buyer=false] [aria-current],& .portal[data-buyer=true] a { padding:0 5px 0 0 }
+  & .portal[data-buyer=true] [aria-current],& .portal[data-buyer=false] a { padding:0 0 0 5px }
+  & .portal[data-buyer=false][data-buying=false] [aria-current],
+  & .portal[data-buyer=true][data-buying=true] [aria-current],
+  & .portal[data-buyer=true][data-buying=false] a,
+  & .portal[data-buyer=false][data-buying=true] a { color:var(--ground) }
   & .portal .thumb { position:absolute; z-index:-1; width:calc(50% - 4px); left:4px; top:4px; height:calc(100% - 8px); background:var(--ink); box-shadow:var(--shadow) }
   & .portal .seam { position:absolute; width:18px; height:18px; background:var(--seg); color:var(--ink); box-shadow:0 0 0 3px var(--seg); pointer-events:none }
   & .seam path:nth-child(-n+2),& .portal[data-buying=true] .seam path:nth-child(n+3) { opacity:.32 }
@@ -368,8 +372,8 @@
     & .sales .empty { font-size:12px; gap:2px }
     & .ranges,& .gridline span,& .trend small,& .responses .title-row>button span,& .deadlines small,& .deadlines button>svg,& .deadlines button>span>svg { display:none }
     & .range-picker { display:flex; position:absolute; align-items:center; right:15px; top:7px; height:35px; color:var(--muted); font-size:12px }
-    & .range-picker select { appearance:none; padding:8px 17px 8px 4px; text-align:right; background:transparent }
-    & .range-picker svg { position:absolute; right:0; pointer-events:none }
+    & .range-picker [role=combobox] { width:102px; height:40px; padding:0 18px 0 0; text-align:right; font:inherit; background:none; border:0; box-shadow:none }
+    & .range-picker button+svg { right:0; color:inherit }
     & .trend { margin:6px 0 0 }
     & .trend small { font-size:10px; top:calc(100% + 3px) }
     & .trend button:first-of-type small { display:inline; left:0 }

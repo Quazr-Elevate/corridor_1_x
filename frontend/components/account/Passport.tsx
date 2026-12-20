@@ -305,7 +305,7 @@ export function Passport({ me, refetch }: { me: Me; refetch: () => Promise<void>
                     </Link>
                   </aside>
                   <AccountEditor
-                    {...{ section, value, dirty, saving, error, web, setWeb, save, discard, showHelp }}
+                    {...{ dark, section, value, dirty, saving, error, web, setWeb, save, discard, showHelp }}
                     hasName={!!legalName(me)}
                     email={me.email}
                     change={(fields) => {
