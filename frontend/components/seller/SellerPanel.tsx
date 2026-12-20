@@ -93,7 +93,8 @@ function Search({ setPanel }: { setPanel: Choose }) {
   </>;
 }
 
-export function SellerPanel({ me, panel, setPanel, summary, alerts, wallet }: {
+export function SellerPanel({ me, panel, setPanel, summary, alerts, wallet, children }: {
+  children?: React.ReactNode;
   me: Me; panel: Panel; setPanel: Choose; summary: Summary | null; alerts: Group[]; wallet: Wallet | null;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -119,7 +120,7 @@ export function SellerPanel({ me, panel, setPanel, summary, alerts, wallet }: {
           <h2 id="seller-panel-title">{(buyer || path === DETAILS_PATH) && panel === "search" ? "Search" : titles[panel]}</h2>
           <button aria-label="Close" onClick={() => setPanel(null)}><Icon name="close" /></button>
         </div>
-        {panel === "profile" ? <>
+        {children ?? (panel === "profile" ? <>
           {path === matchedPath && me.business.tradePosition === "both" &&
             <a className="line rfq-profile-shortcut" href="/dashboard/buying" target="_blank" rel="noopener noreferrer">Buying · New tab <Icon name="arrow-right" /></a>}
           {profile ? <Link className="line" href={DETAILS_PATH}>Account and passport <Icon name="passport" /></Link>
@@ -141,7 +142,7 @@ export function SellerPanel({ me, panel, setPanel, summary, alerts, wallet }: {
             {groups[key]} <b>{summary?.queues[key].total}</b>
           </button>)}
         </> : panel === "search" ? <Search setPanel={setPanel} /> :
-          <QueueList group={panel} key={panel} period={summary?.period ?? "30d"} {...{ wallet, setPanel }} />}
+          <QueueList group={panel} key={panel} period={summary?.period ?? "30d"} {...{ wallet, setPanel }} />)}
       </div>
     </dialog>
   );

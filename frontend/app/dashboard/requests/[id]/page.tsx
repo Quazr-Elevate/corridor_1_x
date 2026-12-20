@@ -45,6 +45,13 @@ export default function RequestPage() {
   // The deal's chat once the buyer has chosen an offer; null before (404).
   const [chat, setChat] = useState<Chat | null>(null);
 
+  // The offer list arrives after navigation, after the browser's initial hash jump.
+  useEffect(() => {
+    if (!offers) return;
+    const selected = offers.find(o => location.hash === "#offer-" + o.id);
+    if (selected) document.getElementById("offer-" + selected.id)?.scrollIntoView({ block: "center" });
+  }, [offers]);
+
   const loadOffers = useCallback(async () => {
     const [o, w] = await Promise.all([trade.listOffers(id), api.getWallet()]);
     setOffers(o.items);
@@ -194,7 +201,7 @@ export default function RequestPage() {
                 ) : (
                   <ul className="mt-4 grid gap-4 sm:grid-cols-2">
                     {offers.map((o) => (
-                      <li key={o.id}>
+                      <li key={o.id} id={"offer-" + o.id} className="scroll-mt-24 target:rounded-[24px] target:ring-2 target:ring-lime">
                         <Card className="flex h-full flex-col rounded-[24px] p-5">
                           <div className="flex items-center justify-between gap-2">
                             <p className="t-code text-fg-2">{o.sellerCode ?? "Verified seller"}</p>

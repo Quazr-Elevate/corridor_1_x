@@ -24,7 +24,7 @@ import { ToastProvider } from "@/components/ui/Toast";
 import { CommandPalette } from "@/components/trader/CommandPalette";
 import { buildCommands, navigateTo } from "@/components/trader/commands";
 import { initials } from "@/components/trader/format";
-import { LensProvider, homePath, lensFor, useLens } from "@/components/trader/lens";
+import { LensProvider, homePath, useLens } from "@/components/trader/lens";
 
 /**
  * Trader surface (Daybreak or Night Passage) — matches the approved portal (/corridor):
@@ -131,8 +131,7 @@ function TraderShellInner({ children, requireAuth }: { children: ReactNode; requ
     <MeContext.Provider value={{ me, loading, error, refetch: fetchMe }}>
       <FxProvider>
       <LensProvider me={me}>
-        {(pathname === "/dashboard" && (loading || (me && lensFor(me) === "selling"))) ||
-          ((fittedPages[pathname] || pathname.startsWith("/dashboard/products/")) && (loading || me)) ? (
+        {((pathname === "/dashboard" || pathname === "/dashboard/buying" || fittedPages[pathname] || pathname.startsWith("/dashboard/products/")) && (loading || me)) ? (
           <main data-surface="trader" data-night={dark} className="h-dvh overflow-clip bg-ground text-fg">
             {me ? children : (
               <div role="status" className="grid h-full place-items-center">

@@ -125,8 +125,8 @@ Columns:
 
 | Route | File | Purpose | Key components | API |
 |---|---|---|---|---|
-| `/dashboard` | `app/dashboard/page.tsx` | Seller Home for sellers and dual-role accounts, buyer view for buyers | `SellerHome`, `QuickTour`, `BusinessBanner`, `ActionList`, `Shipments`, `Performance`, `SellerPanel` | `me`, `wallet`, `me/seller-home`, `me/seller-home/items` |
-| `/dashboard/buying` | `app/dashboard/buying/page.tsx` | Existing buyer view, opened in a separate tab | `BuyerHome`, `BusinessHero`, `QuickTour` | Trader profile, documents, listings and market |
+| `/dashboard` | `app/dashboard/page.tsx` | Seller Home for sellers and dual-role accounts, Buyer Home for buyers (§4.29) | `BuyerHome`, `SellerHome`, `QuickTour`, `BusinessBanner`, `ActionList`, `Shipments`, `Performance`, `SellerPanel` | `me`, `wallet`, `me/seller-home`, `me/seller-home/items` |
+| `/dashboard/buying` | `app/dashboard/buying/page.tsx` | Buyer Home, opened in a separate tab (§4.29) | `BuyerHome`, `CompanyBanner`, `Queue`, `Decision`, `Incoming`, `Spend` | `me`, `wallet`, `rfqs`, offers and buyer deal reads |
 | `/dashboard/requests/matched` | `app/dashboard/requests/matched/page.tsx` | Seller RFQ Matches (§4.18) | `Matches`, `Deadline`, `Preview`, `HoldButton` | `trade.listMatched`, `sellerApi.items`, `api.getWallet`, `trade.openMatched` |
 | `/dashboard/business` | `app/dashboard/business/page.tsx` | Company profile, KYB documents and branding; send for verification | `BusinessProfile`, `CompanyForm`, `KybSection`, `BrandingSection`, `Progress`, `ReviewConfirmProvider` | `me`, `wallet`, `kyb/countries`, `kyb/document-types`, `me/verification-docs`, `me/business-profile`, `me/business/{slot}`, `me/submit-verification` |
 | `/dashboard/account` | `app/dashboard/account/page.tsx` | Account & Passport (§4.13) | `Passport`, `AccountEditor`, `DigitalPassport`, `BuyerPreview` | `useMe`, `api.getWallet`, `api.saveBusinessProfile`, `api.saveCompanyInfo`, `api.savePrimaryContact`, `api.listProducts`, `publicApi.getProduct` |
@@ -302,7 +302,7 @@ From top to bottom:
 
 ### 4.11 Seller Home (`/dashboard`, CX-193)
 
-1. Seller and dual-role accounts land on Selling. The Buying link opens `/dashboard/buying` with an independent tab preference. Authentication still uses the same session. The buyer screen retains its existing design.
+1. Seller and dual-role accounts land on Selling. The Buying link opens `/dashboard/buying` with an independent tab preference. Authentication still uses the same session. Buyer Home uses the same navigation and business banner.
 2. Home, Listings, Requests and Trades sit in the top control on laptops and the floating dock on phones. The business logo and verification badge open the business profile. The bell groups current status and work requiring attention. Its count tracks groups, without a stored read history.
 3. The six action rows open paginated lists. The first RFQ opening requires a confirmation with the wallet price. Reviewing lists and deadlines never calls the paid action. The missed list is historical.
 4. The map uses scheduled time from shipment to ETA. Mundra to Jebel Ali uses the Gulf relief map. Other port pairs use a schematic. Mobile switches between shipments and performance. Laptop shows both.
@@ -476,6 +476,16 @@ Show the exact claims clause when the effective purchase contract matches the re
 
 Run `docs/testing/seller_disputes.py` with `LISTINGS_TEST_ORIGIN` set to the local production build. Browser fixtures intercept all APIs.
 
+### 4.29 Buyer Home (CX-212)
+
+1. Buyers land at `/dashboard`. Dual-role accounts open `/dashboard/buying` in a new tab. The buyer navigation contains Home, Market, Requests and Trades. New RFQ links to the editor. The company banner links to verification and the account’s next open milestone.
+2. The queue, selected decision and insights share one viewport. Mobile and short windows switch panels. Page through five requests, three offers or one shipment at a time. Open an offer by its fragment on the existing request page. Only that page offers the buyer the option to spend credits or commit to a seller.
+3. Page through the buyer’s own RFQs. A quoted RFQ can be at any later trade stage. The timeline is unavailable before selection, so a timeline 404 leads to the RFQ’s offers. Use live published offers only. Compare prices only when visible and in matching currencies, units and Incoterms. Use the offered quantity for order totals.
+4. Read counters and samples in negotiation. Active trades use open buyer milestones. Shipped deals use the timeline vessel, shipment date and ETA. The vessel is illustrative. Pause it offscreen, on hidden tabs and under reduced motion.
+5. Sum effective buyer contract values by currency and UTC effective date in six five-day or six calendar-month buckets. This is committed purchasing value. Paid amounts and credit transactions are separate. Incomplete reads show a retry and suppress aggregate totals.
+
+Run `docs/testing/buyer_home.py` with `LISTINGS_TEST_ORIGIN` set to a local production build. All API calls are intercepted.
+
 ## 5. Design tokens (exact values)
 
 Source: `frontend/tailwind.config.ts` (class names) and `frontend/app/globals.css` (values).
@@ -587,6 +597,7 @@ Full prop details for the primitives are in `frontend/DESIGN.md` →
 
 | Folder | Components |
 |---|---|
+| `components/buyer/` | `BuyerHome`, `Queue`, `Decision`, `Incoming`, `Spend`, `model.ts`, `buyer.css` |
 | `components/business/` | `BusinessHero`, `KybSection`, `BrandingSection`, `QuickTour`, `ReviewConfirm` (`ReviewConfirmProvider`) |
 | `components/wallet/` | `CreditWallet`, `CreditSurface`, `Activity`, `Purchase`, `Controls`, `useWallet`, `useCheckout`, `wallet.ts`, `wallet.css` |
 | `components/account/` | `Passport`, `AccountEditor`, `DigitalPassport`, `BuyerPreview`, `account.ts`, `countries.ts`, `passport.css` |

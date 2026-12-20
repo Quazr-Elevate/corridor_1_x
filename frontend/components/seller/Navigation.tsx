@@ -74,17 +74,19 @@ export function Navigation({ me, dark, toggle, credits, setPanel, alerts, masked
   const matches = pathname === matchedPath || pathname.startsWith(matchedPath + "/");
   const negotiating = matches && (pathname.endsWith("/trade") || pathname.endsWith("/trade/samples") || pathname.endsWith("/trade/terms") || pathname.endsWith("/trade/loi") || pathname.endsWith("/trade/contract") || pathname.endsWith("/trade/production") || pathname.endsWith("/trade/shipping") || pathname.endsWith("/trade/payments") || pathname.endsWith("/trade/disputes") || pathname.endsWith("/trade/tools"));
   const shared = profile || wallet || pathname === "/dashboard/settings";
-  const buyer = shared && lens === "buying";
+  const buyerHome = (pathname === "/dashboard" || pathname === "/dashboard/buying") && lens === "buying";
+  const buyer = buyerHome || (shared && lens === "buying");
   const home = homePath(me, lens);
   return (
     <header className="topline">
-      <Logo href={home} variant="bare" className="wordmark" />
+      <Logo href={home} variant="bare" className="wordmark" label={buyerHome ? "Corridor One X — home" : undefined} />
       <nav className="segment primary-nav" aria-label={buyer ? "Buyer navigation" : "Seller navigation"}>
         <Link href={home} aria-current={shared || listings || matches ? undefined : "page"}><Glyph name="home" />Home</Link>
         {buyer ? <>
           <Link href="/products"><Icon name="grain" />Market</Link>
           <Link href="/dashboard/requests"><Glyph name="receipt" />Requests</Link>
-          <Link href={DETAILS_PATH} aria-current={account ? "page" : undefined}><Icon name="passport" />Passport</Link>
+          {buyerHome ? <button onClick={() => setPanel("trades")}><Glyph name="trades" />Trades</button> :
+            <Link href={DETAILS_PATH} aria-current={account ? "page" : undefined}><Icon name="passport" />Passport</Link>}
         </> : <>
           <Link href={listingsPath} aria-current={listings ? "page" : undefined}><Glyph name="box" />Listings</Link>
           <Link href={matchedPath} aria-current={matches && !negotiating ? "page" : undefined}><Glyph name="receipt" />Requests</Link>
@@ -92,7 +94,7 @@ export function Navigation({ me, dark, toggle, credits, setPanel, alerts, masked
         </>}
       </nav>
       <PortalSwitch buyer={buyer} dual={me.business.tradePosition === "both"} />
-      <button aria-label={pathname === matchedPath ? "Search RFQ matches" : pathname === listingsPath ? "Search listings" : shared ? "Search" : "Search Seller Home"} className="tool search" onClick={() => setPanel("search")}><Icon name="search" /></button>
+      <button aria-label={pathname === matchedPath ? "Search RFQ matches" : pathname === listingsPath ? "Search listings" : shared || buyerHome ? "Search" : "Search Seller Home"} className="tool search" onClick={() => setPanel("search")}><Icon name="search" /></button>
       <Link href="/dashboard/wallet" className="tool balance" aria-current={wallet ? "page" : undefined} aria-label={`Credits, ${credits ?? "unavailable"}`}>
         <Icon name="vault" />{credits?.toLocaleString() ?? "—"}<span>credits</span>
       </Link>
@@ -107,7 +109,7 @@ export function Navigation({ me, dark, toggle, credits, setPanel, alerts, masked
   );
 }
 
-function Figure({ money, currency }: { money: number; currency: string }) {
+export function Figure({ money, currency }: { money: number; currency: string }) {
   const value = amount(money, currency);
   return <strong title={value}>
     <span className="wide">{value.length > 12 ? amount(money, currency, true) : value}</span>
@@ -115,8 +117,8 @@ function Figure({ money, currency }: { money: number; currency: string }) {
   </strong>;
 }
 
-export function BusinessBanner({ me, dark, toggle, summary, series, cycle, show }: Base & {
-  summary: Summary | null; series?: Sales; cycle: () => void; show: (group: Group) => void;
+export function CompanyBanner({ me, dark, toggle, action, children }: Base & {
+  action: React.ReactNode; children: React.ReactNode;
 }) {
   const [hour] = useState(() => new Date().getHours());
   const greeting = hour < 5 || hour >= 17 ? "Good evening" : hour < 12 ? "Good morning" : "Good afternoon";
@@ -125,14 +127,7 @@ export function BusinessBanner({ me, dark, toggle, summary, series, cycle, show 
   const { filled, total } = verificationCounts(me.verification);
   const hero = me.branding?.bannerUrl ? assetUrl(me.branding.bannerUrl) : null;
   const logo = me.branding?.logoUrl ? assetUrl(me.branding.logoUrl) : null;
-  const { queues: q, payment, period = "30d" } = summary ?? {};
-  const sales = series?.amountsMinor.reduce((a,b) => a+b, 0) ?? 0;
-  const delta = series?.previousMinor ? Math.round(100 * (sales / series.previousMinor - 1)) : null;
-  const multiple = (summary?.sales.length ?? 0) > 1;
   const verified = me.status === "verified";
-  const payout = payment?.dueAt ? day(payment.dueAt) : payment && ({
-    contract_effective: "Contract terms", shipment: "Shipment terms", documents: "Document terms", acceptance: "Acceptance terms",
-  }[payment.dueEvent] ?? "Date pending");
   return (
     <section className="business" aria-label="Business overview">
       <div className="cover" style={hero ? { backgroundImage: `url(${JSON.stringify(hero)})` } : undefined} />
@@ -148,30 +143,48 @@ export function BusinessBanner({ me, dark, toggle, summary, series, cycle, show 
           </Link>
         </div>
         <Theme {...{ dark, toggle }} />
+        {action}
+      </div>
+      <div className="metrics">{children}</div>
+    </section>
+  );
+}
+
+export function BusinessBanner({ me, dark, toggle, summary, series, cycle, show }: Base & {
+  summary: Summary | null; series?: Sales; cycle: () => void; show: (group: Group) => void;
+}) {
+  const { queues: q, payment, period = "30d" } = summary ?? {};
+  const sales = series?.amountsMinor.reduce((a,b) => a+b, 0) ?? 0;
+  const delta = series?.previousMinor ? Math.round(100 * (sales / series.previousMinor - 1)) : null;
+  const multiple = (summary?.sales.length ?? 0) > 1;
+  const verified = me.status === "verified";
+  const payout = payment?.dueAt ? day(payment.dueAt) : payment && ({
+    contract_effective: "Contract terms", shipment: "Shipment terms", documents: "Document terms", acceptance: "Acceptance terms",
+  }[payment.dueEvent] ?? "Date pending");
+  return (
+    <CompanyBanner {...{ me, dark, toggle }} action={
         <Link href={verified ? listingsPath + "/new" : PASSPORT_PATH} className="primary"
           aria-label={verified ? "New listing" : "Review business profile"}>
           <Icon name={verified ? "plus" : "passport"} /><span>{verified ? "New listing" : "View profile"}</span>
         </Link>
-      </div>
-      <div className="metrics">
-        <button onClick={cycle} disabled={!multiple} title={multiple ? "Show next currency" : "Effective seller contracts"}>
-          <span><Glyph name="sales" />Sales<span className="wide">value</span><span className="short">· {multiple ? series?.currency : period}</span></span>
-          {series ? <Figure money={sales} currency={series.currency} /> : <strong>{summary ? "0" : "—"}</strong>}
-          <small>{multiple ? `${series?.currency} ⇄` : `Last ${periods[period]}`}</small>
-          {delta !== null && <em>{delta > 0 ? "+" : ""}{delta}%</em>}
-        </button>
-        <button onClick={() => show("trades")}><span><Glyph name="trades" /><span className="wide">Active trades</span><span className="short">Trades</span></span>
-          <strong>{q?.trades.total ?? "—"}</strong><small>{q && `${q.shipments.total} in transit`}</small>
-        </button>
-        <Link href={matchedPath}><span><Glyph name="receipt" /><span className="wide">Matched</span> RFQs</span>
-          <strong>{q ? q.matches.total + q.quotes.total : "—"}</strong><small>{q && `${q.due.total} due in 24h`}</small>
-        </Link>
-        <Link href={payment ? paymentPath(payment.rfqId, "home") : matchedPath}>
-          <span><Glyph name="payment" /><span className="wide">Upcoming payment</span><span className="short">Payout{payment?.dueAt && " · " + payout}</span></span>
-          {payment ? <Figure money={payment.amountMinor} currency={payment.currency} /> : <strong>—</strong>}
-          <small>{payout || (q && "None scheduled")}</small>
-        </Link>
-      </div>
-    </section>
+    }>
+      <button onClick={cycle} disabled={!multiple} title={multiple ? "Show next currency" : "Effective seller contracts"}>
+        <span><Glyph name="sales" />Sales<span className="wide">value</span><span className="short">· {multiple ? series?.currency : period}</span></span>
+        {series ? <Figure money={sales} currency={series.currency} /> : <strong>{summary ? "0" : "—"}</strong>}
+        <small>{multiple ? `${series?.currency} ⇄` : `Last ${periods[period]}`}</small>
+        {delta !== null && <em>{delta > 0 ? "+" : ""}{delta}%</em>}
+      </button>
+      <button onClick={() => show("trades")}><span><Glyph name="trades" /><span className="wide">Active trades</span><span className="short">Trades</span></span>
+        <strong>{q?.trades.total ?? "—"}</strong><small>{q && `${q.shipments.total} in transit`}</small>
+      </button>
+      <Link href={matchedPath}><span><Glyph name="receipt" /><span className="wide">Matched</span> RFQs</span>
+        <strong>{q ? q.matches.total + q.quotes.total : "—"}</strong><small>{q && `${q.due.total} due in 24h`}</small>
+      </Link>
+      <Link href={payment ? paymentPath(payment.rfqId, "home") : matchedPath}>
+        <span><Glyph name="payment" /><span className="wide">Upcoming payment</span><span className="short">Payout{payment?.dueAt && " · " + payout}</span></span>
+        {payment ? <Figure money={payment.amountMinor} currency={payment.currency} /> : <strong>—</strong>}
+        <small>{payout || (q && "None scheduled")}</small>
+      </Link>
+    </CompanyBanner>
   );
 }

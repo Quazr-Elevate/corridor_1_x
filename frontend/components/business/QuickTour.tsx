@@ -41,7 +41,13 @@ const STEPS: ReadonlyArray<{ icon: IconName; title: string; body: string; href?:
  * (``me.showTour``; ``PATCH /me {tourCompleted}``). "Later" only closes it
  * for this visit.
  */
-export function QuickTour() {
+export function QuickTour({ buying = false }: { buying?: boolean }) {
+  const steps: typeof STEPS = buying ? [
+    { icon: "corridor", title: "Your buying desk", body: "Compare offers, follow shipments and review your purchases from Home." },
+    STEPS[1],
+    { icon: "shield", title: "Get verified", body: "You can draft a request now. Complete verification before you submit it." },
+    { icon: "grain", title: "Ask for a quotation", body: "Describe what you need, in what quantity and when it should arrive.", href: "/dashboard/requests/new", cta: "New RFQ" },
+  ] : STEPS;
   const { me, refetch } = useMe();
   const router = useRouter();
   const [open, setOpen] = useState(true);
@@ -49,8 +55,8 @@ export function QuickTour() {
   const [saving, setSaving] = useState(false);
 
   if (!me?.showTour) return null;
-  const step = STEPS[i];
-  const last = i === STEPS.length - 1;
+  const step = steps[i];
+  const last = i === steps.length - 1;
 
   async function finish(href?: string) {
     setSaving(true);
@@ -71,7 +77,7 @@ export function QuickTour() {
       onClose={() => setOpen(false)}
       size="sm"
       title={step.title}
-      description={`Quick tour · ${i + 1} of ${STEPS.length}`}
+      description={`Quick tour · ${i + 1} of ${steps.length}`}
       footer={
         <>
           <Button variant="quiet" onClick={() => void finish()} disabled={saving}>
@@ -102,7 +108,7 @@ export function QuickTour() {
       </div>
       <div className="mt-6 flex items-center justify-between gap-3">
         <div className="flex gap-1.5" aria-hidden="true">
-          {STEPS.map((_, k) => (
+          {steps.map((_, k) => (
             <span key={k} className={k === i ? "h-1.5 w-6 rounded-full bg-fg" : "h-1.5 w-1.5 rounded-full bg-fg/20"} />
           ))}
         </div>

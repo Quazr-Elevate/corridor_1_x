@@ -153,6 +153,12 @@ CSS helpers (`globals.css`):
 - Fit the overview to the dynamic viewport. Phones share one panel between Shipments and Performance. Laptops show actions, shipments and charts side by side. Keep long lists paginated.
 - Respect reduced motion. Use the route for elapsed time only. A seller must be able to see the actual ETA and open the trade.
 
+## Buyer Home · Soft Material B (CX-212)
+
+- Reuse the business identity, role switch, theme, top navigation and mobile dock. Centre B’s decision workspace between the queue and the shipment and spending panels. Use Queue, Compare or Details, and Insights on small screens.
+- Keep five requests and three offers per page. Show company codes, lead times and visible unit prices. Keep the cost of opening an offer distinct from its price. A comparison never spends credits.
+- Use A’s six bars for effective sales contracts from the buyer’s side. Keep currencies separate. Use C’s vessel loop only for shipped deals and fall back to the theme poster for reduced motion. A time bar measures elapsed scheduled time.
+
 ## Business profile · Soft Material B (CX-194)
 
 - Share the portal navigation and company banner. On mobile, the banner opens the checklist and a segmented control switches between Company, Documents and Branding. On a laptop, keep the section list and verification progress in view.

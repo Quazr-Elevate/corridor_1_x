@@ -111,6 +111,12 @@ Last updated: 18 December 2026 · Status key: ✅ built and tested · 🔜 plann
 - ✅ Compare the last seven days, thirty days or twelve months. See RFQs due in the next 24 hours and those missed in the selected period. Open either list directly from the chart.
 - ✅ Check the ports and expected arrival of a shipment. The route illustrates the share of scheduled travel time elapsed. The bell lists current account and trade updates.
 
+### 1.9 Buyer Home
+
+- Buyers can draft an RFQ, review their decision queue and compare offers by masked seller code, lead time and available price. The request page handles unlocking and choosing an offer.
+- See the next open payment and incoming shipments. The vessel animation illustrates transit. The progress bar shows time elapsed between shipment and the expected arrival.
+- Compare effective contract values over thirty days or six months. Each currency has its own totals. Open Insights on a phone for both charts and shipments.
+
 ---
 
 ## 2. Corridor operations (admin console — "Control Tower")

@@ -135,6 +135,7 @@ If it changes the build plan's scope, say so to the user.
 | A-111 | **Seller payment schedule and payout tracking (CX-209).** Use B’s instalment journey with A’s amount emphasis and C’s contract share breakdown. Distinguish the original schedule from adjusted payments on Home. Finance records payment and the seller checks receipt with their bank. | 20 Dec 2026 | Seller payment implementation approval |
 | A-112 | **Seller disputes and claims (CX-210).** B’s resolution workspace combines A’s payment gauge and C’s animated document folder. Use the seller timeline, original payment milestones, effective purchase contract and seller shipping files. Unpaid payouts pause during a dispute. Claim details and actions remain private to the buyer and authorised staff. | 20 Dec 2026 | Seller disputes implementation approval |
 | A-113 | **Seller trade review and private reporting (CX-211).** Use B’s review workspace with A’s closure seal and C’s privacy shield. Retain Trade tools, apply the server rating window and show the seller’s own reports for this trade on mobile and laptop in both themes. | 20 Dec 2026 | Proceed after the hybrid recommendation |
+| A-114 | **Buyer Home (CX-212).** Lead with B’s decision queue and comparison, include A’s spending chart and C’s vessel animation. Use the existing buyer reads. Keep offer unlocks and choices in the request, separate currencies and label contract value separately from cash payments. Fit both themes on phones and laptops. |
 
 ## Proposed: awaiting approval
 
