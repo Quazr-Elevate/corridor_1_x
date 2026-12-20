@@ -1,8 +1,7 @@
 /**
  * Public catalog client — anonymous-safe reads.
  *
- * These endpoints don't require a session cookie, but sending one is
- * harmless (the backend ignores it).
+ * Anonymous visitors can browse. A session determines price visibility.
  *
  * Base URL:
  *   • browser — same base as lib/api.ts (`NEXT_PUBLIC_API_BASE_URL`, else the
@@ -46,6 +45,7 @@ export class PublicApiError extends Error {
  */
 export interface ViewerInit {
   cookie?: string;
+  signal?: AbortSignal;
 }
 
 async function get<T>(
@@ -69,6 +69,7 @@ async function get<T>(
           : {}
         : { credentials: "include" as const }),
       cache: "no-store",
+      signal: viewer?.signal,
     });
   } catch {
     throw new PublicApiError("We couldn't reach the market. Try again in a moment.", 0);

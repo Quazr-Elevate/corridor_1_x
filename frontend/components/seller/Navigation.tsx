@@ -74,18 +74,19 @@ export function Navigation({ me, dark, toggle, credits, setPanel, alerts, masked
   const matches = pathname === matchedPath || pathname.startsWith(matchedPath + "/");
   const negotiating = matches && (pathname.endsWith("/trade") || pathname.endsWith("/trade/samples") || pathname.endsWith("/trade/terms") || pathname.endsWith("/trade/loi") || pathname.endsWith("/trade/contract") || pathname.endsWith("/trade/production") || pathname.endsWith("/trade/shipping") || pathname.endsWith("/trade/payments") || pathname.endsWith("/trade/disputes") || pathname.endsWith("/trade/tools"));
   const shared = profile || wallet || pathname === "/dashboard/settings";
+  const market = pathname === "/products" || pathname.startsWith("/products/");
   const buyerHome = (pathname === "/dashboard" || pathname === "/dashboard/buying") && lens === "buying";
-  const buyer = buyerHome || (shared && lens === "buying");
-  const home = homePath(me, lens);
+  const buyer = market || buyerHome || (shared && lens === "buying");
+  const home = homePath(me, market ? "buying" : lens);
   return (
     <header className="topline">
       <Logo href={home} variant="bare" className="wordmark" label={buyerHome ? "Corridor One X — home" : undefined} />
       <nav className="segment primary-nav" aria-label={buyer ? "Buyer navigation" : "Seller navigation"}>
-        <Link href={home} aria-current={shared || listings || matches ? undefined : "page"}><Glyph name="home" />Home</Link>
+        <Link href={home} aria-current={market || shared || listings || matches ? undefined : "page"}><Glyph name="home" />Home</Link>
         {buyer ? <>
-          <Link href="/products"><Icon name="grain" />Market</Link>
+          <Link href="/products" aria-current={market ? "page" : undefined}><Icon name="grain" />Market</Link>
           <Link href="/dashboard/requests"><Glyph name="receipt" />Requests</Link>
-          {buyerHome ? <button onClick={() => setPanel("trades")}><Glyph name="trades" />Trades</button> :
+          {buyerHome || market ? <button onClick={() => setPanel("trades")}><Glyph name="trades" />Trades</button> :
             <Link href={DETAILS_PATH} aria-current={account ? "page" : undefined}><Icon name="passport" />Passport</Link>}
         </> : <>
           <Link href={listingsPath} aria-current={listings ? "page" : undefined}><Glyph name="box" />Listings</Link>
@@ -94,7 +95,7 @@ export function Navigation({ me, dark, toggle, credits, setPanel, alerts, masked
         </>}
       </nav>
       <PortalSwitch buyer={buyer} dual={me.business.tradePosition === "both"} />
-      <button aria-label={pathname === matchedPath ? "Search RFQ matches" : pathname === listingsPath ? "Search listings" : shared || buyerHome ? "Search" : "Search Seller Home"} className="tool search" onClick={() => setPanel("search")}><Icon name="search" /></button>
+      <button aria-label={pathname === matchedPath ? "Search RFQ matches" : pathname === listingsPath ? "Search listings" : shared || buyerHome || market ? "Search" : "Search Seller Home"} className="tool search" onClick={() => setPanel("search")}><Icon name="search" /></button>
       <Link href="/dashboard/wallet" className="tool balance" aria-current={wallet ? "page" : undefined} aria-label={`Credits, ${credits ?? "unavailable"}`}>
         <Icon name="vault" />{credits?.toLocaleString() ?? "—"}<span>credits</span>
       </Link>

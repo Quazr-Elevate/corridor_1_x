@@ -65,7 +65,7 @@ function usePurchases() {
   return { rows, now, loading, failed, wallet, retry: () => refresh(r => r + 1) };
 }
 
-function TradeList({ rows, me, alerts }: { rows: Purchase[]; me: Me; alerts: boolean }) {
+export function TradeList({ rows, me, alerts }: { rows: Purchase[]; me: Me; alerts: boolean }) {
   const [offset, set] = useState(0);
   const count = Math.ceil(rows.length / 3);
   const page = Math.max(0, Math.min(count - 1, offset));

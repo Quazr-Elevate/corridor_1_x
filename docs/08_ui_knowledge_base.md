@@ -116,8 +116,8 @@ Columns:
 | `/login` | `app/login/page.tsx` | C | Daybreak or Night Passage | Trader sign-in | `Credentials`, `Input`, `PressButton`, `SignInTransition` | `api.login` |
 | `/signup` | `app/signup/page.tsx` | C | Daybreak or Night Passage | Company details → verify work email → password and consent | `SignupSteps`, `AuthPassword`, `Checkbox`, `Select` | `api.signupCode`, `api.signupVerify`, `api.signupComplete` |
 | `/forgot-password` | `app/forgot-password/page.tsx` | C | Daybreak or Night Passage | Work email → code and new password → sign-in | `TraderAuth`, `VerificationCode`, `AuthPassword`, `PasswordMeter` | `api.forgotPassword`, `api.resetPassword` |
-| `/products` | `app/products/page.tsx` | S | Trader (public) | **The market**: verified listings with filters, categories, pagination | `MarketHero`, `CategoryTiles`, `ProductFilters`, `PublicProductCard`, `MarketPagination`, `MarketAmbient` | `publicApi.facets`, `publicApi.listProducts` |
-| `/products/[id]` | `app/products/[id]/page.tsx` | S | Trader (public) | One lot: photos, specs, certificates, approximate price, the seller's company code | `PhotoCarousel`, `CertificateLinks`, `ContactGate` (see §9), `ApproxPrice`, `ReadField` | `publicApi.getProduct` |
+| `/products` | `app/products/page.tsx` | S | Trader (public) | Buyer Market (§4.30) | `BuyerMarket`, `Filters`, `Inspection`, `Comparison` | `publicApi.listProducts`, `publicApi.facets` |
+| `/products/[id]` | `app/products/[id]/page.tsx` | S | Trader (public) | Shared lot (§4.30) | `Inspection`, `Request` | `publicApi.getProduct`, `trade.createRfq` |
 | `/privacy`, `/terms` | `app/privacy/page.tsx`, `app/terms/page.tsx` | S | `PolicyShell` | Legal text (to be replaced, CX-006) | `PolicyShell` | none |
 | `/gallery`, `/gallery/photos` | `app/gallery/…` | S | none | Internal showcase of illustrations and photo treatments | `CommodityArt`, `CorridorMap`, `Iso*` art, `Photo`, `AmbientPhoto` | none |
 
@@ -485,6 +485,15 @@ Run `docs/testing/seller_disputes.py` with `LISTINGS_TEST_ORIGIN` set to the loc
 5. Sum effective buyer contract values by currency and UTC effective date in six five-day or six calendar-month buckets. This is committed purchasing value. Paid amounts and credit transactions are separate. Incomplete reads show a retry and suppress aggregate totals.
 
 Run `docs/testing/buyer_home.py` with `LISTINGS_TEST_ORIGIN` set to a local production build. All API calls are intercepted.
+
+### 4.30 Buyer Market and product details (CX-213)
+
+1. Both public routes server-render with the viewer’s cookie. The market has its own fitted header for guests and buyer navigation for signed-in traders. Seller identities stay masked. Pricing follows the public API. Only verified viewers can open approved certificates.
+2. A laptop shows results and inspection together. Phones replace the results with the selected lot above the dock. Search, filters and offset stay in the URL. The quantity filter checks the minimum in each lot’s unit. It does not reserve stock.
+3. Compare two lots by price in the original currency and unit, origin, listed quantity, minimum, packaging, trade terms and grade. Change the second lot by searching the catalogue. Comparing creates no saved shortlist or trade record.
+4. Start RFQ opens a quantity review. Only Create draft posts a listing request and opens the existing editor. A seller’s own listing is excluded. New RFQ opens the existing open-request form.
+
+Run `docs/testing/buyer_market.py` with Next configured for its loopback catalogue fixture. The test intercepts the browser API calls.
 
 ## 5. Design tokens (exact values)
 

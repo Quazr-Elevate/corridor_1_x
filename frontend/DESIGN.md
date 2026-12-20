@@ -271,6 +271,12 @@ CSS helpers (`globals.css`):
 - Reserve A’s gold seal for closure. Animate star selection and C’s shield on private reports. Respect reduced motion.
 - Keep the masked buyer code, editing deadline and individual feedback private. Review the report before sending. Page long text and keep actions accessible above the keyboard.
 
+### Buyer Market (A-115)
+
+- Keep the 40/60 result and inspection split on laptops. On phones, expand the tapped photograph into the lot view and keep the buyer dock in reach. Respect reduced motion.
+- Use the lot’s photos first and commodity photography as a fallback. Show minimum and listed stock separately. Page results, specifications, certificates and comparison choices within the viewport.
+- Keep comparison temporary and the supplier masked. Review quantity before creating a draft.
+
 ## Voice
 
 Short, certain, plain. "Your move", "In review", "Verified". Phase-1 matching is

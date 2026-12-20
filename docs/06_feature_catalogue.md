@@ -53,8 +53,9 @@ Last updated: 18 December 2026 · Status key: ✅ built and tested · 🔜 plann
 - ✅ **Editing a published listing (M1):** price validity, quantity and MOQ update immediately. A change of more than 20% to either price bound, a currency change or an edit to product details goes to review. Buyers continue to see the approved version during review.
 - ✅ **Specifications (M1):** each category has a template of specification rows (Rice, Spices and Pulses to start); the seller states a value, whether it is a minimum, maximum or exact, and optionally the test method.
 - ✅ **Listing documents (M1):** certificate of analysis, quality test report and product certificate; internal until a reviewer approves one for download by verified buyers. Every download is logged.
-- ✅ **Who sees prices (M1):** the price range and price filters are for signed-in, verified businesses; everyone else sees "On request". The market shows the seller's state, never the city.
-- ✅ Public **market** (no sign-in needed) with search and filters (category, variety, origin, price range, MOQ).
+- ✅ **Prices** are available to verified businesses and the listing owner. A restricted price is marked “Verified only”. A visible but unpriced lot is marked “On request”. Only verified businesses can filter by price.
+- ✅ Public **market** with search, category, variety, origin, price range and quantity filters. The quantity filter checks the seller’s minimum in the lot’s own unit. Listed stock appears separately.
+- ✅ Inspect photos, specifications and approved certificate names. Compare two lots side by side. Signed-in traders can review a quantity and create an editable RFQ draft for another business’s lot. The buyer submits separately after verification.
 - ✅ **Display currency** (INR / AED / USD) with indicative conversion from daily exchange rates.
 - ✅ Seller identity is **masked** in the market: a company code such as `IN-482913`, the state and the verified badge. Never the name, the city or a contact.
 - ✅ **Company code (M2):** each business gets its code when it is first verified and keeps it for life.
