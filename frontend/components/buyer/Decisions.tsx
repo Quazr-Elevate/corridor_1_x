@@ -5,7 +5,7 @@ import { Icon } from "@/components/ui/Icon";
 import { commodityPhoto, MEDIA } from "@/lib/media";
 import { money, type Offer } from "@/lib/trade";
 import { day, remaining } from "@/lib/sellerHome";
-import { deadline, label, newRequest, orderTotal, quantity, requestPath, requests, type Purchase } from "./model";
+import { deadline, offerExpiry, label, newRequest, orderTotal, quantity, requestPath, requests, type Purchase } from "./model";
 
 export function Pager({ page, count, set, noun }: {
   page: number; count: number; set: (i: number) => void; noun: string;
@@ -127,9 +127,9 @@ export function Decision({ row, next, now, placeholder }: {
   </section>;
   const { rfq, offers } = row;
   const selected = offers?.find(o => o.id === choice) ?? offers?.[0];
-  const at = selected ? remaining(selected.validUntil, now) : deadline(row, now);
+  const at = selected ? remaining(offerExpiry(selected.validUntil), now) : deadline(row, now);
   const details = selected?.unlocked ? quantity(selected.quantity, selected.unit) : quantity(rfq.quantity, rfq.unit);
-  const closingSoon = selected && Date.parse(selected.validUntil) - Date.parse(now) < 86400000;
+  const closingSoon = selected && Date.parse(offerExpiry(selected.validUntil)) - Date.parse(now) < 86400000;
   const badge = selected ? (closingSoon ? "Offer closes in " : "Offer closes ") + at
     : at ? label(row) + " · " + at : label(row);
   return <section className="paper decision">

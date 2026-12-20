@@ -6,7 +6,7 @@ import { amount, day } from "@/lib/sellerHome";
 import { Pager, Tabs } from "./Decisions";
 import { quantity, requestPath, spending, type Purchase } from "./model";
 
-function Vessel({ dark }: { dark: boolean }) {
+export function Vessel({ dark }: { dark: boolean }) {
   const ref = useRef<HTMLVideoElement>(null);
 
   const src = "/media/seller/voyage-" + (dark ? "dark" : "light");

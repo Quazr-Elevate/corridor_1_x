@@ -277,6 +277,14 @@ CSS helpers (`globals.css`):
 - Use the lot’s photos first and commodity photography as a fallback. Show minimum and listed stock separately. Page results, specifications, certificates and comparison choices within the viewport.
 - Keep comparison temporary and the supplier masked. Review quantity before creating a draft.
 
+### Buyer requests and deals (A-116)
+
+Use Soft Material B for the buying workspace. Start with the product photograph, a plain question and a persistent next action. Laptop layouts keep the six steps and an editable summary beside the form. Phones use the section control and product strip for the same choices. Keep the request’s private price separate from the seller preview. Use the server’s missing requirements to return buyers to the relevant step.
+
+Give each deal task one surface. On laptops, keep the product, quantity and section menu in view. On phones, show the section name, position and previous and next actions. Measure the remaining height for rows and text pages. Keep the signing action outside the paper and use the original X seal. Use the moving vessel only for shipped trades. Pause offscreen or in a hidden tab and show the still for reduced motion.
+
+Use a hold for paid or binding actions. State the cost or remaining free allowance before the hold, recheck it on commitment and require another hold after a price change. Only show the completion tick after a confirmed submission. Keep navigation and recovery inside the trader portal.
+
 ## Voice
 
 Short, certain, plain. "Your move", "In review", "Verified". Phase-1 matching is

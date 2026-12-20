@@ -54,11 +54,11 @@ export function LensProvider({ me, children }: { me: Me | null; children: ReactN
 
   const onHome = pathname === "/dashboard" || pathname === "/dashboard/buying";
   const dual = me?.business.tradePosition === "both";
-  const market = pathname === "/products" || pathname.startsWith("/products/");
-  const homeLens = (market && dual) || pathname === "/dashboard/buying" ? "buying" : lensFor(me);
+  const buyerPage = pathname === "/products" || pathname.startsWith("/products/") || (pathname.startsWith("/dashboard/requests") && !pathname.startsWith("/dashboard/requests/matched"));
+  const homeLens = (buyerPage && dual) || pathname === "/dashboard/buying" ? "buying" : lensFor(me);
   useEffect(() => {
     if (!me || !dual) return;
-    if (onHome || market) {
+    if (onHome || buyerPage) {
       setLens(homeLens);
       return;
     }
@@ -68,9 +68,9 @@ export function LensProvider({ me, children }: { me: Me | null; children: ReactN
     } catch {
       // Use the profile default if storage is blocked.
     }
-  }, [me, dual, onHome, market, homeLens, setLens]);
+  }, [me, dual, onHome, buyerPage, homeLens, setLens]);
 
-  const lens = onHome || market || !dual ? homeLens : stored ?? homeLens;
+  const lens = onHome || buyerPage || !dual ? homeLens : stored ?? homeLens;
   return <LensContext.Provider value={{ lens, setLens }}>{children}</LensContext.Provider>;
 }
 

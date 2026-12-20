@@ -33,7 +33,9 @@ const byDate = (v: string | null | undefined) => v ? Date.parse(v) : Infinity;
 export const active = (r: Purchase) => !!r.timeline && !["CLOSED", "CANCELLED", "SETTLED"].includes(r.timeline.status);
 export const dueOrder = (a: Purchase, b: Purchase) => byDate(a.payment?.dueAt) - byDate(b.payment?.dueAt);
 export const open = (r: Purchase) => !r.timeline && ["awaiting", "quoted"].includes(r.rfq.tracking);
-export const closeTime = (r: Purchase) => r.offers?.[0]?.validUntil ?? (open(r) ? r.rfq.expiresAt : null);
+// Published offers are valid through the entire date in UTC.
+export const offerExpiry = (date: string) => date.length === 10 ? date + "T23:59:59.999Z" : date;
+export const closeTime = (r: Purchase) => r.offers?.[0] ? offerExpiry(r.offers[0].validUntil) : (open(r) ? r.rfq.expiresAt : null);
 export function deadline(r: Purchase, now: string) {
   const at = closeTime(r);
   if (at) return remaining(at, now);
@@ -65,7 +67,7 @@ export function prioritize(r: Purchase) {
 }
 export function decisions(rows: Purchase[], now: string) {
   return rows.filter(r => !r.timeline || active(r)).map(r => r.offers ? {
-    ...r, offers: r.offers.filter(o => o.status === "published" && byDate(o.validUntil) > Date.parse(now)),
+    ...r, offers: r.offers.filter(o => o.status === "published" && byDate(offerExpiry(o.validUntil)) > Date.parse(now)),
   } : r).sort((a, b) => prioritize(a) - prioritize(b) ||
     byDate(closeTime(a) ?? a.payment?.dueAt) - byDate(closeTime(b) ?? b.payment?.dueAt));
 }

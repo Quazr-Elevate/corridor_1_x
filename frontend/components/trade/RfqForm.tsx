@@ -1,19 +1,48 @@
 "use client";
-
-import { useEffect, useMemo, useState } from "react";
-import { api, ApiError, type Wallet } from "@/lib/api";
-import { publicApi, type CategoryTemplate } from "@/lib/publicApi";
-import { DEAL_CURRENCIES, INCOTERMS, PAYMENT_TERMS, fromMinor, toMinor, trade, type PaymentTerms, type Rfq, type RfqInput, type RfqSellerView } from "@/lib/trade";
+import Link from "next/link";
+import { useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
+import {
+  trade,
+  DEAL_CURRENCIES,
+  INCOTERMS,
+  PAYMENT_TERMS,
+  paymentLabel,
+  fromMinor,
+  toMinor,
+  type Rfq,
+  type PaymentTerms,
+  type RfqInput,
+} from "@/lib/trade";
+import { publicApi } from "@/lib/publicApi";
 import { useMe } from "@/lib/useMe";
+import { useDirtyFlag } from "@/lib/useUnsavedGuard";
+import { PASSPORT_PATH } from "@/lib/verification";
 import { COUNTRIES } from "@/components/account/countries";
-import { Button } from "@/components/ui/Button";
-import { ChoiceChips, Segmented } from "@/components/ui/Controls";
-import { CreditButton } from "@/components/ui/CreditButton";
-import { Input, Select, Textarea } from "@/components/ui/Field";
-import { Card, Notice, Skeleton } from "@/components/ui/Surface";
 import { useToast } from "@/components/ui/Toast";
-import { RequestSheet } from "@/components/trade/parts";
-
+import {
+  Frame,
+  Hero,
+  Icon,
+  Notice,
+  Field,
+  Pick,
+  Picker,
+  Sheet,
+  Spend,
+  Switcher,
+  Pager,
+  HoldButton,
+  Facts,
+  PagedText,
+  Wait,
+  photo,
+  useRead,
+  useAction,
+  type Pair,
+} from "@/components/procurement/Kit";
+import { Steps, country, dates, sellerRows, sections } from "@/components/procurement/Request";
+import { requests } from "@/components/buyer/model";
 const OPERATOR_HINT = { MAX: "at most", MIN: "at least", EQ: "exactly" } as const;
 const UNITS = ["MT", "kg", "quintal"] as const;
 
@@ -61,13 +90,17 @@ function fromRfq(r: Rfq): FormState {
   };
 }
 
-/**
- * The draft editor of a request for quotation. Saving is explicit; the
- * checklist and the seller preview come back from the API after each save,
- * so the buyer checks the request as the seller will read it. Submitting
- * prints its price on the button first.
- */
-export function RfqForm({ rfq, onChange, onSubmitted }: { rfq: Rfq; onChange: (r: Rfq) => void; onSubmitted: (r: Rfq) => void }) {
+export function RfqForm({
+  rfq,
+  onChange,
+  onSubmitted,
+  quality,
+}: {
+  quality: boolean;
+  rfq: Rfq;
+  onChange: (r: Rfq) => void;
+  onSubmitted: (r: Rfq) => void;
+}) {
   const toast = useToast();
   const { me } = useMe();
   const [form, setForm] = useState<FormState>(() => fromRfq(rfq));
@@ -76,36 +109,45 @@ export function RfqForm({ rfq, onChange, onSubmitted }: { rfq: Rfq; onChange: (r
     const d = new Date();
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
   }, []);
-  const [template, setTemplate] = useState<CategoryTemplate | null>(null);
-  const [preview, setPreview] = useState<RfqSellerView | null>(null);
-  const [wallet, setWallet] = useState<Wallet | null>(null);
-  const [busy, setBusy] = useState<"save" | "submit" | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const dirty = useMemo(() => JSON.stringify(form) !== JSON.stringify(fromRfq(rfq)), [form, rfq]);
+  const [step, S] = useState(quality ? 1 : 0),
+    [modal, M] = useState(""),
+    [index, I] = useState(0),
+    [revision, bump] = useState(0);
+  const router = useRouter();
+  const { busy, run } = useAction();
+  const spec = useRead(rfq.category, () => publicApi.categoryTemplate(rfq.category));
+  const template = spec.data;
+  const dirty = JSON.stringify(form) !== JSON.stringify(fromRfq(rfq));
+  useDirtyFlag(dirty);
+  const review = useRead(step === 5 && !dirty ? rfq.id + ":" + revision : "", () => trade.sellerPreview(rfq.id));
   const verified = me?.verification.status === "verified";
-
-  useEffect(() => {
-    let live = true;
-    void publicApi.categoryTemplate(rfq.category).then((t) => live && setTemplate(t)).catch(() => undefined);
-    void trade.sellerPreview(rfq.id).then((p) => live && setPreview(p)).catch(() => undefined);
-    void api.getWallet().then((w) => live && setWallet(w)).catch(() => undefined);
-    return () => {
-      live = false;
-    };
-  }, [rfq.id, rfq.category]);
-
   const set = <K extends keyof FormState>(key: K, value: FormState[K]) => setForm((f) => ({ ...f, [key]: value }));
 
   const body = (): RfqInput | string => {
     const min = form.targetMin ? toMinor(form.targetMin) : null;
     const max = form.targetMax ? toMinor(form.targetMax) : null;
-    if ((form.targetMin && min === null) || (form.targetMax && max === null)) return "Enter the target price as a number, like 72000 or 72000.50.";
-    if (form.quantity && !/^\d+(\.\d{1,2})?$/.test(form.quantity)) return "Enter the quantity as a number.";
+    if ((form.targetMin && min === null) || (form.targetMax && max === null))
+      return "Enter the target price as a number, like 72000 or 72000.50.";
+    if (form.quantity && (Number(form.quantity) <= 0 || !/^\d+(\.\d{1,2})?$/.test(form.quantity)))
+      return "Enter the quantity as a number.";
+    if (form.productName.trim().length < 2) return "Enter a product name.";
+    if (max !== null && (min === null || max < min)) return "Check your target price range.";
+    if (
+      (form.deliveryFrom && form.deliveryFrom < today) ||
+      (form.deliveryTo && form.deliveryTo < (form.deliveryFrom || today))
+    )
+      return "Check the delivery dates.";
     return {
       productName: form.productName,
       variety: form.variety || null,
       grade: form.grade || null,
-      specs: Object.entries(form.specs).filter(([, v]) => v.trim()).map(([parameterId, value]) => ({ parameterId, value: value.trim() })),
+      specs: Object.entries(form.specs)
+        .filter(([, v]) => v.trim())
+        .map(([parameterId, value]) => ({
+          parameterId,
+          value: value.trim(),
+          operator: rfq.specs.find((s) => s.parameterId === parameterId)?.operator,
+        })),
       quantity: form.quantity || null,
       unit: form.unit,
       packaging: form.packaging || null,
@@ -123,209 +165,382 @@ export function RfqForm({ rfq, onChange, onSubmitted }: { rfq: Rfq; onChange: (r
     };
   };
 
-  const save = async (): Promise<Rfq | null> => {
-    const payload = body();
-    if (typeof payload === "string") {
-      setError(payload);
-      return null;
-    }
-    setError(null);
-    try {
-      const saved = await trade.updateRfq(rfq.id, payload);
-      onChange(saved);
-      setForm(fromRfq(saved));
-      setPreview(await trade.sellerPreview(saved.id));
-      return saved;
-    } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Couldn’t save the request.");
-      return null;
-    }
-  };
-
-  const onSave = async () => {
-    setBusy("save");
-    if (await save()) toast("Draft saved", "verified");
-    setBusy(null);
-  };
-
-  const onSubmit = async () => {
-    setBusy("submit");
-    const saved = dirty ? await save() : rfq;
-    if (saved && saved.missing.length === 0) {
-      try {
-        onSubmitted(await trade.submitRfq(saved.id));
-        toast("Request sent to Corridor One X", "verified");
-      } catch (err) {
-        setError(err instanceof ApiError ? err.message : "Couldn’t submit the request.");
+  function save(next?: number) {
+    return run(async () => {
+      if (dirty) {
+        const payload = body();
+        if (typeof payload === "string") {
+          toast(payload, "frozen");
+          return;
+        }
+        const saved = await trade.updateRfq(rfq.id, payload);
+        setForm(fromRfq(saved));
+        onChange(saved);
+        bump((v) => v + 1);
       }
+      if (next === undefined) toast("Draft saved", "verified");
+      else {
+        S(next);
+        I(0);
+      }
+    });
+  }
+  function go(n: number) {
+    if (busy) return;
+    M("");
+    if (n === 5) {
+      void save(n);
+      return;
     }
-    setBusy(null);
-  };
-
-  return (
-    <div className="mt-8 grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
-      <div className="min-w-0 space-y-6">
-        <Card as="section" className="space-y-4 rounded-[26px] p-5 sm:p-6" aria-label="The product">
-          <p className="t-label text-fg-3">01 · The product</p>
-          <p className="t-sub text-fg-2">
-            Fields marked <span className="text-danger">*</span> are needed to send the request. You can save a draft at any time.
-          </p>
-          <Input label="Product" required value={form.productName} maxLength={200} onChange={(e) => set("productName", e.target.value)} />
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Input label="Variety" optional value={form.variety} maxLength={100} onChange={(e) => set("variety", e.target.value)} />
-            <Input label="Grade" optional value={form.grade} maxLength={100} onChange={(e) => set("grade", e.target.value)} />
-          </div>
-          {!template ? (
-            <Skeleton className="h-16 w-full rounded-[18px]" />
-          ) : template.specParameters.length ? (
-            <div className="space-y-3">
-              <p className="t-sub text-fg-2">Your limits. A seller must meet every required one to be matched.</p>
-              <div className="grid gap-4 sm:grid-cols-2">
-                {template.specParameters.map((p) => (
-                  <Input
-                    key={p.id}
-                    label={
-                      <>
-                        {p.name}
-                        <span className="ml-1 normal-case text-fg-3">
-                          ({OPERATOR_HINT[p.defaultOperator]}
-                          {p.unit ? `, ${p.unit}` : ""})
-                        </span>
-                      </>
-                    }
-                    optional={!p.isRequired}
-                    required={p.isRequired}
-                    inputMode={p.valueType === "number" ? "decimal" : undefined}
-                    value={form.specs[p.id] ?? ""}
-                    onChange={(e) => set("specs", { ...form.specs, [p.id]: e.target.value })}
-                    inputClassName="t-code"
-                  />
-                ))}
-              </div>
-            </div>
-          ) : null}
-        </Card>
-
-        <Card as="section" className="space-y-4 rounded-[26px] p-5 sm:p-6" aria-label="Quantity and delivery">
-          <p className="t-label text-fg-3">02 · Quantity and delivery</p>
-          <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_auto]">
-            <Input label="Quantity" required inputMode="decimal" value={form.quantity} onChange={(e) => set("quantity", e.target.value)} inputClassName="t-code" />
-            <Segmented label="Unit" value={form.unit} onChange={(v) => set("unit", v)} options={UNITS.map((u) => ({ value: u, label: u }))} />
-          </div>
-          <Input label="Packaging" optional value={form.packaging} maxLength={50} placeholder="e.g. 50 kg PP bags" onChange={(e) => set("packaging", e.target.value)} />
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Select
-              label="Delivery country"
-              required
-              placeholder="Select a country"
-              value={form.deliveryCountry}
-              onChange={(e) => set("deliveryCountry", e.target.value)}
-              options={COUNTRIES.map((c) => ({ value: c.code, label: c.name }))}
-            />
-            <Input label="Destination port" optional value={form.destinationPort} maxLength={100} placeholder="e.g. Jebel Ali" onChange={(e) => set("destinationPort", e.target.value)} />
-            {/* Past days can't be picked; a typed one is flagged before saving. */}
-            <Input
-              label="Deliver from"
-              required
-              type="date"
-              min={today}
-              value={form.deliveryFrom}
-              error={form.deliveryFrom && form.deliveryFrom < today ? "Choose today or a later date." : undefined}
-              onChange={(e) => set("deliveryFrom", e.target.value)}
-            />
-            <Input
-              label="Deliver by"
-              required
-              type="date"
-              min={form.deliveryFrom && form.deliveryFrom > today ? form.deliveryFrom : today}
-              value={form.deliveryTo}
-              error={
-                form.deliveryTo && form.deliveryTo < today
-                  ? "Choose today or a later date."
-                  : form.deliveryTo && form.deliveryFrom && form.deliveryTo < form.deliveryFrom
-                    ? "This is before the start of the window."
-                    : undefined
+    S(n);
+    I(0);
+  }
+  const text = (
+    k: keyof Omit<FormState, "specs" | "certificateTypeIds" | "incoterms">,
+    label: string,
+    limit = 100,
+    numeric = false,
+  ) => <Field {...{ label, limit, numeric }} value={form[k]} change={(v) => set(k, v)} />;
+  const parameters = template?.specParameters ?? [],
+    certs = template?.certificateTypes ?? [];
+  const details: Pair[] = [
+    ["Product", form.productName],
+    ["Quality", form.grade || form.variety || Object.values(form.specs).filter(Boolean).length + " limits"],
+    ["Quantity", form.quantity && form.quantity + " " + form.unit],
+    ["Delivery", country(form.deliveryCountry)],
+    ["Terms", form.incoterms.join(", ")],
+    ["Review", dirty ? "Save changes" : rfq.missing.length ? rfq.missing.length + " missing" : "Ready"],
+  ];
+  const next = () => save(step + 1);
+  const close = () => M("");
+  const actions = (
+    <>
+      <button className="bs-save" disabled={busy} onClick={() => void save()}>
+        <Icon name={dirty ? "file" : "check"} size={16} />
+        {busy ? "Working…" : dirty ? "Save draft" : "Saved"}
+      </button>
+      <button className="round" aria-label="Delete draft" onClick={() => M("Delete draft")} disabled={busy}>
+        <Icon name="trash" />
+      </button>
+    </>
+  );
+  const missing = rfq.missing[0];
+  const problem = missing?.includes("quantity")
+    ? 2
+    : missing?.includes("delivery")
+      ? 3
+      : missing?.includes("limit")
+        ? 1
+        : 4;
+  const titles = [
+    "What do you need?",
+    "Set your quality limits",
+    "Quantity & packaging",
+    "Where and when?",
+    "Set your trade terms",
+    "Check your request",
+  ];
+  const content = [
+    <div className="bs-fields" key="product">
+      {text("productName", "Product", 200)}
+      <div className="two">
+        {text("variety", "Variety")}
+        {text("grade", "Grade")}
+      </div>
+      <Notice icon="grain">
+        {rfq.category} · {rfq.kind === "listing" ? "From a listing" : "Open request"}
+      </Notice>
+    </div>,
+    <div key="quality" className="bs-fields">
+      {!template ? (
+        <Wait {...spec} />
+      ) : parameters.length ? (
+        <>
+          {parameters.slice(index * 2, index * 2 + 2).map((p) => (
+            <Field
+              key={p.id}
+              limit={200}
+              label={
+                p.name +
+                " · " +
+                OPERATOR_HINT[rfq.specs.find((s) => s.parameterId === p.id)?.operator ?? p.defaultOperator] +
+                (p.unit ? " " + p.unit : "") +
+                (p.isRequired ? " *" : "")
               }
-              onChange={(e) => set("deliveryTo", e.target.value)}
+              value={form.specs[p.id] ?? ""}
+              numeric={p.valueType === "number"}
+              change={(v) => set("specs", { ...form.specs, [p.id]: v })}
             />
-          </div>
-          {template?.certificateTypes.length ? (
-            <div>
-              <p className="t-label mb-2 text-fg-3">Certificates you need</p>
-              <ChoiceChips
-                label="Certificates you need"
-                value={form.certificateTypeIds}
-                onChange={(v) => set("certificateTypeIds", v)}
-                options={template.certificateTypes.map((t) => ({ value: t.id, label: t.name }))}
-              />
-            </div>
-          ) : null}
-        </Card>
-
-        <Card as="section" className="space-y-4 rounded-[26px] p-5 sm:p-6" aria-label="Terms">
-          <p className="t-label text-fg-3">03 · Terms</p>
-          <div>
-            <p className="t-label mb-2 text-fg-3">
-              Incoterms you accept<span className="ml-1 text-danger">*</span>
-            </p>
-            <ChoiceChips label="Incoterms you accept" value={form.incoterms} onChange={(v) => set("incoterms", v)} options={INCOTERMS.map((i) => ({ value: i as string, label: i }))} />
-          </div>
-          <Select label="How you would like to pay" required placeholder="Select" value={form.paymentTerms} onChange={(e) => set("paymentTerms", e.target.value)} options={PAYMENT_TERMS} />
-          <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]">
-            <Input label={`Target price from (per ${form.unit})`} optional inputMode="decimal" value={form.targetMin} onChange={(e) => set("targetMin", e.target.value)} inputClassName="t-code" />
-            <Input label="Up to" optional inputMode="decimal" value={form.targetMax} onChange={(e) => set("targetMax", e.target.value)} inputClassName="t-code" />
-            <Segmented label="Currency" value={form.currency} onChange={(v) => set("currency", v)} options={DEAL_CURRENCIES.map((c) => ({ value: c as string, label: c }))} />
-          </div>
-          <p className="t-sub text-fg-3">Your target price is for Corridor One X only. Sellers never see it.</p>
-          <Textarea
-            label="Notes"
-            optional
-            counter
-            maxLength={2000}
-            rows={3}
-            value={form.notes}
-            hint="Don’t include your company name, phone or email. Sellers reach you through Corridor One X."
-            onChange={(e) => set("notes", e.target.value)}
-          />
-        </Card>
-
-        {error ? <Notice tone="frozen">{error}</Notice> : null}
-        <div className="flex flex-wrap items-center gap-3">
-          <Button variant="secondary" loading={busy === "save"} disabled={busy !== null || !dirty} onClick={() => void onSave()}>
-            Save draft
-          </Button>
-          {verified ? (
-            <CreditButton wallet={wallet} action="RFQ_POST" size="md" loading={busy === "submit"} disabled={busy !== null || (!dirty && rfq.missing.length > 0)} onClick={() => void onSubmit()}>
-              Submit request
-            </CreditButton>
-          ) : (
-            <p className="t-sub text-fg-3">Your draft is saved. You can submit once your company is verified.</p>
-          )}
+          ))}
+          <Pager page={index} count={Math.ceil(parameters.length / 2)} set={I} />
+          <Notice icon="shield">Starred limits are required for matching.</Notice>
+        </>
+      ) : (
+        <p>No quality limits for this category.</p>
+      )}
+    </div>,
+    <div key="quantity" className="bs-fields">
+      <div className="two">
+        {text("quantity", "Quantity", 13, true)}
+        <Pick label="Unit" values={UNITS} value={form.unit} change={(v) => set("unit", v)} />
+      </div>
+      {text("packaging", "Packaging", 50)}
+      {!template ? (
+        <Wait {...spec} />
+      ) : (
+        !!certs.length && (
+          <button className="minor" onClick={() => M("Certificates")}>
+            Certificates · {form.certificateTypeIds.length}
+            <Icon name="chevron-down" />
+          </button>
+        )
+      )}
+    </div>,
+    <div key="delivery" className="bs-fields">
+      <Pick
+        label="Delivery country"
+        value={country(form.deliveryCountry) ?? ""}
+        values={COUNTRIES.map((c) => c.name)}
+        search
+        change={(v) => set("deliveryCountry", COUNTRIES.find((x) => x.name === v)!.code)}
+      />
+      {text("destinationPort", "Destination port")}
+      <div className="two">
+        <Field
+          type="date"
+          min={today}
+          label="Deliver from"
+          value={form.deliveryFrom}
+          change={(v) => set("deliveryFrom", v)}
+        />
+        <Field
+          type="date"
+          min={form.deliveryFrom || today}
+          label="Deliver by"
+          value={form.deliveryTo}
+          change={(v) => set("deliveryTo", v)}
+        />
+      </div>
+    </div>,
+    <div key="terms" className="bs-fields">
+      <div className="bs-field">
+        <span>Accepted Incoterms</span>
+        <div className="bs-pills">
+          {INCOTERMS.map((t) => (
+            <button
+              key={t}
+              aria-pressed={form.incoterms.includes(t)}
+              onClick={() =>
+                set(
+                  "incoterms",
+                  form.incoterms.includes(t) ? form.incoterms.filter((i) => i !== t) : [...form.incoterms, t],
+                )
+              }
+            >
+              {t}
+            </button>
+          ))}
         </div>
       </div>
-
-      <aside className="space-y-5 lg:sticky lg:top-24">
-        <section className="well rounded-[26px] p-5" aria-label="Before you submit">
-          <p className="t-label text-fg-3">Before you submit</p>
-          {rfq.missing.length === 0 ? (
-            <p className="t-sub mt-2 text-fg-2">Everything a seller needs is here.</p>
-          ) : (
-            <ul className="mt-2 space-y-1.5">
-              {rfq.missing.map((m) => (
-                <li key={m} className="t-sub flex items-start gap-2 text-fg-2">
-                  <span aria-hidden="true" className="mt-[7px] size-1.5 shrink-0 rounded-full bg-amber" />
-                  {m}
-                </li>
-              ))}
-            </ul>
-          )}
-          {dirty ? <p className="t-foot mt-3 text-fg-3">Save to refresh this list and the preview.</p> : null}
+      <Pick
+        label="Payment method"
+        values={PAYMENT_TERMS.map((t) => t.label)}
+        value={paymentLabel(form.paymentTerms)}
+        change={(v) => set("paymentTerms", PAYMENT_TERMS.find((t) => t.label === v)!.value)}
+      />
+      <div className="two">
+        <button className="minor" onClick={() => M("Private target")}>
+          <Icon name="lock" size={16} />
+          Target price
+        </button>
+        <button className="minor" onClick={() => M("Seller notes")}>
+          <Icon name="pen" size={16} />
+          Seller notes
+        </button>
+      </div>
+    </div>,
+    <div key="review" className="bs-review">
+      {review.data ? (
+        <>
+          <Notice icon="eye">What sellers see</Notice>
+          <Facts items={sellerRows(review.data)} />
+        </>
+      ) : (
+        <Wait {...review} />
+      )}
+      {missing ? (
+        <button
+          className="minor"
+          onClick={() => {
+            go(problem);
+            if (problem === 1) {
+              const index = parameters.findIndex((p) => missing.includes('"' + p.name + '"'));
+              if (index >= 0) I(Math.floor(index / 2));
+            }
+          }}
+        >
+          <span>Missing · {missing}</span>
+          <Icon name="pen" />
+        </button>
+      ) : (
+        <button className="minor" onClick={() => go(4)}>
+          <Icon name="lock" />
+          <span>
+            Private target ·{" "}
+            {form.targetMin
+              ? form.currency +
+                " " +
+                form.targetMin +
+                (form.targetMax ? " – " + form.targetMax : "") +
+                " / " +
+                form.unit
+              : "None"}
+          </span>
+        </button>
+      )}
+    </div>,
+  ];
+  return (
+    <Frame title="Create RFQ" tools={actions}>
+      <div className="bs-grid">
+        <Steps index={step} go={go} />
+        <section className="bs-card bs-main">
+          <button className="bs-snapshot" onClick={() => M("Request summary")}>
+            <i style={{ backgroundImage: "url(" + photo(rfq.category) + ")" }} />
+            <b>{form.productName}</b>
+            <Icon name="chevron-down" />
+          </button>
+          <div className={"bs-content " + (step === 5 ? "bs-full" : "")} key={step}>
+            <Switcher items={sections} active={step} go={go} />
+            <h1>{titles[step]}</h1>
+            <fieldset disabled={busy}>{content[step]}</fieldset>
+          </div>
+          <footer>
+            {step > 0 ? (
+              <button className="minor" onClick={() => go(step - 1)} disabled={busy}>
+                Back
+              </button>
+            ) : (
+              <Link className="minor" href={requests}>
+                Close
+              </Link>
+            )}
+            {step < 5 ? (
+              <button className="primary" disabled={busy} onClick={next}>
+                {step === 4 ? "Review RFQ" : "Continue"}
+                <Icon name="arrow-right" />
+              </button>
+            ) : !verified ? (
+              <Link className="primary" href={PASSPORT_PATH}>
+                Verify business
+              </Link>
+            ) : missing ? (
+              <button
+                className="primary"
+                onClick={() => {
+                  go(problem);
+                  if (problem === 1) {
+                    const index = parameters.findIndex((p) => missing.includes('"' + p.name + '"'));
+                    if (index >= 0) I(Math.floor(index / 2));
+                  }
+                }}
+              >
+                Fix request
+              </button>
+            ) : (
+              review.data && (
+                <Spend
+                  action="RFQ_POST"
+                  label="Submit RFQ"
+                  busy={busy}
+                  commit={() => run(async () => onSubmitted(await trade.submitRfq(rfq.id)))}
+                />
+              )
+            )}
+          </footer>
         </section>
-        <section className="relief rounded-[26px] p-5" aria-label="What sellers see">
-          <p className="t-label text-fg-3">What sellers see</p>
-          <div className="mt-3">{preview ? <RequestSheet rfq={preview} /> : <Skeleton className="h-40 w-full rounded-[18px]" />}</div>
-        </section>
-      </aside>
-    </div>
+        <aside className={"bs-card bs-summary " + (step === 5 ? "bs-document" : "")}>
+          <Hero
+            src={photo(rfq.category)}
+            title={form.productName}
+            eyebrow={rfq.kind === "open" ? "Open request" : "Market listing"}
+          />
+          <div className="bs-inset">
+            <h3>Request summary</h3>
+            <Facts items={details} edit={go} />
+            <Notice icon="calendar">{dates(form.deliveryFrom, form.deliveryTo) || "Delivery pending"}</Notice>
+          </div>
+        </aside>
+        {modal === "Certificates" ? (
+          <Picker
+            title="Required certificates"
+            multiple
+            values={certs.map((c) => c.name)}
+            selected={certs.filter((c) => form.certificateTypeIds.includes(c.id)).map((c) => c.name)}
+            pick={(v) => {
+              const id = certs.find((c) => c.name === v)!.id;
+              const ids = form.certificateTypeIds;
+              set("certificateTypeIds", ids.includes(id) ? ids.filter((i) => i !== id) : [...ids, id]);
+            }}
+            close={close}
+          />
+        ) : (
+          modal && (
+            <Sheet title={modal} close={close} busy={busy}>
+              {modal === "Request summary" ? (
+                <Facts items={details} edit={go} />
+              ) : modal === "Delete draft" ? (
+                <>
+                  <p>This removes your draft and all unsaved changes.</p>
+                  <HoldButton
+                    loading={busy}
+                    tone="danger"
+                    size="sm"
+                    onCommit={() =>
+                      run(async () => {
+                        await trade.deleteRfq(rfq.id);
+                        router.replace(requests);
+                      })
+                    }
+                  >
+                    Delete draft
+                  </HoldButton>
+                </>
+              ) : modal === "Seller notes" ? (
+                <>
+                  <PagedText
+                    label="Seller notes"
+                    text={form.notes}
+                    change={(v) => set("notes", v)}
+                    placeholder="Leave out names and contact details."
+                  />
+                  <button className="primary" onClick={close}>
+                    Done
+                  </button>
+                </>
+              ) : (
+                <>
+                  <Notice icon="lock">Only the trade desk sees this price per {form.unit}.</Notice>
+                  <div className="bs-pills">
+                    {DEAL_CURRENCIES.map((c) => (
+                      <button key={c} aria-pressed={form.currency === c} onClick={() => set("currency", c)}>
+                        {c}
+                      </button>
+                    ))}
+                  </div>
+                  <div className="two">
+                    {text("targetMin", "From", 14, true)}
+                    {text("targetMax", "Up to", 14, true)}
+                  </div>
+                  <button className="primary" onClick={close}>
+                    Done
+                  </button>
+                </>
+              )}
+            </Sheet>
+          )
+        )}
+      </div>
+    </Frame>
   );
 }

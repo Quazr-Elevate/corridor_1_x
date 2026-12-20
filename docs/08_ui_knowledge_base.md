@@ -133,9 +133,9 @@ Columns:
 | `/dashboard/products` | `app/dashboard/products/page.tsx` | My Listings, six seller views | `Listings`, `Details`, `ProductSheet`, `QuickEdit`, `Revision` | `api.listProducts` and actions in §4.16 |
 | `/dashboard/products/new` | `…/products/new/page.tsx` | New listing (submit only after verification) | `ListingForm` | See §4.17 |
 | `/dashboard/products/[id]` | `…/products/[id]/page.tsx` | Edit a listing | `ListingForm` | See §4.17 |
-| `/dashboard/requests` | `app/dashboard/requests/page.tsx` | Buyer requests and a link to the separate seller inbox | `TrackingChip` | `trade.listRfqs` |
-| `/dashboard/requests/new` | `…/requests/new/page.tsx` | Start an RFQ (choose a category) | `Select`, `Card` | `trade.createRfq` |
-| `/dashboard/requests/[id]` | `app/dashboard/requests/[id]/page.tsx` | **The buyer's deal page**: the RFQ, offers (unlock with credits, choose), then every deal card (§4.1) | `RfqForm`, `RequestSheet`, `CreditButton`, deal cards | `api.getWallet`, `trade.listOffers`, `trade.unlockOffer`, `trade.chooseOffer`, `trade.dealChat`, `trade.deleteRfq` |
+| `/dashboard/requests` | `app/dashboard/requests/page.tsx` | Buyer directory with search, status tabs and paging | `Requests`, `Bar`, `Hero` | `purchases` |
+| `/dashboard/requests/new` | `…/requests/new/page.tsx` | Start an open or listing request | `Start`, `Steps` | `publicApi.getProduct`, `trade.createRfq` |
+| `/dashboard/requests/[id]` | `…/requests/[id]/page.tsx` | Buyer draft, confirmation and deal workspace (§4.1) | `RfqForm`, `Workspace` | `trade.getRfq`, buyer operations below |
 | `/dashboard/requests/matched/[id]` | `app/dashboard/requests/matched/[id]/page.tsx` | Seller quotation (§4.19) | `Quotation`, `Review`, `HoldButton` | `trade.listMatched`, `trade.openMatched`, `trade.getQuote`, `trade.saveQuote`, `publicApi.categoryTemplate` |
 | `/dashboard/requests/matched/[id]/trade` | `app/dashboard/requests/matched/[id]/trade/page.tsx` | Seller negotiation (§4.20) | `Negotiation`, `Market`, `Conversation`, `History` | `trade.dealChat`, `trade.listCounters`, `trade.sendDealMessage`, `trade.proposeCounter`, `trade.answerCounter` |
 | `/dashboard/requests/matched/[id]/trade/samples` | `app/dashboard/requests/matched/[id]/trade/samples/page.tsx` | Seller sample requests and dispatch (§4.21) | `Samples`, `RequestQueue`, `Journey`, `Receipt`, `Dispatch` | `sellerApi.items`, `trade.listMatched`, `trade.openMatched`, `trade.dealChat`, `trade.listSamples`, `trade.dispatchSample` |
@@ -173,29 +173,22 @@ Every console page starts with `LaneHeader` (`components/admin/tower.tsx`): a mo
 
 ## 4. Composite screens: what is on them, in order
 
-### 4.1 Buyer deal page (`/dashboard/requests/[id]`)
+### 4.1 Buyer request and deal workspace (CX-214)
 
-Once a deal exists (`chat` is loaded), the cards render in this order. Each
-card loads its own data and **renders nothing until it applies**.
+1. The new request screen creates a draft only on confirmation. `RfqForm` restores saved values and loads the category template. Continue saves changed fields. The six stages are product, quality, quantity, delivery, terms and review. Review uses `trade.sellerPreview`. A private target sits outside that preview. Submission requires verification, no missing fields and a fresh wallet check. The seventh state confirms a successful submission.
+2. `Workspace` loads the buyer’s request and offers. A chat 404 before selection leaves offers and the request accessible. Other errors provide retry. The chosen deal must return the buyer side and matching deal code. Direct links support `#offer-<id>` and the sections below. The page uses the deal stage when a section is unspecified.
+3. Each section in `components/procurement/` reads its own data. Desktop uses a paged menu beside the task. Phone uses a section picker. Both show previous and next controls. The shared kit sizes pages to the available space and exposes long values through the paged reader.
 
-| # | Component (file in `components/trade/`) | Shows | Calls (`lib/trade.ts`) |
-|---|---|---|---|
-| 1 | `DealChat` | The buyer's thread with Corridor One X; held and blocked messages | `trade.dealChat`, send message |
-| 2 | `DealCounters` | Counter-offers on price | counters list, propose, answer |
-| 3 | `DealTimeline` | "Where your deal is": steps and the bill of lading number | `trade.timeline` |
-| 4 | `DealAcceptance` | Arrival, claim window, accept the goods, raise a claim; **contains `DealClaim`** (the claims ladder, evidence upload, offer accept/turn down, withdraw, refund status) | `trade.acceptance`, `acceptGoods`, `raiseClaim`, `claim`, `addClaimEvidence`, `acceptClaimOffer`, `rejectClaimOffer`, `withdrawClaim` |
-| 5 | `DealRating` | Rate the other company after close (30-day edit window) | `trade.ownRating`, `rateDeal` |
-| 6 | `ReportApproach` | Report a direct approach; own report status | `trade.reportApproach`, `ownApproachReports` |
-| 7 | `DealPayments` (`side="buyer"`) | Payments the buyer makes | `trade.listMilestones` |
-| 8 | `DealShippingDocuments` | The buyer's documents (B/L withheld until release) | `trade.shippingDocuments` |
-| 9 | `DealDocuments` | LOIs and contracts to read and sign | `trade.listDocuments`, `signDocument` |
-| 10 | `DealTermSheet` | Versioned term sheet; accept or decline | term-sheet calls |
-| 11 | `DealSamples` (`side="buyer"`) | Ask for a sample, see its hops, review it | `trade.listSamples`, `requestSample`, `reviewSample` |
+| Section | Component | Existing API operations |
+|---|---|---|
+| Offers, request | `Offers`, `Facts` | Read RFQ and offers, company rating, unlock and choose |
+| Messages, counters, samples | `Negotiation.tsx` | Read and send chat, propose or answer counters, request and review samples |
+| Terms, LOI, contract | `Agreements` | Read versions, accept the displayed hash or decline with a reason, sign the reviewed body with role and authority |
+| Journey, shipping, payments | `Fulfilment.tsx` | Timeline, released shipping files and buyer milestones |
+| Delivery, claims | `Delivery.tsx` | Acceptance window, accept goods, raise claim, evidence, withdrawal and settlement decisions |
+| Rating, private report | `Feedback.tsx` | Own rating, rating update, private submission and own reports |
 
-Above the cards: the request itself (`RequestSheet`) and the **offers** list.
-An offer card shows the seller's `companyCode` and `CompanyRatingBadge`
-(`components/trade/DealRating.tsx`, which shows nothing below three locked
-ratings), with `CreditButton` to unlock and a button to choose.
+Dashboard-only errors allow retry or a return to the active portal. Run `docs/testing/buyer_workspace.py` against a local production build with `LISTINGS_TEST_ORIGIN` set. The browser intercepts API calls and blocks external requests.
 
 ### 4.2 Seller trade review and tools (`/dashboard/requests/matched/[id]/trade/tools`, CX-211)
 

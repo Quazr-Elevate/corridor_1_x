@@ -69,6 +69,8 @@ Last updated: 18 December 2026 · Status key: ✅ built and tested · 🔜 plann
 - ⏳ Prices shown are placeholders until the client sets them. The tax invoice document is not built: it needs the company's GST details.
 
 ### 1.6 Requests for quotation (M3)
+- ✅ **Buyer requests** brings drafts, open requests and trades together. Search by product, destination or deal code. Continue on a phone or laptop in Daybreak or Night Passage.
+- ✅ **Create RFQ** guides buyers through product, quality, quantity, delivery, terms and review. Save a draft, correct missing limits, check the seller preview and hold to submit at the current credit price.
 - ✅ **Draft a request** from a listing or for the open market: product, grade, specification limits, quantity, packaging, certificates needed, incoterms, payment terms, delivery country, port and window, a target price and notes. A draft is free and can be written before verification.
 - ✅ **Submit** once verified. It takes one of the ten free requests, or credits. The request shows what is still missing before it can be sent.
 - ✅ **Preview** exactly what a seller will read. The target price and the buyer's name are never shown to a seller.
@@ -78,6 +80,7 @@ Last updated: 18 December 2026 · Status key: ✅ built and tested · 🔜 plann
 - ✅ **Offers (buyers):** each offer shows the seller's code, lead time, incoterm and specifications met for free. Unlocking shows the price and terms and costs credits once. The buyer never sees what the seller quoted.
 
 ### 1.7 Negotiation (M4)
+- ✅ **Buyer workspace** opens the relevant section for the deal stage. Jump between offers, request details, chat, counters, samples, terms, signing, tracking, files, payments, acceptance, claims, rating and private reporting. Long records and documents use pages. A buyer reviews the current document before confirming authority to sign.
 - ✅ Sellers can open Trade from their quotation to compare prices and totals, message the buyer through the desk and review each offer. They can send a counter, accept or decline. The trade menu opens samples, documents, payments and other trade tools.
 - ✅ **Choose an offer:** the buyer goes ahead with one unlocked offer. Negotiation opens with that seller; the other sellers are told their quote wasn't taken.
 - ✅ **Chat through Corridor One X:** each side writes to Corridor One X in its own thread. A clean message reaches the other side under the sender's company code. One that may name a company waits for Corridor One X; one with a phone number, email or link is refused.

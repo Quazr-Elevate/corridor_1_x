@@ -137,6 +137,7 @@ If it changes the build plan's scope, say so to the user.
 | A-113 | **Seller trade review and private reporting (CX-211).** Use B’s review workspace with A’s closure seal and C’s privacy shield. Retain Trade tools, apply the server rating window and show the seller’s own reports for this trade on mobile and laptop in both themes. | 20 Dec 2026 | Proceed after the hybrid recommendation |
 | A-114 | **Buyer Home (CX-212).** Lead with B’s decision queue and comparison, include A’s spending chart and C’s vessel animation. Use the existing buyer reads. Keep offer unlocks and choices in the request, separate currencies and label contract value separately from cash payments. Fit both themes on phones and laptops. |
 | A-115 | **Buyer Market and product details (CX-213).** Approved Option B with A’s commodity photography and C’s two-lot comparison. Show lots and inspection together on laptop and in successive views on mobile. Preserve public access, masked company codes, price and document gates. Distinguish minimum from listed quantity. Create a draft only after an explicit buyer action. |
+| A-116 | **Buyer requests, deal workspace and trader recovery (CX-214).** The client delegated each remaining trader iteration, excluding admin and public routes. Use B’s workspace, A’s photography and C’s paged document review. Keep existing ownership, wallet pricing, masked previews and party-scoped APIs. Confirm each spend, signature and binding action. Buyer requests stay separate from seller matches. |
 
 ## Proposed: awaiting approval
 

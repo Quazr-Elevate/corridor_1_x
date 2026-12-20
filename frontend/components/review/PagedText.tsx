@@ -3,6 +3,7 @@ import { Pager } from "@/components/quotation/Fields";
 
 type Props = {
   text: string;
+  placeholder?: string;
   label: string;
   max?: number;
   change?: (value: string) => void;
@@ -31,7 +32,7 @@ function boundaries(text: string, probe: HTMLElement, height: number) {
   return ends;
 }
 
-export function PagedText({ text, change, label, max = 2000 }: Props) {
+export function PagedText({ text, change, label, max = 2000, placeholder }: Props) {
   const box = useRef<HTMLDivElement>(null),
     probe = useRef<HTMLDivElement>(null),
     field = useRef<HTMLTextAreaElement>(null);
@@ -99,9 +100,9 @@ export function PagedText({ text, change, label, max = 2000 }: Props) {
             aria-label={label}
             maxLength={max - text.length + value.length}
             placeholder={
-              max === 500
+              placeholder ?? (max === 500
                 ? "What went well or could improve?"
-                : "Include when and how the buyer contacted you."
+                : "Include when and how the buyer contacted you.")
             }
             value={value}
             onChange={(e) => {
@@ -120,7 +121,7 @@ export function PagedText({ text, change, label, max = 2000 }: Props) {
       <div className="rv-pagefoot">
         {change && (
           <small>
-            {max === 2000 && text.trim().length < 20 ? "20 min · " : ""}
+            {!placeholder && max === 2000 && text.trim().length < 20 ? "20 min · " : ""}
             {text.length} / {max}
           </small>
         )}

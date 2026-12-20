@@ -123,6 +123,8 @@ function TraderShellInner({ children, requireAuth }: { children: ReactNode; requ
   if (/^\/dashboard\/requests\/matched\/[^/]+\/trade\/disputes$/.test(pathname)) fittedPages[pathname] = "disputes and claims";
   if (/^\/dashboard\/requests\/matched\/[^/]+\/trade\/payments$/.test(pathname)) fittedPages[pathname] = "payment schedule";
   if (/^\/dashboard\/requests\/matched\/[^/]+\/trade\/tools$/.test(pathname)) fittedPages[pathname] = "trade review";
+  if (pathname === "/dashboard/requests" || /^\/dashboard\/requests\/(?!matched$)[^/]+$/.test(pathname))
+    fittedPages[pathname] = "buyer requests";
   const signedIn = !!me;
   const showDock = signedIn;
   const [dark] = useTraderTheme();
@@ -135,7 +137,7 @@ function TraderShellInner({ children, requireAuth }: { children: ReactNode; requ
           <main data-surface="trader" data-night={dark} className="h-dvh overflow-clip bg-ground text-fg">
             {children}
           </main>
-        ) : ((pathname === "/dashboard" || pathname === "/dashboard/buying" || fittedPages[pathname] || pathname.startsWith("/dashboard/products/")) && (loading || me)) ? (
+        ) : ((pathname === "/dashboard" || pathname.startsWith("/dashboard/")) && (loading || me)) ? (
           <main data-surface="trader" data-night={dark} className="h-dvh overflow-clip bg-ground text-fg">
             {me ? children : (
               <div role="status" className="grid h-full place-items-center">
