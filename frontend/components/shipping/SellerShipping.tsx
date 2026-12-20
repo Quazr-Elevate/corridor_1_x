@@ -1,13 +1,15 @@
 "use client";
 
+import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { api, ApiError, type Me } from "@/lib/api";
 import { trade, money } from "@/lib/trade";
-import { KIND, STATUS, dueLabel } from "@/components/trade/DealPayments";
+import { condition } from "@/components/payments/model";
+import { KIND, STATUS } from "@/components/trade/DealPayments";
 import { useTraderTheme } from "@/lib/useTraderTheme";
 import { useResource } from "@/lib/useResource";
-import { contractPath, itemPath, productionPath } from "@/lib/sellerHome";
+import { contractPath, paymentPath, itemPath, productionPath } from "@/lib/sellerHome";
 import { Navigation, Theme } from "@/components/seller/Navigation";
 import { SellerPanel, type Panel } from "@/components/seller/SellerPanel";
 import { Voyage } from "@/components/seller/Workspace";
@@ -158,7 +160,7 @@ function History({ data, full = false }: { data: Shipment; full?: boolean }) {
 }
 
 function Schedule({ code }: { code: string }) {
-  const [page, set] = useState(0);
+  const [page, set] = useState<number>();
   const { data, failed, reload } = useResource(useCallback(() => trade.listMilestones(code), [code]));
   if (failed)
     return (
@@ -167,7 +169,7 @@ function Schedule({ code }: { code: string }) {
       </button>
     );
   if (!data?.length) return <p>{data ? "No payments scheduled." : "Loading payments…"}</p>;
-  const active = Math.min(page, data.length - 1);
+  const active = Math.min(page ?? Math.max(0, data.findIndex((m) => m.status === "open")), data.length - 1);
   const m = data[active];
   return (
     <>
@@ -176,7 +178,7 @@ function Schedule({ code }: { code: string }) {
           {KIND[m.kind]} · {STATUS[m.status].label}
         </p>
         <strong>{money(m.amountMinor, m.currency)}</strong>
-        <p>{dueLabel(m, "seller")}</p>
+        <p>{condition(m)}</p>
       </div>
       <small>Contract amount before any claim adjustment.</small>
       <Pager page={active} set={set} count={data.length} />
@@ -199,7 +201,8 @@ function Workspace({
   reload: () => void;
 }) {
   const { timeline: t, code, sheet, product, files, deadline } = data;
-  const [tab, selectTab] = useState<Tab>("Tracking");
+  const query = useSearchParams();
+  const [tab, selectTab] = useState<Tab>(query.get("tab") === "files" ? "Files" : "Tracking");
   const [dialog, show] = useState<
     "Trade history" | "Shipment details" | "Shipment update" | "Payment schedule"
   >();
@@ -423,7 +426,10 @@ function Workspace({
       {dialog && (
         <Dialog title={dialog} close={() => show(undefined)}>
           {dialog === "Payment schedule" ? (
-            <Schedule code={code} />
+            <>
+              <Schedule code={code} />
+              <Link className="ts-second" href={paymentPath(id, "shipping")}>Full payment schedule <Icon name="arrow-right" /></Link>
+            </>
           ) : dialog === "Trade history" ? (
             <History data={data} full />
           ) : (

@@ -104,6 +104,9 @@ def check(browser, reduced):
     page.goto(ORIGIN + "/dashboard")
     home = page.locator(".seller-home")
     expect(home.locator(".task")).to_have_count(6)
+    expect(home.locator(".metrics > a").last).to_have_attribute(
+        "href", "/dashboard/requests/matched/milling-wheat/trade/payments?from=home"
+    )
 
     def shot(name):
         if OUT and not reduced:

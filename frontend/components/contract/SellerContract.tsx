@@ -6,7 +6,7 @@ import { api, type Me } from "@/lib/api";
 import { money, type DealDocument } from "@/lib/trade";
 import { useTraderTheme } from "@/lib/useTraderTheme";
 import { useResource } from "@/lib/useResource";
-import { itemPath, letterPath, productionPath, termPath } from "@/lib/sellerHome";
+import { itemPath, paymentPath, letterPath, productionPath, termPath } from "@/lib/sellerHome";
 import { Navigation, Theme } from "@/components/seller/Navigation";
 import { SellerPanel, type Panel } from "@/components/seller/SellerPanel";
 import { Icon } from "@/components/ui/Icon";
@@ -258,7 +258,9 @@ function Contract({
           <Cover code={data.code} title={title} value={value} />
           <section>
             <div className="ts-line">
-              <small>{data.code} · SELLER</small>
+              {doc.status === "effective" && !earlier ? (
+                <Link className="ts-pill" href={paymentPath(id, "contract")}>Payments <Icon name="chevron-right" /></Link>
+              ) : <small>{data.code} · SELLER</small>}
               <button className="ts-pill" onClick={() => show("History")}>
                 <Icon name="clock" />
                 History

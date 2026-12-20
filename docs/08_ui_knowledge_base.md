@@ -144,6 +144,7 @@ Columns:
 | `/dashboard/requests/matched/[id]/trade/contract` | `app/dashboard/requests/matched/[id]/trade/contract/page.tsx` | Seller purchase contract (§4.24) | `SellerContract`, `Review`, `Reader`, `Record` | `trade.listMatched`, `trade.openMatched`, `trade.dealChat`, `trade.listDocuments`, `trade.listTermSheets`, `trade.signDocument` |
 | `/dashboard/requests/matched/[id]/trade/production` | `app/dashboard/requests/matched/[id]/trade/production/page.tsx` | Seller shipment readiness (§4.25) | `SellerProduction`, `Journey`, `History`, `Calendar` | `trade.listMatched`, `trade.openMatched`, `trade.dealChat`, `trade.listDocuments`, `trade.listTermSheets`, `trade.production`, `trade.postProductionUpdate`, `trade.forceMajeureNotice` |
 | `/dashboard/requests/matched/[id]/trade/shipping` | `app/dashboard/requests/matched/[id]/trade/shipping/page.tsx` | Seller shipping documents and tracking (§4.26) | `SellerShipping`, `Voyage`, `Marine`, `History`, `Reader`, `Schedule` | `trade.listMatched`, `trade.openMatched`, `trade.dealChat`, `trade.listDocuments`, `trade.listTermSheets`, `trade.production`, `trade.timeline`, `trade.shippingDocuments`, `trade.shippingDocumentUrl`, `trade.listMilestones` |
+| `/dashboard/requests/matched/[id]/trade/payments` | `app/dashboard/requests/matched/[id]/trade/payments/page.tsx` | Seller payment schedule (§4.27) | `SellerPayments`, `Journey`, `Bank` | `trade.listMatched`, `trade.openMatched`, `trade.dealChat`, `trade.listMilestones`, `trade.timeline`, `trade.listDocuments`, `trade.listTermSheets`, `api.listBankAccounts` |
 | `/dashboard/requests/matched/[id]/trade/tools` | `app/dashboard/requests/matched/[id]/trade/tools/page.tsx` | Seller trade tools (§4.2) | Deal cards | `trade.dealChat` and each card’s existing APIs |
 | `/dashboard/wallet` | `app/dashboard/wallet/page.tsx` | Credit balance, costs, plans, purchases and ledger | `CreditWallet`, `CreditSurface`, `Activity`, `Purchase` | `api.getWallet`, `api.listPlans`, `api.createPurchase`, `api.getLedger` |
 | `/dashboard/settings` | `app/dashboard/settings/page.tsx` | Overview, Security & access, Bank accounts, Preferences, Account closure | `Settings`, `Security`, `BankAccounts`, `Preferences`, `Closure` | `useMe`, `api.security`, `api.listBankAccounts`, `api.updateMe`, `api.deleteMe` and actions in §4.15 |
@@ -198,10 +199,9 @@ ratings), with `CreditButton` to unlock and a button to choose.
 ### 4.2 Seller trade tools (`/dashboard/requests/matched/[id]/trade/tools`)
 
 Order:
-1. Links to samples (§4.21), term sheet (§4.22), letter of intent (§4.23), purchase contract (§4.24), production (§4.25) and shipping (§4.26)
+1. Links to samples (§4.21), term sheet (§4.22), letter of intent (§4.23), purchase contract (§4.24), production (§4.25), shipping (§4.26) and payments (§4.27)
 2. `DealRating`
 3. `ReportApproach`
-4. `DealPayments` (`side="seller"`)
 
 The seller’s timeline and files share the shipment tracking workspace. Open these cards from the negotiation menu. Back to negotiation returns to the offer view. The seller never sees claim details.
 
@@ -457,6 +457,14 @@ Fetch a file only on selection. Display the server’s original generated text i
 
 Run `docs/testing/seller_shipping.py` against a local Next build with `LISTINGS_TEST_ORIGIN` set. Browser fixtures intercept all APIs.
 
+### 4.27 Seller payment schedule and payout tracking (CX-209)
+
+Open the schedule from Home, an effective purchase contract, shipping’s quick schedule or trade tools. Check the previously opened match and seller role before requesting payment data. The timeline must match the deal. The first open instalment is selected on entry. Use the original amounts in minor units to display contract shares. Keep the due condition and any day offset when there is no fixed date.
+
+Home shows the next open amount after claim offsets. The seller milestone feed only supplies original contractual amounts. A paid entry records the finance team's action. Bank receipt, references, staff approvals and individual adjustments are unavailable. Show the current masked account for the currency separately. Open Settings for verification issues. Keep paid records readable during disputes and cancellations. A void milestone alone does not establish cancellation.
+
+Run `docs/testing/seller_payments.py` with `LISTINGS_TEST_ORIGIN` set to the local production build. Browser fixtures intercept all APIs.
+
 ## 5. Design tokens (exact values)
 
 Source: `frontend/tailwind.config.ts` (class names) and `frontend/app/globals.css` (values).
@@ -542,6 +550,7 @@ Full prop details for the primitives are in `frontend/DESIGN.md` →
 |---|---|
 | `SellerContract`, `Review`, `Record` | Seller purchase contract and signature record (§4.24). The document reader is shared with the seller letter. |
 | `SellerShipping`, `Voyage`, `Marine`, `Reader`, `Schedule` | Seller shipment tracking and file review (§4.26). |
+| `SellerPayments`, `Journey`, `Bank` | Contract payment milestones, status and account verification (§4.27). |
 | `SellerProduction`, `Meter`, `Week`, `Calendar`, `Journey`, `History` | Seller readiness workspace (§4.25). |
 | `DealChat`, `DealCounters`, `DealSamples`, `DealTermSheet`, `DealDocuments`, `DealPayments`, `DealShippingDocuments`, `DealTimeline`, `DealAcceptance`, `DealClaim`, `DealRating` (also `CompanyRatingBadge`), `ReportApproach` | One card each (§4.1, §4.2) |
 | `RfqForm.tsx` | The RFQ editor |

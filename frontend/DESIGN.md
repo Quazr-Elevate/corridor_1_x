@@ -247,6 +247,12 @@ CSS helpers (`globals.css`):
 - Open A’s maritime animation from the route during transit. Clearly mark the illustration and provide pause and reduced motion. Reserve arrived and delivered states for confirmed milestones.
 - Use C’s folder and restrained page turn for the issued copy. Reflow generated text on resize or text enlargement and fit one PDF page or image at a time. Preserve the original download.
 
+### Seller payment schedule (A-111)
+
+- Keep the purchase contract, B’s payment journey and the selected record together. Stack them on phones and place the record alongside the journey in compact landscape.
+- Use A’s amount emphasis and C’s proportional breakdown. Keep values steady while the selection moves. Respect reduced motion.
+- Show original terms, paid records, void entries and dispute holds separately. Link to bank verification in Settings. Reserve receipt confirmation for the bank.
+
 ## Voice
 
 Short, certain, plain. "Your move", "In review", "Verified". Phase-1 matching is

@@ -6,7 +6,7 @@ import { homePath, useLens } from "@/components/trader/lens";
 import { Logo, XMark } from "@/components/ui/Logo";
 import { Icon } from "@/components/ui/Icon";
 import { assetUrl, type Me } from "@/lib/api";
-import { amount, day, itemPath, listingsPath, matchedPath, periods, type Group, type Sales, type Summary } from "@/lib/sellerHome";
+import { amount, day, paymentPath, listingsPath, matchedPath, periods, type Group, type Sales, type Summary } from "@/lib/sellerHome";
 import { DETAILS_PATH, PASSPORT_PATH, statusMeta, verificationCounts } from "@/lib/verification";
 import type { Panel } from "./SellerPanel";
 
@@ -72,7 +72,7 @@ export function Navigation({ me, dark, toggle, credits, setPanel, alerts, masked
   const wallet = pathname === "/dashboard/wallet";
   const listings = pathname === listingsPath || pathname.startsWith(listingsPath + "/");
   const matches = pathname === matchedPath || pathname.startsWith(matchedPath + "/");
-  const negotiating = matches && (pathname.endsWith("/trade") || pathname.endsWith("/trade/samples") || pathname.endsWith("/trade/terms") || pathname.endsWith("/trade/loi") || pathname.endsWith("/trade/contract") || pathname.endsWith("/trade/production") || pathname.endsWith("/trade/shipping"));
+  const negotiating = matches && (pathname.endsWith("/trade") || pathname.endsWith("/trade/samples") || pathname.endsWith("/trade/terms") || pathname.endsWith("/trade/loi") || pathname.endsWith("/trade/contract") || pathname.endsWith("/trade/production") || pathname.endsWith("/trade/shipping") || pathname.endsWith("/trade/payments"));
   const shared = profile || wallet || pathname === "/dashboard/settings";
   const buyer = shared && lens === "buying";
   const home = homePath(me, lens);
@@ -131,7 +131,7 @@ export function BusinessBanner({ me, dark, toggle, summary, series, cycle, show 
   const multiple = (summary?.sales.length ?? 0) > 1;
   const verified = me.status === "verified";
   const payout = payment?.dueAt ? day(payment.dueAt) : payment && ({
-    contract_effective: "On contract", shipment: "On shipment", documents: "On documents", acceptance: "On acceptance",
+    contract_effective: "Contract terms", shipment: "Shipment terms", documents: "Document terms", acceptance: "Acceptance terms",
   }[payment.dueEvent] ?? "Date pending");
   return (
     <section className="business" aria-label="Business overview">
@@ -166,7 +166,7 @@ export function BusinessBanner({ me, dark, toggle, summary, series, cycle, show 
         <Link href={matchedPath}><span><Glyph name="receipt" /><span className="wide">Matched</span> RFQs</span>
           <strong>{q ? q.matches.total + q.quotes.total : "—"}</strong><small>{q && `${q.due.total} due in 24h`}</small>
         </Link>
-        <Link href={payment ? itemPath(payment.rfqId) : "/dashboard/wallet"}>
+        <Link href={payment ? paymentPath(payment.rfqId, "home") : matchedPath}>
           <span><Glyph name="payment" /><span className="wide">Upcoming payment</span><span className="short">Payout{payment?.dueAt && " · " + payout}</span></span>
           {payment ? <Figure money={payment.amountMinor} currency={payment.currency} /> : <strong>—</strong>}
           <small>{payout || (q && "None scheduled")}</small>
