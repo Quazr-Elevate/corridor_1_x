@@ -5,7 +5,9 @@ import { Icon } from "@/components/ui/Icon";
 import { LotCover } from "@/components/market/LotPhoto";
 import type { Schedule } from "./model";
 
-export function Contract({ data, badge }: { data: Schedule; badge?: string }) {
+type ContractData = Pick<Schedule, "product" | "category" | "id" | "sheet" | "currency" | "total" | "code">;
+
+export function Contract({ data, badge }: { data: ContractData; badge?: string }) {
   const { product, category, id, sheet, currency, total, code } = data;
   const value = currency ? money(total, currency) : "Pending";
   return (

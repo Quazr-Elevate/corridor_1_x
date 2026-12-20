@@ -271,8 +271,8 @@ function Workspace({
           {changed ? "Resume" : own ? "Revise" : "Counter"}
         </button>
       ) : (
-        <Link className="commit" href={chat.dealStatus === "DISPUTED" ? disputePath(r.id) : shipping ? shippingPath(r.id) : inProduction ? productionPath(r.id) : tools}>
-          {chat.dealStatus === "DISPUTED" ? "Dispute" : shipping ? "Shipping" : inProduction ? "Production" : "Trade tools"}
+        <Link className="commit" href={chat.dealStatus === "CLOSED" ? tools : chat.dealStatus === "DISPUTED" ? disputePath(r.id) : shipping ? shippingPath(r.id) : inProduction ? productionPath(r.id) : tools}>
+          {chat.dealStatus === "CLOSED" ? "Review trade" : chat.dealStatus === "DISPUTED" ? "Dispute" : shipping ? "Shipping" : inProduction ? "Production" : "Trade tools"}
         </Link>
       )}
     </div>

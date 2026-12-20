@@ -259,6 +259,12 @@ CSS helpers (`globals.css`):
 - Use amber for a temporary hold. Give paid, void and retained instalments separate labels. Keep the contract amounts visible before adjustments and explain the next step without inferring an investigation stage or deadline.
 - Use the original X on the folder. Open the recognised claim clause and link to the full contract. Keep trade files in the shared paged reader. Respect reduced motion.
 
+### Seller trade review (A-113)
+
+- Use B’s Overview, Rating and Reports views. Keep contract and deadline details alongside them on laptops. Use a compact contract link on mobile.
+- Reserve A’s gold seal for closure. Animate star selection and C’s shield on private reports. Respect reduced motion.
+- Keep the masked buyer code, editing deadline and individual feedback private. Review the report before sending. Page long text and keep actions accessible above the keyboard.
+
 ## Voice
 
 Short, certain, plain. "Your move", "In review", "Verified". Phase-1 matching is

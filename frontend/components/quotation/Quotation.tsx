@@ -38,7 +38,7 @@ export function Quotation({ me, id }: { me: Me; id: string }) {
   const [data, setData] = useState<Data>();
   const [error, setError] = useState(""),
     [attempt, retry] = useState(0);
-  const [hasTrade, setTrade] = useState(false);
+  const [hasTrade, setTrade] = useState<boolean | "closed">(false);
   const [mobile, compact] = useState(false);
   const { confirmIfDirty, isDirty } = useUnsavedGuard();
   const inbox = matchedPath + "#match-" + encodeURIComponent(id);
@@ -62,8 +62,8 @@ export function Quotation({ me, id }: { me: Me; id: string }) {
         if (rfq.dealCode && quote)
           void trade
             .dealChat(rfq.dealCode)
-            .then(() => {
-              if (live) setTrade(true);
+            .then((chat) => {
+              if (live) setTrade(chat.dealStatus === "CLOSED" ? "closed" : true);
             })
             .catch((e) => {
               if (live && !(e instanceof ApiError && [403, 404].includes(e.status))) setTrade(true);
@@ -138,7 +138,7 @@ function Workspace({
   data: Data;
   me: Me;
   mobile: boolean;
-  hasTrade: boolean;
+  hasTrade: boolean | "closed";
   dark: boolean;
   toggle: () => void;
   inbox: string;
@@ -250,8 +250,8 @@ function Workspace({
           </h1>
         </div>
         {hasTrade && (
-          <Link className="ghost" href={itemPath(r.id) + "/trade"}>
-            Trade
+          <Link className="ghost" href={itemPath(r.id) + (hasTrade === "closed" ? "/trade/tools?from=quote" : "/trade")}>
+            {hasTrade === "closed" ? "Review" : "Trade"}
             <Icon name="arrow-right" />
           </Link>
         )}

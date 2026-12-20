@@ -146,7 +146,7 @@ Columns:
 | `/dashboard/requests/matched/[id]/trade/shipping` | `app/dashboard/requests/matched/[id]/trade/shipping/page.tsx` | Seller shipping documents and tracking (§4.26) | `SellerShipping`, `Voyage`, `Marine`, `History`, `Reader`, `Schedule` | `trade.listMatched`, `trade.openMatched`, `trade.dealChat`, `trade.listDocuments`, `trade.listTermSheets`, `trade.production`, `trade.timeline`, `trade.shippingDocuments`, `trade.shippingDocumentUrl`, `trade.listMilestones` |
 | `/dashboard/requests/matched/[id]/trade/payments` | `app/dashboard/requests/matched/[id]/trade/payments/page.tsx` | Seller payment schedule (§4.27) | `SellerPayments`, `Journey`, `Bank` | `trade.listMatched`, `trade.openMatched`, `trade.dealChat`, `trade.listMilestones`, `trade.timeline`, `trade.listDocuments`, `trade.listTermSheets`, `api.listBankAccounts` |
 | `/dashboard/requests/matched/[id]/trade/disputes` | `app/dashboard/requests/matched/[id]/trade/disputes/page.tsx` | Seller disputes and claims (§4.28) | `SellerDisputes`, `Gauge`, `Documents`, `Reader` | `trade.listMatched`, `trade.openMatched`, `trade.dealChat`, `trade.timeline`, `trade.listMilestones`, `trade.listDocuments`, `trade.listTermSheets`, `trade.shippingDocuments`, `trade.shippingDocumentUrl` |
-| `/dashboard/requests/matched/[id]/trade/tools` | `app/dashboard/requests/matched/[id]/trade/tools/page.tsx` | Seller trade tools (§4.2) | Deal cards | `trade.dealChat` and each card’s existing APIs |
+| `/dashboard/requests/matched/[id]/trade/tools` | `app/dashboard/requests/matched/[id]/trade/tools/page.tsx` | Seller trade review and tools (§4.2) | `SellerReview` | Seller chat, timeline, contract, payment schedule, own rating and direct-approach reports |
 | `/dashboard/wallet` | `app/dashboard/wallet/page.tsx` | Credit balance, costs, plans, purchases and ledger | `CreditWallet`, `CreditSurface`, `Activity`, `Purchase` | `api.getWallet`, `api.listPlans`, `api.createPurchase`, `api.getLedger` |
 | `/dashboard/settings` | `app/dashboard/settings/page.tsx` | Overview, Security & access, Bank accounts, Preferences, Account closure | `Settings`, `Security`, `BankAccounts`, `Preferences`, `Closure` | `useMe`, `api.security`, `api.listBankAccounts`, `api.updateMe`, `api.deleteMe` and actions in §4.15 |
 
@@ -197,14 +197,14 @@ An offer card shows the seller's `companyCode` and `CompanyRatingBadge`
 (`components/trade/DealRating.tsx`, which shows nothing below three locked
 ratings), with `CreditButton` to unlock and a button to choose.
 
-### 4.2 Seller trade tools (`/dashboard/requests/matched/[id]/trade/tools`)
+### 4.2 Seller trade review and tools (`/dashboard/requests/matched/[id]/trade/tools`, CX-211)
 
-Order:
-1. Links to samples (§4.21), term sheet (§4.22), letter of intent (§4.23), purchase contract (§4.24), production (§4.25), shipping (§4.26), payments (§4.27) and disputes (§4.28)
-2. `DealRating`
-3. `ReportApproach`
+Open **Review** from a closed quotation or **Review trade** in negotiation. For an active trade, use **Open trade tools** in the negotiation menu. The tools button keeps negotiation, samples, terms, letter of intent, purchase contract, production, shipping, payments and disputes within reach.
 
-The seller’s timeline and files share the shipment tracking workspace. Open these cards from the negotiation menu. Back to negotiation returns to the offer view. The seller never sees claim details.
+- **Overview** checks the opened match and seller chat before requesting feedback. It shows the trade status, available milestones and contract value. The closure seal appears only for a closed trade.
+- **Rating** uses `trade.ownRating` and `trade.rateDeal`. The seller can choose one to five stars and add an optional comment up to 500 characters while the server permits edits. The saved rating becomes read-only when the window ends.
+- **Reports** filters `trade.ownApproachReports` to this trade. The seller reviews 20 to 2,000 characters before sending via `trade.reportApproach`. An open report prevents another submission. Show only the seller’s own history and credits returned by the API.
+- Long text is paged for reading and editing. See `docs/testing/seller_review.py` for viewport checks, access, rating edits, retries, locked trades and reporting.
 
 ### 4.3 Trade desk (`/admin/rfqs`)
 

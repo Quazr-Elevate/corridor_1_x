@@ -72,7 +72,7 @@ export function Navigation({ me, dark, toggle, credits, setPanel, alerts, masked
   const wallet = pathname === "/dashboard/wallet";
   const listings = pathname === listingsPath || pathname.startsWith(listingsPath + "/");
   const matches = pathname === matchedPath || pathname.startsWith(matchedPath + "/");
-  const negotiating = matches && (pathname.endsWith("/trade") || pathname.endsWith("/trade/samples") || pathname.endsWith("/trade/terms") || pathname.endsWith("/trade/loi") || pathname.endsWith("/trade/contract") || pathname.endsWith("/trade/production") || pathname.endsWith("/trade/shipping") || pathname.endsWith("/trade/payments") || pathname.endsWith("/trade/disputes"));
+  const negotiating = matches && (pathname.endsWith("/trade") || pathname.endsWith("/trade/samples") || pathname.endsWith("/trade/terms") || pathname.endsWith("/trade/loi") || pathname.endsWith("/trade/contract") || pathname.endsWith("/trade/production") || pathname.endsWith("/trade/shipping") || pathname.endsWith("/trade/payments") || pathname.endsWith("/trade/disputes") || pathname.endsWith("/trade/tools"));
   const shared = profile || wallet || pathname === "/dashboard/settings";
   const buyer = shared && lens === "buying";
   const home = homePath(me, lens);
