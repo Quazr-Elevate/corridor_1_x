@@ -81,7 +81,7 @@ The **landing page** (`/`, `app/page.tsx`) uses its own landing sections (§6.6)
 Wallet (`/dashboard/wallet`) and Settings (`/dashboard/settings`) are reached
 from the top cluster, the avatar and the command palette, not the dock.
 
-### 2.2 Control Tower workspace (`TowerShell.tsx`, CX-216)
+### 2.2 Control Tower workspace (`TowerShell.tsx`, CX-216 and CX-217)
 
 The shell checks the staff session, honours password setup and prompts before leaving unsaved changes. Navigation groups hide links outside the permissions supplied by `adminApi.me()`. The API enforces permissions independently.
 
@@ -92,7 +92,7 @@ The shell checks the staff session, honours password setup and prompts before le
 | Trade desk | `/admin/rfqs`, `/admin/execution` | `rfqs.triage`, `execution.view` |
 | Finance | `/admin/finance` | `releases.view` |
 | Directory | `/admin/users` | `users.view` |
-| Settings | `/admin/kyb-types`, `/admin/listing-templates`, `/admin/admins` | `catalog.view` for both catalogues, `admins.manage` for staff |
+| Settings | `/admin/credits`, `/admin/trade-controls`, `/admin/kyb-types`, `/admin/listing-templates`, `/admin/admins` | `credits.manage`, `rfqs.triage` (writes require `trade.configure`), `catalog.view` for both catalogues, `admins.manage` for staff |
 
 On the applications page, Review queues opens listing reviews, decisions from this session and refresh. The review count there includes pending document updates. If a business resubmits after a decision, refreshing the queue keeps the new application separate from that decision. Other pages use the pending verification count in dashboard stats.
 
@@ -155,19 +155,21 @@ Columns:
 | Route | File | Purpose | Main sections and components | API (page level) |
 |---|---|---|---|---|
 | `/admin/login` | `app/admin/login/page.tsx` | Staff sign-in and first password change | `Bridge`, `AuthPassword`, `SignInTransition` | `adminApi.me`, `login`, `changePassword`, `logout` |
-| `/admin` | `app/admin/page.tsx` | **Tower home**: security alerts, compliance calendar, corridor map and queue tiles, sign-up chart, "needs attention" list | `SecurityAlerts` (in file), `CompliancePanel`, `CorridorMap`, `QueueTile`, `StationChart`, `SignupChart`, `AttentionRow` | `adminApi.stats`, `timeline`, `stuck`, `verifyQueue`, `pendingDocs`, `securityAlerts`, `acknowledgeSecurityAlert` |
+| `/admin` | `app/admin/page.tsx` | **Tower home**: work queues, sign-up chart, business statuses, attention list, calendar, security and retention | `SecurityAlerts` (in file), `CompliancePanel`, `RetentionHistory`, `SignupChart`, `AttentionRow` | `adminApi.stats`, `timeline`, `stuck`, `verifyQueue`, `pendingDocs`, `securityAlerts`, `acknowledgeSecurityAlert` |
 | `/admin/verify` | `app/admin/verify/page.tsx` | **KYB review**: queue, the business "paper", each document opened then approved or rejected, KYB expiry date, verify or reject the company. Open review requests a business-specific access reason | `ApplicationQueue`, `Paper`, `PaperRows`, `DocPaper`, `RejectSheet`, `HoldButton`, `TwinFlags` | `adminApi.verifyQueue`, `user`, `approveDoc`, `rejectDoc`, `setDocExpiry`, `verifyUser`, `rejectUser` |
-| `/admin/users` | `app/admin/users/page.tsx` | Directory of accounts | `StatusChip`, `LastReview`, `Segmented` | (via helpers) |
+| `/admin/users` | `app/admin/users/page.tsx` | Account search and status with server pagination | `Find`, `Floor`, `Sheet` | `adminApi.users` |
 | `/admin/users/[id]` | `app/admin/users/[id]/page.tsx` | One account: profile, documents, onboarding timeline, review trail, unlock and sign-out | `OnboardingTimeline`, `ReviewTrail`, `DocCard`, `KeyValue`, `RejectSheet`, `HoldButton`, `Progress` | `adminApi.user`, `patchUser`, `approveDoc`, `rejectDoc`, `removeDoc`, `verifyUser`, `rejectUser`, `unlockUser`, `signOutUser` |
 | `/admin/listings` | `app/admin/listings/page.tsx` | Listing review: approve or reject, certificate visibility | `RejectSheet`, `HoldButton`, `Sheet`, `Segmented` | `adminApi.listings`, `listing`, `approveListing`, `rejectListing`, `setCertificateVisibility` |
 | `/admin/rfqs` | `app/admin/rfqs/page.tsx` | **Trade desk** (§4.3) | Queue panels, RFQ detail, cost sheet, offer; per-deal desk panels | `adminApi.listRfqs`, `getRfq`, `confirmRfq`, `rejectRfq`, `releaseRfq`, `rematchRfq`, `addRfqMatch`, `removeRfqMatch`, `closeRfqUnmatched`, `listRfqQuotes`, `saveCostSheet`, `approveCostSheet`, `publishOffer`, `withdrawOffer` |
 | `/admin/execution` | `app/admin/execution/page.tsx` | **Execution**: open a deal by code (§4.4) | `DeskTimelinePanel`, `DeskProductionPanel`, `DeskInspectionPanel`, `DeskShipmentPanel`, `DeskAcceptancePanel`, `DeskClaimPanel` | `adminApi.me` |
 | `/admin/finance` | `app/admin/finance/page.tsx` | **Finance console** (§4.5) | Twelve sections | `adminApi.financeAlerts`, `waitingReleases`, `requestRelease`, `decideRelease`, `merchantingClocks`, `pendingBankAccounts`, `verifyBankAccount`, `rejectBankAccount`, `revealBankAccount`, `statementMaps`, `createStatementMap`, `importStatement`, `unmatchedLines`, `matchLine`, `setAsideLine`, `dealMilestones`, `dealEscrow`, `acknowledgeAlert`, `me` |
-| `/admin/kyb-types` | `app/admin/kyb-types/page.tsx` | Countries and their required KYB document types | `Sheet`, `Segmented`, `Checkbox` | `adminApi.kybCountries`, `kybTypes`, `createKybCountry`, `updateKybCountry`, `createKybType`, `updateKybType` |
-| `/admin/listing-templates` | `app/admin/listing-templates/page.tsx` | Per-category specification rows and certificate types | `Checkbox`, `Select` | `adminApi.specParameters`, `createSpecParameter`, `updateSpecParameter`, `certificateTypes`, `createCertificateType`, `updateCertificateType` |
+| `/admin/kyb-types` | `app/admin/kyb-types/page.tsx` | Countries, document types, number checks and document links | `Sheet`, `Segmented`, `Checkbox` | `adminApi.kybCountries`, `kybTypes`, `createKybCountry`, `updateKybCountry`, `createKybType`, `updateKybType` |
+| `/admin/listing-templates` | `app/admin/listing-templates/page.tsx` | Per-category specifications, certificate types and requirements | `Checkbox`, `Select` | `adminApi.specParameters`, `createSpecParameter`, `updateSpecParameter`, `certificateTypes`, `createCertificateType`, `updateCertificateType` |
 | `/admin/admins` | `app/admin/admins/page.tsx` | Staff accounts (super admin only): create, change role, reset password, unlock, sign out | `Sheet`, `Select` | `adminApi.admins`, `createAdmin`, `updateAdmin`, `resetAdminPassword`, `unlockAdmin`, `signOutAdmin` |
+| `/admin/credits` | `app/admin/credits/page.tsx` | Credit pricing and availability | `CreditSettings` | `adminApi.prices`, `setPrice`, `plans`, `setPlan` |
+| `/admin/trade-controls` | `app/admin/trade-controls/page.tsx` | Trade settings and held countries | `TradeControls` | `adminApi.tradeSettings`, `setTradeSetting`, country holds |
 
-Every console page starts with `LaneHeader` (`components/admin/tower.tsx`): a mono eyebrow, a title and a subtitle.
+`components/admin/Work.tsx` provides the compact page heading, tool switcher, queues and table footer. The switcher keeps the active tool visible when the other tools move into a menu. The directory queries the server. Queue filters apply to returned records. Long forms, files and histories have their own reading area. The application queue retains its dedicated preview and access-reason flow.
 
 ---
 
@@ -199,9 +201,18 @@ Open **Review** from a closed quotation or **Review trade** in negotiation. For 
 - **Reports** filters `trade.ownApproachReports` to this trade. The seller reviews 20 to 2,000 characters before sending via `trade.reportApproach`. An open report prevents another submission. Show only the seller’s own history and credits returned by the API.
 - Long text is paged for reading and editing. See `docs/testing/seller_review.py` for viewport checks, access, rating edits, retries, locked trades and reporting.
 
+### Admin browser checks (CX-216 and CX-217)
+
+Start a local production build, then run both scripts in `docs/testing` with the same `ORIGIN` pointing to its loopback address. The scripts require Python Playwright and Chromium. They intercept API calls and use simulated records. Set `SCREENSHOTS` to an existing directory to retain the review images.
+
+```sh
+ORIGIN=http://127.0.0.1:3177 python docs/testing/admin_workspace.py
+ORIGIN=http://127.0.0.1:3177 python docs/testing/admin_portal.py
+```
+
 ### 4.3 Trade desk (`/admin/rfqs`)
 
-Queue panels at the top. Each hides itself when empty:
+RFQ matching is the first tool. The other seven queues open independently through the switcher.
 
 | Panel | File | What |
 |---|---|---|
@@ -213,7 +224,7 @@ Queue panels at the top. Each hides itself when empty:
 | `ApproachReportsPanel` | `components/admin/Compliance.tsx` | Direct-approach reports; a desk manager confirms or rejects them |
 | `PairWatchPanel` | `Compliance.tsx` | Pairs gone quiet past the reorder cycle |
 
-Below the panels:
+Inside RFQ matching, a preview follows the first visible request until a request is opened.
 - **The RFQ queue and detail:** matches, quotes, cost sheet, offer.
 - **Desk panels for an open deal:**
   - `DeskDealChatPanel`;
@@ -224,7 +235,7 @@ Below the panels:
 
 ### 4.4 Execution (`/admin/execution`)
 
-A deal-code box, then, for the opened deal:
+A deal-code search opens a switcher for the six stages of the deal.
 1. `DeskTimelinePanel`
 2. `DeskProductionPanel`
 3. `DeskInspectionPanel`
@@ -236,7 +247,7 @@ Buttons appear only for the permissions the admin holds.
 
 ### 4.5 Finance console (`/admin/finance`)
 
-Sections in order. Each is gated by a permission.
+The finance overview links totals to their queues. The switcher opens one permitted section at a time. Logistics has the two release views.
 
 | # | Section | File | Permission |
 |---|---|---|---|

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTower } from "@/components/shell/TowerShell";
 import { useCallback, useEffect, useState } from "react";
 import {
   adminApi,
@@ -20,7 +21,7 @@ import { Button } from "@/components/ui/Button";
 import { Input, Select } from "@/components/ui/Field";
 import { EmptyState } from "@/components/ui/Surface";
 import { useToast } from "@/components/ui/Toast";
-import { LaneHeader } from "@/components/admin/tower";
+import { Work, Views, PanelLoad } from "@/components/admin/Work";
 import { RejectSheet } from "@/components/admin/RejectSheet";
 import { BankPackSection } from "@/components/admin/BankPack";
 import { DocumentReleases } from "@/components/admin/DocumentReleases";
@@ -37,36 +38,51 @@ import { DealBooks, FinanceToday } from "@/components/admin/FinanceConsole";
  * company codes.
  */
 export default function FinancePage() {
-  const [perms, setPerms] = useState<AdminPermission[] | null>(null);
-  // Bumped when the console acts (asks for a payout, settles) so the queues below reload.
+  const { me, can } = useTower();
+  const perms = me?.permissions ?? [];
   const [version, setVersion] = useState(0);
-  useEffect(() => {
-    adminApi.me().then((me) => setPerms(me.permissions)).catch(() => setPerms([]));
-  }, []);
-  if (perms === null) return null;
-  const can = (p: AdminPermission) => perms.includes(p);
+  const [tool, selectTool] = useState("");
+  const finance = can("finance.view");
   return (
-    <div>
-      <LaneHeader
-        eyebrow="Finance"
-        title="Bank, receipts and releases"
-        subtitle="Verify bank accounts, match the bank's statement, approve escrow releases and keep the merchanting deadlines."
+    <Work title={finance ? "Finance" : "Releases"}>
+      <Views
+        label="Finance tools"
+        current={tool}
+        onChange={selectTool}
+        views={[
+          {
+            name: "Overview",
+            icon: "chart",
+            available: finance,
+            body: (
+              <FinanceToday
+                onQueue={selectTool}
+                statements={can("statements.work")}
+                canRequest={can("payouts.request")}
+                canSettle={can("deals.settle")}
+                onChanged={() => setVersion((v) => v + 1)}
+              />
+            ),
+          },
+          { name: "Escrow", icon: "vault", body: <Releases perms={perms} /> },
+          { name: "Documents", icon: "doc-check", body: <DocumentReleases perms={perms} /> },
+          { name: "Payouts", icon: "relay", available: finance, body: <Payouts key={version} perms={perms} /> },
+          { name: "Refunds", icon: "arrow-left", available: finance, body: <Refunds perms={perms} /> },
+          {
+            name: "Alerts",
+            icon: "bell",
+            available: finance,
+            body: <Alerts canAcknowledge={can("alerts.acknowledge")} />,
+          },
+          { name: "Deadlines", icon: "clock", available: finance, body: <Clocks /> },
+          { name: "Bank pack", icon: "file", available: finance, body: <BankPackSection /> },
+          { name: "Deal books", icon: "list", available: finance, body: <DealBooks /> },
+          { name: "Accounts", icon: "building", available: finance, body: <AccountsToVerify /> },
+          { name: "Import statement", icon: "plus", available: can("statements.work"), body: <ImportStatement /> },
+          { name: "Unmatched lines", icon: "match", available: can("statements.work"), body: <UnmatchedPayments /> },
+        ]}
       />
-      <div className="mt-6 space-y-6">
-        {can("finance.view") ? <FinanceToday canRequest={can("payouts.request")} canSettle={can("deals.settle")} onChanged={() => setVersion((v) => v + 1)} /> : null}
-        {can("finance.view") ? <Alerts canAcknowledge={can("alerts.acknowledge")} /> : null}
-        <Releases perms={perms} />
-        {can("finance.view") ? <Payouts key={`payouts-${version}`} perms={perms} /> : null}
-        {can("finance.view") ? <Refunds perms={perms} /> : null}
-        <DocumentReleases perms={perms} />
-        {can("finance.view") ? <Clocks /> : null}
-        {can("finance.view") ? <BankPackSection /> : null}
-        {can("finance.view") ? <DealBooks /> : null}
-        {can("finance.view") ? <AccountsToVerify /> : null}
-        {can("statements.work") ? <ImportStatement /> : null}
-        {can("statements.work") ? <UnmatchedPayments /> : null}
-      </div>
-    </div>
+    </Work>
   );
 }
 
@@ -79,16 +95,20 @@ const ALERT_TONE: Record<FinanceAlert["kind"], string> = {
 function Alerts({ canAcknowledge }: { canAcknowledge: boolean }) {
   const toast = useToast();
   const [items, setItems] = useState<FinanceAlert[] | null>(null);
+  const [loadFailed, setLoadFailed] = useState(false);
   const load = useCallback(async () => {
+    setLoadFailed(false);
     try {
       setItems(await adminApi.financeAlerts());
     } catch {
+      setLoadFailed(true);
       setItems(null);
     }
   }, []);
   useEffect(() => {
     void load();
   }, [load]);
+  if (loadFailed || items === null) return <PanelLoad failed={loadFailed} retry={load} />;
   if (!items?.length) return null;
   return (
     <section aria-labelledby="al-h" className="relief rounded-[26px] p-5">
@@ -103,14 +123,18 @@ function Alerts({ canAcknowledge }: { canAcknowledge: boolean }) {
               <p className="t-sub mt-1 text-fg-3">{formatDay(a.createdAt)}</p>
             </div>
             {canAcknowledge ? (
-              <Button size="sm" variant="quiet" onClick={async () => {
-                try {
-                  await adminApi.acknowledgeAlert(a.id);
-                  await load();
-                } catch (e) {
-                  toast(errorMessage(e, "Couldn’t acknowledge it."), "frozen");
-                }
-              }}>
+              <Button
+                size="sm"
+                variant="quiet"
+                onClick={async () => {
+                  try {
+                    await adminApi.acknowledgeAlert(a.id);
+                    await load();
+                  } catch (e) {
+                    toast(errorMessage(e, "Couldn’t acknowledge it."), "frozen");
+                  }
+                }}
+              >
                 Acknowledge
               </Button>
             ) : null}
@@ -128,14 +152,21 @@ function Releases({ perms }: { perms: AdminPermission[] }) {
   const [items, setItems] = useState<EscrowRelease[] | null>(null);
   const [code, setCode] = useState("");
   const [escrow, setEscrow] = useState<DealEscrow | null>(null);
-  const [deciding, setDeciding] = useState<{ release: EscrowRelease; side: "finance" | "logistics"; decision: "approve" | "reject" } | null>(null);
+  const [deciding, setDeciding] = useState<{
+    release: EscrowRelease;
+    side: "finance" | "logistics";
+    decision: "approve" | "reject";
+  } | null>(null);
   const canRequest = perms.includes("releases.request");
   const sides = (["finance", "logistics"] as const).filter((s) => perms.includes(`releases.approve_${s}`));
 
+  const [loadFailed, setLoadFailed] = useState(false);
   const load = useCallback(async () => {
+    setLoadFailed(false);
     try {
       setItems(await adminApi.waitingReleases());
     } catch {
+      setLoadFailed(true);
       setItems(null);
     }
   }, []);
@@ -152,7 +183,7 @@ function Releases({ perms }: { perms: AdminPermission[] }) {
     }
   };
 
-  if (items === null) return null;
+  if (loadFailed || items === null) return <PanelLoad failed={loadFailed} retry={load} />;
   return (
     <section aria-labelledby="rel-h" className="relief rounded-[26px] p-5">
       <h2 id="rel-h" className="t-title3 text-fg">
@@ -177,19 +208,30 @@ function Releases({ perms }: { perms: AdminPermission[] }) {
                 </span>
               </div>
               <p className="t-sub mt-1 text-fg-3">
-                Finance {given.has("finance") ? "approved" : "waiting"} · Logistics {given.has("logistics") ? "approved" : "waiting"}
+                Finance {given.has("finance") ? "approved" : "waiting"} · Logistics{" "}
+                {given.has("logistics") ? "approved" : "waiting"}
               </p>
               <div className="mt-3 flex flex-wrap justify-end gap-2">
-                {sides.filter((s) => !given.has(s)).map((side) => (
-                  <span key={side} className="flex gap-2">
-                    <Button size="sm" variant="danger" onClick={() => setDeciding({ release: r, side, decision: "reject" })}>
-                      Refuse…
-                    </Button>
-                    <Button size="sm" variant="secondary" onClick={() => setDeciding({ release: r, side, decision: "approve" })}>
-                      Approve as {side}…
-                    </Button>
-                  </span>
-                ))}
+                {sides
+                  .filter((s) => !given.has(s))
+                  .map((side) => (
+                    <span key={side} className="flex gap-2">
+                      <Button
+                        size="sm"
+                        variant="danger"
+                        onClick={() => setDeciding({ release: r, side, decision: "reject" })}
+                      >
+                        Refuse…
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="secondary"
+                        onClick={() => setDeciding({ release: r, side, decision: "approve" })}
+                      >
+                        Approve as {side}…
+                      </Button>
+                    </span>
+                  ))}
               </div>
             </li>
           );
@@ -198,8 +240,16 @@ function Releases({ perms }: { perms: AdminPermission[] }) {
       {canRequest ? (
         <div className="mt-5 space-y-3">
           <div className="flex flex-wrap items-end gap-2">
-            <Input label="Deal code" value={code} placeholder="DL-12345678" onChange={(e) => setCode(e.target.value)} inputClassName="t-code" />
-            <Button size="sm" variant="secondary" onClick={findEscrow}>Show escrow</Button>
+            <Input
+              label="Deal code"
+              value={code}
+              placeholder="DL-12345678"
+              onChange={(e) => setCode(e.target.value)}
+              inputClassName="t-code"
+            />
+            <Button size="sm" variant="secondary" onClick={findEscrow}>
+              Show escrow
+            </Button>
           </div>
           {escrow ? (
             <div className="well rounded-[18px] p-4">
@@ -212,19 +262,23 @@ function Releases({ perms }: { perms: AdminPermission[] }) {
                 return (
                   <div key={stage} className="mt-2 flex flex-wrap items-center justify-between gap-2">
                     <span className="t-sub text-fg-2">
-                      {STAGE_LABEL[stage]} · <span className="t-code">{money(escrow.stageAmounts[stage - 1], escrow.currency)}</span>
+                      {STAGE_LABEL[stage]} ·{" "}
+                      <span className="t-code">{money(escrow.stageAmounts[stage - 1], escrow.currency)}</span>
                       {live ? ` · ${live.status}` : ""}
                     </span>
                     {!live ? (
-                      <Button size="sm" onClick={async () => {
-                        try {
-                          await adminApi.requestRelease(escrow.dealCode, stage);
-                          toast("Release asked for; it now needs two approvals", "verified");
-                          await Promise.all([load(), findEscrow()]);
-                        } catch (e) {
-                          toast(errorMessage(e, "Couldn’t ask for it."), "frozen");
-                        }
-                      }}>
+                      <Button
+                        size="sm"
+                        onClick={async () => {
+                          try {
+                            await adminApi.requestRelease(escrow.dealCode, stage);
+                            toast("Release asked for; it now needs two approvals", "verified");
+                            await Promise.all([load(), findEscrow()]);
+                          } catch (e) {
+                            toast(errorMessage(e, "Couldn’t ask for it."), "frozen");
+                          }
+                        }}
+                      >
                         Ask for release
                       </Button>
                     ) : null}
@@ -251,7 +305,13 @@ function Releases({ perms }: { perms: AdminPermission[] }) {
           if (!deciding) return;
           try {
             const r = await adminApi.decideRelease(deciding.release.id, deciding.side, deciding.decision, note);
-            toast(r.status === "released" ? "Released; the ledger is updated" : r.status === "rejected" ? "Refused" : "Approved; waiting for the other side");
+            toast(
+              r.status === "released"
+                ? "Released; the ledger is updated"
+                : r.status === "rejected"
+                  ? "Refused"
+                  : "Approved; waiting for the other side",
+            );
             await load();
           } catch (e) {
             toast(errorMessage(e, "Couldn’t record that."), "frozen");
@@ -266,23 +326,32 @@ const CLOCK_LABEL = { completion: "Completion", outlay: "Outlay recovery" } as c
 
 function Clocks() {
   const [data, setData] = useState<{ defaultsLast12Months: number; clocks: MerchantingClock[] } | null>(null);
-  useEffect(() => {
-    adminApi.merchantingClocks().then(setData).catch(() => setData(null));
-  }, []);
-  if (!data) return null;
+  const [failed, setFailed] = useState(false);
+  const load = () => {
+    setFailed(false);
+    void adminApi
+      .merchantingClocks()
+      .then(setData)
+      .catch(() => setFailed(true));
+  };
+  useEffect(load, []);
+  if (!data) return <PanelLoad failed={failed} retry={load} />;
   return (
     <section aria-labelledby="clk-h" className="relief rounded-[26px] p-5">
       <h2 id="clk-h" className="t-title3 text-fg">
         Merchanting deadlines · {data.clocks.length}
       </h2>
       <p className={`t-sub mt-1 ${data.defaultsLast12Months >= 2 ? "text-danger" : "text-fg-3"}`}>
-        {data.defaultsLast12Months} default{data.defaultsLast12Months === 1 ? "" : "s"} in the last twelve months. A third risks
-        caution-listing.
+        {data.defaultsLast12Months} default{data.defaultsLast12Months === 1 ? "" : "s"} in the last twelve months. A
+        third risks caution-listing.
       </p>
       {!data.clocks.length ? <p className="t-sub mt-2 text-fg-3">No deadlines running.</p> : null}
       <ul className="mt-4 space-y-2">
         {data.clocks.map((c) => (
-          <li key={`${c.dealCode}-${c.kind}`} className="well flex flex-wrap items-baseline justify-between gap-2 rounded-[18px] p-4">
+          <li
+            key={`${c.dealCode}-${c.kind}`}
+            className="well flex flex-wrap items-baseline justify-between gap-2 rounded-[18px] p-4"
+          >
             <span className="t-body text-fg">
               <span className="t-code">{c.dealCode}</span> · {CLOCK_LABEL[c.kind]}
             </span>
@@ -297,22 +366,29 @@ function Clocks() {
 }
 
 function AccountsToVerify() {
+  const { can } = useTower();
   const toast = useToast();
   const [items, setItems] = useState<DeskBankAccount[] | null>(null);
-  const [acting, setActing] = useState<{ account: DeskBankAccount; action: "verify" | "reject" | "reveal" } | null>(null);
+  const [acting, setActing] = useState<{ account: DeskBankAccount; action: "verify" | "reject" | "reveal" } | null>(
+    null,
+  );
   const [revealed, setRevealed] = useState<Record<string, string>>({});
 
+  const [loadFailed, setLoadFailed] = useState(false);
   const load = useCallback(async () => {
+    setLoadFailed(false);
     try {
       setItems(await adminApi.pendingBankAccounts());
     } catch {
-      setItems([]);
+      setLoadFailed(true);
+      setItems(null);
     }
   }, []);
   useEffect(() => {
     void load();
   }, [load]);
 
+  if (loadFailed || items === null) return <PanelLoad failed={loadFailed} retry={load} />;
   return (
     <section aria-labelledby="acc-h" className="relief rounded-[26px] p-5">
       <h2 id="acc-h" className="t-title3 text-fg">
@@ -330,15 +406,21 @@ function AccountsToVerify() {
               {a.routingCode} · {a.country} · added {formatDay(a.createdAt)}
             </p>
             <div className="mt-3 flex flex-wrap justify-end gap-2">
-              <Button size="sm" variant="quiet" onClick={() => setActing({ account: a, action: "reveal" })}>
-                Show number…
-              </Button>
-              <Button size="sm" variant="danger" onClick={() => setActing({ account: a, action: "reject" })}>
-                Reject…
-              </Button>
-              <Button size="sm" variant="secondary" onClick={() => setActing({ account: a, action: "verify" })}>
-                Verify…
-              </Button>
+              {can("bank_accounts.reveal") && (
+                <Button size="sm" variant="quiet" onClick={() => setActing({ account: a, action: "reveal" })}>
+                  Show number…
+                </Button>
+              )}
+              {can("bank_accounts.verify") && (
+                <>
+                  <Button size="sm" variant="danger" onClick={() => setActing({ account: a, action: "reject" })}>
+                    Reject…
+                  </Button>
+                  <Button size="sm" variant="secondary" onClick={() => setActing({ account: a, action: "verify" })}>
+                    Verify…
+                  </Button>
+                </>
+              )}
             </div>
           </li>
         ))}
@@ -346,7 +428,13 @@ function AccountsToVerify() {
       <RejectSheet
         open={acting !== null}
         onClose={() => setActing(null)}
-        title={acting?.action === "verify" ? "Verify this account" : acting?.action === "reject" ? "Reject this account" : "Show the full number"}
+        title={
+          acting?.action === "verify"
+            ? "Verify this account"
+            : acting?.action === "reject"
+              ? "Reject this account"
+              : "Show the full number"
+        }
         description={
           acting?.action === "verify"
             ? "Say how it was checked: a penny drop reference, a bank letter. Payouts to it wait out the cooling-off period."
@@ -365,7 +453,9 @@ function AccountsToVerify() {
               setRevealed((x) => ({ ...x, [account.id]: `${r.accountNumber} · ${r.holderName}` }));
               return;
             }
-            await (action === "verify" ? adminApi.verifyBankAccount(account.id, note) : adminApi.rejectBankAccount(account.id, note));
+            await (action === "verify"
+              ? adminApi.verifyBankAccount(account.id, note)
+              : adminApi.rejectBankAccount(account.id, note));
             toast(action === "verify" ? "Account verified" : "Account rejected");
             await load();
           } catch (e) {
@@ -391,14 +481,22 @@ function ImportStatement() {
   const [mapId, setMapId] = useState("");
   const [file, setFile] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
-  const [newMap, setNewMap] = useState<null | { name: string; dateFormat: string; defaultCurrency: string; columns: Record<string, string> }>(null);
+  const [newMap, setNewMap] = useState<null | {
+    name: string;
+    dateFormat: string;
+    defaultCurrency: string;
+    columns: Record<string, string>;
+  }>(null);
 
+  const [loadFailed, setLoadFailed] = useState(false);
   const load = useCallback(async () => {
+    setLoadFailed(false);
     try {
       const m = await adminApi.statementMaps();
       setMaps(m);
       setMapId((id) => id || m[0]?.id || "");
     } catch {
+      setLoadFailed(true);
       setMaps(null);
     }
   }, []);
@@ -406,20 +504,30 @@ function ImportStatement() {
     void load();
   }, [load]);
 
-  if (maps === null) return null;
+  if (loadFailed || maps === null) return <PanelLoad failed={loadFailed} retry={load} />;
   return (
     <section aria-labelledby="imp-h" className="relief rounded-[26px] p-5">
       <h2 id="imp-h" className="t-title3 text-fg">
         Import a bank statement
       </h2>
       <p className="t-sub mt-1 text-fg-3">
-        The bank’s CSV export. Credits from a buyer’s verified account that name the deal code and equal a payment due are matched;
-        everything else waits below. The same file is never imported twice.
+        The bank’s CSV export. Credits from a buyer’s verified account that name the deal code and equal a payment due
+        are matched; everything else waits below. The same file is never imported twice.
       </p>
       {maps.length ? (
         <div className="mt-4 grid items-end gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]">
-          <Select label="Bank format" value={mapId} options={maps.map((m) => ({ value: m.id, label: m.name }))} onChange={(e) => setMapId(e.target.value)} />
-          <Input label="CSV file" type="file" accept=".csv,text/csv" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
+          <Select
+            label="Bank format"
+            value={mapId}
+            options={maps.map((m) => ({ value: m.id, label: m.name }))}
+            onChange={(e) => setMapId(e.target.value)}
+          />
+          <Input
+            label="CSV file"
+            type="file"
+            accept=".csv,text/csv"
+            onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+          />
           <Button
             loading={busy}
             disabled={!file || !mapId}
@@ -428,7 +536,10 @@ function ImportStatement() {
               setBusy(true);
               try {
                 const r = await adminApi.importStatement(mapId, file);
-                toast(`${r.linesNew} new credit(s), ${r.linesMatched} matched, ${r.debitsSkipped} debit(s) skipped`, "verified");
+                toast(
+                  `${r.linesNew} new credit(s), ${r.linesMatched} matched, ${r.debitsSkipped} debit(s) skipped`,
+                  "verified",
+                );
               } catch (e) {
                 toast(errorMessage(e, "Couldn’t import it."), "frozen");
               } finally {
@@ -445,15 +556,32 @@ function ImportStatement() {
       {newMap ? (
         <div className="well mt-4 grid gap-3 rounded-[18px] p-4 sm:grid-cols-2">
           <Input label="Name" value={newMap.name} onChange={(e) => setNewMap({ ...newMap, name: e.target.value })} />
-          <Input label="Date format" value={newMap.dateFormat} hint="e.g. %d/%m/%Y" onChange={(e) => setNewMap({ ...newMap, dateFormat: e.target.value })} inputClassName="t-code" />
+          <Input
+            label="Date format"
+            value={newMap.dateFormat}
+            hint="e.g. %d/%m/%Y"
+            onChange={(e) => setNewMap({ ...newMap, dateFormat: e.target.value })}
+            inputClassName="t-code"
+          />
           {MAP_FIELDS.map(([key, label]) => (
-            <Input key={key} label={label} value={newMap.columns[key] ?? ""} hint="The header exactly as in the file."
-              onChange={(e) => setNewMap({ ...newMap, columns: { ...newMap.columns, [key]: e.target.value } })} />
+            <Input
+              key={key}
+              label={label}
+              value={newMap.columns[key] ?? ""}
+              hint="The header exactly as in the file."
+              onChange={(e) => setNewMap({ ...newMap, columns: { ...newMap.columns, [key]: e.target.value } })}
+            />
           ))}
-          <Select label="Default currency" value={newMap.defaultCurrency} options={["INR", "AED", "USD"]}
-            onChange={(e) => setNewMap({ ...newMap, defaultCurrency: e.target.value })} />
+          <Select
+            label="Default currency"
+            value={newMap.defaultCurrency}
+            options={["INR", "AED", "USD"]}
+            onChange={(e) => setNewMap({ ...newMap, defaultCurrency: e.target.value })}
+          />
           <div className="flex items-end justify-end gap-2 sm:col-span-2">
-            <Button variant="quiet" onClick={() => setNewMap(null)}>Cancel</Button>
+            <Button variant="quiet" onClick={() => setNewMap(null)}>
+              Cancel
+            </Button>
             <Button
               onClick={async () => {
                 try {
@@ -473,7 +601,11 @@ function ImportStatement() {
         </div>
       ) : (
         <div className="mt-3 flex justify-end">
-          <Button size="sm" variant="quiet" onClick={() => setNewMap({ name: "", dateFormat: "%d/%m/%Y", defaultCurrency: "INR", columns: {} })}>
+          <Button
+            size="sm"
+            variant="quiet"
+            onClick={() => setNewMap({ name: "", dateFormat: "%d/%m/%Y", defaultCurrency: "INR", columns: {} })}
+          >
             Add a bank format
           </Button>
         </div>
@@ -490,10 +622,13 @@ function UnmatchedPayments() {
   const [milestones, setMilestones] = useState<DeskMilestone[] | null>(null);
   const [aside, setAside] = useState<StatementLine | null>(null);
 
+  const [loadFailed, setLoadFailed] = useState(false);
   const load = useCallback(async () => {
+    setLoadFailed(false);
     try {
       setItems(await adminApi.unmatchedLines());
     } catch {
+      setLoadFailed(true);
       setItems(null);
     }
   }, []);
@@ -501,19 +636,24 @@ function UnmatchedPayments() {
     void load();
   }, [load]);
 
-  if (items === null) return null;
+  if (loadFailed || items === null) return <PanelLoad failed={loadFailed} retry={load} />;
   return (
     <section aria-labelledby="un-h" className="relief rounded-[26px] p-5">
       <h2 id="un-h" className="t-title3 text-fg">
         Payments to match · {items.length}
       </h2>
-      {!items.length ? <EmptyState icon="check" title="Nothing waiting">Every credit is matched or set aside.</EmptyState> : null}
+      {!items.length ? (
+        <EmptyState icon="check" title="Nothing waiting">
+          Every credit is matched or set aside.
+        </EmptyState>
+      ) : null}
       <ul className="mt-4 space-y-3">
         {items.map((line) => (
           <li key={line.id} className="well rounded-[18px] p-4">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <p className="t-body text-fg">
-                <span className="t-code">{money(line.amountMinor, line.currency)}</span> · {line.reference || "no narration"}
+                <span className="t-code">{money(line.amountMinor, line.currency)}</span> ·{" "}
+                {line.reference || "no narration"}
               </p>
               <span className="t-sub text-fg-3">
                 {formatDay(line.bookedOn)} · from ••••{line.payerAccountLast4 ?? "????"}
@@ -522,14 +662,28 @@ function UnmatchedPayments() {
             {open === line.id ? (
               <div className="mt-3 space-y-3">
                 <div className="flex flex-wrap items-end gap-2">
-                  <Input label="Deal code" value={code} placeholder="DL-12345678" onChange={(e) => setCode(e.target.value)} inputClassName="t-code" />
-                  <Button size="sm" variant="secondary" onClick={async () => {
-                    try {
-                      setMilestones((await adminApi.dealMilestones(code.trim())).filter((m) => m.leg === "buyer" && m.status === "open"));
-                    } catch (e) {
-                      toast(errorMessage(e, "No deal with that code."), "frozen");
-                    }
-                  }}>
+                  <Input
+                    label="Deal code"
+                    value={code}
+                    placeholder="DL-12345678"
+                    onChange={(e) => setCode(e.target.value)}
+                    inputClassName="t-code"
+                  />
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    onClick={async () => {
+                      try {
+                        setMilestones(
+                          (await adminApi.dealMilestones(code.trim())).filter(
+                            (m) => m.leg === "buyer" && m.status === "open",
+                          ),
+                        );
+                      } catch (e) {
+                        toast(errorMessage(e, "No deal with that code."), "frozen");
+                      }
+                    }}
+                  >
                     Find payments due
                   </Button>
                 </div>
@@ -538,26 +692,41 @@ function UnmatchedPayments() {
                     <span className="t-sub text-fg-2">
                       {m.kind.replace("_", " ")} · <span className="t-code">{money(m.amountMinor, m.currency)}</span>
                     </span>
-                    <Button size="sm" onClick={async () => {
-                      try {
-                        await adminApi.matchLine(line.id, m.id, `Matched by hand to ${code.trim()} ${m.kind}.`);
-                        toast("Matched; the payment is cleared", "verified");
-                        setOpen(null);
-                        await load();
-                      } catch (e) {
-                        toast(errorMessage(e, "Couldn’t match it."), "frozen");
-                      }
-                    }}>
+                    <Button
+                      size="sm"
+                      onClick={async () => {
+                        try {
+                          await adminApi.matchLine(line.id, m.id, `Matched by hand to ${code.trim()} ${m.kind}.`);
+                          toast("Matched; the payment is cleared", "verified");
+                          setOpen(null);
+                          await load();
+                        } catch (e) {
+                          toast(errorMessage(e, "Couldn’t match it."), "frozen");
+                        }
+                      }}
+                    >
                       Match to this
                     </Button>
                   </div>
                 ))}
-                {milestones && !milestones.length ? <p className="t-sub text-fg-3">No open payments due on that deal.</p> : null}
+                {milestones && !milestones.length ? (
+                  <p className="t-sub text-fg-3">No open payments due on that deal.</p>
+                ) : null}
               </div>
             ) : (
               <div className="mt-3 flex flex-wrap justify-end gap-2">
-                <Button size="sm" variant="quiet" onClick={() => setAside(line)}>Set aside…</Button>
-                <Button size="sm" variant="secondary" onClick={() => { setOpen(line.id); setCode(""); setMilestones(null); }}>
+                <Button size="sm" variant="quiet" onClick={() => setAside(line)}>
+                  Set aside…
+                </Button>
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  onClick={() => {
+                    setOpen(line.id);
+                    setCode("");
+                    setMilestones(null);
+                  }}
+                >
                   Match by hand
                 </Button>
               </div>

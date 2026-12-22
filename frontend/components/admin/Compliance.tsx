@@ -1,5 +1,7 @@
 "use client";
 
+import { PanelLoad } from "@/components/admin/Work";
+
 import { useCallback, useEffect, useState } from "react";
 import {
   adminApi, errorMessage, type AdminPermission, type ApproachReport, type Obligation, type OwnerRole, type PairWatch,
@@ -28,16 +30,20 @@ export function PairWatchPanel() {
   const toast = useToast();
   const [items, setItems] = useState<PairWatch[] | null>(null);
   const [acting, setActing] = useState<{ watch: PairWatch; outcome: "contacted" | "dismissed" } | null>(null);
+  const [loadFailed, setLoadFailed] = useState(false);
   const load = useCallback(async () => {
+    setLoadFailed(false);
     try {
       setItems(await adminApi.pairWatch());
     } catch {
+      setLoadFailed(true);
       setItems(null);
     }
   }, []);
   useEffect(() => {
     void load();
   }, [load]);
+  if (loadFailed || items === null) return <PanelLoad failed={loadFailed} retry={load} />;
   if (!items?.length) return null;
   return (
     <section aria-labelledby="watch-h" className="relief rounded-[26px] p-5">
@@ -89,16 +95,20 @@ export function ApproachReportsPanel() {
   const [items, setItems] = useState<ApproachReport[] | null>(null);
   const [acting, setActing] = useState<{ report: ApproachReport; action: "confirm" | "reject" | "lift" } | null>(null);
   const canDecide = perms.includes("circumvention.decide");
+  const [loadFailed, setLoadFailed] = useState(false);
   const load = useCallback(async () => {
+    setLoadFailed(false);
     try {
       setItems(await adminApi.approachReports("open"));
     } catch {
+      setLoadFailed(true);
       setItems(null);
     }
   }, []);
   useEffect(() => {
     void load();
   }, [load]);
+  if (loadFailed || items === null) return <PanelLoad failed={loadFailed} retry={load} />;
   if (!items?.length) return null;
   return (
     <section aria-labelledby="reports-h" className="relief rounded-[26px] p-5">
@@ -180,17 +190,21 @@ export function CompliancePanel() {
   const [form, setForm] = useState({ kind: "licence_renewal" as "licence_renewal" | "bank_report" | "other", subject: "",
     dueOn: "", ownerRole: "finance" as OwnerRole, recurrence: "yearly" as Obligation["recurrence"] });
   const canManage = perms.includes("calendar.manage");
+  const [loadFailed, setLoadFailed] = useState(false);
   const load = useCallback(async () => {
+    setLoadFailed(false);
     try {
       setItems(await adminApi.obligations(scope));
     } catch {
+      setLoadFailed(true);
       setItems(null);
     }
   }, [scope]);
   useEffect(() => {
     void load();
   }, [load]);
-  if (items === null || (!items.length && scope === "due" && !canManage)) return null;
+  if (loadFailed || items === null) return <PanelLoad failed={loadFailed} retry={load} />;
+
   const overdue = items.filter((o) => o.overdue).length;
   return (
     <section aria-labelledby="calendar-h" className="relief mt-8 rounded-[26px] p-5">

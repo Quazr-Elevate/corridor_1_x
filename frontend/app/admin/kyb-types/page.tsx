@@ -11,15 +11,16 @@ import {
 } from "@/lib/adminApi";
 import { cn } from "@/lib/cn";
 import { countryName } from "@/components/account/countries";
-import { LaneHeader } from "@/components/admin/tower";
+import { CountryChecks, CountryLinks } from "@/components/admin/Settings";
+import { Work, Views, Records } from "@/components/admin/Work";
 import { useTower } from "@/components/shell/TowerShell";
 import { Button } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
-import { Checkbox, Segmented } from "@/components/ui/Controls";
+import { Checkbox } from "@/components/ui/Controls";
 import { Input, Select } from "@/components/ui/Field";
 import { Icon } from "@/components/ui/Icon";
 import { Sheet } from "@/components/ui/Sheet";
-import { Card, EmptyState, Notice, Skeleton } from "@/components/ui/Surface";
+import { Notice } from "@/components/ui/Surface";
 import { useToast } from "@/components/ui/Toast";
 
 const KIND_LABEL: Record<KybInputKind, string> = {
@@ -46,6 +47,8 @@ export default function KybTypesPage() {
   const [err, setErr] = useState<string | null>(null);
   const [country, setCountry] = useState("IN");
   const [editing, setEditing] = useState<AdminKybDocType | "new" | null>(null);
+  const [inspecting, inspect] = useState<AdminKybDocType | null>(null);
+  const [countryInfo, showCountry] = useState(false);
   const [addingCountry, setAddingCountry] = useState(false);
   const [editingCountry, setEditingCountry] = useState<AdminCountry | null>(null);
   const [countryRows, setCountryRows] = useState<AdminCountry[] | null>(null);
@@ -78,7 +81,10 @@ export default function KybTypesPage() {
     try {
       const next = await adminApi.updateKybCountry(c.code, { active });
       setCountryRows((xs) => (xs ?? []).map((x) => (x.code === next.code ? next : x)));
-      toast(active ? `${next.name} reopened for new businesses` : `${next.name} paused for new businesses`, active ? "verified" : "default");
+      toast(
+        active ? `${next.name} reopened for new businesses` : `${next.name} paused for new businesses`,
+        active ? "verified" : "default",
+      );
     } catch (e) {
       toast(errorMessage(e, "Update failed."), "frozen");
     }
@@ -96,131 +102,207 @@ export default function KybTypesPage() {
   }
 
   return (
-    <div className="pt-4">
-      <LaneHeader
-        eyebrow="Settings · KYB"
-        title="Document types"
-        subtitle="Businesses can only choose a country set up here. Each country has at least one required document — they must be present before a business can send its profile for review."
-        actions={
-          manage ? (
-          <>
-            <Button variant="secondary" icon="plus" onClick={() => setEditing("new")} disabled={!countries.length}>
-              Add document
-            </Button>
-            <Button icon="globe" onClick={() => setAddingCountry(true)}>
-              Add country
-            </Button>
-          </>
-          ) : null
-        }
+    <Work
+      title="Document rules"
+      actions={
+        <div className="w-36">
+          <Select
+            label="Country"
+            floating
+            value={country}
+            onChange={(e) => setCountry(e.target.value)}
+            options={countries.map((c) => ({ value: c, label: nameOf(c) }))}
+          />
+        </div>
+      }
+    >
+      <Views
+        label="Country setup"
+        views={[
+          {
+            name: "Documents",
+            body: (
+              <>
+                {err ? (
+                  <Notice tone="frozen" action={<Button onClick={() => void load()}>Retry</Button>}>
+                    {err}
+                  </Notice>
+                ) : (
+                  <Records
+                    key={country}
+                    items={rows ? list : null}
+                    match={(r) => r.name + " " + r.code}
+                    filter={{
+                      label: "Status",
+                      get: (r) => (!r.active ? "Hidden" : r.isMandatory ? "Required" : "Optional"),
+                    }}
+                    empty={"No document types for " + nameOf(country) + ". Businesses can still use Other."}
+                    heading={
+                      <div className="op-stack py-1" style={{ flex: "none" }}>
+                        {current && (
+                          <button className="op-line" onClick={() => showCountry(true)}>
+                            <span className="op-gap">
+                              <b>
+                                {current.flag} {current.name} · {current.active ? "Open for onboarding" : "Paused"}
+                              </b>
+                              <small>
+                                {current.code} · {current.defaultCurrency} ·{" "}
+                                {list.filter((x) => x.active && x.isMandatory).length} required · {current.businesses}{" "}
+                                businesses
+                              </small>
+                            </span>
+                            <Icon name="chevron-right" size={16} />
+                          </button>
+                        )}
+                        {manage && (
+                          <div className="op-tools">
+                            <Button
+                              size="sm"
+                              icon="plus"
+                              onClick={() => setEditing("new")}
+                              disabled={!countries.length}
+                            >
+                              Add document
+                            </Button>
+                            <Button size="sm" variant="secondary" onClick={() => setAddingCountry(true)}>
+                              Add country
+                            </Button>
+                          </div>
+                        )}
+                      </div>
+                    }
+                    render={(r) => (
+                      <button className="op-line" onClick={() => inspect(r)}>
+                        <span className="op-gap">
+                          <b>{r.name}</b>
+                          <small>
+                            {r.code} · {KIND_LABEL[r.inputKind]}
+                          </small>
+                        </span>
+                        <Chip tone={r.active && r.isMandatory ? "move" : "quiet"} size="sm" noIcon>
+                          {!r.active ? "Hidden" : r.isMandatory ? "Required" : "Optional"}
+                        </Chip>
+                        <Icon name="chevron-right" size={15} />
+                      </button>
+                    )}
+                  />
+                )}
+              </>
+            ),
+          },
+          {
+            name: "Checks",
+            available: !!current,
+            body: <CountryChecks key={country} country={country} types={list} manage={manage} />,
+          },
+          {
+            name: "Links",
+            available: !!current,
+            body: <CountryLinks key={country} country={country} types={list} manage={manage} />,
+          },
+        ]}
       />
-
-      <div className="mt-6">
-        <Segmented<string>
-          label="Country"
-          value={country}
-          onChange={setCountry}
-          options={countries.map((c) => ({
-            value: c,
-            label: nameOf(c),
-            count: (rows ?? []).filter((r) => r.country === c && r.active).length,
-          }))}
-        />
-      </div>
-
-      {current ? (
-        <div className="relief mt-4 flex flex-wrap items-center justify-between gap-4 rounded-[22px] px-5 py-4">
-          <div className="min-w-0">
-            <p className="t-headline flex flex-wrap items-center gap-2 text-fg">
-              <span aria-hidden="true">{current.flag}</span>
-              {current.name}
-              {current.active ? (
-                <Chip tone="verified" size="sm" noIcon>Open for onboarding</Chip>
-              ) : (
-                <Chip tone="move" size="sm" noIcon>Paused</Chip>
-              )}
-            </p>
-            <p className="t-sub mt-1 text-fg-3">
-              <span className="t-code text-[11.5px]">{current.code}</span>
-              {current.dialCode ? ` · ${current.dialCode}` : ""} · {current.defaultCurrency} ·{" "}
-              {current.requiredDocuments} required of {current.documents} ·{" "}
-              {current.businesses} business{current.businesses === 1 ? "" : "es"}
-            </p>
-          </div>
-          {manage ? (
-          <div className="flex flex-wrap items-center gap-2">
-            <Button size="sm" variant="quiet" onClick={() => void setCountryActive(current, !current.active)}>
-              {current.active ? "Pause onboarding" : "Reopen onboarding"}
-            </Button>
-            <Button size="sm" variant="secondary" icon="pen" onClick={() => setEditingCountry(current)}>
-              Edit country
-            </Button>
-          </div>
-          ) : null}
-        </div>
-      ) : null}
-
-      {err ? (
-        <div className="mt-6">
-          <Notice tone="frozen" action={<Button size="sm" variant="secondary" onClick={() => void load()}>Try again</Button>}>
-            {err}
-          </Notice>
-        </div>
-      ) : null}
-
-      <div className="mt-6 space-y-2.5">
-        {rows === null && !err ? (
-          Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-[76px] rounded-[22px]" />)
-        ) : list.length === 0 ? (
-          <Card className="p-2">
-            <EmptyState icon="doc-check" title={`No documents for ${countryName(country)}`}>
-              Businesses in this country can still add certificates with “Other”.
-            </EmptyState>
-          </Card>
-        ) : (
-          list.map((r) => (
-            <div
-              key={r.id}
-              className={cn(
-                "relief flex flex-wrap items-center justify-between gap-4 rounded-[22px] px-5 py-4",
-                !r.active && "opacity-60",
-              )}
-            >
-              <div className="min-w-0">
-                <p className="t-headline flex flex-wrap items-center gap-2 text-fg">
-                  {r.name}
-                  {r.isMandatory ? <Chip tone="move" size="sm" noIcon>Required</Chip> : <Chip tone="quiet" size="sm" noIcon>Optional</Chip>}
-                  {!r.active ? <Chip tone="neutral" size="sm" noIcon>Hidden</Chip> : null}
-                </p>
-                <p className="t-sub mt-1 text-fg-3">
-                  <span className="t-code text-[11.5px]">{r.code}</span> · {KIND_LABEL[r.inputKind]}
-                  {r.valuePattern ? " · format checked" : ""}
-                  {r.isUnique ? " · one business per number" : ""}
-                  {r.helpText ? ` · ${r.helpText}` : ""}
-                </p>
-              </div>
-              {manage ? (
+      <Sheet
+        open={countryInfo}
+        title="Country details"
+        className="ct-sheet"
+        size="sm"
+        onClose={() => showCountry(false)}
+      >
+        {current && (
+          <div className="grid gap-4">
+            <div className="min-w-0">
+              <p className="t-headline flex flex-wrap items-center gap-2 text-fg">
+                <span aria-hidden="true">{current.flag}</span>
+                {current.name}
+                {current.active ? (
+                  <Chip tone="verified" size="sm" noIcon>
+                    Open for onboarding
+                  </Chip>
+                ) : (
+                  <Chip tone="move" size="sm" noIcon>
+                    Paused
+                  </Chip>
+                )}
+              </p>
+              <p className="t-sub mt-1 text-fg-3">
+                <span className="t-code text-[11.5px]">{current.code}</span>
+                {current.dialCode ? ` · ${current.dialCode}` : ""} · {current.defaultCurrency} ·{" "}
+                {current.requiredDocuments} required of {current.documents} · {current.businesses} business
+                {current.businesses === 1 ? "" : "es"}
+              </p>
+            </div>
+            {manage ? (
               <div className="flex flex-wrap items-center gap-2">
-                <Button size="sm" variant="quiet" onClick={() => void toggle(r, { isMandatory: !r.isMandatory })}>
-                  {r.isMandatory ? "Make optional" : "Make required"}
+                <Button
+                  size="sm"
+                  variant="quiet"
+                  onClick={() => {
+                    showCountry(false);
+                    void setCountryActive(current, !current.active);
+                  }}
+                >
+                  {current.active ? "Pause onboarding" : "Reopen onboarding"}
                 </Button>
-                <Button size="sm" variant="quiet" onClick={() => void toggle(r, { active: !r.active })}>
-                  {r.active ? "Hide" : "Show"}
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  icon="pen"
+                  onClick={() => {
+                    showCountry(false);
+                    setEditingCountry(current);
+                  }}
+                >
+                  Edit country
                 </Button>
-                <Button size="sm" variant="secondary" icon="pen" onClick={() => setEditing(r)}>
+              </div>
+            ) : null}
+          </div>
+        )}
+      </Sheet>
+      <Sheet open={!!inspecting} title={inspecting?.name} className="ct-sheet" size="sm" onClose={() => inspect(null)}>
+        {inspecting && (
+          <div className="grid gap-4">
+            <p>
+              {inspecting.code} · {KIND_LABEL[inspecting.inputKind]}
+              {inspecting.valuePattern ? " · format checked" : ""}
+              {inspecting.isUnique ? " · one business per number" : ""} ·{" "}
+              {inspecting.isMandatory ? "Required" : "Optional"} · {inspecting.active ? "Visible" : "Hidden"}
+            </p>
+            {inspecting.helpText && <p>{inspecting.helpText}</p>}
+            {manage && (
+              <div className="op-tools">
+                <Button
+                  onClick={() => {
+                    setEditing(inspecting);
+                    inspect(null);
+                  }}
+                >
                   Edit
                 </Button>
+                <Button
+                  variant="secondary"
+                  onClick={() => {
+                    void toggle(inspecting, { isMandatory: !inspecting.isMandatory });
+                    inspect(null);
+                  }}
+                >
+                  {inspecting.isMandatory ? "Make optional" : "Make required"}
+                </Button>
+                <Button
+                  variant="secondary"
+                  onClick={() => {
+                    void toggle(inspecting, { active: !inspecting.active });
+                    inspect(null);
+                  }}
+                >
+                  {inspecting.active ? "Hide" : "Show"}
+                </Button>
               </div>
-              ) : null}
-            </div>
-          ))
+            )}
+          </div>
         )}
-      </div>
-
-      <p className="t-sub mt-6 flex items-center gap-1.5 text-fg-3">
-        <Icon name="lock" size={13} /> Aadhaar can’t be added as a document type. Numbers businesses enter are stored encrypted.
-      </p>
-
+      </Sheet>
       <CountrySheet
         open={addingCountry}
         existing={countries}
@@ -229,8 +311,14 @@ export default function KybTypesPage() {
           setRows((xs) => [...(xs ?? []), ...created]);
           setCountry(created[0].country);
           setAddingCountry(false);
-          void adminApi.kybCountries().then(setCountryRows).catch(() => undefined);
-          toast(`${countryName(created[0].country)} added with ${created.length} document${created.length === 1 ? "" : "s"}`, "verified");
+          void adminApi
+            .kybCountries()
+            .then(setCountryRows)
+            .catch(() => undefined);
+          toast(
+            `${countryName(created[0].country)} added with ${created.length} document${created.length === 1 ? "" : "s"}`,
+            "verified",
+          );
         }}
       />
 
@@ -246,7 +334,7 @@ export default function KybTypesPage() {
       />
 
       <TypeSheet
-        key={editing === "new" ? "new" : editing?.id ?? "none"}
+        key={editing === "new" ? "new" : (editing?.id ?? "none")}
         open={editing !== null}
         row={editing === "new" ? null : editing}
         country={country}
@@ -263,7 +351,7 @@ export default function KybTypesPage() {
           toast(`${t.name} saved`, "verified");
         }}
       />
-    </div>
+    </Work>
   );
 }
 
@@ -295,13 +383,31 @@ function TypeSheet({
 }) {
   const [v, setV] = useState<AdminKybDocTypeIn>(() =>
     row
-      ? { ...row, valuePattern: row.valuePattern ?? "", valuePlaceholder: row.valuePlaceholder ?? "", helpText: row.helpText ?? "" }
-      : { country, code: "", name: "", inputKind: "value", valuePattern: "", valuePlaceholder: "", helpText: "", isMandatory: false, isUnique: true, sortOrder: 100, active: true },
+      ? {
+          ...row,
+          valuePattern: row.valuePattern ?? "",
+          valuePlaceholder: row.valuePlaceholder ?? "",
+          helpText: row.helpText ?? "",
+        }
+      : {
+          country,
+          code: "",
+          name: "",
+          inputKind: "value",
+          valuePattern: "",
+          valuePlaceholder: "",
+          helpText: "",
+          isMandatory: false,
+          isUnique: true,
+          sortOrder: 100,
+          active: true,
+        },
   );
   const [codeTouched, setCodeTouched] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const set = <K extends keyof AdminKybDocTypeIn>(k: K, value: AdminKybDocTypeIn[K]) => setV((x) => ({ ...x, [k]: value }));
+  const set = <K extends keyof AdminKybDocTypeIn>(k: K, value: AdminKybDocTypeIn[K]) =>
+    setV((x) => ({ ...x, [k]: value }));
 
   async function submit(e: FormEvent) {
     e.preventDefault();
@@ -348,9 +454,14 @@ function TypeSheet({
       onClose={onClose}
       size="md"
       title={row ? `Edit ${row.name}` : "New document type"}
-      description={row ? `${countryName(row.country)} · ${row.code}` : "Businesses in this country will see it under Business verification."}
+      description={
+        row
+          ? `${countryName(row.country)} · ${row.code}`
+          : "Businesses in this country will see it under Business verification."
+      }
     >
       <form onSubmit={submit} noValidate className="space-y-4">
+        <p className="t-sub text-fg-3">Aadhaar can’t be added as a document type. Business document numbers are stored encrypted.</p>
         {!row ? (
           <div className="grid gap-4 sm:grid-cols-2">
             <Select
@@ -417,8 +528,16 @@ function TypeSheet({
           maxLength={300}
         />
         <div className="grid gap-3 sm:grid-cols-2">
-          <Checkbox checked={Boolean(v.isMandatory)} onChange={(x) => set("isMandatory", x)} label="Required for verification" />
-          <Checkbox checked={Boolean(v.isUnique)} onChange={(x) => set("isUnique", x)} label="One business per number" />
+          <Checkbox
+            checked={Boolean(v.isMandatory)}
+            onChange={(x) => set("isMandatory", x)}
+            label="Required for verification"
+          />
+          <Checkbox
+            checked={Boolean(v.isUnique)}
+            onChange={(x) => set("isUnique", x)}
+            label="One business per number"
+          />
           <Checkbox checked={Boolean(v.active)} onChange={(x) => set("active", x)} label="Shown to businesses" />
           <Input
             label="Order"
@@ -601,7 +720,14 @@ function CountrySheet({
             value={c.name}
             onChange={(e) => set("name", e.target.value)}
           />
-          <Input label="Flag" optional placeholder="🇰🇪" maxLength={8} value={c.flag} onChange={(e) => set("flag", e.target.value)} />
+          <Input
+            label="Flag"
+            optional
+            placeholder="🇰🇪"
+            maxLength={8}
+            value={c.flag}
+            onChange={(e) => set("flag", e.target.value)}
+          />
           <Input
             label="Dial code"
             optional
@@ -712,7 +838,6 @@ function CountrySheet({
   );
 }
 
-
 /** Edit a country's details (code is fixed); pausing is on the country header. */
 function CountryEditSheet({
   country,
@@ -767,7 +892,14 @@ function CountryEditSheet({
         <div className="grid gap-3 sm:grid-cols-2">
           <Input label="Name" value={v.name} onChange={(e) => set("name")(e.target.value)} maxLength={100} />
           <Input label="Flag" optional value={v.flag} onChange={(e) => set("flag")(e.target.value)} maxLength={8} />
-          <Input label="Dial code" optional placeholder="+91" value={v.dialCode} onChange={(e) => set("dialCode")(e.target.value)} maxLength={6} />
+          <Input
+            label="Dial code"
+            optional
+            placeholder="+91"
+            value={v.dialCode}
+            onChange={(e) => set("dialCode")(e.target.value)}
+            maxLength={6}
+          />
           <Select
             label="Default currency"
             hint="New users from this country see prices in it."

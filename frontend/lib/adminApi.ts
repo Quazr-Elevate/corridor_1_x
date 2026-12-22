@@ -1094,7 +1094,95 @@ export interface DeskStatus {
   dealStatus: string | null;
 }
 
+export interface AdminPrice {
+  action: string;
+  credits: number;
+  isPlaceholder: boolean;
+}
+export interface AdminPlan {
+  code: string;
+  name: string;
+  kind: "plan" | "top_up";
+  credits: number;
+  priceMinor: number;
+  currency: string;
+  periodDays: number | null;
+  isPlaceholder: boolean;
+  active: boolean;
+}
+export interface TradeSetting {
+  key: string;
+  value: string | number;
+  isPlaceholder: boolean;
+}
+export interface CountryHold {
+  code: string;
+  reason: string;
+}
+export interface DocumentRule {
+  id: string;
+  sourceTypeId: string;
+  targetTypeId: string;
+  sourceName: string;
+  targetName: string;
+  sourceStart: number;
+  sourceEnd: number;
+  active: boolean;
+}
+export interface DocumentLinks {
+  quotaDocumentTypeId: string | null;
+  groupDocumentTypeId: string | null;
+}
+export interface RetentionRun {
+  id: string;
+  startedAt: string;
+  finishedAt: string | null;
+  kybRetentionYears: number;
+  kybDocumentsDeleted: number;
+  certificatesDeleted: number;
+  brandingCleared: number;
+  photosCleared: number;
+  orphansDeleted: number;
+  fileErrors: number;
+  note: string | null;
+}
+
+const staffList = <T>(path: string) => req<ItemList<T>>("/admin/" + path).then((r) => r.items);
+const staffWrite = (path: string, body: object, method = "PUT") =>
+  req<unknown>("/admin/" + path, { method, body: JSON.stringify(body) });
+const countryPath = (country: string) => "kyb/countries/" + encodeURIComponent(country);
+const certificatesPath = (category: string) =>
+  "listing-templates/category-requirements/" + encodeURIComponent(category);
 export const adminApi = {
+  prices: () => staffList<AdminPrice>("credits/prices"),
+  plans: () => staffList<AdminPlan>("credits/plans"),
+  setPrice: (action: string, credits: number) =>
+    staffWrite("credits/prices/" + encodeURIComponent(action), { credits }),
+  setPlan: (
+    code: string,
+    body: Partial<Pick<AdminPlan, "name" | "active" | "credits" | "priceMinor" | "periodDays">>,
+  ) => staffWrite("credits/plans/" + encodeURIComponent(code), body),
+  tradeSettings: () => staffList<TradeSetting>("trade-settings"),
+  setTradeSetting: (key: string, value: string) => staffWrite("trade-settings/" + encodeURIComponent(key), { value }),
+  heldCountries: () => staffList<CountryHold>("held-countries"),
+  holdCountry: (code: string, reason: string) => staffWrite("held-countries/" + encodeURIComponent(code), { reason }),
+  releaseCountry: (code: string) =>
+    req<unknown>("/admin/held-countries/" + encodeURIComponent(code), { method: "DELETE" }),
+  retentionRuns: () => staffList<RetentionRun>("retention-runs"),
+  countryRules: (code: string) => staffList<DocumentRule>(countryPath(code) + "/rules"),
+  createRule: (code: string, body: Pick<DocumentRule, "sourceTypeId" | "targetTypeId" | "sourceStart" | "sourceEnd">) =>
+    staffWrite(countryPath(code) + "/rules", body, "POST"),
+  setRuleActive: (code: string, id: string, active: boolean) =>
+    staffWrite(countryPath(code) + "/rules/" + encodeURIComponent(id), { active }, "PATCH"),
+  documentLinks: (code: string) => req<DocumentLinks>("/admin/" + countryPath(code) + "/links"),
+  setDocumentLinks: (code: string, body: DocumentLinks) => staffWrite(countryPath(code) + "/links", body),
+  categoryRequirements: (category: string) =>
+    req<{ certificateTypeIds: string[] }>("/admin/" + certificatesPath(category)),
+  setCategoryRequirements: (category: string, certificateTypeIds: string[]) =>
+    staffWrite(certificatesPath(category), { certificateTypeIds }),
+
+  holdRfq: (id: string, reason: string) =>
+    req<DeskStatus>(`/admin/rfqs/${id}/hold`, { method: "POST", body: JSON.stringify({ reason }) }),
   login: (email: string, password: string) =>
     req<AdminMe>("/admin/login", {
       method: "POST",
@@ -1112,17 +1200,14 @@ export const adminApi = {
     req<AdminWithPassword>("/admin/admins", { method: "POST", body: JSON.stringify(payload) }),
   updateAdmin: (id: string, patch: { fullName?: string; role?: AdminRole; status?: "active" | "disabled" }) =>
     req<AdminAccount>(`/admin/admins/${id}`, { method: "PATCH", body: JSON.stringify(patch) }),
-  resetAdminPassword: (id: string) =>
-    req<AdminWithPassword>(`/admin/admins/${id}/reset-password`, { method: "POST" }),
+  resetAdminPassword: (id: string) => req<AdminWithPassword>(`/admin/admins/${id}/reset-password`, { method: "POST" }),
   unlockAdmin: (id: string) => req<AdminAccount>(`/admin/admins/${id}/unlock`, { method: "POST" }),
   signOutAdmin: (id: string) => req<{ ok: true }>(`/admin/admins/${id}/sign-out`, { method: "POST" }),
   unlockUser: (id: string) => req<{ ok: true }>(`/admin/users/${id}/unlock`, { method: "POST" }),
   signOutUser: (id: string) => req<{ ok: true }>(`/admin/users/${id}/sign-out`, { method: "POST" }),
   stats: () => req<DashboardStats>("/admin/dashboard/stats"),
-  timeline: (days = 30) =>
-    req<TimelinePoint[]>(`/admin/dashboard/timeline?days=${days}`),
-  stuck: (limit = 10) =>
-    req<ItemList<StuckUser>>(`/admin/dashboard/stuck?limit=${limit}`).then((r) => r.items),
+  timeline: (days = 30) => req<TimelinePoint[]>(`/admin/dashboard/timeline?days=${days}`),
+  stuck: (limit = 10) => req<ItemList<StuckUser>>(`/admin/dashboard/stuck?limit=${limit}`).then((r) => r.items),
   verifyQueue: () => req<ItemList<VerifyQueueRow>>("/admin/verify/queue").then((r) => r.items),
   pendingDocs: () => req<ItemList<PendingDocRow>>("/admin/docs/pending").then((r) => r.items),
   approveDoc: (docId: string) =>
@@ -1177,12 +1262,7 @@ export const adminApi = {
       method: "PATCH",
       body: JSON.stringify(patch),
     }),
-  users: (params: {
-    status?: string;
-    q?: string;
-    limit?: number;
-    offset?: number;
-  }) => {
+  users: (params: { status?: string; q?: string; limit?: number; offset?: number }) => {
     const qs = new URLSearchParams();
     if (params.status) qs.set("status", params.status);
     if (params.q) qs.set("q", params.q);
@@ -1267,7 +1347,8 @@ export const adminApi = {
     }),
 
   // ─── Trade desk ───
-  dealTermSheets: (code: string) => req<ItemList<DeskTermSheet>>(`/admin/deals/${code}/term-sheets`).then((r) => r.items),
+  dealTermSheets: (code: string) =>
+    req<ItemList<DeskTermSheet>>(`/admin/deals/${code}/term-sheets`).then((r) => r.items),
   draftTermSheet: (code: string) => req<DeskTermSheet>(`/admin/deals/${code}/term-sheets`, { method: "POST" }),
   editTermSheet: (id: string, body: TermSheetEdit) =>
     req<DeskTermSheet>(`/admin/term-sheets/${id}`, { method: "PATCH", body: JSON.stringify(body) }),
@@ -1276,22 +1357,30 @@ export const adminApi = {
     req<DeskTermSheet>(`/admin/term-sheets/${id}/withdraw`, { method: "POST", body: JSON.stringify({ reason }) }),
   dealDocuments: (code: string) => req<ItemList<DeskDocument>>(`/admin/deals/${code}/documents`).then((r) => r.items),
   issueLois: (code: string) => req<ItemList<DeskDocument>>(`/admin/deals/${code}/lois`, { method: "POST" }),
-  issueContracts: (code: string, body: { sales: ContractTerms; purchase: ContractTerms; legalReviewNote: string | null }) =>
-    req<ItemList<DeskDocument>>(`/admin/deals/${code}/contracts`, { method: "POST", body: JSON.stringify(body) }),
+  issueContracts: (
+    code: string,
+    body: { sales: ContractTerms; purchase: ContractTerms; legalReviewNote: string | null },
+  ) => req<ItemList<DeskDocument>>(`/admin/deals/${code}/contracts`, { method: "POST", body: JSON.stringify(body) }),
   countersign: (id: string, body: SignBody) =>
     req<DeskDocument>(`/admin/documents/${id}/countersign`, { method: "POST", body: JSON.stringify(body) }),
   voidDocument: (id: string, reason: string) =>
     req<DeskDocument>(`/admin/documents/${id}/void`, { method: "POST", body: JSON.stringify({ reason }) }),
   contractTemplates: () => req<ItemList<ContractTemplate>>("/admin/contract-templates").then((r) => r.items),
   approveTemplate: (id: string, note: string) =>
-    req<ContractTemplate>(`/admin/contract-templates/${id}/approve`, { method: "POST", body: JSON.stringify({ note }) }),
+    req<ContractTemplate>(`/admin/contract-templates/${id}/approve`, {
+      method: "POST",
+      body: JSON.stringify({ note }),
+    }),
   pendingBankAccounts: () => req<ItemList<DeskBankAccount>>("/admin/bank-accounts/pending").then((r) => r.items),
   verifyBankAccount: (id: string, note: string) =>
     req<DeskBankAccount>(`/admin/bank-accounts/${id}/verify`, { method: "POST", body: JSON.stringify({ note }) }),
   rejectBankAccount: (id: string, note: string) =>
     req<DeskBankAccount>(`/admin/bank-accounts/${id}/reject`, { method: "POST", body: JSON.stringify({ note }) }),
   revealBankAccount: (id: string, reason: string) =>
-    req<{ id: string; accountNumber: string; holderName: string }>(`/admin/bank-accounts/${id}/reveal`, { method: "POST", body: JSON.stringify({ reason }) }),
+    req<{ id: string; accountNumber: string; holderName: string }>(`/admin/bank-accounts/${id}/reveal`, {
+      method: "POST",
+      body: JSON.stringify({ reason }),
+    }),
   statementMaps: () => req<ItemList<StatementMap>>("/admin/statement-maps").then((r) => r.items),
   createStatementMap: (body: Omit<StatementMap, "id">) =>
     req<StatementMap>("/admin/statement-maps", { method: "POST", body: JSON.stringify(body) }),
@@ -1299,21 +1388,30 @@ export const adminApi = {
     const form = new FormData();
     form.append("mapId", mapId);
     form.append("file", file);
-    return req<{ statementId: string; linesTotal: number; linesNew: number; linesMatched: number; debitsSkipped: number }>(
-      "/admin/statements", { method: "POST", body: form },
-    );
+    return req<{
+      statementId: string;
+      linesTotal: number;
+      linesNew: number;
+      linesMatched: number;
+      debitsSkipped: number;
+    }>("/admin/statements", { method: "POST", body: form });
   },
   unmatchedLines: () => req<ItemList<StatementLine>>("/admin/statement-lines/unmatched").then((r) => r.items),
   matchLine: (id: string, milestoneId: string, note: string) =>
-    req<StatementLine>(`/admin/statement-lines/${id}/match`, { method: "POST", body: JSON.stringify({ milestoneId, note }) }),
+    req<StatementLine>(`/admin/statement-lines/${id}/match`, {
+      method: "POST",
+      body: JSON.stringify({ milestoneId, note }),
+    }),
   setAsideLine: (id: string, note: string) =>
     req<StatementLine>(`/admin/statement-lines/${id}/set-aside`, { method: "POST", body: JSON.stringify({ note }) }),
   dealProduction: (code: string) => req<Production>(`/admin/deals/${code}/production`),
   productionStarted: (code: string, note: string) =>
     req<Production>(`/admin/deals/${code}/production-started`, { method: "POST", body: JSON.stringify({ note }) }),
   dealInspections: (code: string) => req<DealInspections>(`/admin/deals/${code}/inspections`),
-  bookInspection: (code: string, body: { scheduledFor: string; reinspectionFeeMinor?: number; reinspectionFeeCurrency?: string }) =>
-    req<DealInspections>(`/admin/deals/${code}/inspections`, { method: "POST", body: JSON.stringify(body) }),
+  bookInspection: (
+    code: string,
+    body: { scheduledFor: string; reinspectionFeeMinor?: number; reinspectionFeeCurrency?: string },
+  ) => req<DealInspections>(`/admin/deals/${code}/inspections`, { method: "POST", body: JSON.stringify(body) }),
   inspectionResult: (id: string, values: Record<string, string>, file: File) => {
     const form = new FormData();
     form.append("values", JSON.stringify(values));
@@ -1324,13 +1422,22 @@ export const adminApi = {
     req<DealInspections>(`/admin/inspections/${id}/confirm`, { method: "POST", body: JSON.stringify(body) }),
   inspectionCertificateUrl: (id: string) => `${API_BASE}/admin/inspections/${id}/certificate`,
   cancelAfterInspection: (code: string, reason: string) =>
-    req<DealInspections>(`/admin/deals/${code}/cancel-after-inspection`, { method: "POST", body: JSON.stringify({ reason }) }),
+    req<DealInspections>(`/admin/deals/${code}/cancel-after-inspection`, {
+      method: "POST",
+      body: JSON.stringify({ reason }),
+    }),
   dealShipment: (code: string) => req<DealShipment>(`/admin/deals/${code}/shipment`),
   bookShipment: (code: string, body: ShipmentBooking) =>
     req<DealShipment>(`/admin/deals/${code}/shipment`, { method: "PUT", body: JSON.stringify(body) }),
   generateShippingDocuments: (code: string) =>
     req<DealShipment>(`/admin/deals/${code}/shipping-documents/generate`, { method: "POST" }),
-  uploadShippingDocument: (code: string, kind: "bill_of_lading" | "insurance", leg: "buyer" | "seller", fields: Record<string, unknown>, file: File) => {
+  uploadShippingDocument: (
+    code: string,
+    kind: "bill_of_lading" | "insurance",
+    leg: "buyer" | "seller",
+    fields: Record<string, unknown>,
+    file: File,
+  ) => {
     const form = new FormData();
     form.append("kind", kind);
     form.append("leg", leg);
@@ -1341,11 +1448,16 @@ export const adminApi = {
   shippingDocumentUrl: (id: string) => `${API_BASE}/admin/shipping-documents/${id}/file`,
   markShipped: (code: string) => req<DealShipment>(`/admin/deals/${code}/shipped`, { method: "POST" }),
   bankPack: (code: string) =>
-    req<{ dealCode: string; legs: { leg: "buyer" | "seller"; complete: boolean; missing: string[]; failing: string[] }[] }>(
-      `/admin/deals/${code}/bank-pack`),
+    req<{
+      dealCode: string;
+      legs: { leg: "buyer" | "seller"; complete: boolean; missing: string[]; failing: string[] }[];
+    }>(`/admin/deals/${code}/bank-pack`),
   bankPackZip: async (code: string, leg: "buyer" | "seller", reason: string): Promise<Blob> => {
     const res = await fetch(`${API_BASE}/admin/deals/${code}/bank-pack/${leg}`, {
-      method: "POST", credentials: "include", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ reason }),
+      method: "POST",
+      credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ reason }),
     });
     if (!res.ok) {
       const body = await res.json().catch(() => ({}));
@@ -1356,17 +1468,30 @@ export const adminApi = {
     return res.blob();
   },
   deskTimeline: (code: string) =>
-    req<{ dealCode: string; status: string; nextStep: string; vessel: string | null; eta: string | null;
-      blNumbers: Record<string, string>; steps: { status: string; label: string; state: string; reachedAt: string | null }[] }>(
-      `/admin/deals/${code}/timeline`),
+    req<{
+      dealCode: string;
+      status: string;
+      nextStep: string;
+      vessel: string | null;
+      eta: string | null;
+      blNumbers: Record<string, string>;
+      steps: { status: string; label: string; state: string; reachedAt: string | null }[];
+    }>(`/admin/deals/${code}/timeline`),
   documentReleaseState: (code: string) =>
-    req<{ dealCode: string; dealStatus: string; unpaid: string[]; release: DocumentRelease | null }>(`/admin/deals/${code}/document-release`),
+    req<{ dealCode: string; dealStatus: string; unpaid: string[]; release: DocumentRelease | null }>(
+      `/admin/deals/${code}/document-release`,
+    ),
   requestDocumentRelease: (code: string) =>
     req<{ dealCode: string; dealStatus: string; unpaid: string[]; release: DocumentRelease | null }>(
-      `/admin/deals/${code}/document-release`, { method: "POST" }),
+      `/admin/deals/${code}/document-release`,
+      { method: "POST" },
+    ),
   waitingDocumentReleases: () => req<ItemList<DocumentRelease>>("/admin/document-releases").then((r) => r.items),
   decideDocumentRelease: (id: string, side: "finance" | "logistics", decision: "approve" | "reject", note: string) =>
-    req<DocumentRelease>(`/admin/document-releases/${id}/${side}-decision`, { method: "POST", body: JSON.stringify({ decision, note }) }),
+    req<DocumentRelease>(`/admin/document-releases/${id}/${side}-decision`, {
+      method: "POST",
+      body: JSON.stringify({ decision, note }),
+    }),
   dealPayables: (code: string) => req<ItemList<Payable>>(`/admin/deals/${code}/payables`).then((r) => r.items),
   payoutQueue: (status: "requested" | "approved") =>
     req<ItemList<SellerPayout>>(`/admin/payouts?status=${status}`).then((r) => r.items),
@@ -1388,12 +1513,17 @@ export const adminApi = {
     req<DeskClaim>(`/admin/claims/${id}/offer`, { method: "POST", body: JSON.stringify({ amountMinor, note }) }),
   claimAward: (id: string, amountMinor: number, note: string) =>
     req<DeskClaim>(`/admin/claims/${id}/award`, { method: "POST", body: JSON.stringify({ amountMinor, note }) }),
-  addChildClaim: (id: string, body: { against: "seller" | "insurer"; recoverableMinor: number; currency: string; note: string }) =>
-    req<DeskClaim>(`/admin/claims/${id}/children`, { method: "POST", body: JSON.stringify(body) }),
+  addChildClaim: (
+    id: string,
+    body: { against: "seller" | "insurer"; recoverableMinor: number; currency: string; note: string },
+  ) => req<DeskClaim>(`/admin/claims/${id}/children`, { method: "POST", body: JSON.stringify(body) }),
   dropChildClaim: (childId: string, note: string) =>
     req<DeskClaim>(`/admin/child-claims/${childId}/reject`, { method: "POST", body: JSON.stringify({ note }) }),
   insurerPaid: (childId: string, bankReference: string) =>
-    req<DeskClaim>(`/admin/child-claims/${childId}/recovered`, { method: "POST", body: JSON.stringify({ bankReference }) }),
+    req<DeskClaim>(`/admin/child-claims/${childId}/recovered`, {
+      method: "POST",
+      body: JSON.stringify({ bankReference }),
+    }),
   approveShortfall: (id: string, limitMinor: number, reason: string) =>
     req<DeskClaim>(`/admin/claims/${id}/shortfall`, { method: "POST", body: JSON.stringify({ limitMinor, reason }) }),
   addClaimEvidence: (id: string, kind: string, file: File) => {
@@ -1412,40 +1542,65 @@ export const adminApi = {
   recordRefundPaid: (id: string, bankReference: string) =>
     req<ClaimRefund>(`/admin/refunds/${id}/paid`, { method: "POST", body: JSON.stringify({ bankReference }) }),
   settleDeal: (code: string) =>
-    req<{ dealCode: string; status: string; settled: boolean; problems: string[] }>(`/admin/deals/${code}/settle`, { method: "POST" }),
+    req<{ dealCode: string; status: string; settled: boolean; problems: string[] }>(`/admin/deals/${code}/settle`, {
+      method: "POST",
+    }),
   closeDeal: (code: string) =>
-    req<{ dealCode: string; status: string; settled: boolean; problems: string[] }>(`/admin/deals/${code}/close`, { method: "POST" }),
+    req<{ dealCode: string; status: string; settled: boolean; problems: string[] }>(`/admin/deals/${code}/close`, {
+      method: "POST",
+    }),
   financeOverview: () =>
     req<{
-      unmatchedLines: number; payoutsToApprove: number; payoutsToRecord: number; documentReleases: number;
-      escrowReleases: number; openAlerts: number;
+      unmatchedLines: number;
+      payoutsToApprove: number;
+      payoutsToRecord: number;
+      documentReleases: number;
+      escrowReleases: number;
+      openAlerts: number;
       payoutsDue: { dealCode: string; milestoneId: string; kind: string; amountMinor: number; currency: string }[];
       toSettle: { dealCode: string; problems: string[] }[];
     }>("/admin/finance/overview"),
   dealLedger: (code: string) =>
     req<{
-      dealCode: string; balanced: boolean; totals: Record<string, number>;
+      dealCode: string;
+      balanced: boolean;
+      totals: Record<string, number>;
       legs: { leg: string; balances: Record<string, Record<string, number>> }[];
-      transactions: { id: string; kind: string; memo: string; reversesId: string | null; reversed: boolean; createdAt: string;
-        entries: { account: string; leg: string | null; amountMinor: number; currency: string }[] }[];
+      transactions: {
+        id: string;
+        kind: string;
+        memo: string;
+        reversesId: string | null;
+        reversed: boolean;
+        createdAt: string;
+        entries: { account: string; leg: string | null; amountMinor: number; currency: string }[];
+      }[];
     }>(`/admin/deals/${code}/ledger`),
   dealEscrow: (code: string) => req<DealEscrow>(`/admin/deals/${code}/escrow`),
   requestRelease: (code: string, stage: 1 | 2) =>
     req<EscrowRelease>(`/admin/deals/${code}/escrow-releases`, { method: "POST", body: JSON.stringify({ stage }) }),
   waitingReleases: () => req<ItemList<EscrowRelease>>("/admin/escrow-releases").then((r) => r.items),
   decideRelease: (id: string, side: "finance" | "logistics", decision: "approve" | "reject", note: string) =>
-    req<EscrowRelease>(`/admin/escrow-releases/${id}/${side}-decision`, { method: "POST", body: JSON.stringify({ decision, note }) }),
-  merchantingClocks: () => req<{ defaultsLast12Months: number; clocks: MerchantingClock[] }>("/admin/merchanting-clocks"),
+    req<EscrowRelease>(`/admin/escrow-releases/${id}/${side}-decision`, {
+      method: "POST",
+      body: JSON.stringify({ decision, note }),
+    }),
+  merchantingClocks: () =>
+    req<{ defaultsLast12Months: number; clocks: MerchantingClock[] }>("/admin/merchanting-clocks"),
   financeAlerts: () => req<ItemList<FinanceAlert>>("/admin/finance-alerts").then((r) => r.items),
   securityAlerts: () => req<ItemList<SecurityAlert>>("/admin/security-alerts").then((r) => r.items),
   acknowledgeSecurityAlert: (id: string) =>
     req<SecurityAlert>(`/admin/security-alerts/${id}/acknowledge`, { method: "POST" }),
   acknowledgeAlert: (id: string) => req<FinanceAlert>(`/admin/finance-alerts/${id}/acknowledge`, { method: "POST" }),
-  dealMilestones: (code: string) => req<ItemList<DeskMilestone>>(`/admin/deals/${code}/milestones`).then((r) => r.items),
+  dealMilestones: (code: string) =>
+    req<ItemList<DeskMilestone>>(`/admin/deals/${code}/milestones`).then((r) => r.items),
   openSamples: () => req<ItemList<DeskSample>>("/admin/samples").then((r) => r.items),
   sampleAtHub: (id: string) => req<DeskSample>(`/admin/samples/${id}/at-hub`, { method: "POST" }),
   sealSample: (id: string, retainedSealNo: string, forwardSealNo: string) =>
-    req<DeskSample>(`/admin/samples/${id}/seal`, { method: "POST", body: JSON.stringify({ retainedSealNo, forwardSealNo }) }),
+    req<DeskSample>(`/admin/samples/${id}/seal`, {
+      method: "POST",
+      body: JSON.stringify({ retainedSealNo, forwardSealNo }),
+    }),
   forwardSample: (id: string, courierRef: string) =>
     req<DeskSample>(`/admin/samples/${id}/forward`, { method: "POST", body: JSON.stringify({ courierRef }) }),
   sampleReceived: (id: string) => req<DeskSample>(`/admin/samples/${id}/received`, { method: "POST" }),
@@ -1459,12 +1614,19 @@ export const adminApi = {
   rejectApproachReport: (id: string, note: string) =>
     req<ApproachReport>(`/admin/approach-reports/${id}/reject`, { method: "POST", body: JSON.stringify({ note }) }),
   liftCircumventionFlag: (companyCode: string, reason: string) =>
-    req<{ companyCode: string }>(`/admin/companies/${companyCode}/circumvention/lift`, { method: "POST", body: JSON.stringify({ reason }) }),
+    req<{ companyCode: string }>(`/admin/companies/${companyCode}/circumvention/lift`, {
+      method: "POST",
+      body: JSON.stringify({ reason }),
+    }),
   obligations: (scope: "due" | "open" | "done" = "due") =>
     req<ItemList<Obligation>>(`/admin/obligations?scope=${scope}`).then((r) => r.items),
-  addObligation: (body: { kind: "licence_renewal" | "bank_report" | "other"; subject: string; dueOn: string; ownerRole: OwnerRole;
-    recurrence: Obligation["recurrence"] }) =>
-    req<Obligation>("/admin/obligations", { method: "POST", body: JSON.stringify(body) }),
+  addObligation: (body: {
+    kind: "licence_renewal" | "bank_report" | "other";
+    subject: string;
+    dueOn: string;
+    ownerRole: OwnerRole;
+    recurrence: Obligation["recurrence"];
+  }) => req<Obligation>("/admin/obligations", { method: "POST", body: JSON.stringify(body) }),
   completeObligation: (id: string, note: string) =>
     req<Obligation>(`/admin/obligations/${id}/done`, { method: "POST", body: JSON.stringify({ note }) }),
   cancelObligation: (id: string, note: string) =>
@@ -1477,7 +1639,10 @@ export const adminApi = {
   pendingCounters: () => req<ItemList<DeskCounter>>("/admin/counters/pending").then((r) => r.items),
   dealCounters: (code: string) => req<ItemList<DeskCounter>>(`/admin/deals/${code}/counters`).then((r) => r.items),
   relayCounter: (id: string, marginPct?: string) =>
-    req<DeskCounter>(`/admin/counters/${id}/relay`, { method: "POST", body: JSON.stringify(marginPct ? { marginPct } : {}) }),
+    req<DeskCounter>(`/admin/counters/${id}/relay`, {
+      method: "POST",
+      body: JSON.stringify(marginPct ? { marginPct } : {}),
+    }),
   rejectCounter: (id: string, reason: string) =>
     req<DeskCounter>(`/admin/counters/${id}/reject`, { method: "POST", body: JSON.stringify({ reason }) }),
   heldMessages: () => req<ItemList<HeldMessage>>("/admin/chat/held").then((r) => r.items),
@@ -1495,14 +1660,16 @@ export const adminApi = {
   rematchRfq: (id: string) => req<DeskRfqDetail>(`/admin/rfqs/${id}/rematch`, { method: "POST" }),
   addRfqMatch: (id: string, listingId: string) =>
     req<DeskRfqDetail>(`/admin/rfqs/${id}/matches`, { method: "POST", body: JSON.stringify({ listingId }) }),
-  removeRfqMatch: (id: string, matchId: string) => req<void>(`/admin/rfqs/${id}/matches/${matchId}`, { method: "DELETE" }),
+  removeRfqMatch: (id: string, matchId: string) =>
+    req<void>(`/admin/rfqs/${id}/matches/${matchId}`, { method: "DELETE" }),
   confirmRfq: (id: string) => req<DeskStatus>(`/admin/rfqs/${id}/confirm`, { method: "POST" }),
   rejectRfq: (id: string, reason: string) =>
     req<DeskStatus>(`/admin/rfqs/${id}/reject`, { method: "POST", body: JSON.stringify({ reason }) }),
   closeRfqUnmatched: (id: string) => req<DeskStatus>(`/admin/rfqs/${id}/no-match`, { method: "POST" }),
   releaseRfq: (id: string, reason: string) =>
     req<DeskStatus>(`/admin/rfqs/${id}/release`, { method: "POST", body: JSON.stringify({ reason }) }),
-  listRfqQuotes: (id: string) => req<{ total: number; items: DeskQuote[] }>(`/admin/rfqs/${id}/quotes`).then((r) => r.items),
+  listRfqQuotes: (id: string) =>
+    req<{ total: number; items: DeskQuote[] }>(`/admin/rfqs/${id}/quotes`).then((r) => r.items),
   saveCostSheet: (quoteId: string, body: CostSheetInput) =>
     req<CostSheet>(`/admin/quotes/${quoteId}/cost-sheet`, { method: "PUT", body: JSON.stringify(body) }),
   approveCostSheet: (sheetId: string) => req<CostSheet>(`/admin/cost-sheets/${sheetId}/approve`, { method: "POST" }),

@@ -1,5 +1,7 @@
 "use client";
 
+import { PanelLoad } from "@/components/admin/Work";
+
 import { useCallback, useEffect, useState } from "react";
 import { adminApi, errorMessage, type AdminPermission, type Payable, type SellerPayout } from "@/lib/adminApi";
 import { money } from "@/lib/trade";
@@ -28,12 +30,15 @@ export function Payouts({ perms }: { perms: AdminPermission[] }) {
   const canRequest = perms.includes("payouts.request");
   const canApprove = perms.includes("payouts.approve");
 
+  const [loadFailed, setLoadFailed] = useState(false);
   const load = useCallback(async () => {
+    setLoadFailed(false);
     try {
       const [w, a] = await Promise.all([adminApi.payoutQueue("requested"), adminApi.payoutQueue("approved")]);
       setWaiting(w);
       setApproved(a);
     } catch {
+      setLoadFailed(true);
       setWaiting(null);
     }
   }, []);
@@ -50,7 +55,7 @@ export function Payouts({ perms }: { perms: AdminPermission[] }) {
     }
   };
 
-  if (waiting === null) return null;
+  if (loadFailed || waiting === null) return <PanelLoad failed={loadFailed} retry={load} />;
   const row = (p: SellerPayout, actions: React.ReactNode) => (
     <li key={p.id} className="well rounded-[18px] p-4">
       <div className="flex flex-wrap items-baseline justify-between gap-2">

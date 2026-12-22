@@ -33,6 +33,12 @@ Use Soft Material B with the original brand artwork, DM Sans controls and Nunito
 
 Keep application filters and pagination visible. Size the queue from the available height. At 980 × 536 or larger, show the selected case beside the queue. At narrower or shorter sizes, open a sheet with the same summary. Keep protected account details behind Open review. Respect reduced motion.
 
+### Staff tools and tables (CX-217)
+
+Use one compact heading and a segmented switcher. When the available width shrinks, show the active tool in a picker. Keep the main work surface available for the records or the selected case. Place list filters, the result range and previous and next controls together under the rows. Recalculate capacity when the viewport or rail changes. Make the active filter easy to clear.
+
+Use the same controls in Daybreak and Night Passage. Long evidence and history stay accessible inside their reading area. Keep irreversible decisions explicit, show retries for failed requests and respect reduced motion.
+
 ### Staff authentication
 
 Use the Bridge display for both staff sign-in and first password setup. Keep the original brand and authentication typography. Store the staff lighting choice separately from the trader theme. The decorative radar belongs beside the form on laptops and in the corner on phones. Pause the sweep during input and disable it for reduced motion. Use the ink confirmation while the Control Tower loads.

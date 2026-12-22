@@ -3,6 +3,12 @@
 **Date:** 31 October 2026 · **Code:** `main` @ `6a50644` + ported QA suite · **Scope:** backend API, web app, data at rest, dependencies
 **Policy checked against:** the security plan agreed in this project (authentication, authorization, data storage — 36 items, tracker CX-031…CX-060) and the data-handling commitments in the Platform Overview (DPDP Act 2023, UAE PDPL, CERT-In).
 
+## Control Tower follow-up · 22 December 2026 · CX-217
+
+The workspace checks the permissions from the current staff session before mounting a protected route. The trade desk can read trade settings. Writes require `trade.configure`. Credit settings require `credits.manage`. The role editor excludes the signed-in account and requires confirmation. Business details still require a reason. Backend route dependencies remain the authorization boundary.
+
+`docs/testing/admin_portal.py` uses simulated responses to check restricted navigation, read-only trade settings, logistics access and cancellation of a role change. `docs/testing/admin_workspace.py` checks the access-reason flow. These frontend checks do not exercise a live staff account.
+
 ## How this was checked
 
 Evidence, not code reading alone:

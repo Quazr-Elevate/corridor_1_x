@@ -28,6 +28,7 @@ import {
   useAccessReason,
   useBusinessAccess,
 } from "@/components/admin/AccessReason";
+import { Views } from "@/components/admin/Work";
 import { ApplicationQueue } from "@/components/admin/ApplicationQueue";
 
 import {
@@ -255,7 +256,7 @@ export default function KybReviewsPage() {
         decisions={decided}
       />
       {selected && (
-        <div className="ct-review">
+        <div className="ct-review op-work">
           <Button icon="arrow-left" variant="secondary" size="sm" disabled={busy} onClick={() => setSelectedRow(null)}>
             Back to applications
           </Button>
@@ -368,11 +369,13 @@ function DetailPanel({
   const website = str(b.websiteUrl);
 
   // The document on show: the one picked, else the first still to review.
-  const doc =
-    docs.find((x) => `doc:${x.id}` === tab) ?? pendingDocs[0] ?? docs[0] ?? null;
+  const doc = docs.find((x) => `doc:${x.id}` === tab) ?? pendingDocs[0] ?? docs[0] ?? null;
   // Until the account loads, this admin's opened list isn't known.
   const docOpened = doc !== null && (openedHere.has(doc.id) || (d !== null && !unopened.includes(doc.id)));
-  const missingDocs = missing.filter(isDocumentKey).map((k) => fieldByKey(k)).filter(Boolean);
+  const missingDocs = missing
+    .filter(isDocumentKey)
+    .map((k) => fieldByKey(k))
+    .filter(Boolean);
   const missingProfile = MANDATORY_FIELDS.filter((f) => missing.includes(f.key));
   const canApprove = !!d && missing.length === 0 && pendingDocs.length === 0;
 
@@ -388,7 +391,7 @@ function DetailPanel({
   );
 
   return (
-    <Reveal as="section" aria-label={`${name} — KYB review`} className="relief rounded-[32px] p-5 sm:p-7" y={10} duration={0.5}>
+    <Reveal as="section" aria-label={`${name} — KYB review`} className="op-stack op-file" y={10} duration={0.5}>
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
@@ -403,7 +406,8 @@ function DetailPanel({
           </div>
           <h2 className="t-title1 mt-2 break-words text-fg">{name}</h2>
           <p className="t-callout mt-1 text-fg-3">
-            {[row.fullName, row.email].filter(Boolean).join(" · ")} · submitted {fmtAgo(row.submittedAt ?? row.createdAt, now)}
+            {[row.fullName, row.email].filter(Boolean).join(" · ")} · submitted{" "}
+            {fmtAgo(row.submittedAt ?? row.createdAt, now)}
           </p>
         </div>
         {!decision ? (
@@ -433,215 +437,258 @@ function DetailPanel({
         </div>
       ) : null}
 
-      {/* ── Business profile: only what onboarding collects ── */}
-      <div className="mt-7">
-        {loadingDetail ? (
-          <Paper eyebrow="Loading the account…" title={name} stamp="none" aria-busy="true">
-            <div className="mt-6 space-y-3">
-              {Array.from({ length: 5 }).map((_, i) => (
-                <div key={i} className="h-4 animate-pulse rounded-full bg-ink/[0.07]" style={{ width: `${80 - i * 9}%` }} />
-              ))}
-            </div>
-          </Paper>
-        ) : (
-          <Paper
-            eyebrow={`Business profile · ${str(b.country) ?? row.country ?? "—"}`}
-            title={str(b.legalName) ?? name}
-            stampIcon="building"
-            stamp={missingProfile.length ? "pending" : "none"}
-          >
-            <PaperRows>
-              <PaperRow label="Legal name" value={str(b.legalName)} />
-              <PaperRow label="Entity type" value={entityTypeLabel(str(b.entityType)) || null} />
-              <PaperRow label="Registered address" value={str(b.addressLine)} />
-              <PaperRow label="State / region" value={str(b.state)} />
-              <PaperRow label="Country" value={str(b.country) ?? row.country} />
-              <PaperRow label="Website" value={website ? link(website, website) : null} />
-              <PaperRow label="Signs in as" value={str(p.fullName) ?? row.fullName} />
-              <PaperRow label="Email" value={<span className="break-all">{row.email}</span>} />
-              <PaperRow label="Email confirmed" value={d?.emailVerifiedAt ? fmtDateTime(d.emailVerifiedAt) : "Not yet"} />
-            </PaperRows>
-          </Paper>
-        )}
-        {missingProfile.length && !decision ? (
-          <div className="mt-3">
-            <Notice tone="move">
-              Missing from the profile: {missingProfile.map((f) => f.label).join(", ")}.{" "}
-              <Link href={`/admin/users/${row.userId}`} className="font-semibold underline underline-offset-4">
-                Fill it on the account page
-              </Link>
-              .
-            </Notice>
-          </div>
-        ) : null}
-      </div>
-
-      {/* ── Documents: a list, then the one picked with its own decision ── */}
-      <section aria-labelledby={`kyb-${row.userId}-docs`} className="mt-8">
-        <div className="flex flex-wrap items-end justify-between gap-2">
-          <h3 id={`kyb-${row.userId}-docs`} className="t-title3 text-fg">
-            Documents
-          </h3>
-          {docs.length ? (
-            <span className="t-code text-fg-3">
-              {decidedCount} of {docs.length} decided
-            </span>
-          ) : null}
-        </div>
-
-        {missingDocs.length ? (
-          <div className="mt-3">
-            <Notice tone="move">
-              Required but not added yet: {missingDocs.map((f) => f!.label).join(", ")}.
-            </Notice>
-          </div>
-        ) : null}
-
-        {docs.length === 0 ? (
-          <p className="t-sub mt-3 text-fg-3">{loadingDetail ? "Loading documents…" : "No documents added yet."}</p>
-        ) : (
-          <div className="mt-4 grid gap-5 xl:grid-cols-[minmax(0,280px)_minmax(0,1fr)] xl:items-start">
-            <ul className="flex flex-col gap-2" aria-label="Documents they added">
-              {docs.map((x) => {
-                const meta = DOC_STATUS[x.status];
-                const on = doc?.id === x.id;
-                return (
-                  <li key={x.id}>
-                    <button
-                      type="button"
-                      onClick={() => onTab(`doc:${x.id}`)}
-                      aria-pressed={on}
-                      className={cn(
-                        "flex w-full items-center gap-3 rounded-[18px] p-3.5 text-left transition-colors",
-                        on ? "bg-cream text-ink" : "well hover:bg-ink/[0.05]",
-                      )}
-                    >
-                      <Icon name={x.hasFile ? "doc-check" : "passport"} size={17} className="shrink-0" />
-                      <span className="min-w-0 flex-1">
-                        <span className="t-callout block break-words font-medium">{x.certType}</span>
-                        <span className={cn("t-foot block", on ? "text-ink/60" : "text-fg-3")}>
-                          {[x.isOther ? "Other" : null, x.hasFile ? "File" : null, x.hasValue ? "Number" : null]
-                            .filter(Boolean)
-                            .join(" · ")}
-                        </span>
-                      </span>
-                      <Chip tone={meta.tone} size="sm" noIcon>
-                        {meta.label}
-                      </Chip>
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-
-            {doc ? (
-              <div className="min-w-0">
-                <AccessScope id={row.businessId}>
-                  <DocPaper doc={doc} owner={name} preview />
-                </AccessScope>
-                {doc.status === "rejected" && doc.rejectionReason ? (
-                  <p className="t-sub mt-3 text-fg-3">Rejected: “{doc.rejectionReason}”</p>
-                ) : null}
-                {!decision ? (
-                  <div className="mt-4 flex flex-wrap items-center justify-end gap-2">
-                    <span className="t-sub mr-auto text-fg-3">
-                      {doc.status !== "pending"
-                        ? `${DOC_STATUS[doc.status].label} — you can change it.`
-                        : docOpened
-                          ? "Opened — approve or reject this document."
-                          : `Open the ${doc.hasFile ? "file" : "number"} above before approving.`}
-                    </span>
-                    {doc.status !== "rejected" ? (
-                      <Button variant="danger" size="sm" icon="close" onClick={() => onRejectDoc(doc)} disabled={busy}>
-                        Reject document…
-                      </Button>
-                    ) : null}
-                    {doc.status === "approved" ? <DocExpiry doc={doc} /> : null}
-                    {doc.status !== "approved" ? (
-                      // One tap: a document's decision can be changed, unlike the company's.
-                      <Button
-                        variant="primary"
-                        size="sm"
-                        icon="check"
-                        onClick={() => void onApproveDoc(doc)}
-                        loading={busy}
-                        disabled={busy || (doc.status === "pending" && !docOpened)}
-                      >
-                        Approve document
-                      </Button>
-                    ) : null}
-                  </div>
-                ) : null}
-              </div>
-            ) : null}
-          </div>
-        )}
-      </section>
-
       {actionErr ? (
         <div className="mt-6">
           <Notice tone="frozen">{actionErr}</Notice>
         </div>
       ) : null}
+      <Views
+        label="Review sections"
+        initial={docsOnly ? "Documents" : "Profile"}
+        views={[
+          {
+            name: "Profile",
+            body: (
+              <div className="op-detail">
+                {loadingDetail ? (
+                  <Paper eyebrow="Loading the account…" title={name} stamp="none" aria-busy="true">
+                    <div className="mt-6 space-y-3">
+                      {Array.from({ length: 5 }).map((_, i) => (
+                        <div
+                          key={i}
+                          className="h-4 animate-pulse rounded-full bg-ink/[0.07]"
+                          style={{ width: `${80 - i * 9}%` }}
+                        />
+                      ))}
+                    </div>
+                  </Paper>
+                ) : (
+                  <Paper
+                    eyebrow={`Business profile · ${str(b.country) ?? row.country ?? "—"}`}
+                    title={str(b.legalName) ?? name}
+                    stampIcon="building"
+                    stamp={missingProfile.length ? "pending" : "none"}
+                  >
+                    <PaperRows>
+                      <PaperRow label="Legal name" value={str(b.legalName)} />
+                      <PaperRow label="Entity type" value={entityTypeLabel(str(b.entityType)) || null} />
+                      <PaperRow label="Registered address" value={str(b.addressLine)} />
+                      <PaperRow label="State / region" value={str(b.state)} />
+                      <PaperRow label="Country" value={str(b.country) ?? row.country} />
+                      <PaperRow label="Website" value={website ? link(website, website) : null} />
+                      <PaperRow label="Signs in as" value={str(p.fullName) ?? row.fullName} />
+                      <PaperRow label="Email" value={<span className="break-all">{row.email}</span>} />
+                      <PaperRow
+                        label="Email confirmed"
+                        value={d?.emailVerifiedAt ? fmtDateTime(d.emailVerifiedAt) : "Not yet"}
+                      />
+                    </PaperRows>
+                  </Paper>
+                )}
+                {missingProfile.length && !decision ? (
+                  <div className="mt-3">
+                    <Notice tone="move">
+                      Missing from the profile: {missingProfile.map((f) => f.label).join(", ")}.{" "}
+                      <Link href={`/admin/users/${row.userId}`} className="font-semibold underline underline-offset-4">
+                        Fill it on the account page
+                      </Link>
+                      .
+                    </Notice>
+                  </div>
+                ) : null}
+              </div>
+            ),
+          },
+          {
+            name: "Documents",
+            body: (
+              <section aria-labelledby={`kyb-${row.userId}-docs`} className="op-paper">
+                <div className="flex flex-wrap items-end justify-between gap-2">
+                  <h3 id={`kyb-${row.userId}-docs`} className="t-title3 text-fg">
+                    Documents
+                  </h3>
+                  {docs.length ? (
+                    <span className="t-code text-fg-3">
+                      {decidedCount} of {docs.length} decided
+                    </span>
+                  ) : null}
+                </div>
 
-      {/* ── Company decision ── */}
-      <div className="mt-8 border-t border-line pt-6">
-        {decision ? (
-          <div className="well rounded-[18px] p-4">
-            <p className="t-callout text-fg-2">
-              {decision.outcome === "approved" ? "Approved" : "Rejected"} {fmtAgo(new Date(decision.at).toISOString(), now)}
-              {decision.reason ? <span className="text-fg-3"> — “{decision.reason}”</span> : null}
-            </p>
-            <LinkButton href={`/admin/users/${row.userId}`} variant="quiet" size="sm" iconRight="arrow-up-right" className="-ml-3 mt-2">
-              Open account
-            </LinkButton>
-          </div>
-        ) : docsOnly ? (
-          <div className="well rounded-[18px] p-4">
-            <p className="t-callout text-fg">Verified business · new documents</p>
-            <p className="t-sub mt-1 text-fg-3">
-              The company stays verified. Approve or reject each new document above.
-              {pendingDocs.length ? ` ${plural(pendingDocs.length, "document")} left.` : ""}
-            </p>
-            <LinkButton href={`/admin/users/${row.userId}`} variant="quiet" size="sm" iconRight="arrow-up-right" className="-ml-3 mt-2">
-              Open account
-            </LinkButton>
-          </div>
-        ) : (
-          <>
-            <p className="t-label text-fg-3">Verify the company</p>
-            <p className="t-sub mb-3 mt-1 text-fg-3">
-              {loadingDetail
-                ? "Loading the account…"
-                : missing.length
-                  ? `${plural(missing.length, "required item")} missing — the profile and required documents must be in.`
-                  : pendingDocs.length
-                    ? `Decide each document first: ${plural(pendingDocs.length, "document")} still to review.`
-                    : "Every document is decided and the profile is complete."}
-            </p>
-            <TwinFlags sameNameAs={d?.sameNameAs ?? []} relatedTo={d?.relatedTo ?? []} />
-            <div className="grid gap-2 sm:grid-cols-[auto_auto_minmax(0,1fr)]">
-              <LinkButton href={`/admin/users/${row.userId}`} variant="secondary" icon="arrow-up-right">
-                Open account
-              </LinkButton>
-              <Button variant="danger" icon="close" onClick={onReject} disabled={busy}>
-                Reject…
-              </Button>
-              <HoldButton
-                tone="commit"
-                icon="shield"
-                block
-                className="rounded-[18px]"
-                onCommit={onApprove}
-                loading={busy}
-                disabled={!canApprove}
-              >
-                Verify company
-              </HoldButton>
-            </div>
-          </>
-        )}
-      </div>
+                {missingDocs.length ? (
+                  <div className="mt-3">
+                    <Notice tone="move">
+                      Required but not added yet: {missingDocs.map((f) => f!.label).join(", ")}.
+                    </Notice>
+                  </div>
+                ) : null}
+
+                {docs.length === 0 ? (
+                  <p className="t-sub mt-3 text-fg-3">
+                    {loadingDetail ? "Loading documents…" : "No documents added yet."}
+                  </p>
+                ) : (
+                  <div className="mt-4 grid gap-5 xl:grid-cols-[minmax(0,280px)_minmax(0,1fr)] xl:items-start">
+                    <ul className="flex flex-col gap-2" aria-label="Documents they added">
+                      {docs.map((x) => {
+                        const meta = DOC_STATUS[x.status];
+                        const on = doc?.id === x.id;
+                        return (
+                          <li key={x.id}>
+                            <button
+                              type="button"
+                              onClick={() => onTab(`doc:${x.id}`)}
+                              aria-pressed={on}
+                              className={cn(
+                                "flex w-full items-center gap-3 rounded-[18px] p-3.5 text-left transition-colors",
+                                on ? "bg-cream text-ink" : "well hover:bg-ink/[0.05]",
+                              )}
+                            >
+                              <Icon name={x.hasFile ? "doc-check" : "passport"} size={17} className="shrink-0" />
+                              <span className="min-w-0 flex-1">
+                                <span className="t-callout block break-words font-medium">{x.certType}</span>
+                                <span className={cn("t-foot block", on ? "text-ink/60" : "text-fg-3")}>
+                                  {[x.isOther ? "Other" : null, x.hasFile ? "File" : null, x.hasValue ? "Number" : null]
+                                    .filter(Boolean)
+                                    .join(" · ")}
+                                </span>
+                              </span>
+                              <Chip tone={meta.tone} size="sm" noIcon>
+                                {meta.label}
+                              </Chip>
+                            </button>
+                          </li>
+                        );
+                      })}
+                    </ul>
+
+                    {doc ? (
+                      <div className="min-w-0">
+                        <AccessScope id={row.businessId}>
+                          <DocPaper doc={doc} owner={name} preview />
+                        </AccessScope>
+                        {doc.status === "rejected" && doc.rejectionReason ? (
+                          <p className="t-sub mt-3 text-fg-3">Rejected: “{doc.rejectionReason}”</p>
+                        ) : null}
+                        {!decision ? (
+                          <div className="mt-4 flex flex-wrap items-center justify-end gap-2">
+                            <span className="t-sub mr-auto text-fg-3">
+                              {doc.status !== "pending"
+                                ? `${DOC_STATUS[doc.status].label} — you can change it.`
+                                : docOpened
+                                  ? "Opened — approve or reject this document."
+                                  : `Open the ${doc.hasFile ? "file" : "number"} above before approving.`}
+                            </span>
+                            {doc.status !== "rejected" ? (
+                              <Button
+                                variant="danger"
+                                size="sm"
+                                icon="close"
+                                onClick={() => onRejectDoc(doc)}
+                                disabled={busy}
+                              >
+                                Reject document…
+                              </Button>
+                            ) : null}
+                            {doc.status === "approved" ? <DocExpiry doc={doc} /> : null}
+                            {doc.status !== "approved" ? (
+                              // One tap: a document's decision can be changed, unlike the company's.
+                              <Button
+                                variant="primary"
+                                size="sm"
+                                icon="check"
+                                onClick={() => void onApproveDoc(doc)}
+                                loading={busy}
+                                disabled={busy || (doc.status === "pending" && !docOpened)}
+                              >
+                                Approve document
+                              </Button>
+                            ) : null}
+                          </div>
+                        ) : null}
+                      </div>
+                    ) : null}
+                  </div>
+                )}
+              </section>
+            ),
+          },
+          {
+            name: "Decision",
+            body: (
+              <div className="op-paper">
+                {decision ? (
+                  <div className="well rounded-[18px] p-4">
+                    <p className="t-callout text-fg-2">
+                      {decision.outcome === "approved" ? "Approved" : "Rejected"}{" "}
+                      {fmtAgo(new Date(decision.at).toISOString(), now)}
+                      {decision.reason ? <span className="text-fg-3"> — “{decision.reason}”</span> : null}
+                    </p>
+                    <LinkButton
+                      href={`/admin/users/${row.userId}`}
+                      variant="quiet"
+                      size="sm"
+                      iconRight="arrow-up-right"
+                      className="-ml-3 mt-2"
+                    >
+                      Open account
+                    </LinkButton>
+                  </div>
+                ) : docsOnly ? (
+                  <div className="well rounded-[18px] p-4">
+                    <p className="t-callout text-fg">Verified business · new documents</p>
+                    <p className="t-sub mt-1 text-fg-3">
+                      The company stays verified. Approve or reject each new document above.
+                      {pendingDocs.length ? ` ${plural(pendingDocs.length, "document")} left.` : ""}
+                    </p>
+                    <LinkButton
+                      href={`/admin/users/${row.userId}`}
+                      variant="quiet"
+                      size="sm"
+                      iconRight="arrow-up-right"
+                      className="-ml-3 mt-2"
+                    >
+                      Open account
+                    </LinkButton>
+                  </div>
+                ) : (
+                  <>
+                    <p className="t-label text-fg-3">Verify the company</p>
+                    <p className="t-sub mb-3 mt-1 text-fg-3">
+                      {loadingDetail
+                        ? "Loading the account…"
+                        : missing.length
+                          ? `${plural(missing.length, "required item")} missing — the profile and required documents must be in.`
+                          : pendingDocs.length
+                            ? `Decide each document first: ${plural(pendingDocs.length, "document")} still to review.`
+                            : "Every document is decided and the profile is complete."}
+                    </p>
+                    <TwinFlags sameNameAs={d?.sameNameAs ?? []} relatedTo={d?.relatedTo ?? []} />
+                    <div className="grid gap-2 sm:grid-cols-[auto_auto_minmax(0,1fr)]">
+                      <LinkButton href={`/admin/users/${row.userId}`} variant="secondary" icon="arrow-up-right">
+                        Open account
+                      </LinkButton>
+                      <Button variant="danger" icon="close" onClick={onReject} disabled={busy}>
+                        Reject…
+                      </Button>
+                      <HoldButton
+                        tone="commit"
+                        icon="shield"
+                        block
+                        className="rounded-[18px]"
+                        onCommit={onApprove}
+                        loading={busy}
+                        disabled={!canApprove}
+                      >
+                        Verify company
+                      </HoldButton>
+                    </div>
+                  </>
+                )}
+              </div>
+            ),
+          },
+        ]}
+      />
     </Reveal>
   );
 }
@@ -653,16 +700,28 @@ function DocExpiry({ doc }: { doc: VerifyDoc }) {
   const [saved, setSaved] = useState(doc.expiresOn ?? "");
   return (
     <span className="flex items-end gap-2">
-      <Input label="Expires on" optional type="date" value={value} onChange={(e) => setValue(e.target.value)} className="w-44" />
-      <Button size="sm" variant="quiet" disabled={value === saved} onClick={async () => {
-        try {
-          await adminApi.setDocExpiry(doc.id, value || null);
-          setSaved(value);
-          toast(value ? "Expiry saved; the calendar will remind you" : "Expiry removed", "verified");
-        } catch (e) {
-          toast(errorMessage(e, "Couldn’t save the date."), "frozen");
-        }
-      }}>
+      <Input
+        label="Expires on"
+        optional
+        type="date"
+        value={value}
+        onChange={(e) => setValue(e.target.value)}
+        className="w-44"
+      />
+      <Button
+        size="sm"
+        variant="quiet"
+        disabled={value === saved}
+        onClick={async () => {
+          try {
+            await adminApi.setDocExpiry(doc.id, value || null);
+            setSaved(value);
+            toast(value ? "Expiry saved; the calendar will remind you" : "Expiry removed", "verified");
+          } catch (e) {
+            toast(errorMessage(e, "Couldn’t save the date."), "frozen");
+          }
+        }}
+      >
         Save date
       </Button>
     </span>

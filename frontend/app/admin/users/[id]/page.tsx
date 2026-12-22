@@ -1,5 +1,6 @@
 "use client";
 
+import { Views } from "@/components/admin/Work";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import {
@@ -334,7 +335,11 @@ export default function AccountDetailPage() {
             <EmptyState
               icon="users"
               title="Account not found"
-              action={<LinkButton href="/admin/users" variant="secondary">Back to directory</LinkButton>}
+              action={
+                <LinkButton href="/admin/users" variant="secondary">
+                  Back to directory
+                </LinkButton>
+              }
             >
               It may have been deleted, or the link is wrong.
             </EmptyState>
@@ -342,7 +347,11 @@ export default function AccountDetailPage() {
             <EmptyState
               icon="alert"
               title="Couldn't load this account"
-              action={<Button variant="secondary" onClick={() => void load()}>Try again</Button>}
+              action={
+                <Button variant="secondary" onClick={() => void load()}>
+                  Try again
+                </Button>
+              }
             >
               {loadErr.msg}
             </EmptyState>
@@ -370,291 +379,354 @@ export default function AccountDetailPage() {
       ? `${plural(missing.length, "required item")} still missing.`
       : undecided && APPROVABLE.has(user.status)
         ? `Approve or reject each document first: ${plural(undecided, "document")} still to review.`
-      : user.status === "verified"
-        ? "Already verified."
-        : !APPROVABLE.has(user.status)
-          ? "Not submitted for review yet — they submit from their account."
-          : null;
+        : user.status === "verified"
+          ? "Already verified."
+          : !APPROVABLE.has(user.status)
+            ? "Not submitted for review yet — they submit from their account."
+            : null;
 
   return (
-    <div className={cn("pt-4", editing && "pb-24")}>
-      <BackLink />
-
-      {/* ── Passport: who this is, where they stand, the decision ── */}
-      <section
-        aria-labelledby="passport-h"
-        className="relief relative mt-6 animate-rise overflow-hidden rounded-[34px] p-6 sm:p-9"
-      >
-        <div aria-hidden="true" className="pointer-events-none absolute -bottom-32 -left-20 size-96 rounded-full bg-lime/[0.08] blur-3xl" />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -right-24 -top-28 size-80 rounded-full blur-3xl"
-          style={{ background: "radial-gradient(closest-side, rgb(255 196 130 / 0.08), transparent)" }}
-        />
-
-        <div className="relative flex flex-wrap items-start justify-between gap-6">
-          <div className="min-w-0 max-w-3xl">
-            <div className="flex flex-wrap items-center gap-2.5">
-              <p className="t-label text-accent">
-                Corridor passport{passportPlace ? ` · ${passportPlace}` : ""}
-              </p>
-              {editing ? <Chip tone="move" icon="pen" size="sm">Editing</Chip> : null}
-            </div>
-            <h1 id="passport-h" className="t-large mt-3 break-words text-fg">
-              {title}
-            </h1>
-            <p className="t-callout mt-2 break-words text-fg-2">
-              {user.email}
-              <span className="text-fg-3">
-                {" "}
-                · joined {fmtDate(user.createdAt)} · {plural(user.productCount, "product")}
-              </span>
-            </p>
-          </div>
-          <div className="flex items-start gap-5">
-            <div className="text-right">
-              <p className="t-label text-fg-3">Ref</p>
-              <p className="t-code mt-1 text-[22px] text-fg" title={user.userId}>
-                {refId("USR", user.userId)}
-              </p>
-            </div>
-            {!editing ? (
-              <Button variant="secondary" size="sm" icon="pen" onClick={startEdit}>
-                Edit
-              </Button>
-            ) : null}
-          </div>
-        </div>
-
-        <dl className="relative mt-8 grid grid-cols-2 gap-x-6 gap-y-5 border-t border-line pt-6 lg:grid-cols-4">
-          <div className="min-w-0">
-            <dt className="t-label text-fg-3">Status</dt>
-            <dd className="mt-2">
-              <StatusChip status={user.status} />
-            </dd>
-          </div>
-          <div className="min-w-0">
-            <dt className="t-label text-fg-3">Mandatory fields</dt>
-            <dd className="mt-1.5">
-              <span className="tabular text-[20px] font-medium tracking-[-0.025em] text-fg">
-                {filled}
-                <span className="text-fg-3"> / {MANDATORY_TOTAL}</span>
-              </span>
-              <Progress value={filled} max={MANDATORY_TOTAL} label="Required items in" className="mt-2 max-w-[180px]" />
-            </dd>
-          </div>
-          <div className="min-w-0">
-            <dt className="t-label text-fg-3">Submitted</dt>
-            <dd className="t-callout mt-2 text-fg">
-              {user.verificationSubmittedAt ? fmtDateTime(user.verificationSubmittedAt) : <span className="text-fg-3">Not yet</span>}
-            </dd>
-          </div>
-          <div className="min-w-0">
-            <dt className="t-label text-fg-3">Approved</dt>
-            <dd className="t-callout mt-2 text-fg">
-              {user.verifiedAt ? fmtDateTime(user.verifiedAt) : <span className="text-fg-3">—</span>}
-            </dd>
-          </div>
-        </dl>
-
-        {/* The decision */}
-        <div className="relative mt-7 flex flex-col gap-4 rounded-[24px] bg-white/[0.03] p-4 shadow-[inset_0_0_0_1px_var(--c-line)] sm:p-5 lg:flex-row lg:items-center lg:justify-between">
-          <div className="min-w-0">
-            <h2 className="t-headline flex items-center gap-2 text-fg">
-              <Icon name="shield" size={16} className="text-accent" />
-              Verified badge
-            </h2>
-            <p className="t-sub mt-1 text-fg-3">
-              {approveHint ??
-                (user.status === "verified"
-                  ? "Verified. Revoke it if something no longer holds."
-                  : "Profile complete and every document decided — hold to approve.")}
-            </p>
-            <TwinFlags sameNameAs={user.sameNameAs ?? []} relatedTo={user.relatedTo ?? []} />
-          </div>
-          <div className="flex flex-col-reverse gap-2 sm:flex-row sm:items-center">
-            <Button variant="danger" icon="close" onClick={() => setRejectUserOpen(true)} disabled={!canReject || busy}>
-              {user.status === "verified" ? "Revoke…" : "Reject…"}
-            </Button>
-            <HoldButton tone="commit" icon="shield" onCommit={approve} loading={busy} disabled={!canApprove}>
-              Approve
-            </HoldButton>
-          </div>
-        </div>
-
-        {missing.length || user.verificationRejectedReason || actionErr ? (
-          <div className="relative mt-4 flex flex-col gap-3">
-            {missing.length ? (
-              <Notice tone="move" title="Empty mandatory fields">
-                {missing.map((k) => fieldByKey(k)?.label ?? k).join(", ")}.
-              </Notice>
-            ) : null}
-            {user.verificationRejectedReason ? (
-              <Notice tone="frozen" title={user.status === "rejected" ? "Rejected — reason sent" : "Previous rejection"}>
-                {user.verificationRejectedReason}
-              </Notice>
-            ) : null}
-            {actionErr ? <Notice tone="frozen">{actionErr}</Notice> : null}
-          </div>
-        ) : null}
-      </section>
-
-      <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
-        {/* ── Main column ── */}
-        <div className="flex min-w-0 flex-col gap-6">
-          {saveErr ? (
-            <Notice tone="frozen" title="Not saved">
-              {saveErr}
-            </Notice>
-          ) : null}
-
-          <Card as="section" aria-labelledby="mand-h" className="p-6 sm:p-7">
-            <SectionTitle
-              title={<span id="mand-h">Mandatory fields</span>}
-              meta={`${filled}/${MANDATORY_TOTAL} filled`}
-            />
-            <p className="t-sub mt-1 text-fg-3">Required for the Verified badge.</p>
-            <FieldGrid
-              fields={MANDATORY_FIELDS}
-              user={user}
-              editing={editing}
-              draft={draft}
-              errors={fieldErr}
-              missing={missing}
-              onChange={setField}
-            />
-          </Card>
-
-          <Card as="section" aria-labelledby="opt-h" className="p-6 sm:p-7">
-            <SectionTitle title={<span id="opt-h">Additional details</span>} />
-            <p className="t-sub mt-1 text-fg-3">Not needed for the badge — context for reviews and buyers.</p>
-            <FieldGrid
-              fields={OPTIONAL_FIELDS}
-              user={user}
-              editing={editing}
-              draft={draft}
-              errors={fieldErr}
-              missing={missing}
-              onChange={setField}
-            />
-          </Card>
-
-          <section aria-labelledby="docs-h">
-            <div className="flex items-end justify-between gap-4">
-              <h2 id="docs-h" className="t-title2 text-fg">
-                Documents
-              </h2>
-              {user.docs.length ? (
-                <p className="t-sub text-fg-3">
-                  {user.docs.filter((d) => d.status === "approved").length} of {user.docs.length} approved
-                  {user.docs.some((d) => d.status === "pending")
-                    ? ` · ${user.docs.filter((d) => d.status === "pending").length} to check`
-                    : ""}
-                </p>
-              ) : null}
-            </div>
-            {user.docs.length === 0 ? (
-              <Card className="mt-5 p-2">
-                <EmptyState icon="doc-check" title="No documents" className="py-10">
-                  Nothing uploaded yet. Documents are optional for the badge.
-                </EmptyState>
-              </Card>
-            ) : (
-              <AccessScope id={user.businessId}>
-                {access.known() ? (
-                  // Bug sheet #2: the reason given when this account was
-                  // opened covers its numbers and files; say so, so the
-                  // missing second prompt doesn't read as a gap.
-                  <p className="t-sub mt-3 text-fg-3">
-                    Numbers and files open under the reason you gave for this account: “{access.known()}”.
-                  </p>
-                ) : null}
-                <Stagger as="ul" className="mt-5 grid gap-4 sm:grid-cols-2">
-                  {user.docs.map((d) => (
-                    <StaggerItem as="li" key={d.id} className="flex">
-                      <DocCard
-                        doc={d}
-                        actions={
-                          <>
-                            {can("users.edit") ? (
-                              <Button variant="quiet" size="sm" icon="trash" onClick={() => setRemoveDoc(d)} disabled={docBusy === d.id}>
-                                Remove…
-                              </Button>
-                            ) : null}
-                            {d.status === "pending" ? (
-                              <>
-                                <Button variant="danger" size="sm" onClick={() => setRejectDoc(d)} disabled={docBusy === d.id}>
-                                  Reject…
-                                </Button>
-                                <Button
-                                  variant="primary"
-                                  size="sm"
-                                  icon="check"
-                                  onClick={() => void approveDoc(d)}
-                                  loading={docBusy === d.id}
-                                  disabled={docBusy === d.id || unopened.includes(d.id)}
-                                  title={unopened.includes(d.id) ? "Open the document first" : undefined}
-                                >
-                                  Approve
-                                </Button>
-                              </>
-                            ) : null}
-                          </>
-                        }
-                      />
-                    </StaggerItem>
-                  ))}
-                </Stagger>
-              </AccessScope>
-            )}
-          </section>
-        </div>
-
-        {/* ── Aside ── */}
-        <aside className="flex min-w-0 flex-col gap-6 lg:sticky lg:top-6">
-          <Card as="section" aria-labelledby="tl-h" className="p-6">
-            <h2 id="tl-h" className="t-label text-fg-3">
-              Onboarding
-            </h2>
-            <OnboardingTimeline user={user} className="mt-5" />
-          </Card>
-
-          <Card as="section" aria-labelledby="rev-h" className="p-6">
-            <h2 id="rev-h" className="t-label text-fg-3">
-              Review history
-            </h2>
-            <ReviewTrail events={user.reviewHistory ?? []} className="mt-5" />
-          </Card>
-
-          <Card as="section" aria-labelledby="acct-h" className="p-6">
-            <h2 id="acct-h" className="t-label text-fg-3">
-              Account
-            </h2>
-            <dl className="mt-5 grid gap-4">
-              <KeyValue label="Account ID" value={user.userId} mono />
-              <KeyValue label="Business ID" value={user.businessId} mono />
-              <KeyValue label="Role" value={user.role.charAt(0).toUpperCase() + user.role.slice(1)} />
-              <KeyValue label="Email" value={user.email} />
-              <KeyValue label="Email confirmed" value={user.emailVerifiedAt ? fmtDateTime(user.emailVerifiedAt) : "Not yet"} />
-              <KeyValue label="Products" value={String(user.productCount)} />
-              <KeyValue label="Updated" value={fmtDateTime(user.updatedAt)} />
-            </dl>
-          </Card>
-
-          {user.security ? (
-            <SecurityCard
-              userId={user.userId}
-              security={user.security}
-              canAct={can("accounts.security")}
-              onChanged={load}
-            />
-          ) : null}
-        </aside>
+    <div className="op-work op-account">
+      <div className="op-head">
+        <BackLink />
+        <b className="truncate">{user.businessName || user.email}</b>
       </div>
+      {saveErr ? (
+        <Notice tone="frozen" title="Not saved">
+          {saveErr}
+        </Notice>
+      ) : null}
 
+      <Views
+        keep
+        label="Account sections"
+        views={[
+          {
+            name: "Overview",
+            body: (
+              <section
+                aria-labelledby="passport-h"
+                className="relief relative animate-rise overflow-hidden rounded-[34px] p-6 sm:p-9"
+              >
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -bottom-32 -left-20 size-96 rounded-full bg-lime/[0.08] blur-3xl"
+                />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -right-24 -top-28 size-80 rounded-full blur-3xl"
+                  style={{ background: "radial-gradient(closest-side, rgb(255 196 130 / 0.08), transparent)" }}
+                />
+
+                <div className="relative flex flex-wrap items-start justify-between gap-6">
+                  <div className="min-w-0 max-w-3xl">
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      <p className="t-label text-accent">
+                        Corridor passport{passportPlace ? ` · ${passportPlace}` : ""}
+                      </p>
+                      {editing ? (
+                        <Chip tone="move" icon="pen" size="sm">
+                          Editing
+                        </Chip>
+                      ) : null}
+                    </div>
+                    <h1 id="passport-h" className="t-large mt-3 break-words text-fg">
+                      {title}
+                    </h1>
+                    <p className="t-callout mt-2 break-words text-fg-2">
+                      {user.email}
+                      <span className="text-fg-3">
+                        {" "}
+                        · joined {fmtDate(user.createdAt)} · {plural(user.productCount, "product")}
+                      </span>
+                    </p>
+                  </div>
+                  <div className="flex items-start gap-5">
+                    <div className="text-right">
+                      <p className="t-label text-fg-3">Ref</p>
+                      <p className="t-code mt-1 text-[22px] text-fg" title={user.userId}>
+                        {refId("USR", user.userId)}
+                      </p>
+                    </div>
+                    {!editing ? (
+                      <Button variant="secondary" size="sm" icon="pen" onClick={startEdit}>
+                        Edit
+                      </Button>
+                    ) : null}
+                  </div>
+                </div>
+
+                <dl className="relative mt-8 grid grid-cols-2 gap-x-6 gap-y-5 border-t border-line pt-6 lg:grid-cols-4">
+                  <div className="min-w-0">
+                    <dt className="t-label text-fg-3">Status</dt>
+                    <dd className="mt-2">
+                      <StatusChip status={user.status} />
+                    </dd>
+                  </div>
+                  <div className="min-w-0">
+                    <dt className="t-label text-fg-3">Mandatory fields</dt>
+                    <dd className="mt-1.5">
+                      <span className="tabular text-[20px] font-medium tracking-[-0.025em] text-fg">
+                        {filled}
+                        <span className="text-fg-3"> / {MANDATORY_TOTAL}</span>
+                      </span>
+                      <Progress
+                        value={filled}
+                        max={MANDATORY_TOTAL}
+                        label="Required items in"
+                        className="mt-2 max-w-[180px]"
+                      />
+                    </dd>
+                  </div>
+                  <div className="min-w-0">
+                    <dt className="t-label text-fg-3">Submitted</dt>
+                    <dd className="t-callout mt-2 text-fg">
+                      {user.verificationSubmittedAt ? (
+                        fmtDateTime(user.verificationSubmittedAt)
+                      ) : (
+                        <span className="text-fg-3">Not yet</span>
+                      )}
+                    </dd>
+                  </div>
+                  <div className="min-w-0">
+                    <dt className="t-label text-fg-3">Approved</dt>
+                    <dd className="t-callout mt-2 text-fg">
+                      {user.verifiedAt ? fmtDateTime(user.verifiedAt) : <span className="text-fg-3">—</span>}
+                    </dd>
+                  </div>
+                </dl>
+
+                {/* The decision */}
+                <div className="relative mt-7 flex flex-col gap-4 rounded-[24px] bg-white/[0.03] p-4 shadow-[inset_0_0_0_1px_var(--c-line)] sm:p-5 lg:flex-row lg:items-center lg:justify-between">
+                  <div className="min-w-0">
+                    <h2 className="t-headline flex items-center gap-2 text-fg">
+                      <Icon name="shield" size={16} className="text-accent" />
+                      Verified badge
+                    </h2>
+                    <p className="t-sub mt-1 text-fg-3">
+                      {approveHint ??
+                        (user.status === "verified"
+                          ? "Verified. Revoke it if something no longer holds."
+                          : "Profile complete and every document decided — hold to approve.")}
+                    </p>
+                    <TwinFlags sameNameAs={user.sameNameAs ?? []} relatedTo={user.relatedTo ?? []} />
+                  </div>
+                  <div className="flex flex-col-reverse gap-2 sm:flex-row sm:items-center">
+                    <Button
+                      variant="danger"
+                      icon="close"
+                      onClick={() => setRejectUserOpen(true)}
+                      disabled={!canReject || busy}
+                    >
+                      {user.status === "verified" ? "Revoke…" : "Reject…"}
+                    </Button>
+                    <HoldButton tone="commit" icon="shield" onCommit={approve} loading={busy} disabled={!canApprove}>
+                      Approve
+                    </HoldButton>
+                  </div>
+                </div>
+
+                {missing.length || user.verificationRejectedReason || actionErr ? (
+                  <div className="relative mt-4 flex flex-col gap-3">
+                    {missing.length ? (
+                      <Notice tone="move" title="Empty mandatory fields">
+                        {missing.map((k) => fieldByKey(k)?.label ?? k).join(", ")}.
+                      </Notice>
+                    ) : null}
+                    {user.verificationRejectedReason ? (
+                      <Notice
+                        tone="frozen"
+                        title={user.status === "rejected" ? "Rejected — reason sent" : "Previous rejection"}
+                      >
+                        {user.verificationRejectedReason}
+                      </Notice>
+                    ) : null}
+                    {actionErr ? <Notice tone="frozen">{actionErr}</Notice> : null}
+                  </div>
+                ) : null}
+              </section>
+            ),
+          },
+          {
+            name: "Profile",
+            body: (
+              <div className="grid gap-3">
+                {" "}
+                <Card as="section" aria-labelledby="mand-h" className="p-6 sm:p-7">
+                  <SectionTitle
+                    title={<span id="mand-h">Mandatory fields</span>}
+                    meta={`${filled}/${MANDATORY_TOTAL} filled`}
+                  />
+                  <p className="t-sub mt-1 text-fg-3">Required for the Verified badge.</p>
+                  <FieldGrid
+                    fields={MANDATORY_FIELDS}
+                    user={user}
+                    editing={editing}
+                    draft={draft}
+                    errors={fieldErr}
+                    missing={missing}
+                    onChange={setField}
+                  />
+                </Card>
+                <Card as="section" aria-labelledby="opt-h" className="p-6 sm:p-7">
+                  <SectionTitle title={<span id="opt-h">Additional details</span>} />
+                  <p className="t-sub mt-1 text-fg-3">Not needed for the badge — context for reviews and buyers.</p>
+                  <FieldGrid
+                    fields={OPTIONAL_FIELDS}
+                    user={user}
+                    editing={editing}
+                    draft={draft}
+                    errors={fieldErr}
+                    missing={missing}
+                    onChange={setField}
+                  />
+                </Card>
+              </div>
+            ),
+          },
+          {
+            name: "Documents",
+            body: (
+              <section aria-labelledby="docs-h">
+                <div className="flex items-end justify-between gap-4">
+                  <h2 id="docs-h" className="t-title2 text-fg">
+                    Documents
+                  </h2>
+                  {user.docs.length ? (
+                    <p className="t-sub text-fg-3">
+                      {user.docs.filter((d) => d.status === "approved").length} of {user.docs.length} approved
+                      {user.docs.some((d) => d.status === "pending")
+                        ? ` · ${user.docs.filter((d) => d.status === "pending").length} to check`
+                        : ""}
+                    </p>
+                  ) : null}
+                </div>
+                {user.docs.length === 0 ? (
+                  <Card className="mt-5 p-2">
+                    <EmptyState icon="doc-check" title="No documents" className="py-10">
+                      Nothing uploaded yet. Documents are optional for the badge.
+                    </EmptyState>
+                  </Card>
+                ) : (
+                  <AccessScope id={user.businessId}>
+                    {access.known() ? (
+                      // Bug sheet #2: the reason given when this account was
+                      // opened covers its numbers and files; say so, so the
+                      // missing second prompt doesn't read as a gap.
+                      <p className="t-sub mt-3 text-fg-3">
+                        Numbers and files open under the reason you gave for this account: “{access.known()}”.
+                      </p>
+                    ) : null}
+                    <Stagger as="ul" className="mt-5 grid gap-4 sm:grid-cols-2">
+                      {user.docs.map((d) => (
+                        <StaggerItem as="li" key={d.id} className="flex">
+                          <DocCard
+                            doc={d}
+                            actions={
+                              <>
+                                {can("users.edit") ? (
+                                  <Button
+                                    variant="quiet"
+                                    size="sm"
+                                    icon="trash"
+                                    onClick={() => setRemoveDoc(d)}
+                                    disabled={docBusy === d.id}
+                                  >
+                                    Remove…
+                                  </Button>
+                                ) : null}
+                                {d.status === "pending" ? (
+                                  <>
+                                    <Button
+                                      variant="danger"
+                                      size="sm"
+                                      onClick={() => setRejectDoc(d)}
+                                      disabled={docBusy === d.id}
+                                    >
+                                      Reject…
+                                    </Button>
+                                    <Button
+                                      variant="primary"
+                                      size="sm"
+                                      icon="check"
+                                      onClick={() => void approveDoc(d)}
+                                      loading={docBusy === d.id}
+                                      disabled={docBusy === d.id || unopened.includes(d.id)}
+                                      title={unopened.includes(d.id) ? "Open the document first" : undefined}
+                                    >
+                                      Approve
+                                    </Button>
+                                  </>
+                                ) : null}
+                              </>
+                            }
+                          />
+                        </StaggerItem>
+                      ))}
+                    </Stagger>
+                  </AccessScope>
+                )}
+              </section>
+            ),
+          },
+          {
+            name: "History",
+            body: (
+              <div className="grid gap-3 lg:grid-cols-2">
+                {" "}
+                <Card as="section" aria-labelledby="tl-h" className="p-6">
+                  <h2 id="tl-h" className="t-label text-fg-3">
+                    Onboarding
+                  </h2>
+                  <OnboardingTimeline user={user} className="mt-5" />
+                </Card>
+                <Card as="section" aria-labelledby="rev-h" className="p-6">
+                  <h2 id="rev-h" className="t-label text-fg-3">
+                    Review history
+                  </h2>
+                  <ReviewTrail events={user.reviewHistory ?? []} className="mt-5" />
+                </Card>
+              </div>
+            ),
+          },
+          {
+            name: "Access",
+            body: (
+              <div className="grid gap-3 lg:grid-cols-2">
+                {" "}
+                <Card as="section" aria-labelledby="acct-h" className="p-6">
+                  <h2 id="acct-h" className="t-label text-fg-3">
+                    Account
+                  </h2>
+                  <dl className="mt-5 grid gap-4">
+                    <KeyValue label="Account ID" value={user.userId} mono />
+                    <KeyValue label="Business ID" value={user.businessId} mono />
+                    <KeyValue label="Role" value={user.role.charAt(0).toUpperCase() + user.role.slice(1)} />
+                    <KeyValue label="Email" value={user.email} />
+                    <KeyValue
+                      label="Email confirmed"
+                      value={user.emailVerifiedAt ? fmtDateTime(user.emailVerifiedAt) : "Not yet"}
+                    />
+                    <KeyValue label="Products" value={String(user.productCount)} />
+                    <KeyValue label="Updated" value={fmtDateTime(user.updatedAt)} />
+                  </dl>
+                </Card>
+                {user.security ? (
+                  <SecurityCard
+                    userId={user.userId}
+                    security={user.security}
+                    canAct={can("accounts.security")}
+                    onChanged={load}
+                  />
+                ) : null}
+              </div>
+            ),
+          },
+        ]}
+      />
       {/* Floating save bar — stays above the dock on phones. */}
       {editing ? (
-        <div className="pointer-events-none fixed inset-x-0 bottom-[calc(max(12px,env(safe-area-inset-bottom))+76px)] z-30 flex justify-center px-4 md:bottom-6 md:pl-[108px]">
+        <div className="pointer-events-none op-save inset-x-0 bottom-[calc(max(12px,env(safe-area-inset-bottom))+76px)] z-30 flex justify-center px-4 md:bottom-6 md:pl-[108px]">
           <div
             role="region"
             aria-label="Unsaved changes"
@@ -666,7 +738,13 @@ export default function AccountDetailPage() {
             <Button variant="quiet" size="sm" onClick={cancelEdit} disabled={saving}>
               Cancel
             </Button>
-            <Button variant="primary" size="sm" onClick={() => void save()} loading={saving} disabled={changeCount === 0}>
+            <Button
+              variant="primary"
+              size="sm"
+              onClick={() => void save()}
+              loading={saving}
+              disabled={changeCount === 0}
+            >
               Save
             </Button>
           </div>
@@ -697,7 +775,10 @@ export default function AccountDetailPage() {
         onClose={closeRemoveDoc}
         title={removeDoc ? `Remove ${removeDoc.certType}?` : "Remove document"}
         description="The entry and its file are deleted; the business adds it again if needed. A verified business losing a required document goes back to review. Your reason is kept in the audit log."
-        quickReasons={["Changing the business's country — documents differ by country.", "Uploaded in error at the business's request."]}
+        quickReasons={[
+          "Changing the business's country — documents differ by country.",
+          "Uploaded in error at the business's request.",
+        ]}
         submitLabel="Remove"
         onSubmit={removeDocSubmit}
       />
@@ -767,12 +848,24 @@ function SecurityCard({
       {canAct ? (
         <div className="mt-5 flex flex-wrap gap-2">
           {security.lockState !== "none" ? (
-            <Button size="sm" variant="secondary" icon="unlock" loading={busy === "unlock"} onClick={() => void run("unlock")}>
+            <Button
+              size="sm"
+              variant="secondary"
+              icon="unlock"
+              loading={busy === "unlock"}
+              onClick={() => void run("unlock")}
+            >
               Unlock
             </Button>
           ) : null}
           {s ? (
-            <Button size="sm" variant="secondary" icon="logout" loading={busy === "signout"} onClick={() => void run("signout")}>
+            <Button
+              size="sm"
+              variant="secondary"
+              icon="logout"
+              loading={busy === "signout"}
+              onClick={() => void run("signout")}
+            >
               Sign out device
             </Button>
           ) : null}
@@ -848,25 +941,40 @@ function FieldGrid({
 
         if (editing) {
           const value = draft[k] ?? "";
-          const common = { label: f.label, error: errors[k], action: tag, className: f.wide ? "sm:col-span-2" : undefined };
+          const common = {
+            label: f.label,
+            error: errors[k],
+            action: tag,
+            className: f.wide ? "sm:col-span-2" : undefined,
+          };
           if (f.kind === "textarea") {
             return (
               <Textarea key={k} {...common} value={value} rows={4} onChange={(e) => onChange(k, e.target.value)} />
             );
           }
           if (f.kind === "entity") {
-            const opts = ENTITY_OPTIONS.some((o) => o.value === value) ? ENTITY_OPTIONS : [...ENTITY_OPTIONS, { value, label: value }];
-            return <Select key={k} {...common} value={value} options={opts} onChange={(e) => onChange(k, e.target.value)} />;
+            const opts = ENTITY_OPTIONS.some((o) => o.value === value)
+              ? ENTITY_OPTIONS
+              : [...ENTITY_OPTIONS, { value, label: value }];
+            return (
+              <Select key={k} {...common} value={value} options={opts} onChange={(e) => onChange(k, e.target.value)} />
+            );
           }
           if (f.kind === "country") {
             // A code that isn't onboarded (old data) stays visible so the admin sees what to change.
             const known = countries.some((o) => o.value === value);
             const opts = known || !value ? countries : [...countries, { value, label: `${value} (not onboarded)` }];
-            return <Select key={k} {...common} value={value} options={opts} onChange={(e) => onChange(k, e.target.value)} />;
+            return (
+              <Select key={k} {...common} value={value} options={opts} onChange={(e) => onChange(k, e.target.value)} />
+            );
           }
           if (f.kind === "trade") {
-            const opts = TRADE_OPTIONS.some((o) => o.value === value) ? TRADE_OPTIONS : [...TRADE_OPTIONS, { value, label: value }];
-            return <Select key={k} {...common} value={value} options={opts} onChange={(e) => onChange(k, e.target.value)} />;
+            const opts = TRADE_OPTIONS.some((o) => o.value === value)
+              ? TRADE_OPTIONS
+              : [...TRADE_OPTIONS, { value, label: value }];
+            return (
+              <Select key={k} {...common} value={value} options={opts} onChange={(e) => onChange(k, e.target.value)} />
+            );
           }
           return (
             <Input

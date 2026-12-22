@@ -1,5 +1,7 @@
 "use client";
 
+import { PanelLoad } from "@/components/admin/Work";
+
 import { useCallback, useEffect, useState } from "react";
 import { adminApi, errorMessage, type AdminPermission, type ClaimRefund } from "@/lib/adminApi";
 import { money } from "@/lib/trade";
@@ -21,10 +23,13 @@ export function Refunds({ perms }: { perms: AdminPermission[] }) {
   const canRequest = perms.includes("payouts.request");
   const canApprove = perms.includes("payouts.approve");
 
+  const [loadFailed, setLoadFailed] = useState(false);
   const load = useCallback(async () => {
+    setLoadFailed(false);
     try {
       setItems(await adminApi.refundQueue());
     } catch {
+      setLoadFailed(true);
       setItems(null);
     }
   }, []);
@@ -32,6 +37,7 @@ export function Refunds({ perms }: { perms: AdminPermission[] }) {
     void load();
   }, [load]);
 
+  if (loadFailed || items === null) return <PanelLoad failed={loadFailed} retry={load} />;
   if (!items || !items.length) return null;
   return (
     <section aria-labelledby="ref-h" className="relief rounded-[26px] p-5">

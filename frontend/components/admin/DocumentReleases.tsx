@@ -1,5 +1,7 @@
 "use client";
 
+import { PanelLoad } from "@/components/admin/Work";
+
 import { useCallback, useEffect, useState } from "react";
 import { adminApi, errorMessage, type AdminPermission, type DocumentRelease } from "@/lib/adminApi";
 import { formatDay } from "@/lib/verification";
@@ -23,10 +25,13 @@ export function DocumentReleases({ perms }: { perms: AdminPermission[] }) {
   const [deciding, setDeciding] = useState<{ release: DocumentRelease; side: "finance" | "logistics"; decision: "approve" | "reject" } | null>(null);
   const sides = (["finance", "logistics"] as const).filter((s) => perms.includes(`releases.approve_${s}`));
 
+  const [loadFailed, setLoadFailed] = useState(false);
   const load = useCallback(async () => {
+    setLoadFailed(false);
     try {
       setItems(await adminApi.waitingDocumentReleases());
     } catch {
+      setLoadFailed(true);
       setItems(null);
     }
   }, []);
@@ -34,7 +39,7 @@ export function DocumentReleases({ perms }: { perms: AdminPermission[] }) {
     void load();
   }, [load]);
 
-  if (items === null) return null;
+  if (loadFailed || items === null) return <PanelLoad failed={loadFailed} retry={load} />;
   return (
     <section aria-labelledby="docrel-h" className="relief rounded-[26px] p-5">
       <h2 id="docrel-h" className="t-title3 text-fg">Document releases to approve · {items.length}</h2>

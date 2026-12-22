@@ -1,5 +1,7 @@
 "use client";
 
+import { PanelLoad } from "@/components/admin/Work";
+
 import { useCallback, useEffect, useState } from "react";
 import { adminApi, errorMessage, type DeskTermSheet, type TermSheetEdit } from "@/lib/adminApi";
 import { INCOTERMS, PAYMENT_TERMS, fromMinor, money, paymentLabel, toMinor } from "@/lib/trade";
@@ -61,12 +63,15 @@ export function DeskTermSheetPanel({ dealCode }: { dealCode: string }) {
   const [withdrawing, setWithdrawing] = useState<DeskTermSheet | null>(null);
   const [busy, setBusy] = useState(false);
 
+  const [loadFailed, setLoadFailed] = useState(false);
   const load = useCallback(async () => {
+    setLoadFailed(false);
     try {
       const rows = await adminApi.dealTermSheets(dealCode);
       setItems(rows);
       setForm(rows[0]?.status === "draft" ? formOf(rows[0]) : null);
     } catch {
+      setLoadFailed(true);
       setItems(null);
     }
   }, [dealCode]);
@@ -75,7 +80,7 @@ export function DeskTermSheetPanel({ dealCode }: { dealCode: string }) {
     void load();
   }, [load]);
 
-  if (items === null) return null;
+  if (loadFailed || items === null) return <PanelLoad failed={loadFailed} retry={load} />;
   const latest = items[0];
   const set = (k: keyof Form, v: string) => setForm((f) => (f ? { ...f, [k]: v } : f));
 

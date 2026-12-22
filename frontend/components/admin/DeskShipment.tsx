@@ -1,5 +1,7 @@
 "use client";
 
+import { PanelLoad } from "@/components/admin/Work";
+
 import { useCallback, useEffect, useState } from "react";
 import { adminApi, errorMessage, type DealShipment, type ShipmentBooking, type ShippingDocument } from "@/lib/adminApi";
 import { formatDay } from "@/lib/verification";
@@ -33,7 +35,9 @@ export function DeskShipmentPanel({ dealCode, canManage }: { dealCode: string; c
   });
   const [file, setFile] = useState<File | null>(null);
 
+  const [loadFailed, setLoadFailed] = useState(false);
   const load = useCallback(async () => {
+    setLoadFailed(false);
     try {
       const d = await adminApi.dealShipment(dealCode);
       setData(d);
@@ -42,6 +46,7 @@ export function DeskShipmentPanel({ dealCode, canManage }: { dealCode: string; c
           portOfLoading: d.portOfLoading ?? "", portOfDischarge: d.portOfDischarge ?? "", etd: d.etd ?? "", eta: d.eta ?? "" });
       }
     } catch {
+      setLoadFailed(true);
       setData(null);
     }
   }, [dealCode]);
@@ -58,7 +63,7 @@ export function DeskShipmentPanel({ dealCode, canManage }: { dealCode: string; c
     }
   };
 
-  if (!data) return null;
+  if (loadFailed || data === null) return <PanelLoad failed={loadFailed} retry={load} />;
   const editable = ["IN_PRODUCTION", "INSPECTED"].includes(data.dealStatus);
   const set = (k: keyof ShipmentBooking) => (e: { target: { value: string } }) => setBooking((b) => ({ ...b, [k]: e.target.value }));
   const u = (k: keyof typeof upload) => (e: { target: { value: string } }) => setUpload((x) => ({ ...x, [k]: e.target.value }));

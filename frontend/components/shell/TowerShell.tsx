@@ -2,7 +2,16 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { createContext, useCallback, useContext, useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+  type MouseEvent,
+  type ReactNode,
+} from "react";
 import { ADMIN_ROLE_LABEL, adminApi, type AdminMe, type AdminPermission, type DashboardStats } from "@/lib/adminApi";
 import { Appearance, Brand } from "@/components/auth/TraderAuth";
 import { useStaffTheme } from "@/lib/useTraderTheme";
@@ -11,6 +20,7 @@ import { UnsavedGuardProvider, useUnsavedGuard } from "@/lib/useUnsavedGuard";
 import { Icon, type IconName } from "@/components/ui/Icon";
 import { ToastProvider } from "@/components/ui/Toast";
 import "./workspace.css";
+import "@/components/admin/work.css";
 
 interface TowerCtx {
   tools: HTMLDivElement | null;
@@ -105,6 +115,10 @@ function TowerShellInner({ children }: { children: ReactNode }) {
     };
   }, [router]);
 
+  useEffect(() => {
+    document.querySelector(".ct-main")?.scrollTo(0, 0);
+  }, [pathname]);
+
   // Keep the queue counts fresh as the operator moves between lanes.
   useEffect(() => {
     if (ready) void refreshStats();
@@ -124,6 +138,7 @@ function TowerShellInner({ children }: { children: ReactNode }) {
   );
   const current = groups.find((g) => g.links.some((l) => matches(pathname, l.href)));
   const isQueue = pathname === "/admin/verify";
+  const blocked = !current && GROUPS.some((g) => g.links.some((l) => matches(pathname, l.href)));
   const selected = groups.find((g) => g.name === menu);
   const extra = groups.length > 5;
   const navigate = (e: MouseEvent<HTMLAnchorElement>, href: string) => {
@@ -210,6 +225,8 @@ function TowerShellInner({ children }: { children: ReactNode }) {
               <TowerLoading />
             ) : isQueue && !can("kyb.review") ? (
               <div className="ct-message">Your role does not have access to business reviews.</div>
+            ) : blocked ? (
+              <div className="ct-message">This page is unavailable for your staff role.</div>
             ) : (
               children
             )}
@@ -232,7 +249,7 @@ function TowerShellInner({ children }: { children: ReactNode }) {
           open={!!menu}
           title={account ? me?.fullName || "Staff account" : menu}
           onClose={close}
-          size="sm"
+          size={links && links.length > 4 ? "md" : "sm"}
           className="ct-sheet"
         >
           {account && me ? (
@@ -251,12 +268,14 @@ function TowerShellInner({ children }: { children: ReactNode }) {
               </button>
             </>
           ) : (
-            links?.map((l) => (
-              <Link key={l.href} className="ct-choice" href={l.href} onClick={(e) => navigate(e, l.href)}>
-                {l.label}
-                <Icon name={matches(pathname, l.href) ? "check" : "chevron-right"} />
-              </Link>
-            ))
+            <div className={links && links.length > 4 ? "op-options" : undefined}>
+              {links?.map((l) => (
+                <Link key={l.href} className="ct-choice" href={l.href} onClick={(e) => navigate(e, l.href)}>
+                  {l.label}
+                  <Icon name={matches(pathname, l.href) ? "check" : "chevron-right"} />
+                </Link>
+              ))}
+            </div>
           )}
         </Sheet>
       </div>
@@ -297,6 +316,8 @@ const GROUPS: Group[] = [
     name: "Settings",
     icon: "settings",
     links: [
+      { href: "/admin/credits", label: "Credits & plans", perm: "credits.manage" },
+      { href: "/admin/trade-controls", label: "Trade controls", perm: "rfqs.triage" },
       { href: "/admin/kyb-types", label: "Document requirements", perm: "catalog.view" },
       { href: "/admin/listing-templates", label: "Listing templates", perm: "catalog.view" },
       { href: "/admin/admins", label: "Staff management", perm: "admins.manage" },

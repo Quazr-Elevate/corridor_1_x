@@ -1,7 +1,9 @@
 "use client";
 
+import { PanelLoad } from "@/components/admin/Work";
+
 import { useCallback, useEffect, useRef, useState } from "react";
-import { adminApi, errorMessage, type AdminPermission, type DeskClaim } from "@/lib/adminApi";
+import { adminApi, errorMessage, errorStatus, type AdminPermission, type DeskClaim } from "@/lib/adminApi";
 import { money, toMinor } from "@/lib/trade";
 import { formatDay } from "@/lib/verification";
 import { Button } from "@/components/ui/Button";
@@ -35,10 +37,16 @@ export function DeskClaimPanel({ dealCode, perms }: { dealCode: string; perms: A
   const fileRef = useRef<HTMLInputElement>(null);
   const canManage = perms.includes("claims.manage");
 
+  const [absent, setAbsent] = useState(false);
+  const [loadFailed, setLoadFailed] = useState(false);
   const load = useCallback(async () => {
+    setLoadFailed(false);
+    setAbsent(false);
     try {
       setClaim(await adminApi.dealClaim(dealCode));
-    } catch {
+    } catch (err) {
+      if (errorStatus(err) === 404) setAbsent(true);
+      else setLoadFailed(true);
       setClaim(null);
     }
   }, [dealCode]);
@@ -57,7 +65,8 @@ export function DeskClaimPanel({ dealCode, perms }: { dealCode: string; perms: A
     }
   };
 
-  if (!claim) return null;
+  if (absent) return <p className="op-empty">No claim on this deal.</p>;
+  if (loadFailed || claim === null) return <PanelLoad failed={loadFailed} retry={load} />;
   const c = claim;
   const isOpen = OPEN.includes(c.status);
   const formMinor = form ? toMinor(form.amount) : null;

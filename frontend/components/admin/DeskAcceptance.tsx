@@ -1,5 +1,7 @@
 "use client";
 
+import { PanelLoad } from "@/components/admin/Work";
+
 import { useCallback, useEffect, useState } from "react";
 import { adminApi, errorMessage, type DeskAcceptance } from "@/lib/adminApi";
 import { formatDay } from "@/lib/verification";
@@ -18,10 +20,13 @@ export function DeskAcceptancePanel({ dealCode, canManage, canSettle }: {
   const toast = useToast();
   const [data, setData] = useState<DeskAcceptance | null>(null);
 
+  const [loadFailed, setLoadFailed] = useState(false);
   const load = useCallback(async () => {
+    setLoadFailed(false);
     try {
       setData(await adminApi.dealAcceptance(dealCode));
     } catch {
+      setLoadFailed(true);
       setData(null);
     }
   }, [dealCode]);
@@ -39,7 +44,8 @@ export function DeskAcceptancePanel({ dealCode, canManage, canSettle }: {
     }
   };
 
-  if (!data || !["SHIPPED", "ARRIVED", "DELIVERED", "DISPUTED", "ACCEPTED", "SETTLED", "CLOSED"].includes(data.status)) return null;
+  if (loadFailed || data === null) return <PanelLoad failed={loadFailed} retry={load} />;
+  if (!["SHIPPED", "ARRIVED", "DELIVERED", "DISPUTED", "ACCEPTED", "SETTLED", "CLOSED"].includes(data.status)) return null;
   const open = data.claims.find((c) => !["settled", "withdrawn"].includes(c.status));
   return (
     <section aria-labelledby={`acc-${dealCode}`} className="well rounded-[18px] p-4">

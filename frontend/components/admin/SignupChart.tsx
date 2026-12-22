@@ -4,7 +4,7 @@ import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/cn";
 import type { TimelinePoint } from "@/lib/adminApi";
 
-const H = 184;
+
 const PAD = { top: 12, right: 4, bottom: 26, left: 30 };
 
 function niceMax(max: number) {
@@ -34,6 +34,7 @@ function barPath(x: number, y: number, w: number, h: number) {
  */
 export function SignupChart({ data, className }: { data: ReadonlyArray<TimelinePoint>; className?: string }) {
   const wrap = useRef<HTMLDivElement>(null);
+  const [H,setH]=useState(184);
   const [w, setW] = useState(0);
   const [hover, setHover] = useState<number | null>(null);
   const titleId = useId();
@@ -42,7 +43,7 @@ export function SignupChart({ data, className }: { data: ReadonlyArray<TimelineP
   useEffect(() => {
     const el = wrap.current;
     if (!el) return;
-    const ro = new ResizeObserver(([e]) => setW(Math.round(e.contentRect.width)));
+    const ro = new ResizeObserver(([e]) => {setW(Math.round(e.contentRect.width));setH(Math.max(62,Math.round(e.contentRect.height)))});
     ro.observe(el);
     setW(el.clientWidth);
     return () => ro.disconnect();
@@ -79,7 +80,7 @@ export function SignupChart({ data, className }: { data: ReadonlyArray<TimelineP
       <div
         ref={wrap}
         className="relative rounded-[14px] outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--focus)]"
-        style={{ height: H }}
+        style={{ height: "var(--signup-height,184px)" }}
         tabIndex={0}
         aria-labelledby={titleId}
         aria-describedby={descId}

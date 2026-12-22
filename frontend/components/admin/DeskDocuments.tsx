@@ -1,5 +1,8 @@
 "use client";
 
+import { useTower } from "@/components/shell/TowerShell";
+import { PanelLoad } from "@/components/admin/Work";
+
 import { useCallback, useEffect, useState } from "react";
 import { adminApi, errorMessage, type ContractTemplate, type ContractTerms, type DeskDocument } from "@/lib/adminApi";
 import { fromMinor, money, toMinor } from "@/lib/trade";
@@ -77,6 +80,7 @@ function TermsForm({ title, value, onChange }: { title: string; value: ContractT
  * the term, unless they mirror), countersign for Corridor One X, void.
  */
 export function DeskDocumentsPanel({ dealCode }: { dealCode: string }) {
+  const canSign = useTower().can("documents.sign");
   const toast = useToast();
   const [items, setItems] = useState<DeskDocument[] | null>(null);
   const [sales, setSales] = useState<ContractTerms>(BLANK);
@@ -88,10 +92,13 @@ export function DeskDocumentsPanel({ dealCode }: { dealCode: string }) {
   const [voiding, setVoiding] = useState<DeskDocument | null>(null);
   const [busy, setBusy] = useState(false);
 
+  const [loadFailed, setLoadFailed] = useState(false);
   const load = useCallback(async () => {
+    setLoadFailed(false);
     try {
       setItems(await adminApi.dealDocuments(dealCode));
     } catch {
+      setLoadFailed(true);
       setItems(null);
     }
   }, [dealCode]);
@@ -100,7 +107,7 @@ export function DeskDocumentsPanel({ dealCode }: { dealCode: string }) {
     void load();
   }, [load]);
 
-  if (items === null) return null;
+  if (loadFailed || items === null) return <PanelLoad failed={loadFailed} retry={load} />;
   const run = async (fn: () => Promise<unknown>, done: string) => {
     setBusy(true);
     try {
@@ -164,7 +171,7 @@ export function DeskDocumentsPanel({ dealCode }: { dealCode: string }) {
                     Void…
                   </Button>
                 ) : null}
-                {d.status === "party_signed" ? (
+                {canSign && d.status === "party_signed" ? (
                   authority && role.trim().length >= 2 ? (
                     <HoldButton
                       size="sm"
@@ -189,7 +196,7 @@ export function DeskDocumentsPanel({ dealCode }: { dealCode: string }) {
         })}
       </ul>
 
-      {live.some((d) => d.status === "party_signed") ? (
+      {canSign && live.some((d) => d.status === "party_signed") ? (
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
           <Input label="Your role" value={role} maxLength={100} onChange={(e) => setRole(e.target.value)} />
           <Checkbox checked={authority} onChange={setAuthority} label="I may sign for Corridor One X" description="Desk managers only." />
@@ -266,15 +273,19 @@ export function DeskDocumentsPanel({ dealCode }: { dealCode: string }) {
  * approved each one; until then nothing built on it can be sent.
  */
 export function TemplateApprovals() {
+  const canApprove = useTower().can("templates.approve");
   const toast = useToast();
   const [items, setItems] = useState<ContractTemplate[] | null>(null);
   const [approving, setApproving] = useState<ContractTemplate | null>(null);
 
+  const [loadFailed, setLoadFailed] = useState(false);
   const load = useCallback(async () => {
+    setLoadFailed(false);
     try {
       setItems(await adminApi.contractTemplates());
     } catch {
-      setItems([]);
+      setLoadFailed(true);
+      setItems(null);
     }
   }, []);
 
@@ -282,6 +293,7 @@ export function TemplateApprovals() {
     void load();
   }, [load]);
 
+  if (loadFailed || items === null) return <PanelLoad failed={loadFailed} retry={load} />;
   const drafts = items?.filter((t) => t.status === "draft") ?? [];
   if (!drafts.length) return null;
 
@@ -298,9 +310,11 @@ export function TemplateApprovals() {
               <p className="t-code text-fg">
                 {t.code} v{t.version}
               </p>
-              <Button size="sm" variant="secondary" onClick={() => setApproving(t)}>
-                Record approval…
-              </Button>
+              {canApprove && (
+                <Button size="sm" variant="secondary" onClick={() => setApproving(t)}>
+                  Record approval…
+                </Button>
+              )}
             </div>
             <details className="mt-2">
               <summary className="t-sub cursor-pointer text-fg-3">Read the template</summary>

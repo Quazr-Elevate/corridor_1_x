@@ -1,5 +1,7 @@
 "use client";
 
+import { PanelLoad } from "@/components/admin/Work";
+
 import { useCallback, useEffect, useState } from "react";
 import { adminApi, errorMessage } from "@/lib/adminApi";
 import { money } from "@/lib/trade";
@@ -17,20 +19,23 @@ type Ledger = Awaited<ReturnType<typeof adminApi.dealLedger>>;
  * that can go now, and deals ready to settle, each with the action that
  * clears it.
  */
-export function FinanceToday({ canRequest, canSettle, onChanged }: { canRequest: boolean; canSettle: boolean; onChanged?: () => void }) {
+export function FinanceToday({ canRequest, canSettle, onChanged, onQueue, statements }: { onQueue:(tool:string)=>void; statements:boolean; canRequest: boolean; canSettle: boolean; onChanged?: () => void }) {
   const toast = useToast();
   const [o, setO] = useState<Overview | null>(null);
+  const [loadFailed, setLoadFailed] = useState(false);
   const load = useCallback(async () => {
+    setLoadFailed(false);
     try {
       setO(await adminApi.financeOverview());
     } catch {
+      setLoadFailed(true);
       setO(null);
     }
   }, []);
   useEffect(() => {
     void load();
   }, [load]);
-  if (!o) return null;
+  if (loadFailed || o === null) return <PanelLoad failed={loadFailed} retry={load} />;
 
   const act = async (fn: () => Promise<unknown>, done: string) => {
     try {
@@ -42,10 +47,10 @@ export function FinanceToday({ canRequest, canSettle, onChanged }: { canRequest:
       toast(errorMessage(e, "Couldn’t do that."), "frozen");
     }
   };
-  const counts: [string, number][] = [
-    ["Payments to match", o.unmatchedLines], ["Payouts to approve", o.payoutsToApprove],
-    ["Payouts to record", o.payoutsToRecord], ["Document releases", o.documentReleases],
-    ["Escrow releases", o.escrowReleases], ["Alerts", o.openAlerts],
+  const counts: [string, number, string][] = [
+    ["Payments to match", o.unmatchedLines, statements ? "Unmatched lines" : ""], ["Payouts to approve", o.payoutsToApprove, "Payouts"],
+    ["Payouts to record", o.payoutsToRecord, "Payouts"], ["Document releases", o.documentReleases, "Documents"],
+    ["Escrow releases", o.escrowReleases, "Escrow"], ["Alerts", o.openAlerts, "Alerts"],
   ];
 
   return (
@@ -55,10 +60,10 @@ export function FinanceToday({ canRequest, canSettle, onChanged }: { canRequest:
         <Button size="sm" variant="quiet" icon="refresh" onClick={() => void load()}>Refresh</Button>
       </div>
       <ul className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
-        {counts.map(([label, n]) => (
-          <li key={label} className="well rounded-[14px] p-3">
-            <p className={`t-title3 ${n ? "text-fg" : "text-fg-3"}`}>{n}</p>
-            <p className="t-sub text-fg-3">{label}</p>
+        {counts.map(([label, n, tool]) => (
+          <li key={label}><button className="op-finance-cell" disabled={!tool} onClick={() => onQueue(tool)}>
+            <span className={`t-title3 ${n ? "text-fg" : "text-fg-3"}`}>{n}</span>
+            <span className="t-sub text-fg-3">{label}</span></button>
           </li>
         ))}
       </ul>

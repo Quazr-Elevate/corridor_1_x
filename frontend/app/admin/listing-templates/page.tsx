@@ -1,17 +1,19 @@
 "use client";
 
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { adminApi, errorMessage } from "@/lib/adminApi";
 import type { CertificateType, SpecParameter } from "@/lib/publicApi";
-import { cn } from "@/lib/cn";
+import { Icon } from "@/components/ui/Icon";
+import { Sheet } from "@/components/ui/Sheet";
 import { useTower } from "@/components/shell/TowerShell";
 import { Button } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
 import { Checkbox } from "@/components/ui/Controls";
 import { Input, Select } from "@/components/ui/Field";
-import { Notice, Skeleton } from "@/components/ui/Surface";
+import { Notice } from "@/components/ui/Surface";
 import { useToast } from "@/components/ui/Toast";
-import { LaneHeader } from "@/components/admin/tower";
+import { Requirements } from "@/components/admin/Settings";
+import { Work, Views, Records } from "@/components/admin/Work";
 import { PRODUCT_CATEGORIES } from "@/components/editor/model";
 
 const OPERATORS = [
@@ -20,7 +22,13 @@ const OPERATORS = [
   { value: "EQ", label: "Exactly" },
 ];
 const codeOf = (name: string) =>
-  name.trim().toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "").replace(/^(\d)/, "p$1").slice(0, 40);
+  name
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "_")
+    .replace(/^_+|_+$/g, "")
+    .replace(/^(\d)/, "p$1")
+    .slice(0, 40);
 
 /**
  * What a listing in each category is asked for: the specification rows and
@@ -36,14 +44,18 @@ export default function ListingTemplatesPage() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
 
+  const [adding, add] = useState<"spec" | "document" | null>(null);
+  const request = useRef(0);
   const load = useCallback(async (cat: string) => {
+    const id = ++request.current;
     setError(null);
     try {
       const [s, c] = await Promise.all([adminApi.specParameters(cat), adminApi.certificateTypes(cat)]);
+      if (id !== request.current) return;
       setSpecs(s);
       setCerts(c);
     } catch (e) {
-      setError(errorMessage(e, "Couldn’t load the template."));
+      if (id === request.current) setError(errorMessage(e, "Couldn’t load the template."));
     }
   }, []);
 
@@ -57,6 +69,7 @@ export default function ListingTemplatesPage() {
     setBusy(key);
     try {
       await call();
+      add(null);
       await load(category);
       toast(done, "verified");
     } catch (e) {
@@ -67,104 +80,197 @@ export default function ListingTemplatesPage() {
   };
 
   return (
-    <div>
-      <LaneHeader
-        eyebrow="Listing templates"
-        title="What each category asks for"
-        subtitle="Sellers fill these specification rows and upload these documents. A required row blocks submission until it is filled."
-        actions={
-          <Select
-            aria-label="Category"
-            value={category}
-            onChange={(e) => setCategory(e.target.value)}
-            options={PRODUCT_CATEGORIES}
-            className="w-44"
-          />
-        }
-      />
-
+    <Work
+      title="Listing templates"
+      actions={
+        <Select
+          aria-label="Category"
+          disabled={!!busy}
+          value={category}
+          onChange={(e) => setCategory(e.target.value)}
+          options={PRODUCT_CATEGORIES}
+          className="w-44"
+        />
+      }
+    >
       {error ? (
-        <Notice tone="frozen" title="Couldn’t load" className="mt-8">
+        <Notice tone="frozen" title="Couldn’t load" action={<Button onClick={() => void load(category)}>Retry</Button>}>
           {error}
         </Notice>
       ) : null}
-
-      <div className="mt-8 grid gap-6 xl:grid-cols-2 xl:items-start">
-        <section aria-label="Specifications" className="relief rounded-[30px] p-5 sm:p-7">
-          <h2 className="t-label text-fg-3">Specifications · {category}</h2>
-          {!specs ? (
-            <Skeleton className="mt-4 h-32 w-full rounded-[18px]" />
-          ) : specs.length === 0 ? (
-            <p className="t-sub mt-4 text-fg-3">No specification rows yet for {category}.</p>
-          ) : (
-            <ul className="mt-4 space-y-2">
-              {specs.map((p) => (
-                <Row
-                  key={p.id}
-                  title={p.name}
-                  sub={`${p.code} · ${p.valueType === "number" ? p.unit ?? "number" : "text"} · ${p.defaultOperator.toLowerCase()} by default`}
-                  required={p.isRequired}
-                  active={p.active}
-                  disabled={!canManage || busy === p.id}
-                  onRequired={(v) => change(p.id, () => adminApi.updateSpecParameter(p.id, { isRequired: v }), v ? "Now required" : "Now optional")}
-                  onActive={(v) => change(p.id, () => adminApi.updateSpecParameter(p.id, { active: v }), v ? "Restored" : "Retired")}
-                />
-              ))}
-            </ul>
-          )}
-          {canManage ? (
-            <AddSpec
-              busy={busy === "new-spec"}
-              onAdd={(v) =>
-                change(
-                  "new-spec",
-                  () => adminApi.createSpecParameter({ category, code: codeOf(v.name), name: v.name, valueType: v.unit === "text" ? "text" : "number", unit: v.unit === "text" ? null : v.unit || null, defaultOperator: v.operator as SpecParameter["defaultOperator"], isRequired: v.required }),
-                  "Specification added",
-                )
-              }
-            />
-          ) : null}
-        </section>
-
-        <section aria-label="Documents" className="relief rounded-[30px] p-5 sm:p-7">
-          <h2 className="t-label text-fg-3">Documents · {category}</h2>
-          {!certs ? (
-            <Skeleton className="mt-4 h-32 w-full rounded-[18px]" />
-          ) : (
-            <ul className="mt-4 space-y-2">
-              {certs.map((t) => (
-                <Row
-                  key={t.id}
-                  title={t.name}
-                  sub={`${t.code} · ${t.category === "*" ? "every category" : t.category}`}
-                  required={t.isRequired}
-                  active={t.active}
-                  disabled={!canManage || busy === t.id}
-                  onRequired={(v) => change(t.id, () => adminApi.updateCertificateType(t.id, { isRequired: v }), v ? "Now required" : "Now optional")}
-                  onActive={(v) => change(t.id, () => adminApi.updateCertificateType(t.id, { active: v }), v ? "Restored" : "Retired")}
-                />
-              ))}
-            </ul>
-          )}
-          {canManage ? (
-            <AddDocument
-              category={category}
-              busy={busy === "new-cert"}
-              onAdd={(v) =>
-                change(
-                  "new-cert",
-                  () => adminApi.createCertificateType({ category: v.everyCategory ? "*" : category, code: codeOf(v.name), name: v.name, isRequired: v.required }),
-                  "Document type added",
-                )
-              }
-            />
-          ) : null}
-          <p className="t-sub mt-4 text-fg-3">
-            Making a document required for “every category” blocks every new submission that lacks it.
-          </p>
-        </section>
-      </div>
-    </div>
+      <Views
+        label="Listing template"
+        views={[
+          {
+            name: "Specifications",
+            body: (
+              <Records
+                key={category}
+                items={error ? [] : specs}
+                empty={"No specifications for " + category + "."}
+                disabled={!!busy}
+                match={(r) => r.name + " " + r.code}
+                filter={{
+                  label: "Status",
+                  get: (r) => (!r.active ? "Retired" : r.isRequired ? "Required" : "Optional"),
+                }}
+                heading={
+                  <div className="op-between py-2">
+                    <span className="op-baseline">{category}</span>
+                    {canManage && (
+                      <Button size="sm" icon="plus" disabled={!!busy} onClick={() => add("spec")}>
+                        Add specification
+                      </Button>
+                    )}
+                  </div>
+                }
+                render={(p) => (
+                  <Row
+                    key={p.id}
+                    global={false}
+                    title={p.name}
+                    sub={`${p.code} · ${p.valueType === "number" ? (p.unit ?? "number") : "text"} · ${p.defaultOperator.toLowerCase()} by default`}
+                    required={p.isRequired}
+                    active={p.active}
+                    manage={canManage}
+                    disabled={!!busy}
+                    onRequired={(v) =>
+                      change(
+                        p.id,
+                        () => adminApi.updateSpecParameter(p.id, { isRequired: v }),
+                        v ? "Now required" : "Now optional",
+                      )
+                    }
+                    onActive={(v) =>
+                      change(p.id, () => adminApi.updateSpecParameter(p.id, { active: v }), v ? "Restored" : "Retired")
+                    }
+                  />
+                )}
+              />
+            ),
+          },
+          {
+            name: "Documents",
+            body: (
+              <Records
+                key={category}
+                items={error ? [] : certs}
+                empty={"No document types for " + category + "."}
+                disabled={!!busy}
+                match={(r) => r.name + " " + r.code}
+                filter={{
+                  label: "Status",
+                  get: (r) => (!r.active ? "Retired" : r.isRequired ? "Required" : "Optional"),
+                }}
+                heading={
+                  <div className="op-between py-2">
+                    <span className="op-baseline">{category}</span>
+                    {canManage && (
+                      <Button size="sm" icon="plus" disabled={!!busy} onClick={() => add("document")}>
+                        Add document type
+                      </Button>
+                    )}
+                  </div>
+                }
+                render={(t) => (
+                  <Row
+                    key={t.id}
+                    global={t.category === "*"}
+                    title={t.name}
+                    sub={`${t.code} · ${t.category === "*" ? "every category" : t.category}`}
+                    required={t.isRequired}
+                    active={t.active}
+                    manage={canManage}
+                    disabled={!!busy}
+                    onRequired={(v) =>
+                      change(
+                        t.id,
+                        () => adminApi.updateCertificateType(t.id, { isRequired: v }),
+                        v ? "Now required" : "Now optional",
+                      )
+                    }
+                    onActive={(v) =>
+                      change(
+                        t.id,
+                        () => adminApi.updateCertificateType(t.id, { active: v }),
+                        v ? "Restored" : "Retired",
+                      )
+                    }
+                  />
+                )}
+              />
+            ),
+          },
+          {
+            name: "Requirements",
+            available: !!certs,
+            body: <Requirements key={category} category={category} certs={certs ?? []} manage={canManage} />,
+          },
+        ]}
+      />
+      <Sheet
+        key="spec"
+        open={adding === "spec"}
+        onClose={() => {
+          if (!busy) add(null);
+        }}
+        className="ct-sheet"
+        title={"Add specification · " + category}
+        size="sm"
+      >
+        {adding === "spec" && (
+          <AddSpec
+            busy={busy === "new-spec"}
+            onAdd={(v) =>
+              change(
+                "new-spec",
+                () =>
+                  adminApi.createSpecParameter({
+                    category,
+                    code: codeOf(v.name),
+                    name: v.name,
+                    valueType: v.unit === "text" ? "text" : "number",
+                    unit: v.unit === "text" ? null : v.unit || null,
+                    defaultOperator: v.operator as SpecParameter["defaultOperator"],
+                    isRequired: v.required,
+                  }),
+                "Specification added",
+              )
+            }
+          />
+        )}
+      </Sheet>
+      <Sheet
+        key="document"
+        open={adding === "document"}
+        onClose={() => {
+          if (!busy) add(null);
+        }}
+        className="ct-sheet"
+        title={"Add document type · " + category}
+        size="sm"
+      >
+        {adding === "document" && (
+          <AddDocument
+            category={category}
+            busy={busy === "new-cert"}
+            onAdd={(v) =>
+              change(
+                "new-cert",
+                () =>
+                  adminApi.createCertificateType({
+                    category: v.everyCategory ? "*" : category,
+                    code: codeOf(v.name),
+                    name: v.name,
+                    isRequired: v.required,
+                  }),
+                "Document type added",
+              )
+            }
+          />
+        )}
+      </Sheet>{" "}
+    </Work>
   );
 }
 
@@ -174,6 +280,8 @@ function Row({
   required,
   active,
   disabled,
+  manage,
+  global,
   onRequired,
   onActive,
 }: {
@@ -182,35 +290,54 @@ function Row({
   required: boolean;
   active: boolean;
   disabled: boolean;
+  manage: boolean;
+  global: boolean;
   onRequired: (v: boolean) => void;
   onActive: (v: boolean) => void;
 }) {
+  const [opened, show] = useState(false);
   return (
-    <li className={cn("relief-sm flex flex-wrap items-center gap-3 rounded-[16px] px-4 py-3", !active && "opacity-60")}>
-      <div className="min-w-0 flex-1">
-        <p className="t-body flex flex-wrap items-center gap-2 text-fg">
-          {title}
-          {!active ? (
-            <Chip tone="quiet" size="sm" noIcon>
-              Retired
-            </Chip>
-          ) : required ? (
-            <Chip tone="move" size="sm" noIcon>
-              Required
-            </Chip>
-          ) : null}
-        </p>
-        <p className="t-code mt-0.5 truncate text-[12px] text-fg-3">{sub}</p>
-      </div>
-      {active ? (
-        <Button size="sm" variant="quiet" disabled={disabled} onClick={() => onRequired(!required)}>
-          {required ? "Make optional" : "Make required"}
-        </Button>
-      ) : null}
-      <Button size="sm" variant="quiet" disabled={disabled} onClick={() => onActive(!active)}>
-        {active ? "Retire" : "Restore"}
-      </Button>
-    </li>
+    <>
+      <button className="op-line" onClick={() => show(true)} disabled={disabled}>
+        <span className="op-gap">
+          <b>{title}</b>
+          <small>{sub}</small>
+        </span>
+        <Chip tone={!active || !required ? "quiet" : "move"} size="sm" noIcon>
+          {!active ? "Retired" : required ? "Required" : "Optional"}
+        </Chip>
+        <Icon name="chevron-right" size={15} />
+      </button>
+      <Sheet className="ct-sheet" open={opened} title={title} description={sub} onClose={() => show(false)} size="sm">
+        <div className="grid gap-4">
+          <p>{!active ? "Retired" : required ? "Required to submit a listing" : "Optional"}</p>
+          {global && <p>A required document for every category blocks any new submission without it.</p>}
+          {manage && (
+            <div className="op-tools">
+              {active && (
+                <Button
+                  onClick={() => {
+                    show(false);
+                    onRequired(!required);
+                  }}
+                >
+                  {required ? "Make optional" : "Make required"}
+                </Button>
+              )}
+              <Button
+                variant="secondary"
+                onClick={() => {
+                  show(false);
+                  onActive(!active);
+                }}
+              >
+                {active ? "Retire" : "Restore"}
+              </Button>
+            </div>
+          )}
+        </div>
+      </Sheet>
+    </>
   );
 }
 
@@ -229,14 +356,32 @@ function AddSpec({
     e.preventDefault();
     if (name.trim().length < 2) return;
     onAdd({ name: name.trim(), unit: unit.trim(), operator, required });
-    setName("");
   };
   return (
-    <form onSubmit={submit} className="mt-6 grid gap-4 border-t border-line pt-6 sm:grid-cols-2">
-      <Input label="New specification" placeholder="e.g. Admixture" maxLength={100} value={name} onChange={(e) => setName(e.target.value)} className="sm:col-span-2" />
-      <Input label="Unit" placeholder="%, mm, ppm — or “text”" maxLength={20} value={unit} onChange={(e) => setUnit(e.target.value)} hint="Type “text” for a written value." />
+    <form onSubmit={submit} className="grid gap-4 sm:grid-cols-2">
+      <Input
+        label="New specification"
+        placeholder="e.g. Admixture"
+        maxLength={100}
+        value={name}
+        onChange={(e) => setName(e.target.value)}
+        className="sm:col-span-2"
+      />
+      <Input
+        label="Unit"
+        placeholder="%, mm, ppm — or “text”"
+        maxLength={20}
+        value={unit}
+        onChange={(e) => setUnit(e.target.value)}
+        hint="Type “text” for a written value."
+      />
       <Select label="Stated as" value={operator} onChange={(e) => setOperator(e.target.value)} options={OPERATORS} />
-      <Checkbox checked={required} onChange={setRequired} label="Required to submit a listing" className="sm:col-span-2" />
+      <Checkbox
+        checked={required}
+        onChange={setRequired}
+        label="Required to submit a listing"
+        className="sm:col-span-2"
+      />
       <div className="sm:col-span-2">
         <Button type="submit" variant="secondary" loading={busy} disabled={name.trim().length < 2}>
           Add specification
@@ -262,13 +407,23 @@ function AddDocument({
     e.preventDefault();
     if (name.trim().length < 2) return;
     onAdd({ name: name.trim(), everyCategory, required });
-    setName("");
   };
   return (
-    <form onSubmit={submit} className="mt-6 grid gap-4 border-t border-line pt-6">
-      <Input label="New document type" placeholder="e.g. Phytosanitary certificate" maxLength={150} value={name} onChange={(e) => setName(e.target.value)} />
-      <Checkbox checked={everyCategory} onChange={setEveryCategory} label={`Ask for it in every category, not only ${category}`} />
+    <form onSubmit={submit} className="grid gap-4">
+      <Input
+        label="New document type"
+        placeholder="e.g. Phytosanitary certificate"
+        maxLength={150}
+        value={name}
+        onChange={(e) => setName(e.target.value)}
+      />
+      <Checkbox
+        checked={everyCategory}
+        onChange={setEveryCategory}
+        label={`Apply to every category, including ${category}`}
+      />
       <Checkbox checked={required} onChange={setRequired} label="Required to submit a listing" />
+      {required && everyCategory && <p className="t-sub text-fg-3">This blocks all new listings without the document.</p>}
       <div>
         <Button type="submit" variant="secondary" loading={busy} disabled={name.trim().length < 2}>
           Add document type

@@ -4,7 +4,7 @@
 language for Corridor One X (the customer). At hand-over it becomes the
 customer's *Platform features & security* document (exported to PDF).
 
-Last updated: 18 December 2026 · Status key: ✅ built and tested · 🔜 planned (phase noted)
+Last updated: 22 December 2026 · Status key: ✅ built and tested · 🔜 planned (phase noted)
 
 ---
 
@@ -125,10 +125,14 @@ Last updated: 18 December 2026 · Status key: ✅ built and tested · 🔜 plann
 
 ## 2. Corridor operations (admin console — "Control Tower")
 
+The dashboard shows the queues available to the signed-in operator. Reviewers can move between a record, its documents and the decision. Trade staff can filter RFQs and check the buyer code, quantity and match counts before opening a request. Finance staff can open the related queue from each workload total.
+
+Settings includes credit prices and plans, trade controls, country document checks and links, required certificates by listing category and staff management. The desk can read trade controls. Changes require the corresponding management permission. Placeholder prices remain labelled until a staff member explicitly sets them. Security staff can inspect retention runs from the overview.
+
 ### 2.1 Admin accounts and roles
 - Staff can switch between Daybreak and Night Passage on the bridge display, replace a temporary password at first sign-in or sign out to use another account.
 - ✅ **Named admin accounts** — no shared password.
-- ✅ Roles: **Super admin** (everything) and **Reviewer** (reviews businesses and documents). New roles can be added later.
+- ✅ The staff editor supports all seven roles. Super admins can choose Reviewer, Trade desk, Desk manager, Finance, Finance manager, Logistics or Super admin for another staff member. Role changes show the old and new role before confirmation.
 - ✅ Super admins create admins; a **temporary password** is shown once and must be changed (12+ characters) at first sign-in.
 - ✅ Super admins can change roles, disable / enable, reset passwords, unlock and sign out other admins; at least one active super admin is always kept, and nobody can demote or disable themselves.
 - ✅ Admin sessions: **one device**, end after **30 minutes idle** or **8 hours**; same lockout rules as traders.

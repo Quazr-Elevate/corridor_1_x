@@ -1,5 +1,7 @@
 "use client";
 
+import { PanelLoad } from "@/components/admin/Work";
+
 import { useCallback, useEffect, useState } from "react";
 import { adminApi, errorMessage, type DeskCounter, type DeskDealChat, type DeskSample, type HeldMessage } from "@/lib/adminApi";
 import { money } from "@/lib/trade";
@@ -24,11 +26,14 @@ export function HeldMessages({ onDecided }: { onDecided?: () => void }) {
   const [rejecting, setRejecting] = useState<HeldMessage | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
 
+  const [loadFailed, setLoadFailed] = useState(false);
   const load = useCallback(async () => {
+    setLoadFailed(false);
     try {
       setItems(await adminApi.heldMessages());
     } catch {
-      setItems([]);
+      setLoadFailed(true);
+      setItems(null);
     }
   }, []);
 
@@ -36,6 +41,7 @@ export function HeldMessages({ onDecided }: { onDecided?: () => void }) {
     void load();
   }, [load]);
 
+  if (loadFailed || items === null) return <PanelLoad failed={loadFailed} retry={load} />;
   if (!items?.length) return null;
   const release = async (m: HeldMessage) => {
     setBusy(m.id);
@@ -195,11 +201,14 @@ export function PendingCounters() {
   const [rejecting, setRejecting] = useState<DeskCounter | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
 
+  const [loadFailed, setLoadFailed] = useState(false);
   const load = useCallback(async () => {
+    setLoadFailed(false);
     try {
       setItems(await adminApi.pendingCounters());
     } catch {
-      setItems([]);
+      setLoadFailed(true);
+      setItems(null);
     }
   }, []);
 
@@ -207,6 +216,7 @@ export function PendingCounters() {
     void load();
   }, [load]);
 
+  if (loadFailed || items === null) return <PanelLoad failed={loadFailed} retry={load} />;
   if (!items?.length) return null;
   const relay = async (c: DeskCounter) => {
     setBusy(c.id);
@@ -301,11 +311,14 @@ export function OpenSamples() {
   const [form, setForm] = useState<Record<string, { retained?: string; forward?: string; courier?: string }>>({});
   const [busy, setBusy] = useState<string | null>(null);
 
+  const [loadFailed, setLoadFailed] = useState(false);
   const load = useCallback(async () => {
+    setLoadFailed(false);
     try {
       setItems(await adminApi.openSamples());
     } catch {
-      setItems([]);
+      setLoadFailed(true);
+      setItems(null);
     }
   }, []);
 
@@ -313,6 +326,7 @@ export function OpenSamples() {
     void load();
   }, [load]);
 
+  if (loadFailed || items === null) return <PanelLoad failed={loadFailed} retry={load} />;
   if (!items?.length) return null;
   const set = (id: string, k: "retained" | "forward" | "courier", v: string) =>
     setForm((f) => ({ ...f, [id]: { ...f[id], [k]: v } }));
@@ -412,17 +426,21 @@ export function RetainedSamples() {
   const [items, setItems] = useState<DeskSample[] | null>(null);
   const [acting, setActing] = useState<{ sample: DeskSample; disposition: "return" | "destroy" } | null>(null);
 
+  const [loadFailed, setLoadFailed] = useState(false);
   const load = useCallback(async () => {
+    setLoadFailed(false);
     try {
       setItems(await adminApi.retainedSamples());
     } catch {
-      setItems([]);
+      setLoadFailed(true);
+      setItems(null);
     }
   }, []);
   useEffect(() => {
     void load();
   }, [load]);
 
+  if (loadFailed || items === null) return <PanelLoad failed={loadFailed} retry={load} />;
   if (!items?.length) return null;
   return (
     <section aria-labelledby="retained-h" className="relief rounded-[26px] p-5">

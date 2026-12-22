@@ -1,5 +1,7 @@
 "use client";
 
+import { PanelLoad } from "@/components/admin/Work";
+
 import { useCallback, useEffect, useState } from "react";
 import { adminApi, errorMessage, type DealInspections, type Inspection } from "@/lib/adminApi";
 import { formatDay } from "@/lib/verification";
@@ -33,10 +35,13 @@ export function DeskInspectionPanel({ dealCode, canManage, canCancel }: { dealCo
   const [loading, setLoading] = useState({ containers: "", seals: "", retained: "" });
   const [cancelling, setCancelling] = useState(false);
 
+  const [loadFailed, setLoadFailed] = useState(false);
   const load = useCallback(async () => {
+    setLoadFailed(false);
     try {
       setData(await adminApi.dealInspections(dealCode));
     } catch {
+      setLoadFailed(true);
       setData(null);
     }
   }, [dealCode]);
@@ -53,7 +58,7 @@ export function DeskInspectionPanel({ dealCode, canManage, canCancel }: { dealCo
     }
   };
 
-  if (!data) return null;
+  if (loadFailed || data === null) return <PanelLoad failed={loadFailed} retry={load} />;
   const current = data.inspections.at(-1);
   const canBook = data.dealStatus === "IN_PRODUCTION" && (!current || (current.status === "failed" && current.attempt === 1));
   const reinspection = current?.status === "failed";

@@ -9,15 +9,15 @@ import {
   type AdminRole,
   type AdminWithPassword,
 } from "@/lib/adminApi";
-import { cn } from "@/lib/cn";
+
 import { Button } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
 import { Input, Select } from "@/components/ui/Field";
 import { Icon } from "@/components/ui/Icon";
 import { Sheet } from "@/components/ui/Sheet";
-import { Card, EmptyState, Notice, Skeleton } from "@/components/ui/Surface";
+import { Notice } from "@/components/ui/Surface";
 import { useToast } from "@/components/ui/Toast";
-import { LaneHeader } from "@/components/admin/tower";
+import { Work, Records } from "@/components/admin/Work";
 import { fmtAgo } from "@/components/admin/format";
 import { useTower } from "@/components/shell/TowerShell";
 
@@ -38,6 +38,9 @@ const ROLE_OPTIONS = [
  * cleared here too.
  */
 export default function AdminsPage() {
+  const [person, pick] = useState<string | null>(null);
+  const [next, setNext] = useState<AdminRole>("reviewer");
+  const [task, ask] = useState("");
   const { me, can } = useTower();
   const toast = useToast();
   const [rows, setRows] = useState<AdminAccount[] | null>(null);
@@ -62,7 +65,9 @@ export default function AdminsPage() {
   if (!can("admins.manage")) {
     return (
       <div className="pt-4">
-        <Notice tone="frozen" title="Super admins only">Your role doesn’t include managing admin accounts.</Notice>
+        <Notice tone="frozen" title="Super admins only">
+          Your role doesn’t include managing admin accounts.
+        </Notice>
       </div>
     );
   }
@@ -80,112 +85,164 @@ export default function AdminsPage() {
     }
   }
 
-  return (
-    <div className="pt-4">
-      <LaneHeader
-        eyebrow="Lane · Access"
-        title="Admins"
-        subtitle="Who can open the tower, and what their role allows. One device per admin; sessions end after 30 minutes idle."
-        actions={
-          <Button icon="plus" onClick={() => setAdding(true)}>
-            Add admin
-          </Button>
+  const a = rows?.find((r) => r.id === person);
+  const apply = async () => {
+    if (!a || a.id === me?.id || !task || busyId) return;
+    const name = a.fullName;
+    const fn = async () => {
+      switch (task) {
+        case "Unlock":
+          return adminApi.unlockAdmin(a.id);
+        case "Sign out":
+          return adminApi.signOutAdmin(a.id);
+        case "Reset password": {
+          const info = await adminApi.resetAdminPassword(a.id);
+          pick(null);
+          setIssued(info);
+          return;
         }
-      />
-
+        case "Change role":
+          return adminApi.updateAdmin(a.id, { role: next });
+        case "Enable":
+        case "Disable":
+          return adminApi.updateAdmin(a.id, { status: task === "Enable" ? "active" : "disabled" });
+      }
+    };
+    await act(a.id, fn, name + " · " + task + " completed");
+    ask("");
+  };
+  return (
+    <Work
+      title="Staff access"
+      actions={
+        <Button size="sm" icon="plus" onClick={() => setAdding(true)}>
+          Add admin
+        </Button>
+      }
+    >
       {err ? (
-        <div className="mt-6">
-          <Notice tone="frozen" title="Couldn't load admins">
-            {err}
-          </Notice>
-        </div>
-      ) : null}
-
-      <div className="mt-6">
-        {!rows && !err ? (
-          <div className="relief rounded-[28px] p-3">
-            {Array.from({ length: 3 }).map((_, i) => (
-              <Skeleton key={i} className="mt-2 h-14 rounded-[14px] first:mt-0" />
-            ))}
+        <Notice
+          tone="frozen"
+          action={
+            <Button size="sm" onClick={() => void load()}>
+              Retry
+            </Button>
+          }
+        >
+          {err}
+        </Notice>
+      ) : (
+        <Records
+          items={rows}
+          empty="No staff accounts."
+          match={(r) => [r.fullName, r.email, r.status, r.role, r.id].join(" ")}
+          filter={{ label: "Role", get: (r) => ADMIN_ROLE_LABEL[r.role] }}
+          render={(r) => (
+            <button
+              className="op-line"
+              onClick={() => {
+                pick(r.id);
+                ask("");
+                setNext(r.role);
+              }}
+            >
+              <i className="op-glyph">
+                <Icon name="user" />
+              </i>
+              <span className="op-gap">
+                <b>
+                  {r.fullName}
+                  {r.id === me?.id ? " · You" : ""}
+                </b>
+                <small>{r.email}</small>
+              </span>
+              <span className="text-right">
+                <b>{ADMIN_ROLE_LABEL[r.role]}</b>
+                <small>
+                  {r.status === "disabled"
+                    ? "Disabled"
+                    : r.lockState !== "none"
+                      ? "Locked"
+                      : r.mustChangePassword
+                        ? "Temporary password"
+                        : "Active"}
+                </small>
+              </span>
+              <Icon name="chevron-right" size={16} />
+            </button>
+          )}
+        />
+      )}
+      <Sheet
+        open={!!a}
+        onClose={() => {
+          if (!busyId) pick(null);
+        }}
+        title={a?.fullName}
+        className="ct-sheet"
+        size="sm"
+      >
+        {a && (
+          <div className="grid gap-3">
+            <p className="break-words">
+              {a.email} · {ADMIN_ROLE_LABEL[a.role]}
+            </p>
+            <p className="op-baseline">
+              {a.lastLoginAt ? "Last sign-in " + fmtAgo(a.lastLoginAt) : "Never signed in"} · Added by {a.createdBy}
+            </p>
+            {a.id === me?.id ? (
+              <p>This is your account.</p>
+            ) : task ? (
+              <>
+                <p>
+                  {task === "Change role"
+                    ? "Change " +
+                      a.fullName +
+                      " from " +
+                      ADMIN_ROLE_LABEL[a.role] +
+                      " to " +
+                      ADMIN_ROLE_LABEL[next] +
+                      "?"
+                    : task + " for " + a.fullName + "?"}
+                </p>
+                <div className="op-tools">
+                  <Button variant="secondary" disabled={!!busyId} onClick={() => ask("")}>
+                    Cancel
+                  </Button>
+                  <Button loading={!!busyId} onClick={apply}>
+                    Confirm
+                  </Button>
+                </div>
+              </>
+            ) : (
+              <>
+                <Select
+                  label="Role"
+                  floating
+                  options={ROLE_OPTIONS.map((o) => ({ value: o.value, label: ADMIN_ROLE_LABEL[o.value as AdminRole] }))}
+                  value={next}
+                  onChange={(e) => setNext(e.target.value as AdminRole)}
+                />
+                <Button disabled={next === a.role} onClick={() => ask("Change role")}>
+                  Change role
+                </Button>
+                <div className="op-tools">
+                  {[
+                    ...(a.lockState !== "none" ? ["Unlock"] : []),
+                    "Reset password",
+                    "Sign out",
+                    a.status === "active" ? "Disable" : "Enable",
+                  ].map((t) => (
+                    <Button key={t} variant="secondary" size="sm" onClick={() => ask(t)}>
+                      {t}
+                    </Button>
+                  ))}
+                </div>
+              </>
+            )}
           </div>
-        ) : rows && rows.length === 0 ? (
-          <Card className="rounded-[28px] p-2">
-            <EmptyState icon="users" title="No admins yet">Add the first reviewer.</EmptyState>
-          </Card>
-        ) : rows ? (
-          <ul className="relief divide-y divide-line overflow-hidden rounded-[28px]">
-            {rows.map((a) => {
-              const self = a.id === me?.id;
-              const busy = busyId === a.id;
-              return (
-                <li key={a.id} className="flex flex-col gap-4 px-5 py-4 sm:px-6 lg:flex-row lg:items-center">
-                  <div className="min-w-0 flex-1">
-                    <p className="t-body flex flex-wrap items-center gap-2 font-medium text-fg">
-                      <span className="truncate">{a.fullName}</span>
-                      {self ? <Chip tone="quiet" size="sm" noIcon>You</Chip> : null}
-                      <Chip tone={a.role === "super_admin" ? "solid" : "neutral"} size="sm" noIcon>
-                        {ADMIN_ROLE_LABEL[a.role]}
-                      </Chip>
-                      {a.status === "disabled" ? <Chip tone="frozen" size="sm">Disabled</Chip> : null}
-                      {a.lockState !== "none" ? (
-                        <Chip tone="frozen" size="sm" icon="lock">
-                          {a.lockState === "support" ? "Locked · needs unlock" : "Locked"}
-                        </Chip>
-                      ) : null}
-                      {a.mustChangePassword ? <Chip tone="move" size="sm" icon="key">Temporary password</Chip> : null}
-                    </p>
-                    <p className="t-sub mt-1 truncate text-fg-3">
-                      {a.email} · {a.lastLoginAt ? `last sign-in ${fmtAgo(a.lastLoginAt)}` : "never signed in"} · added by{" "}
-                      {a.createdBy}
-                    </p>
-                  </div>
-                  {self ? null : (
-                    <div className={cn("flex flex-wrap gap-2", busy && "pointer-events-none opacity-60")}>
-                      {a.lockState !== "none" ? (
-                        <Button size="sm" variant="secondary" icon="unlock"
-                          onClick={() => act(a.id, () => adminApi.unlockAdmin(a.id), `${a.fullName} unlocked`)}>
-                          Unlock
-                        </Button>
-                      ) : null}
-                      <Button size="sm" variant="secondary"
-                        onClick={() => act(a.id, () => adminApi.updateAdmin(a.id, {
-                          role: a.role === "super_admin" ? "reviewer" : "super_admin",
-                        }), "Role updated")}>
-                        Make {a.role === "super_admin" ? "reviewer" : "super admin"}
-                      </Button>
-                      <Button size="sm" variant="secondary" icon="key"
-                        onClick={async () => {
-                          setBusyId(a.id);
-                          try {
-                            setIssued(await adminApi.resetAdminPassword(a.id));
-                            await load();
-                          } catch (e) {
-                            toast(errorMessage(e, "Couldn't reset the password."), "frozen");
-                          } finally {
-                            setBusyId(null);
-                          }
-                        }}>
-                        Reset password
-                      </Button>
-                      <Button size="sm" variant="secondary" icon="logout"
-                        onClick={() => act(a.id, () => adminApi.signOutAdmin(a.id), `${a.fullName} signed out`)}>
-                        Sign out
-                      </Button>
-                      <Button size="sm" variant={a.status === "active" ? "danger" : "secondary"}
-                        onClick={() => act(a.id, () => adminApi.updateAdmin(a.id, {
-                          status: a.status === "active" ? "disabled" : "active",
-                        }), a.status === "active" ? `${a.fullName} disabled` : `${a.fullName} enabled`)}>
-                        {a.status === "active" ? "Disable" : "Enable"}
-                      </Button>
-                    </div>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-        ) : null}
-      </div>
-
+        )}
+      </Sheet>
       <AddAdminSheet
         open={adding}
         onClose={() => setAdding(false)}
@@ -196,7 +253,7 @@ export default function AdminsPage() {
         }}
       />
       <TemporaryPasswordSheet issued={issued} onClose={() => setIssued(null)} />
-    </div>
+    </Work>
   );
 }
 
@@ -251,8 +308,19 @@ function AddAdminSheet({
     >
       <form id="add-admin" onSubmit={submit} className="space-y-5">
         <Input label="Work email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
-        <Input label="Full name" required minLength={2} value={fullName} onChange={(e) => setFullName(e.target.value)} />
-        <Select label="Role" value={role} onChange={(e) => setRole(e.target.value as AdminRole)} options={ROLE_OPTIONS} />
+        <Input
+          label="Full name"
+          required
+          minLength={2}
+          value={fullName}
+          onChange={(e) => setFullName(e.target.value)}
+        />
+        <Select
+          label="Role"
+          value={role}
+          onChange={(e) => setRole(e.target.value as AdminRole)}
+          options={ROLE_OPTIONS}
+        />
         {error ? <Notice tone="frozen">{error}</Notice> : null}
       </form>
     </Sheet>

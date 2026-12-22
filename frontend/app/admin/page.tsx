@@ -13,15 +13,15 @@ import {
   type VerifyQueueRow,
 } from "@/lib/adminApi";
 import { useTower } from "@/components/shell/TowerShell";
-import { CorridorMap } from "@/components/art/CorridorMap";
-import { Reveal, Stagger, StaggerItem } from "@/components/motion";
+import { Work, Views } from "@/components/admin/Work";
+import { RetentionHistory } from "@/components/admin/Settings";
 import { Button } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
-import { Icon } from "@/components/ui/Icon";
-import { EmptyState, Notice, Skeleton } from "@/components/ui/Surface";
+import { Icon, type IconName } from "@/components/ui/Icon";
+import { EmptyState, Notice } from "@/components/ui/Surface";
 import { SignupChart } from "@/components/admin/SignupChart";
-import { AttentionRow, QueueTile, StationChart, type StationBar } from "@/components/admin/tower";
-import { dueState, fmtAgo, greeting, nameFromEmail, plural, refId } from "@/components/admin/format";
+import { AttentionRow, type StationBar } from "@/components/admin/tower";
+import { dueState, fmtAgo, refId } from "@/components/admin/format";
 import { CompliancePanel } from "@/components/admin/Compliance";
 
 /** Queue rows are fetched only to know what is past its 24h target. */
@@ -31,7 +31,7 @@ interface Queues {
 }
 
 export default function TowerHomePage() {
-  const { email, refreshStats } = useTower();
+  const { can, refreshStats } = useTower();
   const [stats, setStats] = useState<DashboardStats | null>(null);
   const [timeline, setTimeline] = useState<TimelinePoint[] | null>(null);
   const [stuck, setStuck] = useState<StuckUser[] | null>(null);
@@ -42,14 +42,20 @@ export default function TowerHomePage() {
   const load = useCallback(async () => {
     setRefreshing(true);
     // Queue detail only sharpens the counts — never block the tower on it.
-    const extras = Promise.allSettled([adminApi.verifyQueue(), adminApi.pendingDocs()]).then(([k, d]) =>
-      setQueues({
-        kyb: k.status === "fulfilled" ? k.value : null,
-        docs: d.status === "fulfilled" ? d.value : null,
-      }),
-    );
+    const extras = !can("kyb.review")
+      ? null
+      : Promise.allSettled([adminApi.verifyQueue(), adminApi.pendingDocs()]).then(([k, d]) =>
+          setQueues({
+            kyb: k.status === "fulfilled" ? k.value : null,
+            docs: d.status === "fulfilled" ? d.value : null,
+          }),
+        );
     try {
-      const [s, t, k] = await Promise.all([adminApi.stats(), adminApi.timeline(30), adminApi.stuck(10)]);
+      const [s, t, k] = await Promise.all([
+        adminApi.stats(),
+        adminApi.timeline(30),
+        can("users.view") ? adminApi.stuck(10) : Promise.resolve([]),
+      ]);
       setStats(s);
       setTimeline(t);
       setStuck(k);
@@ -60,7 +66,7 @@ export default function TowerHomePage() {
       await extras;
       setRefreshing(false);
     }
-  }, []);
+  }, [can]);
 
   useEffect(() => {
     void load();
@@ -92,304 +98,176 @@ export default function TowerHomePage() {
   const stations: StationBar[] = stats
     ? [
         { key: "draft", label: "Draft", count: stats.draftBusinesses, href: "/admin/users?status=draft" },
-        { key: "pending_verification", label: "In review", count: stats.pendingVerificationBusinesses, href: "/admin/users?status=pending_verification" },
+        {
+          key: "pending_verification",
+          label: "In review",
+          count: stats.pendingVerificationBusinesses,
+          href: "/admin/users?status=pending_verification",
+        },
         { key: "verified", label: "Verified", count: stats.verifiedBusinesses, href: "/admin/users?status=verified" },
-        { key: "rejected", label: "Rejected", count: stats.rejectedBusinesses, href: "/admin/users?status=rejected", muted: true },
+        {
+          key: "rejected",
+          label: "Rejected",
+          count: stats.rejectedBusinesses,
+          href: "/admin/users?status=rejected",
+          muted: true,
+        },
       ]
     : [];
 
-  return (
-    <div className="pt-4">
-      {/* ── Greeting ── */}
-      <header className="flex animate-rise flex-wrap items-end justify-between gap-6">
-        <div className="min-w-0 max-w-3xl">
-          <p className="t-label text-fg-3">{dateLabel}</p>
-          <h1 className="t-hero mt-3 text-fg">
-            {greeting(today)}, {nameFromEmail(email)}.
-          </h1>
-          <div className="t-title3 mt-3 font-normal text-fg-2" aria-live="polite">
-            {stats ? (
-              <p>
-                <Summary stats={stats} overdue={queuesKnown ? overdueKyb.length + overdueDocs.length : null} />
-              </p>
-            ) : err ? (
-              <p>Counts unavailable.</p>
-            ) : (
-              <Skeleton className="h-6 w-[26rem] max-w-full" />
-            )}
-          </div>
-        </div>
-        <Button
-          variant="secondary"
-          size="sm"
-          icon="refresh"
-          loading={refreshing}
-          onClick={() => {
-            void load();
-            void refreshStats();
-          }}
-        >
-          Refresh
-        </Button>
-      </header>
-
-      {err ? (
-        <div className="mt-8">
-          <Notice
-            tone="frozen"
-            title="Couldn't load the tower"
-            action={
-              <Button variant="secondary" size="sm" onClick={() => void load()}>
-                Try again
-              </Button>
-            }
-          >
-            {err}
-          </Notice>
-        </div>
-      ) : null}
-
-      <SecurityAlerts />
-      <CompliancePanel />
-
-      {/* ── Corridor + queues ── */}
-      <section aria-label="Corridor and queues" className="mt-10 grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
-        <Reveal className="relief relative overflow-hidden rounded-[34px] p-5 sm:p-6">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -left-24 -top-24 size-80 rounded-full bg-lime/[0.06] blur-3xl"
-          />
-          <div className="relative flex flex-wrap items-start justify-between gap-3">
-            <div>
-              <p className="t-label text-fg-3">Corridor live</p>
-              <h2 className="t-title2 mt-1 text-fg">India ⇄ UAE</h2>
-            </div>
-            <Chip tone="verified" noIcon>
-              Active · India, Middle East
-            </Chip>
-          </div>
-          <div className="relative mx-auto mt-3 max-w-[600px]">
-            <CorridorMap surface="tower" aspect={4 / 3} title="India ⇄ UAE corridor, live ports" />
-          </div>
-          <dl className="relative mt-3 grid grid-cols-3 gap-4 border-t border-line pt-5">
-            <MapStat label="Accounts" value={stats?.totalUsers} />
-            <MapStat label="Verified companies" value={stats?.verifiedBusinesses} />
-            <MapStat label="Products listed" value={stats?.totalProducts} />
-          </dl>
-        </Reveal>
-
-        <Stagger className="grid grid-cols-2 gap-3 self-start sm:gap-4">
-          <StaggerItem>
-            <QueueTile
-              href="/admin/verify"
-              icon="passport"
-              count={stats?.pendingVerificationBusinesses}
-              title="KYB reviews"
-              alert={overdueKyb.length > 0}
-              sub={
-                overdueKyb.length
-                  ? `${overdueKyb.length} past the 24h target`
-                  : stats?.pendingVerificationBusinesses
-                    ? "Target 24h"
-                    : "Clear · target 24h"
-              }
-            />
-          </StaggerItem>
-          <StaggerItem>
-            <QueueTile
-              href="/admin/verify"
-              icon="doc-check"
-              count={stats?.pendingDocs}
-              title="Docs to verify"
-              alert={overdueDocs.length > 0}
-              sub={
-                overdueDocs.length
-                  ? `${overdueDocs.length} past the 24h target`
-                  : stats?.pendingDocs
-                    ? "Target 24h"
-                    : "Clear · target 24h"
-              }
-            />
-          </StaggerItem>
-          <StaggerItem>
-            <QueueTile
-              href="#attention"
-              icon="clock"
-              count={stats?.stuckSignups}
-              title="Stuck signups"
-              sub="Still in draft 24h+"
-            />
-          </StaggerItem>
-          <StaggerItem>
-            <QueueTile
-              href="/admin/users?status=rejected"
-              icon="alert"
-              count={stats?.rejectedBusinesses}
-              title="Asked to fix"
-              sub="Rejected, waiting on them"
-            />
-          </StaggerItem>
-          <StaggerItem>
-            <QueueTile
-              href="/admin/users"
-              icon="user"
-              count={stats?.recentSignups24H}
-              title="New in 24 hours"
-              sub={stats ? `${plural(stats.draftBusinesses, "business", "businesses")} in draft` : "…"}
-            />
-          </StaggerItem>
-          <StaggerItem>
-            <QueueTile
-              href="/admin/users"
-              icon="building"
-              count={stats?.totalBusinesses}
-              title="Businesses"
-              sub={stats ? `${plural(stats.totalUsers, "account")} in total` : "…"}
-            />
-          </StaggerItem>
-          <StaggerItem>
-            <QueueTile
-              href="/admin/listings"
-              icon="sack"
-              count={stats?.totalListings}
-              title="Listings"
-              sub={stats ? `${stats.listingsToReview.toLocaleString("en-GB")} waiting for review` : "…"}
-            />
-          </StaggerItem>
-          <StaggerItem>
-            <QueueTile
-              href="/admin/rfqs"
-              icon="match"
-              count={stats?.totalDeskRequests}
-              title="Desk requests"
-              sub={stats ? `${stats.deskRequestsWaiting.toLocaleString("en-GB")} waiting on the desk` : "…"}
-            />
-          </StaggerItem>
-        </Stagger>
-      </section>
-
-      {/* ── Where businesses are sitting ── */}
-      <Reveal as="section" aria-labelledby="sitting-h" className="mt-12">
-        <div className="flex items-end justify-between gap-4">
-          <div>
-            <p className="t-label text-fg-3">All businesses</p>
-            <h2 id="sitting-h" className="t-title2 mt-1 text-fg">
-              Where businesses are sitting
-            </h2>
-          </div>
-          <Link
-            href="/admin/users"
-            className="t-sub inline-flex shrink-0 items-center gap-1.5 font-medium text-fg-2 transition-colors hover:text-fg"
-          >
-            Directory
-            <Icon name="arrow-right" size={15} />
-          </Link>
-        </div>
-        <div className="relief mt-5 rounded-[28px] p-5 sm:p-6">
-          {stats ? (
-            <StationChart bars={stations} label="Businesses by status" />
-          ) : (
-            <Skeleton className="h-[212px]" />
-          )}
-        </div>
-      </Reveal>
-
-      {/* ── Needs attention + signups ── */}
-      <section className="mt-12 grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:items-start">
-        <Reveal as="div" id="attention" className="scroll-mt-24">
-          <div className="flex items-end justify-between gap-4">
-            <h2 className="t-title2 text-fg">Needs attention</h2>
-            {stats ? (
-              <span className="t-code text-fg-3">
-                {stats.stuckSignups} stuck{queuesKnown ? ` · ${overdueKyb.length + overdueDocs.length} overdue` : ""}
-              </span>
-            ) : null}
-          </div>
-          <div className="relief mt-5 rounded-[28px] px-5">
-            {stuck === null && !err ? (
-              <div className="space-y-3 py-5" aria-busy="true">
-                {Array.from({ length: 4 }).map((_, i) => (
-                  <Skeleton key={i} className="h-12" />
-                ))}
-              </div>
-            ) : (
-              <AttentionList stuck={stuck ?? []} overdueKyb={overdueKyb} overdueDocs={overdueDocs} now={now} />
-            )}
-          </div>
-        </Reveal>
-
-        <Reveal delay={0.08}>
-          <section
-            aria-labelledby="signups-h"
-            className="relief rounded-[30px] p-6"
-          >
-            <p className="t-label text-fg-3">Last 30 days</p>
-            <div className="mt-3 flex flex-wrap items-end justify-between gap-3">
-              <div>
-                <h2 id="signups-h" className="t-title3 text-fg">
-                  Signups
-                </h2>
-                {timeline ? (
-                  <p className="t-sub mt-0.5 text-fg-2">
-                    <span className="inline-flex items-center gap-1.5">
-                      <span className="size-2 rounded-full bg-lime shadow-[0_0_0_1px_rgb(10_10_10/0.15)]" aria-hidden="true" />
-                      today · <span className="tabular text-fg">{timeline[timeline.length - 1]?.count ?? 0}</span>
-                    </span>
-                  </p>
-                ) : null}
-              </div>
-              {timeline ? (
-                <p className="tabular text-[34px] font-medium leading-none tracking-[-0.04em] text-fg">
-                  {timeline.reduce((a, d) => a + d.count, 0)}
-                  <span className="sr-only"> signups in the window</span>
-                </p>
-              ) : null}
-            </div>
-            <div className="mt-7">
-              {timeline ? (
-                timeline.length ? (
-                  <SignupChart data={timeline} />
-                ) : (
-                  <EmptyState icon="chart" title="No signups yet" className="py-8" />
-                )
-              ) : (
-                <Skeleton className="h-[184px]" />
-              )}
-            </div>
-          </section>
-        </Reveal>
-      </section>
-    </div>
-  );
-}
-
-function Summary({ stats, overdue }: { stats: DashboardStats; overdue: number | null }) {
-  const queued = stats.pendingVerificationBusinesses + stats.pendingDocs;
-  const rest = [
-    queued ? `${plural(queued, "item")} across the queues` : "the queues are clear",
-    `${stats.verifiedBusinesses} verified so far`,
+  const [days, range] = useState(7);
+  const trend = timeline?.slice(-days) ?? [];
+  const all: [boolean, string, IconName, string, string, number | undefined][] = [
+    [
+      can("kyb.review"),
+      "/admin/verify",
+      "passport",
+      "Business applications",
+      "Submissions & document updates",
+      queues.kyb?.length ?? stats?.pendingVerificationBusinesses,
+    ],
+    [
+      can("listings.review"),
+      "/admin/listings",
+      "sack",
+      "Listing reviews",
+      "New products & changes",
+      stats?.listingsToReview,
+    ],
+    [
+      can("rfqs.triage"),
+      "/admin/rfqs",
+      "match",
+      "RFQ matching",
+      "Requests waiting for the desk",
+      stats?.deskRequestsWaiting,
+    ],
+    [
+      can("releases.view"),
+      "/admin/finance",
+      "vault",
+      can("finance.view") ? "Finance" : "Release approvals",
+      can("finance.view") ? "Releases, payouts & reconciliation" : "Escrow & documents",
+      undefined,
+    ],
+    [can("execution.view"), "/admin/execution", "ship", "Trade execution", "Track a deal by code", undefined],
+    [can("users.view"), "/admin/users", "users", "Account directory", "Business accounts", stats?.totalBusinesses],
   ];
-  if (overdue === null) {
-    return <>{rest.join(", ").replace(/^./, (c) => c.toUpperCase())}.</>;
-  }
-  return (
-    <>
-      <span className="font-semibold text-fg">{overdue ? `${overdue} past deadline` : "Nothing past deadline"}</span>, {rest.join(", ")}.
-    </>
-  );
-}
-
-function MapStat({ label, value }: { label: string; value: number | undefined }) {
-  return (
-    <div className="min-w-0">
-      <dt className="t-label text-fg-3">{label}</dt>
-      <dd className="tabular mt-1.5 text-[22px] font-medium tracking-[-0.03em] text-fg">
-        {value === undefined ? <span className="text-fg-3">—</span> : value.toLocaleString("en-GB")}
-      </dd>
+  const links = all.filter(([allowed]) => allowed);
+  const home = (
+    <div className="op-dashboard">
+      <section className="op-paper op-queues">
+        <div className="op-between">
+          <h2>Work queues</h2>
+          <span className="op-baseline">{dateLabel}</span>
+        </div>
+        {links.slice(0, 4).map(([, href, icon, name, sub, count]) => (
+          <Link className="op-line" key={href} href={href}>
+            <i className="op-glyph">
+              <Icon name={icon} />
+            </i>
+            <span className="op-gap">
+              <b>{name}</b>
+              <small>{sub}</small>
+            </span>
+            {count != null && <strong>{count}</strong>}
+            <Icon name="chevron-right" size={16} />
+          </Link>
+        ))}
+      </section>
+      <section className="op-paper op-trend">
+        <div className="op-between">
+          <h2>New accounts</h2>
+          <button className="op-link" onClick={() => range(days === 7 ? 30 : 7)}>
+            {days} days <Icon name="relay" size={14} />
+          </button>
+        </div>
+        {timeline ? (
+          <>
+            <div className="op-sum">
+              <strong>{trend.reduce((n, d) => n + d.count, 0)}</strong>
+              <small>{stats?.recentSignups24H ?? "—"} in the last 24 hours</small>
+            </div>
+            <SignupChart key={days} data={trend} className="op-chart" />
+          </>
+        ) : (
+          <p className="op-baseline">Registration data unavailable</p>
+        )}
+      </section>
+      <section className="op-paper op-stages">
+        <div className="op-between">
+          <h2>Business status</h2>
+          <span className="op-baseline">{stats?.totalBusinesses ?? "—"} businesses</span>
+        </div>
+        <div className="op-stripe">
+          {stations.map((s) => (
+            <i key={s.key} style={{ flex: s.count }} />
+          ))}
+        </div>
+        <div className="op-status">
+          {stations.map((s) => {
+            const body = (
+              <>
+                <span>{s.label}</span>
+                <b>{s.count}</b>
+              </>
+            );
+            return can("users.view") ? (
+              <Link key={s.key} href={s.href!}>
+                {body}
+              </Link>
+            ) : (
+              <div key={s.key}>{body}</div>
+            );
+          })}
+        </div>
+      </section>
     </div>
   );
+  return (
+    <Work
+      title="Operations"
+      actions={
+        <button
+          className="ct-secondary"
+          disabled={refreshing}
+          onClick={() => void Promise.all([load(), refreshStats()])}
+        >
+          <Icon name="refresh" size={16} />
+          {refreshing ? "Updating" : "Refresh"}
+        </button>
+      }
+    >
+      {err && <Notice tone="frozen">{err}</Notice>}
+      <Views
+        label="Operations views"
+        views={[
+          { name: "Overview", icon: "chart", body: home },
+          {
+            name: "Attention",
+            icon: "clock",
+            available: can("kyb.review"),
+            body: (
+              <div className="op-paper">
+                <h2 className="t-title2">Needs attention</h2>
+                {!queuesKnown || stuck === null ? (
+                  <p role="status" className="op-baseline">
+                    {refreshing ? "Loading reviews…" : "Some records are unavailable. Refresh to retry."}
+                  </p>
+                ) : (
+                  <AttentionList stuck={stuck} overdueKyb={overdueKyb} overdueDocs={overdueDocs} now={now} />
+                )}
+              </div>
+            ),
+          },
+          { name: "Calendar", icon: "calendar", body: <CompliancePanel /> },
+          { name: "Security", icon: "shield", available: can("security.view"), body: <SecurityAlerts /> },
+          { name: "Retention", icon: "file", available: can("security.view"), body: <RetentionHistory /> },
+        ]}
+      />
+    </Work>
+  );
 }
-
 function AttentionList({
   stuck,
   overdueKyb,
@@ -410,7 +288,7 @@ function AttentionList({
   }
   return (
     <ul className="divide-y divide-line">
-      {overdueKyb.slice(0, 3).map((r) => (
+      {overdueKyb.map((r) => (
         <AttentionRow
           key={`kyb-${r.userId}`}
           href="/admin/verify"
@@ -420,7 +298,7 @@ function AttentionList({
           sub={`${r.businessName || r.fullName || r.email} · submitted ${fmtAgo(r.submittedAt ?? r.createdAt, now)}`}
         />
       ))}
-      {overdueDocs.slice(0, 3).map((r) => (
+      {overdueDocs.map((r) => (
         <AttentionRow
           key={`doc-${r.doc.id}`}
           href="/admin/verify"
@@ -461,13 +339,14 @@ function SecurityAlerts() {
     try {
       setItems(await adminApi.securityAlerts());
     } catch {
-      setItems(null);
+      setError("Security alerts could not be loaded.");
     }
   }, []);
   useEffect(() => {
     void load();
   }, [load]);
-  if (!items?.length) return null;
+  if (!items?.length)
+    return <div className="op-empty">{error ?? (items ? "No open security alerts." : "Loading alerts…")}</div>;
   return (
     <section aria-label="Security alerts" className="mt-8">
       <Notice tone="frozen" title={`Security alerts · ${items.length}`}>

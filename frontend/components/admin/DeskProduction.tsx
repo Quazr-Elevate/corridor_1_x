@@ -1,5 +1,7 @@
 "use client";
 
+import { PanelLoad } from "@/components/admin/Work";
+
 import { useCallback, useEffect, useState } from "react";
 import { adminApi, errorMessage } from "@/lib/adminApi";
 import type { Production } from "@/lib/trade";
@@ -20,10 +22,13 @@ export function DeskProductionPanel({ dealCode, canManage }: { dealCode: string;
   const [data, setData] = useState<Production | null>(null);
   const [starting, setStarting] = useState(false);
 
+  const [loadFailed, setLoadFailed] = useState(false);
   const load = useCallback(async () => {
+    setLoadFailed(false);
     try {
       setData(await adminApi.dealProduction(dealCode));
     } catch {
+      setLoadFailed(true);
       setData(null);
     }
   }, [dealCode]);
@@ -31,7 +36,7 @@ export function DeskProductionPanel({ dealCode, canManage }: { dealCode: string;
     void load();
   }, [load]);
 
-  if (!data) return null;
+  if (loadFailed || data === null) return <PanelLoad failed={loadFailed} retry={load} />;
   const risk = data.risk;
   return (
     <section aria-labelledby={`prod-${dealCode}`} className="well rounded-[18px] p-4">
