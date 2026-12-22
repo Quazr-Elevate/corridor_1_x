@@ -1,14 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import {
-  adminApi,
-  errorMessage,
-  type UserDetail,
-  type VerifyDoc,
-  type VerifyQueueRow,
-} from "@/lib/adminApi";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { adminApi, errorMessage, type UserDetail, type VerifyDoc, type VerifyQueueRow } from "@/lib/adminApi";
 import { entityTypeLabel } from "@/lib/api";
 import { cn } from "@/lib/cn";
 import { MANDATORY_FIELDS, fieldByKey, isDocumentKey } from "@/lib/verification";
@@ -16,9 +10,9 @@ import { useTower } from "@/components/shell/TowerShell";
 import { Reveal } from "@/components/motion";
 import { Button, LinkButton } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
-import { HoldButton, Segmented } from "@/components/ui/Controls";
+import { HoldButton } from "@/components/ui/Controls";
 import { Icon } from "@/components/ui/Icon";
-import { Card, EmptyState, Notice, Skeleton } from "@/components/ui/Surface";
+import { Notice } from "@/components/ui/Surface";
 import { useToast } from "@/components/ui/Toast";
 import { Input } from "@/components/ui/Field";
 import {
@@ -28,35 +22,27 @@ import {
   businessRejectItems,
   type RejectItem,
 } from "@/components/admin/RejectSheet";
-import { AccessScope, useAccessReason } from "@/components/admin/AccessReason";
-import { ClearQueue } from "@/components/admin/ClearQueue";
-import { LaneHeader } from "@/components/admin/tower";
+import {
+  AccessScope,
+  AccessReasonCancelled,
+  useAccessReason,
+  useBusinessAccess,
+} from "@/components/admin/AccessReason";
+import { ApplicationQueue } from "@/components/admin/ApplicationQueue";
+
 import {
   DocPaper,
-  KbdHints,
   Paper,
   PaperRow,
   PaperRows,
-  QueueList,
   useNow,
-  useQueueKeys,
-  type QueueItem,
   TwinFlags,
   useOpenedDocs,
   useUnopenedDocs,
   DOC_OPENED_EVENT,
 } from "@/components/admin/parts";
-import {
-  displayValue,
-  dueState,
-  fmtAgo,
-  fmtDateTime,
-  plural,
-  refId,
-  tradeLabel,
-} from "@/components/admin/format";
+import { displayValue, dueState, fmtAgo, fmtDateTime, plural, refId } from "@/components/admin/format";
 
-type View = "queue" | "decided";
 type Outcome = "approved" | "rejected";
 
 interface Decided {
@@ -71,11 +57,6 @@ function companyName(row: VerifyQueueRow, detail?: UserDetail | null) {
   return row.businessName || (typeof legal === "string" && legal) || row.fullName || row.email;
 }
 
-function rowSub(row: VerifyQueueRow) {
-  const base = [tradeLabel(row.tradePosition), row.country].filter(Boolean).join(" · ") || row.email;
-  return row.reviewKind === "documents" ? `New documents · ${base}` : base;
-}
-
 /** What the admin can tick when rejecting a business. */
 function rejectItems(row: VerifyQueueRow, detail?: UserDetail | null): RejectItem[] {
   return businessRejectItems(detail?.docs ?? row.docs, detail?.missingMandatoryFields ?? row.missingFields);
@@ -88,24 +69,28 @@ export default function KybReviewsPage() {
 
   const [rows, setRows] = useState<VerifyQueueRow[] | null>(null);
   const [err, setErr] = useState<string | null>(null);
-  const [view, setView] = useState<View>("queue");
+
   const [decided, setDecided] = useState<Decided[]>([]);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [selectedRow, setSelectedRow] = useState<VerifyQueueRow | null>(null);
   const [details, setDetails] = useState<Record<string, UserDetail | "error">>({});
   const [tab, setTab] = useState<string>("");
   const [busy, setBusy] = useState(false);
   const [actionErr, setActionErr] = useState<string | null>(null);
   const [rejectRow, setRejectRow] = useState<VerifyQueueRow | null>(null);
   const [rejectDoc, setRejectDoc] = useState<{ row: VerifyQueueRow; doc: VerifyDoc } | null>(null);
-  const detailRef = useRef<HTMLDivElement>(null);
 
+  const queueRequest = useRef(0);
   const load = useCallback(async () => {
+    const request = ++queueRequest.current;
+    setErr(null);
+    setRows(null);
     try {
       const q = await adminApi.verifyQueue();
+      if (request !== queueRequest.current) return;
+      setDetails({});
       setRows(q);
-      setErr(null);
-      setSelectedId((cur) => (cur && q.some((r) => r.userId === cur) ? cur : q[0]?.userId ?? null));
     } catch (e) {
+      if (request !== queueRequest.current) return;
       setErr(errorMessage(e, "Couldn't load the queue."));
       setRows((r) => r ?? []);
     }
@@ -115,40 +100,42 @@ export default function KybReviewsPage() {
     void load();
   }, [load]);
 
-  // The list the left pane shows.
-  const list: VerifyQueueRow[] = useMemo(
-    () => (view === "queue" ? rows ?? [] : decided.map((d) => d.row)),
-    [view, rows, decided],
-  );
-
-  const selected = list.find((r) => r.userId === selectedId) ?? null;
-  const decision = view === "decided" ? decided.find((d) => d.row.userId === selectedId) ?? null : null;
+  // Queue selection is local to ApplicationQueue. Only an explicit Open review
+  // may request a reason and load the protected account.
+  // The same user can resubmit within this session. Only the original row
+  // belongs to its decision. A live row may change as documents are approved.
+  const selectedId = selectedRow?.userId;
+  const decision = decided.find((d) => d.row === selectedRow) ?? null;
+  const selected = decision?.row ?? rows?.find((r) => r.userId === selectedId) ?? null;
   const detail = selectedId ? details[selectedId] : undefined;
-
-  // Pull the full account for the selected company (contact, business, docs).
-  // Opening an account needs a reason; one given for the queue covers each
-  // account opened from it, and that company's files.
-  const access = useAccessReason("kyb-queue");
-  // A reason already given for this company (opening one of its files)
-  // covers its account too, so the console doesn't ask twice.
+  const accessForBusiness = useBusinessAccess();
+  const openReview = async (row: VerifyQueueRow) => {
+    // A reason belongs to this business, never to the whole queue.
+    try {
+      await accessForBusiness(row.businessId);
+      setSelectedRow(row);
+    } catch (error) {
+      if (!(error instanceof AccessReasonCancelled)) toast("Couldn’t open this review.", "frozen");
+    }
+  };
   const companyAccess = useAccessReason(selected?.businessId ?? "none");
   useEffect(() => {
     if (!selectedId || details[selectedId]) return;
+    const reason = companyAccess.known();
+    if (!reason) return;
     let cancelled = false;
-    const known = companyAccess.known();
-    (known ? Promise.resolve(known) : access.ask())
-      .then((reason) =>
-        adminApi.user(selectedId, reason).then((u) => {
-          access.remember(u.businessId, reason);
-          return u;
-        }),
-      )
-      .then((u) => !cancelled && setDetails((d) => ({ ...d, [selectedId]: u })))
-      .catch(() => !cancelled && setDetails((d) => ({ ...d, [selectedId]: "error" })));
+    adminApi
+      .user(selectedId, reason)
+      .then((u) => {
+        if (!cancelled) setDetails((d) => ({ ...d, [selectedId]: u }));
+      })
+      .catch(() => {
+        if (!cancelled) setDetails((d) => ({ ...d, [selectedId]: "error" }));
+      });
     return () => {
       cancelled = true;
     };
-  }, [selectedId, details, access, companyAccess]);
+  }, [selectedId, details, companyAccess]);
 
   // The account didn't load (often: its reason sheet gave way to a file's).
   // Once a file of that company is opened there is a reason; load it again.
@@ -170,34 +157,10 @@ export default function KybReviewsPage() {
   // The picked document belongs to one company.
   useEffect(() => setTab(""), [selectedId]);
 
-  const move = useCallback(
-    (delta: 1 | -1) => {
-      if (!list.length) return;
-      const i = list.findIndex((r) => r.userId === selectedId);
-      const next = Math.max(0, Math.min(list.length - 1, (i < 0 ? 0 : i) + delta));
-      setSelectedId(list[next].userId);
-    },
-    [list, selectedId],
-  );
-  useQueueKeys(list.length, move, !rejectRow);
-
-  const select = (id: string) => {
-    setSelectedId(id);
-    if (window.matchMedia("(max-width: 1023px)").matches) {
-      window.setTimeout(() => detailRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
-    }
-  };
-
-  const switchView = (v: View) => {
-    setView(v);
-    const src = v === "queue" ? rows ?? [] : decided.map((d) => d.row);
-    setSelectedId(src[0]?.userId ?? null);
-  };
-
-  /** Remove from the queue, remember the decision, advance to the next. */
+  /** Record the decision and return to the filtered queue. */
   const settle = (row: VerifyQueueRow, outcome: Outcome, reason?: string) => {
     const cur = rows ?? [];
-    const idx = cur.findIndex((r) => r.userId === row.userId);
+
     const remaining = cur.filter((r) => r.userId !== row.userId);
     setRows(remaining);
     setDecided((d) => [{ row, outcome, reason, at: Date.now() }, ...d]);
@@ -206,7 +169,7 @@ export default function KybReviewsPage() {
       void _drop;
       return rest;
     });
-    setSelectedId(remaining[Math.min(Math.max(idx, 0), remaining.length - 1)]?.userId ?? null);
+    setSelectedRow(null);
     void refreshStats();
   };
 
@@ -279,162 +242,41 @@ export default function KybReviewsPage() {
     decideDoc(row, doc, "rejected", reason);
   };
 
-  const items: QueueItem[] = list.map((r) => {
-    const d = decided.find((x) => x.row.userId === r.userId);
-    return {
-      id: r.userId,
-      code: refId("KYB", r.userId),
-      title: companyName(r, typeof details[r.userId] === "object" ? (details[r.userId] as UserDetail) : null),
-      sub: rowSub(r),
-      due: view === "queue" ? dueState(r.submittedAt ?? r.createdAt, now) : undefined,
-      tag:
-        view === "decided" && d ? (
-          <span className="t-foot font-semibold">
-            {d.outcome === "approved" ? "Approved" : "Rejected"} · {fmtAgo(new Date(d.at).toISOString(), now)}
-          </span>
-        ) : undefined,
-    };
-  });
-
   const closeReject = useCallback(() => setRejectRow(null), []);
-  const loading = rows === null;
-  const queueCount = rows?.length ?? 0;
-  const overdue = (rows ?? []).filter((r) => dueState(r.submittedAt ?? r.createdAt, now).over).length;
-  const clear = !loading && items.length === 0;
-
   return (
-    <div className="pt-4">
-      <LaneHeader
-        eyebrow="Lane · Verification"
-        title="Business reviews"
-        subtitle={
-          <>
-            Check the business profile, approve or reject each document, then verify the company. Rejecting lets you
-            flag exactly what to fix. Target: 24 hours.
-            {overdue ? <span className="font-medium text-danger"> {plural(overdue, "company", "companies")} past it.</span> : null}
-          </>
-        }
-        actions={
-          <>
-            <KbdHints />
-            <Segmented<View>
-              label="Queue view"
-              value={view}
-              onChange={switchView}
-              options={[
-                { value: "queue", label: "Queue", count: queueCount },
-                { value: "decided", label: "Decided", count: decided.length },
-              ]}
-            />
-          </>
-        }
+    <>
+      <ApplicationQueue
+        rows={rows}
+        error={err}
+        now={now}
+        onRetry={load}
+        onOpen={openReview}
+        active={!selected}
+        decisions={decided}
       />
-
-      {err ? (
-        <div className="mt-8">
-          <Notice
-            tone="frozen"
-            title="Couldn't load the queue"
-            action={
-              <Button variant="secondary" size="sm" onClick={() => void load()}>
-                Try again
-              </Button>
-            }
-          >
-            {err}
-          </Notice>
-        </div>
-      ) : null}
-
-      {clear && !err ? (
-        <div className="mt-8 animate-rise">
-          {view === "queue" ? (
-            <ClearQueue
-              eyebrow="Queue · 0"
-              title="Queue is clear"
-              actions={
-                <>
-                  <LinkButton href="/admin/kyb-types" variant="secondary" size="sm" icon="settings">
-                    Doc types
-                  </LinkButton>
-                  <LinkButton href="/admin/users?status=active" variant="quiet" size="sm" iconRight="arrow-right">
-                    Active accounts
-                  </LinkButton>
-                </>
-              }
-            >
-              New submissions land here, oldest first. Every company gets a decision within 24 hours of sending its
-              profile.
-              {decided.length ? ` ${plural(decided.length, "decision")} made this session.` : null}
-            </ClearQueue>
-          ) : (
-            <Card className="p-2">
-              <EmptyState icon="stamp" title="Nothing decided yet">
-                Approvals and rejections from this session collect here.
-              </EmptyState>
-            </Card>
-          )}
-        </div>
-      ) : (
-        <div className="mt-8 grid gap-6 lg:grid-cols-[340px_minmax(0,1fr)] lg:items-start">
-          {/* ── Queue ── */}
-          <div className="lg:sticky lg:top-24">
-            <div className="-mx-2 px-2 pb-2 pt-1 lg:max-h-[calc(100dvh-8rem)] lg:overflow-y-auto">
-              {loading ? (
-                <div className="flex flex-col gap-2.5" aria-busy="true">
-                  {Array.from({ length: 4 }).map((_, i) => (
-                    <Skeleton key={i} className="h-[96px] rounded-[22px]" />
-                  ))}
-                </div>
-              ) : (
-                <QueueList
-                  label={view === "queue" ? "Companies awaiting review" : "Decided this session"}
-                  items={items}
-                  selectedId={selectedId}
-                  onSelect={select}
-                />
-              )}
-            </div>
-          </div>
-
-          {/* ── Detail ── */}
-          <div ref={detailRef} className="scroll-mt-24">
-            {loading ? (
-              <Card className="rounded-[32px] p-6 sm:p-7" aria-busy="true">
-                <Skeleton className="h-4 w-32" />
-                <Skeleton className="mt-4 h-9 w-2/3" />
-                <Skeleton className="mt-3 h-4 w-1/2" />
-                <div className="mt-8 grid gap-6 xl:grid-cols-2">
-                  <Skeleton className="h-[320px] rounded-[22px]" />
-                  <div className="space-y-2.5">
-                    {Array.from({ length: 5 }).map((_, i) => (
-                      <Skeleton key={i} className="h-14 rounded-[18px]" />
-                    ))}
-                  </div>
-                </div>
-              </Card>
-            ) : selected ? (
-              <DetailPanel
-                key={selected.userId}
-                row={selected}
-                detail={detail}
-                tab={tab}
-                onTab={setTab}
-                now={now}
-                decision={decision}
-                busy={busy}
-                actionErr={actionErr}
-                onApprove={approve}
-                onReject={() => setRejectRow(selected)}
-                onApproveDoc={(doc) => approveDoc(selected, doc)}
-                onRejectDoc={(doc) => setRejectDoc({ row: selected, doc })}
-                onRetry={retryDetail}
-              />
-            ) : null}
-          </div>
+      {selected && (
+        <div className="ct-review">
+          <Button icon="arrow-left" variant="secondary" size="sm" disabled={busy} onClick={() => setSelectedRow(null)}>
+            Back to applications
+          </Button>
+          <DetailPanel
+            key={selected.userId}
+            row={selected}
+            detail={detail}
+            tab={tab}
+            onTab={setTab}
+            now={now}
+            decision={decision}
+            busy={busy}
+            actionErr={actionErr}
+            onApprove={approve}
+            onReject={() => setRejectRow(selected)}
+            onApproveDoc={(doc) => approveDoc(selected, doc)}
+            onRejectDoc={(doc) => setRejectDoc({ row: selected, doc })}
+            onRetry={retryDetail}
+          />
         </div>
       )}
-
       <RejectSheet
         open={rejectRow !== null}
         onClose={closeReject}
@@ -442,7 +284,14 @@ export default function KybReviewsPage() {
         description="Tick what failed. They'll see your reason and a “To fix” list, and can resubmit."
         quickReasons={USER_REJECT_REASONS}
         submitLabel="Reject"
-        items={rejectRow ? rejectItems(rejectRow, typeof details[rejectRow.userId] === "object" ? (details[rejectRow.userId] as UserDetail) : null) : []}
+        items={
+          rejectRow
+            ? rejectItems(
+                rejectRow,
+                typeof details[rejectRow.userId] === "object" ? (details[rejectRow.userId] as UserDetail) : null,
+              )
+            : []
+        }
         onSubmit={reject}
       />
       <RejectSheet
@@ -454,7 +303,7 @@ export default function KybReviewsPage() {
         submitLabel="Reject document"
         onSubmit={rejectOneDoc}
       />
-    </div>
+    </>
   );
 }
 
@@ -507,7 +356,7 @@ function DetailPanel({
   const openedHere = useOpenedDocs();
   const p = d?.profile ?? {};
   const b = d?.businessProfile ?? {};
-  const docs = d?.docs ?? row.docs;
+  const docs = decision ? row.docs : (d?.docs ?? row.docs);
   const missing = d?.missingMandatoryFields ?? row.missingFields;
   const pendingDocs = docs.filter((x) => x.status === "pending");
   const decidedCount = docs.length - pendingDocs.length;
@@ -525,7 +374,7 @@ function DetailPanel({
   const docOpened = doc !== null && (openedHere.has(doc.id) || (d !== null && !unopened.includes(doc.id)));
   const missingDocs = missing.filter(isDocumentKey).map((k) => fieldByKey(k)).filter(Boolean);
   const missingProfile = MANDATORY_FIELDS.filter((f) => missing.includes(f.key));
-  const canApprove = !loadingDetail && missing.length === 0 && pendingDocs.length === 0;
+  const canApprove = !!d && missing.length === 0 && pendingDocs.length === 0;
 
   const link = (href: string, text: string) => (
     <a

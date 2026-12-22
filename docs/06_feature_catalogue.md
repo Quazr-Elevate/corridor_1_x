@@ -136,12 +136,14 @@ Last updated: 18 December 2026 · Status key: ✅ built and tested · 🔜 plann
 - 🔜 Two-factor authentication for admins (Phase B, before launch).
 
 ### 2.2 Reviews (KYB)
+- Staff with review access can search, sort and filter pending submissions and document updates. Select a case to preview its queue details, then choose Open review to access the account.
+- Daybreak and Night Passage use the staff sign-in preference. A sidebar on laptops and dock on phones group destinations by staff permissions.
 - ✅ **One combined review** of the business profile and its documents.
 - ✅ Approve → business verified and its required documents approved.
 - ✅ Reject → the reviewer must tick the failed items and give a reason; the trader is emailed.
 - ✅ Revoke a verified badge; reopen a review.
 - ✅ Full numbers and files open only on deliberate action, **rate-limited and logged** (who viewed what, when).
-- 🔜 Ask for a reason before revealing a number or opening a file (Phase A remainder).
+- The console asks for a reason for each business and reuses it for protected details during that visit.
 
 ### 2.3 Directory and support
 - ✅ Directory of all accounts with search and status filters; account detail with profile, documents, onboarding timeline.

@@ -1,36 +1,21 @@
 "use client";
 
-import { motion, useReducedMotion } from "framer-motion";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useState,
-  type MouseEvent,
-  type ReactNode,
-} from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { ADMIN_ROLE_LABEL, adminApi, type AdminMe, type AdminPermission, type DashboardStats } from "@/lib/adminApi";
-import { cn } from "@/lib/cn";
+import { Appearance, Brand } from "@/components/auth/TraderAuth";
+import { useStaffTheme } from "@/lib/useTraderTheme";
+import { Sheet } from "@/components/ui/Sheet";
 import { UnsavedGuardProvider, useUnsavedGuard } from "@/lib/useUnsavedGuard";
 import { Icon, type IconName } from "@/components/ui/Icon";
-import { XMark } from "@/components/ui/Logo";
 import { ToastProvider } from "@/components/ui/Toast";
-import { SPRING } from "@/components/motion/tokens";
-import { TowerBackdrop } from "@/components/admin/TowerBackdrop";
-
-/**
- * Ink · Control Tower — the ops surface, after the approved reference
- * (portal /ops). A floating glass rail on the left from `md` (a glass dock
- * along the bottom on phones), a sticky mono status line on top that fades
- * into the ink, and content in relief over the night-port backdrop. The
- * whole document switches to the tower surface while mounted so portalled
- * sheets and toasts inherit the dark tokens.
- */
+import "./workspace.css";
 
 interface TowerCtx {
+  tools: HTMLDivElement | null;
+  setQueueCount: (count: number | null) => void;
+
   email: string | null;
   me: AdminMe | null;
   /** Whether the signed-in admin's role grants ``perm`` (hide what it doesn't). */
@@ -40,6 +25,8 @@ interface TowerCtx {
 }
 
 const TowerContext = createContext<TowerCtx>({
+  tools: null,
+  setQueueCount: () => {},
   email: null,
   me: null,
   can: () => false,
@@ -48,35 +35,6 @@ const TowerContext = createContext<TowerCtx>({
 });
 
 export const useTower = () => useContext(TowerContext);
-
-const NAV: ReadonlyArray<{
-  href: string;
-  label: string;
-  icon: IconName;
-  /** Hidden unless the admin's role has it. */
-  perm?: AdminPermission;
-  count?: (s: DashboardStats) => number;
-  match: (p: string) => boolean;
-}> = [
-  { href: "/admin", label: "Tower", icon: "radar", match: (p) => p === "/admin" },
-  {
-    // One review for the profile and its documents (the Docs lane merged in).
-    href: "/admin/verify",
-    label: "Reviews",
-    icon: "passport",
-    count: (s) => s.pendingVerificationBusinesses,
-    match: (p) => p.startsWith("/admin/verify") || p.startsWith("/admin/docs"),
-  },
-  { href: "/admin/listings", label: "Listings", icon: "sack", perm: "listings.review", match: (p) => p.startsWith("/admin/listings") },
-  { href: "/admin/rfqs", label: "Desk", icon: "match", perm: "rfqs.triage", match: (p) => p.startsWith("/admin/rfqs") },
-  { href: "/admin/execution", label: "Execution", icon: "ship", perm: "execution.view", match: (p) => p.startsWith("/admin/execution") },
-  { href: "/admin/finance", label: "Finance", icon: "vault", perm: "releases.view", match: (p) => p.startsWith("/admin/finance") },
-  { href: "/admin/users", label: "Directory", icon: "users", match: (p) => p.startsWith("/admin/users") },
-  { href: "/admin/kyb-types", label: "Doc types", icon: "settings", perm: "catalog.view", match: (p) => p.startsWith("/admin/kyb-types") },
-  { href: "/admin/listing-templates", label: "Templates", icon: "list", perm: "catalog.view", match: (p) => p.startsWith("/admin/listing-templates") },
-  { href: "/admin/admins", label: "Admins", icon: "key", perm: "admins.manage", match: (p) => p.startsWith("/admin/admins") },
-];
-
 export function TowerShell({ children }: { children: ReactNode }) {
   return (
     <UnsavedGuardProvider>
@@ -88,16 +46,16 @@ export function TowerShell({ children }: { children: ReactNode }) {
 }
 
 /** Apply the tower surface to <html> so portals (sheets, toasts) match. */
-export function useTowerSurface() {
+function useTowerSurface(dark: boolean) {
   useEffect(() => {
     const el = document.documentElement;
     const prev = el.dataset.surface;
-    el.dataset.surface = "tower";
+    el.dataset.surface = dark ? "tower" : "trader";
     return () => {
       if (prev) el.dataset.surface = prev;
       else delete el.dataset.surface;
     };
-  }, []);
+  }, [dark]);
 }
 
 function TowerShellInner({ children }: { children: ReactNode }) {
@@ -108,12 +66,21 @@ function TowerShellInner({ children }: { children: ReactNode }) {
   const email = me?.email ?? null;
   const can = useCallback((perm: AdminPermission) => !!me?.permissions.includes(perm), [me]);
   const [stats, setStats] = useState<DashboardStats | null>(null);
-  const [ready, setReady] = useState(false);
-  useTowerSurface();
+  const ready = me !== null;
+  const [dark, setDark] = useStaffTheme();
+  useTowerSurface(dark);
+  const [tools, setTools] = useState<HTMLDivElement | null>(null);
+  const [queueCount, setQueueCount] = useState<number | null>(null);
+  const [compact, setCompact] = useState<boolean | null>(null);
+  const [menu, setMenu] = useState<string | null>(null);
+  const close = useCallback(() => setMenu(null), []);
 
+  const statsRequest = useRef(0);
   const refreshStats = useCallback(async () => {
+    const request = ++statsRequest.current;
     try {
-      setStats(await adminApi.stats());
+      const result = await adminApi.stats();
+      if (request === statsRequest.current) setStats(result);
     } catch {
       /* counts are decorative — the pages surface their own errors */
     }
@@ -131,14 +98,12 @@ function TowerShellInner({ children }: { children: ReactNode }) {
           return;
         }
         setMe(m);
-        setReady(true);
-        void refreshStats();
       })
       .catch(() => router.replace("/admin/login"));
     return () => {
       cancelled = true;
     };
-  }, [router, refreshStats]);
+  }, [router]);
 
   // Keep the queue counts fresh as the operator moves between lanes.
   useEffect(() => {
@@ -154,154 +119,205 @@ function TowerShellInner({ children }: { children: ReactNode }) {
       }
     });
 
+  const groups = GROUPS.map((g) => ({ ...g, links: g.links.filter((item) => can(item.perm)) })).filter(
+    (g) => g.links.length,
+  );
+  const current = groups.find((g) => g.links.some((l) => matches(pathname, l.href)));
+  const isQueue = pathname === "/admin/verify";
+  const selected = groups.find((g) => g.name === menu);
+  const extra = groups.length > 5;
+  const navigate = (e: MouseEvent<HTMLAnchorElement>, href: string) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    e.preventDefault();
+    confirmIfDirty(() => {
+      close();
+      router.push(href);
+    });
+  };
+  const item = (g: Group, dock: boolean) => {
+    const active = g.name === current?.name;
+    const count = g.name === "Reviews" ? (queueCount ?? stats?.pendingVerificationBusinesses) : 0;
+    const label = dock && g.name === "Trade desk" ? "Trade" : g.name;
+    const content = (
+      <>
+        <Icon name={g.icon} size={19} />
+        <span>{label}</span>
+        {!dock && !!count && <em>{count}</em>}
+      </>
+    );
+    const first = g.links[0];
+    const props = {
+      className: "ct-nav",
+      title: g.name,
+      "aria-label": g.name,
+      "aria-current": active ? ("page" as const) : undefined,
+    };
+    if (g.links.length > 1 && g.name !== "Reviews")
+      return (
+        <button key={g.name} {...props} onClick={() => setMenu(g.name)}>
+          {content}
+        </button>
+      );
+    return (
+      <Link key={g.name} {...props} href={first.href} onClick={(e) => navigate(e, first.href)}>
+        {content}
+      </Link>
+    );
+  };
+  const links = menu === "More" ? groups.slice(4).flatMap((g) => g.links) : selected?.links;
+  const account = menu === "Account";
   return (
-    <TowerContext.Provider value={{ email, me, can, stats, refreshStats }}>
-      <div data-surface="tower" className="relative isolate min-h-dvh bg-ground text-fg">
-        <TowerBackdrop />
-        <Rail pathname={pathname} stats={stats} can={can} onSignOut={signOut} />
-        <div className="md:pl-[108px]">
-          <StatusLine email={email} role={me ? ADMIN_ROLE_LABEL[me.role] : null} />
-          <main className="mx-auto w-full max-w-[1500px] px-4 pb-32 sm:px-8 md:pb-16">
-            {ready ? children : <TowerLoading />}
+    <TowerContext.Provider value={{ email, me, can, stats, refreshStats, tools, setQueueCount }}>
+      <div className="ct-shell" data-surface={dark ? "tower" : "trader"} data-compact={compact ?? "auto"}>
+        <header className="ct-header">
+          <Brand />
+          <span className="ct-path">
+            Control Tower <Icon name="chevron-right" size={14} /> <strong>{current?.name}</strong>
+          </span>
+          <div className="ct-actions">
+            <div className="ct-tools" ref={setTools} />
+            <Appearance dark={dark} setDark={setDark} className="ct-theme" />
+            {me && (
+              <button className="ct-avatar" aria-label="Staff account" onClick={() => setMenu("Account")}>
+                {(me.fullName || me.email)
+                  .trim()
+                  .split(/\s+/)
+                  .slice(0, 2)
+                  .map((n) => n[0])
+                  .join("")
+                  .toUpperCase()}
+              </button>
+            )}
+          </div>
+        </header>
+        <div className="ct-work">
+          <nav className="ct-rail" aria-label="Staff workspace">
+            <div className="ct-cap">
+              <span>Workspace</span>
+              <button
+                className="ct-icon"
+                aria-label="Toggle sidebar"
+                onClick={() => setCompact((v) => !(v ?? window.innerWidth < 1100))}
+              >
+                <Icon name="menu" />
+              </button>
+            </div>
+            {groups.map((g) => item(g, false))}
+            <Port />
+          </nav>
+          <main className="ct-main">
+            {!ready ? (
+              <TowerLoading />
+            ) : isQueue && !can("kyb.review") ? (
+              <div className="ct-message">Your role does not have access to business reviews.</div>
+            ) : (
+              children
+            )}
           </main>
         </div>
+        <nav className="ct-dock" aria-label="Mobile staff workspace">
+          {groups.slice(0, extra ? 4 : 5).map((g) => item(g, true))}
+          {extra && (
+            <button
+              className="ct-nav"
+              aria-current={current && groups.slice(4).includes(current) ? "page" : undefined}
+              onClick={() => setMenu("More")}
+            >
+              <Icon name="more" />
+              <span>More</span>
+            </button>
+          )}
+        </nav>
+        <Sheet
+          open={!!menu}
+          title={account ? me?.fullName || "Staff account" : menu}
+          onClose={close}
+          size="sm"
+          className="ct-sheet"
+        >
+          {account && me ? (
+            <>
+              <p className="break-all text-sm">
+                {ADMIN_ROLE_LABEL[me.role]} · {me.email}
+              </p>
+              <button
+                className="ct-choice"
+                onClick={() => {
+                  close();
+                  signOut();
+                }}
+              >
+                <Icon name="logout" /> Sign out
+              </button>
+            </>
+          ) : (
+            links?.map((l) => (
+              <Link key={l.href} className="ct-choice" href={l.href} onClick={(e) => navigate(e, l.href)}>
+                {l.label}
+                <Icon name={matches(pathname, l.href) ? "check" : "chevron-right"} />
+              </Link>
+            ))
+          )}
+        </Sheet>
       </div>
     </TowerContext.Provider>
   );
 }
 
-/* ───────────────────────────── Rail + dock ────────────────────────── */
-
-function Rail({
-  pathname,
-  stats,
-  can,
-  onSignOut,
-}: {
-  pathname: string;
-  stats: DashboardStats | null;
-  can: (perm: AdminPermission) => boolean;
-  onSignOut: () => void;
-}) {
-  const router = useRouter();
-  const reduce = useReducedMotion();
-  const { confirmIfDirty } = useUnsavedGuard();
-  const items = NAV.filter((n) => !n.perm || can(n.perm)).map((n) => {
-    const active = n.match(pathname);
-    const count = stats && n.count ? n.count(stats) : 0;
-    return { ...n, active, count };
-  });
-
-  const go = (e: MouseEvent<HTMLAnchorElement>, href: string) => {
-    // New-tab / new-window clicks keep the browser's own behaviour.
-    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
-    e.preventDefault();
-    confirmIfDirty(() => router.push(href));
-  };
-
-  const pill = (layout: "rail" | "dock") => (
-    <motion.span
-      layoutId={`tower-${layout}`}
-      className="absolute inset-0 rounded-[inherit] bg-cream shadow-[0_12px_30px_-14px_rgb(0_0_0/0.9)]"
-      transition={reduce ? { duration: 0 } : SPRING}
-    />
-  );
-
-  const badge = (count: number, label: string) =>
-    count ? (
-      <span
-        className="t-code absolute -right-3 -top-2 grid h-4 min-w-4 place-items-center rounded-full bg-lime px-1 text-[10px] leading-none text-ink"
-        aria-label={`${count} waiting in ${label}`}
-      >
-        {count > 99 ? "99+" : count}
-      </span>
-    ) : null;
-
+interface Group {
+  name: string;
+  icon: IconName;
+  links: { href: string; label: string; perm: AdminPermission }[];
+}
+const GROUPS: Group[] = [
+  {
+    name: "Overview",
+    icon: "grid",
+    links: [{ href: "/admin", label: "Operations dashboard", perm: "dashboard.view" }],
+  },
+  {
+    name: "Reviews",
+    icon: "inbox",
+    links: [
+      { href: "/admin/verify", label: "Business applications", perm: "kyb.review" },
+      { href: "/admin/listings", label: "Listing reviews", perm: "listings.review" },
+    ],
+  },
+  {
+    name: "Trade desk",
+    icon: "match",
+    links: [
+      { href: "/admin/rfqs", label: "RFQ matching", perm: "rfqs.triage" },
+      { href: "/admin/execution", label: "Trade execution", perm: "execution.view" },
+    ],
+  },
+  { name: "Finance", icon: "vault", links: [{ href: "/admin/finance", label: "Finance", perm: "releases.view" }] },
+  { name: "Directory", icon: "users", links: [{ href: "/admin/users", label: "Directory", perm: "users.view" }] },
+  {
+    name: "Settings",
+    icon: "settings",
+    links: [
+      { href: "/admin/kyb-types", label: "Document requirements", perm: "catalog.view" },
+      { href: "/admin/listing-templates", label: "Listing templates", perm: "catalog.view" },
+      { href: "/admin/admins", label: "Staff management", perm: "admins.manage" },
+    ],
+  },
+];
+function matches(path: string, href: string) {
+  return path === href || (href !== "/admin" && path.startsWith(href + "/"));
+}
+function Port() {
+  const ist = useClock("Asia/Kolkata"),
+    gst = useClock("Asia/Dubai");
   return (
-    <>
-      <nav
-        aria-label="Ops lanes"
-        className="glass fixed bottom-3 left-3 top-3 z-40 hidden w-[92px] flex-col items-center rounded-[28px] py-4 md:flex"
-      >
-        <Link
-          href="/admin"
-          onClick={(e) => go(e, "/admin")}
-          aria-label="Control Tower home"
-          className="grid size-11 shrink-0 place-items-center rounded-full bg-lime text-ink shadow-[0_10px_24px_-12px_rgb(196_216_46/0.7)]"
-        >
-          <XMark size={18} />
-        </Link>
-        <ul className="no-scrollbar mt-6 flex w-full flex-1 flex-col items-center gap-1 overflow-y-auto px-2">
-          {items.map((n) => (
-            <li key={n.href} className="w-full">
-              <Link
-                href={n.href}
-                onClick={(e) => go(e, n.href)}
-                aria-current={n.active ? "page" : undefined}
-                className={cn(
-                  "relative flex h-[60px] w-full flex-col items-center justify-center gap-1 rounded-[18px] transition-colors duration-300",
-                  n.active ? "text-ink" : "text-fg-3 hover:text-fg",
-                )}
-              >
-                {n.active ? pill("rail") : null}
-                <span className="relative">
-                  <Icon name={n.icon} size={19} />
-                  {badge(n.count, n.label)}
-                </span>
-                <span className="relative text-[10.5px] font-medium">{n.label}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-        <button
-          type="button"
-          onClick={onSignOut}
-          aria-label="Sign out"
-          title="Sign out"
-          className="mt-3 grid size-11 shrink-0 place-items-center rounded-full text-fg-3 transition-colors duration-300 hover:bg-white/[0.08] hover:text-fg"
-        >
-          <Icon name="logout" size={18} />
-        </button>
-      </nav>
-
-      <nav
-        aria-label="Ops lanes"
-        className="glass no-scrollbar fixed inset-x-3 bottom-[max(12px,env(safe-area-inset-bottom))] z-40 flex gap-1 overflow-x-auto rounded-[22px] p-1.5 md:hidden"
-      >
-        {items.map((n) => (
-          <Link
-            key={n.href}
-            href={n.href}
-            onClick={(e) => go(e, n.href)}
-            aria-current={n.active ? "page" : undefined}
-            className={cn(
-              "relative flex h-12 min-w-[64px] flex-1 flex-col items-center justify-center gap-0.5 rounded-[16px] transition-colors duration-300",
-              n.active ? "text-ink" : "text-fg-3 hover:text-fg",
-            )}
-          >
-            {n.active ? pill("dock") : null}
-            <span className="relative">
-              <Icon name={n.icon} size={18} />
-              {badge(n.count, n.label)}
-            </span>
-            <span className="relative text-[10px] font-medium">{n.label}</span>
-          </Link>
-        ))}
-        <button
-          type="button"
-          onClick={onSignOut}
-          aria-label="Sign out"
-          className="relative flex h-12 min-w-[52px] flex-col items-center justify-center gap-0.5 rounded-[16px] text-fg-3 transition-colors hover:text-fg"
-        >
-          <Icon name="logout" size={18} />
-          <span className="text-[10px] font-medium">Exit</span>
-        </button>
-      </nav>
-    </>
+    <div className="ct-port">
+      <b>India ⇄ UAE</b>
+      <span>
+        {ist} IST · {gst} GST
+      </span>
+    </div>
   );
 }
-
-/* ───────────────────────────── Status line ────────────────────────── */
 
 function useClock(tz: string) {
   const [t, setT] = useState("");
@@ -313,43 +329,6 @@ function useClock(tz: string) {
     return () => window.clearInterval(id);
   }, [tz]);
   return t;
-}
-
-function StatusLine({ email, role }: { email: string | null; role: string | null }) {
-  const ist = useClock("Asia/Kolkata");
-  const gst = useClock("Asia/Dubai");
-  return (
-    <div className="sticky top-0 z-30">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-[linear-gradient(to_bottom,var(--c-ground)_10%,rgb(10_10_10/0.6)_55%,transparent)]"
-      />
-      <div className="relative mx-auto flex max-w-[1500px] items-center justify-between gap-3 px-4 py-4 sm:px-8">
-        <div className="flex min-w-0 items-center gap-3">
-          <span className="t-label shrink-0 whitespace-nowrap rounded-full bg-lime-soft px-3 py-1.5 text-accent">
-            Control Tower
-          </span>
-          <span className="t-label hidden truncate text-fg-3 sm:inline" title={email ?? undefined}>
-            Ops · {email ?? "—"}
-            {role ? <> · {role}</> : null}
-          </span>
-        </div>
-        <div className="glass flex shrink-0 items-center gap-3 rounded-full px-3.5 py-2 sm:gap-4 sm:px-4">
-          <span className="t-code whitespace-nowrap text-fg-2">
-            <span className="text-fg-3">IST</span> <span className="tabular">{ist || "--:--"}</span>
-          </span>
-          <span className="h-4 w-px bg-line-2" aria-hidden="true" />
-          <span className="t-code whitespace-nowrap text-fg-2">
-            <span className="text-fg-3">GST</span> <span className="tabular">{gst || "--:--"}</span>
-          </span>
-          <span className="relative ml-0.5 flex size-2" role="img" aria-label="Live">
-            <span className="animate-beacon absolute inset-0 rounded-full bg-lime" />
-            <span className="relative size-2 rounded-full bg-lime" />
-          </span>
-        </div>
-      </div>
-    </div>
-  );
 }
 
 function TowerLoading() {

@@ -47,7 +47,7 @@ Trader sign-in, registration and recovery use the Daybreak and Night Passage the
 |---|---|---|---|---|
 | **Trader authentication** | `TraderAuth` | `app/login/page.tsx`, `app/signup/page.tsx`, `app/forgot-password/page.tsx` | `/login`, `/signup`, `/forgot-password` | A responsive panel with the original wordmark, theme control and form |
 | **Daybreak or Night Passage · trader** | `TraderShell` (`components/shell/TraderShell.tsx`) | `app/dashboard/layout.tsx` (auth required) · `app/products/layout.tsx` (`requireAuth={false}`) | `/dashboard/*`, `/products/*` | Seller Home, Business profile, Account & Passport and Credit Wallet share the portal frame (§4.11–4.14). Elsewhere the selected theme sets the portal colours and port photo. A **top cluster**, inline on mobile and sticky on laptops, shows the logo, a glass pill "Search or jump to… ⌘K" (`components/trader/CommandPalette.tsx`), the verification state and the avatar. A glass **bottom dock** with five places (§2.1) |
-| **Ink · Control Tower** | `TowerShell` (`components/shell/TowerShell.tsx`) | `app/admin/layout.tsx` (with `AccessReasonProvider`) | `/admin/*` except `/admin/login` | Dark ink over a night-port backdrop (`components/admin/TowerBackdrop.tsx`). A floating glass **rail** on the left from `md` up (a bottom dock on phones), filtered by the admin's permissions (§2.2). A sticky **mono status line** on top (e.g. the IST/GST clocks). Exposes `useTower()` with `me` and `can(perm)` |
+| **Control Tower** | `TowerShell` (`components/shell/TowerShell.tsx`) | `app/admin/layout.tsx` (with `AccessReasonProvider`) | `/admin/*` except `/admin/login` | Daybreak and Night Passage via `useStaffTheme`. Adaptive sidebar, mobile dock, role-aware groups and staff account controls. |
 | **Staff authentication** | `Bridge` | `app/admin/login/Bridge.tsx` | `/admin/login` | Dark navigation display with independent Daybreak and Night Passage lighting |
 | **Night** | `NightShell` + `NightCard`, `NightCardFoot`, `NightEyebrow`, `NightDivider` (`components/shell/NightShell.tsx`) | Used directly by the pages | `app/error.tsx`, `app/not-found.tsx` | A full-bleed night-port photo with an ink gradient, warm glows, the wordmark top-left and a `glass-night` card. `tone="tower"` is the cooler variant for staff sign-in |
 
@@ -81,22 +81,22 @@ The **landing page** (`/`, `app/page.tsx`) uses its own landing sections (§6.6)
 Wallet (`/dashboard/wallet`) and Settings (`/dashboard/settings`) are reached
 from the top cluster, the avatar and the command palette, not the dock.
 
-### 2.2 Control Tower rail (`TowerShell.tsx`, `NAV`)
+### 2.2 Control Tower workspace (`TowerShell.tsx`, CX-216)
 
-An item shows only if the admin holds its permission.
+The shell checks the staff session, honours password setup and prompts before leaving unsaved changes. Navigation groups hide links outside the permissions supplied by `adminApi.me()`. The API enforces permissions independently.
 
-| Label | Route | Icon | Permission |
-|---|---|---|---|
-| Tower | `/admin` | `radar` | none |
-| Reviews | `/admin/verify` | `passport` | none (shows a count of businesses waiting for review) |
-| Listings | `/admin/listings` | `sack` | `listings.review` |
-| Desk | `/admin/rfqs` | `match` | `rfqs.triage` |
-| Execution | `/admin/execution` | `ship` | `execution.view` |
-| Finance | `/admin/finance` | `vault` | `releases.view` |
-| Directory | `/admin/users` | `users` | none |
-| Doc types | `/admin/kyb-types` | `settings` | `catalog.view` |
-| Templates | `/admin/listing-templates` | `list` | `catalog.view` |
-| Admins | `/admin/admins` | `key` | `admins.manage` |
+| Group | Route | Permission |
+|---|---|---|
+| Overview | `/admin` | `dashboard.view` |
+| Reviews | `/admin/verify`, `/admin/listings` | `kyb.review`, `listings.review` |
+| Trade desk | `/admin/rfqs`, `/admin/execution` | `rfqs.triage`, `execution.view` |
+| Finance | `/admin/finance` | `releases.view` |
+| Directory | `/admin/users` | `users.view` |
+| Settings | `/admin/kyb-types`, `/admin/listing-templates`, `/admin/admins` | `catalog.view` for both catalogues, `admins.manage` for staff |
+
+On the applications page, Review queues opens listing reviews, decisions from this session and refresh. The review count there includes pending document updates. If a business resubmits after a decision, refreshing the queue keeps the new application separate from that decision. Other pages use the pending verification count in dashboard stats.
+
+`ApplicationQueue` filters the existing verification response by country, trade role, review type, deadline, required fields and elapsed time. The 24-hour target uses the submission time or the oldest pending update supplied by the API. The two-hour filter is a display shortcut. Ctrl/Cmd+K searches the queue. Use the arrows or J/K to move between cases. Open review requests a reason scoped to that business before retrieving the full account. See `docs/testing/admin_workspace.py`.
 
 `/admin/docs` redirects to `/admin/verify` (the old Docs lane merged into the single business review).
 
@@ -156,7 +156,7 @@ Columns:
 |---|---|---|---|---|
 | `/admin/login` | `app/admin/login/page.tsx` | Staff sign-in and first password change | `Bridge`, `AuthPassword`, `SignInTransition` | `adminApi.me`, `login`, `changePassword`, `logout` |
 | `/admin` | `app/admin/page.tsx` | **Tower home**: security alerts, compliance calendar, corridor map and queue tiles, sign-up chart, "needs attention" list | `SecurityAlerts` (in file), `CompliancePanel`, `CorridorMap`, `QueueTile`, `StationChart`, `SignupChart`, `AttentionRow` | `adminApi.stats`, `timeline`, `stuck`, `verifyQueue`, `pendingDocs`, `securityAlerts`, `acknowledgeSecurityAlert` |
-| `/admin/verify` | `app/admin/verify/page.tsx` | **KYB review**: queue, the business "paper", each document opened then approved or rejected, KYB expiry date, verify or reject the company. An access-reason dialog opens first | `QueueList`, `Paper`, `PaperRows`, `DocPaper`, `ClearQueue`, `RejectSheet`, `HoldButton`, `TwinFlags`, `KbdHints` | `adminApi.verifyQueue`, `user`, `approveDoc`, `rejectDoc`, `setDocExpiry`, `verifyUser`, `rejectUser` |
+| `/admin/verify` | `app/admin/verify/page.tsx` | **KYB review**: queue, the business "paper", each document opened then approved or rejected, KYB expiry date, verify or reject the company. Open review requests a business-specific access reason | `ApplicationQueue`, `Paper`, `PaperRows`, `DocPaper`, `RejectSheet`, `HoldButton`, `TwinFlags` | `adminApi.verifyQueue`, `user`, `approveDoc`, `rejectDoc`, `setDocExpiry`, `verifyUser`, `rejectUser` |
 | `/admin/users` | `app/admin/users/page.tsx` | Directory of accounts | `StatusChip`, `LastReview`, `Segmented` | (via helpers) |
 | `/admin/users/[id]` | `app/admin/users/[id]/page.tsx` | One account: profile, documents, onboarding timeline, review trail, unlock and sign-out | `OnboardingTimeline`, `ReviewTrail`, `DocCard`, `KeyValue`, `RejectSheet`, `HoldButton`, `Progress` | `adminApi.user`, `patchUser`, `approveDoc`, `rejectDoc`, `removeDoc`, `verifyUser`, `rejectUser`, `unlockUser`, `signOutUser` |
 | `/admin/listings` | `app/admin/listings/page.tsx` | Listing review: approve or reject, certificate visibility | `RejectSheet`, `HoldButton`, `Sheet`, `Segmented` | `adminApi.listings`, `listing`, `approveListing`, `rejectListing`, `setCertificateVisibility` |

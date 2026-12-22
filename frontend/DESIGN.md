@@ -9,7 +9,7 @@ This file is the short version for anyone writing UI in this repo.
 | Surface | Where | How |
 |---|---|---|
 | **Daybreak or Night Passage · trader** | `/dashboard/*`, `/products/*` | `TraderShell` (glass top cluster + bottom dock) |
-| **Ink · control tower** | `/admin/*` | `TowerShell` (glass rail on the left, mono status line) |
+| **Daybreak or Night Passage · Control Tower** | `/admin/*` | `TowerShell` (adaptive sidebar, mobile dock, staff lighting preference) |
 | **Trader authentication** | `/login`, `/signup`, `/forgot-password` | Daybreak or Night Passage, with inline mobile controls and a laptop port panel (A-091 to A-093) |
 | **Staff authentication** | `/admin/login` | Bridge B (A-094), dark instrument glass in both lighting conditions |
 | **Night** | `/` | `NightShell` + `NightCard` (night glass over a drawn port scene) |
@@ -26,6 +26,12 @@ Start loading the destination as soon as authentication succeeds. Show a checkma
 Use `TraderAuth` for the shared layout, password field, submit button and help. On registration, the step indicator stays above the form and the ship advances on the laptop route. Keep the six verification digits in one input for paste and autofill. The password meter measures length only.
 
 Registration and recovery share `VerificationCode` and `PasswordMeter`. In recovery, move focus to New password on the sixth digit. Keep the sign-out warning above the reset action. Show the lock opening only after success. Reduced motion uses the open lock without movement.
+
+### Staff workspace (CX-216)
+
+Use Soft Material B with the original brand artwork, DM Sans controls and Nunito Sans headings. Carry the staff lighting choice from the bridge to the workspace. The adaptive sidebar contains the port image and India and UAE clocks. Use the labelled bottom dock on phones.
+
+Keep application filters and pagination visible. Size the queue from the available height. At 980 × 536 or larger, show the selected case beside the queue. At narrower or shorter sizes, open a sheet with the same summary. Keep protected account details behind Open review. Respect reduced motion.
 
 ### Staff authentication
 

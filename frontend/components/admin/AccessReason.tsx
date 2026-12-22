@@ -101,6 +101,7 @@ export function AccessReasonProvider({ children }: { children: ReactNode }) {
         open={waiting !== null}
         onClose={cancel}
         size="sm"
+        className="ct-sheet ct-reason"
         title="Why do you need this?"
         description="Full numbers and files are sensitive. Your reason is saved in the audit log with your name."
         footer={
@@ -177,4 +178,11 @@ export function useAccessReason(scope?: string): {
     () => ({ ask: () => api.ask(which), known: () => api.known(which), remember: api.remember }),
     [api, which],
   );
+}
+
+/** Request purpose before mounting an individual account from a list. */
+export function useBusinessAccess() {
+  const api = useContext(ReasonContext);
+  if (!api) throw new Error("useBusinessAccess needs an AccessReasonProvider above it.");
+  return api.ask;
 }
