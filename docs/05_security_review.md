@@ -145,7 +145,7 @@ Tests: 238 passing (47 new). Phase B (2FA before launch, private encrypted stora
 | B11 | Tenant isolation at database level | Row-level security | ⏳ C | App-level checks only |
 | B12 | Super admin only: countries & admin users | Agreed | ⏳ A | Today any admin can manage countries/doc types |
 
-**B10a browser check (CX-216).** The application preview uses the verification queue response. Open review requests a reason for that business before the console requests the protected account. With simulated API responses, `docs/testing/admin_workspace.py` checks that cancelling sends no account request, that opening a different business asks again and that a staff role without review permission skips the queue request. The server remains responsible for authorization and audit logging.
+**B10a browser check (CX-218).** The application preview uses the verification queue response. Open review requests a reason for that business before the console requests the protected account. With simulated API responses, `docs/testing/admin_workspace.py` checks that cancelling sends no account request, that opening a different business asks again and that a staff role without review permission skips the queue request. The server remains responsible for authorization and audit logging.
 
 ## 4. Data protection
 

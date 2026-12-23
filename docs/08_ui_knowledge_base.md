@@ -81,7 +81,7 @@ The **landing page** (`/`, `app/page.tsx`) uses its own landing sections (§6.6)
 Wallet (`/dashboard/wallet`) and Settings (`/dashboard/settings`) are reached
 from the top cluster, the avatar and the command palette, not the dock.
 
-### 2.2 Control Tower workspace (`TowerShell.tsx`, CX-216 and CX-217)
+### 2.2 Control Tower workspace (`TowerShell.tsx`, CX-218 and CX-217)
 
 The shell checks the staff session, honours password setup and prompts before leaving unsaved changes. Navigation groups hide links outside the permissions supplied by `adminApi.me()`. The API enforces permissions independently.
 
@@ -201,7 +201,7 @@ Open **Review** from a closed quotation or **Review trade** in negotiation. For 
 - **Reports** filters `trade.ownApproachReports` to this trade. The seller reviews 20 to 2,000 characters before sending via `trade.reportApproach`. An open report prevents another submission. Show only the seller’s own history and credits returned by the API.
 - Long text is paged for reading and editing. See `docs/testing/seller_review.py` for viewport checks, access, rating edits, retries, locked trades and reporting.
 
-### Admin browser checks (CX-216 and CX-217)
+### Admin browser checks (CX-218 and CX-217)
 
 Start a local production build, then run both scripts in `docs/testing` with the same `ORIGIN` pointing to its loopback address. The scripts require Python Playwright and Chromium. They intercept API calls and use simulated records. Set `SCREENSHOTS` to an existing directory to retain the review images.
 

@@ -27,7 +27,7 @@ Use `TraderAuth` for the shared layout, password field, submit button and help. 
 
 Registration and recovery share `VerificationCode` and `PasswordMeter`. In recovery, move focus to New password on the sixth digit. Keep the sign-out warning above the reset action. Show the lock opening only after success. Reduced motion uses the open lock without movement.
 
-### Staff workspace (CX-216)
+### Staff workspace (CX-218)
 
 Use Soft Material B with the original brand artwork, DM Sans controls and Nunito Sans headings. Carry the staff lighting choice from the bridge to the workspace. The adaptive sidebar contains the port image and India and UAE clocks. Use the labelled bottom dock on phones.
 
