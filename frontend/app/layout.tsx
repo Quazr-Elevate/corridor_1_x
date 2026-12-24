@@ -17,7 +17,7 @@ const mono = localFont({
 export const metadata: Metadata = {
   title: "Corridor One X — Trade direct. Settle certain.",
   description:
-    "Verified commodity trade between India and the Gulf. Verified before contact, masked until escrow, released on delivery.",
+    "Verified commodity trade between India and the Gulf. Browse listings, request quotes and track shipments from contract to delivery.",
   applicationName: "Corridor One X",
   manifest: "/manifest.json",
   appleWebApp: {
