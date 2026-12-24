@@ -1035,12 +1035,12 @@ function FieldGrid({
 
 function DetailSkeleton() {
   return (
-    <div className="pt-4" aria-busy="true">
+    <div className="grid h-[var(--ct-height)] grid-rows-[auto_1fr_2fr] gap-4 py-3" aria-busy="true">
       <Skeleton className="h-8 w-28 rounded-full" />
-      <Skeleton className="mt-6 h-[360px] rounded-[34px]" />
-      <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
-        <Skeleton className="h-[360px] rounded-card" />
-        <Skeleton className="h-[360px] rounded-card" />
+      <Skeleton className="rounded-[26px]" />
+      <div className="grid min-h-0 gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
+        <Skeleton className="rounded-card" />
+        <Skeleton className="rounded-card" />
       </div>
       <span className="sr-only">Loading account…</span>
     </div>

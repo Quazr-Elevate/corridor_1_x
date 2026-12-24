@@ -350,6 +350,8 @@ def visit(page, key):
     page.goto(ORIGIN + "/admin" + ("/" + key if key else ""), wait_until="domcontentloaded", timeout=60000)
     expect(page.locator(".ct-avatar")).to_be_visible(timeout=30000)
     if key.startswith("users/"):
+        page.locator(".ct-reason textarea").wait_for()
+        assert page.evaluate("document.documentElement.scrollHeight <= innerHeight + 1"), "Account loading overflow"
         page.get_by_text("KYB review of this business", exact=True).click()
         button(page, "Continue").click()
         expect(page.locator(".op-account")).to_be_visible()
