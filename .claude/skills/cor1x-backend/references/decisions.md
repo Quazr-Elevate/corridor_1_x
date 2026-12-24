@@ -141,6 +141,7 @@ If it changes the build plan's scope, say so to the user.
 | A-117 | **Control Tower workspace and staff tools (CX-218, CX-217).** The client approved B with A’s selected-case preview and asked to complete the remaining staff pages in the same pass. Keep the six permission-aware groups, the adaptive rail or dock and both themes. Place filters and paging under dense queues. Keep credit pricing and trade controls in Settings. Preserve deliberate, audited access to protected business records. |
 | A-118 | **Control Tower validation (CX-217, CX-179, CX-119).** Keep RFQ reads free of cancellation and refund writes. Enforce deadlines immediately and leave settlement of expired requests to the hourly job under A-040 and A-053. Distinguish deal eligibility, missing contracts and permissions when staff review execution. | 24 Dec 2026 | User, Control Tower review |
 | A-119 | **Control Tower parity (CX-217, CX-218).** Restore the missing dashboard totals, review shortcuts, directory fields, document counts and independent staff warnings in Soft Material B. Keep RFQ and statement import drafts in memory during same-page tool changes. Validate phone and laptop in both themes with isolated fixtures. |
+| A-120 | **Listing requests (CX-216).** Allow draft edits. Compare quantity against the live minimum in kilograms before submission or spending. Open requests are unaffected. |
 
 ## Proposed: awaiting approval
 

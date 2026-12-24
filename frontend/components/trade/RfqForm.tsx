@@ -44,6 +44,7 @@ import {
 import { Steps, country, dates, sellerRows, sections } from "@/components/procurement/Request";
 import { requests } from "@/components/buyer/model";
 const OPERATOR_HINT = { MAX: "at most", MIN: "at least", EQ: "exactly" } as const;
+const kilograms: Record<string, number> = { MT: 1000, kg: 1, quintal: 100 };
 const UNITS = ["MT", "kg", "quintal"] as const;
 
 interface FormState {
@@ -116,6 +117,13 @@ export function RfqForm({
   const router = useRouter();
   const { busy, run } = useAction();
   const spec = useRead(rfq.category, () => publicApi.categoryTemplate(rfq.category));
+  const listing = useRead(rfq.listingId ?? "", () => publicApi.getProduct(rfq.listingId!));
+  const lot = listing.data;
+  const minimum = lot?.moq && form.quantity &&
+    Math.round(Number(form.quantity) * 100) * kilograms[form.unit] <
+      Math.round(Number(lot.moq) * 100) * kilograms[lot.unit]
+    ? `Minimum order · ${Number(lot.moq)} ${lot.unit}`
+    : "";
   const template = spec.data;
   const dirty = JSON.stringify(form) !== JSON.stringify(fromRfq(rfq));
   useDirtyFlag(dirty);
@@ -209,7 +217,7 @@ export function RfqForm({
     ["Quantity", form.quantity && form.quantity + " " + form.unit],
     ["Delivery", country(form.deliveryCountry)],
     ["Terms", form.incoterms.join(", ")],
-    ["Review", dirty ? "Save changes" : rfq.missing.length ? rfq.missing.length + " missing" : "Ready"],
+    ["Review", dirty ? "Save changes" : minimum ? "Check quantity" : rfq.missing.length ? rfq.missing.length + " missing" : "Ready"],
   ];
   const next = () => save(step + 1);
   const close = () => M("");
@@ -224,8 +232,8 @@ export function RfqForm({
       </button>
     </>
   );
-  const missing = rfq.missing[0];
-  const problem = missing?.includes("quantity")
+  const missing = minimum || rfq.missing[0];
+  const problem = minimum || missing?.includes("quantity")
     ? 2
     : missing?.includes("delivery")
       ? 3
@@ -284,6 +292,7 @@ export function RfqForm({
         {text("quantity", "Quantity", 13, true)}
         <Pick label="Unit" values={UNITS} value={form.unit} change={(v) => set("unit", v)} />
       </div>
+      {minimum && <span role="status">{minimum}</span>}
       {text("packaging", "Packaging", 50)}
       {!template ? (
         <Wait {...spec} />
@@ -379,7 +388,7 @@ export function RfqForm({
             }
           }}
         >
-          <span>Missing · {missing}</span>
+          <span>{minimum || `Missing · ${missing}`}</span>
           <Icon name="pen" />
         </button>
       ) : (

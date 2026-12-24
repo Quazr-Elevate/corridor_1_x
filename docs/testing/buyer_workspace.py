@@ -146,6 +146,7 @@ class Buyer(Fixture):
                     for k in ("RFQ_POST", "OFFER_UNLOCK", "SAMPLE_FEE")
                 ],
             },
+            "/public/products/p1": {"moq": "20.00", "unit": "MT"},
             "/rfqs": items([self.draft, ACTIVE]),
             "/rfqs/d1": self.draft,
             "/rfqs/t1": ACTIVE,
@@ -417,6 +418,18 @@ def run(browser):
             sweep(label)
         assert not f.calls, f.calls
     p.set_viewport_size({"width": 375, "height": 667})
+    f.draft.update(kind="listing", listingId="p1", quantity="19999", unit="kg")
+    visit("/d1")
+    click("Change section")
+    click("Review")
+    p.get_by_text("Minimum order · 20 MT", exact=True).wait_for()
+    assert not p.locator(".bs-spend").count()
+    click("Fix request")
+    p.get_by_label("Quantity", exact=True).wait_for()
+    p.get_by_text("Minimum order · 20 MT", exact=True).wait_for()
+    check("minimum-order")
+    assert not f.calls
+    f.draft = DRAFT.copy()
     visit("/new")
     p.get_by_label("Product", exact=True).fill("1121 Steam Basmati")
     click("Create draft")

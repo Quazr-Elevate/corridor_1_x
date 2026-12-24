@@ -309,6 +309,10 @@ async def submit_rfq(db: AsyncSession, user: User, rfq_id: uuid.UUID | None) -> 
     missing = await missing_to_submit(db, rfq, now.date())
     if missing:
         raise BadRequest("Before submitting, add " + _join(missing) + ".")
+    if rfq.kind == "listing":
+        listing = await _visible_listing(db, str(rfq.listing_id))
+        if matching.below_minimum(rfq, listing):
+            raise BadRequest(f"The minimum order for this listing is {listing.moq} {listing.unit}.")
     held = await _held_reason(db, rfq, user.business)
 
     await credits.spend(db, user, "RFQ_POST", idempotency_key=spend_key(rfq.id), reference=("rfq", str(rfq.id)))

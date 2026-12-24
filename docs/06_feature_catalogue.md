@@ -55,6 +55,7 @@ Last updated: 22 December 2026 · Status key: ✅ built and tested · 🔜 plann
 - ✅ **Listing documents (M1):** certificate of analysis, quality test report and product certificate; internal until a reviewer approves one for download by verified buyers. Every download is logged.
 - ✅ **Prices** are available to verified businesses and the listing owner. A restricted price is marked “Verified only”. A visible but unpriced lot is marked “On request”. Only verified businesses can filter by price.
 - ✅ Public **market** with search, category, variety, origin, price range and quantity filters. The quantity filter checks the seller’s minimum in the lot’s own unit. Listed stock appears separately.
+- A buyer can save a draft below a listing’s minimum order. Submission checks the current minimum across MT, kg and quintals before using a free request or charging credits (CX-216).
 - ✅ Inspect photos, specifications and approved certificate names. Compare two lots side by side. Signed-in traders can review a quantity and create an editable RFQ draft for another business’s lot. The buyer submits separately after verification.
 - ✅ **Display currency** (INR / AED / USD) with indicative conversion from daily exchange rates.
 - ✅ Seller identity is **masked** in the market: a company code such as `IN-482913`, the state and the verified badge. Never the name, the city or a contact.
