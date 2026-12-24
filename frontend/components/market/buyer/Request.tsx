@@ -31,7 +31,11 @@ export function Request({ lot, quantity, close }: { lot: Lot; quantity?: string;
     {review ? <h3>{amount} {lot.unit}</h3> : <Input label={"Quantity · " + lot.unit} inputMode="decimal"
       value={amount} onChange={e => set(e.target.value)} error={amount && !valid ? "Use a positive quantity with up to two decimals." : undefined} />}
     <small>Minimum {minimum(lot)} · Listed {listed(lot)}</small>
-    {warning(lot, amount) && <strong className="warning">{warning(lot, amount)}. Confirm availability before submitting.</strong>}
+    {warning(lot, amount) && <strong className="warning">
+      {lot.moq && Number(amount) < Number(lot.moq)
+        ? "Increase the quantity to at least " + minimum(lot) + " before submitting."
+        : warning(lot, amount) + ". Confirm availability before submitting."}
+    </strong>}
     <p>A draft is free. You can edit it before submitting. Submission requires verification.</p>
     {error && <p role="alert">{error}</p>}
     <div className="actions">

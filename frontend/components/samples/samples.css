@@ -128,12 +128,6 @@ dialog::backdrop{background:#14191261;backdrop-filter:blur(10px)}
 .q-sheet .request{padding-block:7px}
 .seal{margin:12px auto;width:78px;aspect-ratio:1;border-radius:50%;background:var(--lime);color:var(--black-ink);display:grid;place-items:center;animation:sample-pop .6s var(--spring)}
 .seal svg{width:45px;height:45px;stroke-dasharray:25;animation:sample-tick .53s .18s var(--flow) both}
-@keyframes sample-light{50%{box-shadow:0 0 0 5px var(--wash)}}
-@keyframes sample-tick{from{stroke-dashoffset:25}}
-@keyframes sample-line{from{scale:0 1}}
-@keyframes sample-appear{from{opacity:0;translate:0 9px}}
-@keyframes sample-pop{from{opacity:0;scale:.76}}
-@keyframes sample-paper{from{opacity:0;transform:perspective(1100px) rotateX(-7deg) translateY(-10px)}}
 .parcelJourney,.requestQueue{animation:sample-appear .46s var(--flow)}
 .receipt{animation:sample-paper .5s var(--flow);transform-origin:top}
 @media(hover:hover){.primary:not(:disabled):hover{background:var(--hover-lime);box-shadow:0 7px 19px #82960424}.mini:hover,.circle:hover,.secondary:hover,.request:hover{background:var(--base-green);color:var(--soft)}}
@@ -413,3 +407,10 @@ dialog::backdrop{background:#14191261;backdrop-filter:blur(10px)}
  }
 }
 @media(prefers-reduced-motion:reduce){.samples *,.samples *:before,.samples *:after{animation:none!important;transition:none!important}}
+
+@keyframes sample-light{50%{box-shadow:0 0 0 5px var(--wash)}}
+@keyframes sample-tick{from{stroke-dashoffset:25}}
+@keyframes sample-line{from{scale:0 1}}
+@keyframes sample-appear{from{opacity:0;translate:0 9px}}
+@keyframes sample-pop{from{opacity:0;scale:.76}}
+@keyframes sample-paper{from{opacity:0;transform:perspective(1100px) rotateX(-7deg) translateY(-10px)}}

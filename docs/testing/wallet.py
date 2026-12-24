@@ -1,5 +1,6 @@
 """CX-196. Run against a local Next build. Intercept all API and checkout traffic."""
 import os
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from shutil import which
 from urllib.parse import parse_qs, urlsplit
@@ -84,7 +85,11 @@ class Backend:
                 email="maya@kaveri.example",companyCode="IN-00000111",businessName="Kaveri Foods",
                 status=status,verification=dict(status=status,missing=[],mandatoryTotal=3)))
         if path=="/matched-rfqs":
-            return r.fulfill(json=dict(total=1,items=[dict(id="rice-1",productName="Basmati rice",opened=False)]))
+            now = datetime.now(UTC)
+            row = dict(id="rice-1", productName="Basmati rice", category="Rice", opened=False,
+                       openCost=1, quantity="50", unit="MT", deliveryCountry="AE", deliveryTo=None,
+                       matchedAt=now.isoformat(), expiresAt=(now + timedelta(hours=2)).isoformat())
+            return r.fulfill(json=dict(total=1, items=[row]))
         if path=="/wallet":
             prices=dict(RFQ_POST=5,RFQ_VIEW=1,OFFER_UNLOCK=2,AI_QUERY=1,LISTING_BOOST=10,SAMPLE_FEE=5)
             return r.fulfill(json=dict(balance=self.balance,planCredits=self.plan_credits,plan=self.plan,
@@ -269,7 +274,10 @@ def low_balance(b):
     ctx,p,api,errors=setup(b,390,844)
     api.balance=api.plan_credits=0
     p.goto(ORIGIN+"/dashboard/requests/matched")
-    p.get_by_role("link",name="Top up your wallet").click()
+    p.locator(".rfq-row").filter(has_text="Basmati rice").click()
+    wallet = p.get_by_role("link", name="View wallet")
+    expect(wallet).to_have_attribute("href", "/dashboard/wallet?match=rice-1")
+    wallet.click()
     click(p,"Add credits")
     p.locator("#cart button").click()
     p.locator(".end button").click()
@@ -277,8 +285,11 @@ def low_balance(b):
     api.settle()
     p.evaluate("window.order.handler()")
     p.get_by_role("link",name="Return to RFQ").click()
-    expect(p.locator("#match-rice-1")).to_be_focused()
-    expect(p.locator("#match-rice-1 button")).to_be_enabled()
+    p.wait_for_url(ORIGIN + "/dashboard/requests/matched#match-rice-1")
+    preview = p.get_by_role("dialog")
+    expect(preview).to_contain_text("Basmati rice")
+    expect(preview.get_by_role("button", name="Open for 1 credit")).to_be_enabled()
+    assert preview.evaluate("d => d.contains(document.activeElement)")
     assert len(api.posts)==1 and not errors,errors
     print("Low balance return to the original RFQ passed")
     ctx.close()
