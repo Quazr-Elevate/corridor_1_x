@@ -76,6 +76,7 @@ Last updated: 22 December 2026 · Status key: ✅ built and tested · 🔜 plann
 - ✅ **Preview** exactly what a seller will read. The target price and the buyer's name are never shown to a seller.
 - ✅ **Matched requests** for sellers: the desk sends a request only to sellers whose listing meets it. Preview the quantity, destination, delivery date and time left for free. Check the credit cost before holding to open. Reopen for free, prepare a quotation, review sent quotes or check missed requests from the last 30 days.
 - ✅ A request the desk refuses, or that no seller fits, is **refunded** automatically.
+- ✅ **RFQ expiry.** When the deadline passes without a published offer, the request leaves the working queues. Viewing an RFQ list does not cancel deals or issue refunds. The hourly job closes the deal and returns the credit or free request if no seller quoted.
 - ✅ **Seller quotations.** Price a full or partial quantity in the requested unit. Compare required quality values, choose shipping and payment terms, then review the total and hold to submit. A seller can revise their single quotation until Corridor One X starts pricing it.
 - ✅ **Offers (buyers):** each offer shows the seller's code, lead time, incoterm and specifications met for free. Unlocking shows the price and terms and costs credits once. The buyer never sees what the seller quoted.
 

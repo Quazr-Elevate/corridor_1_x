@@ -1,8 +1,7 @@
 "use client";
 
-import { PanelLoad } from "@/components/admin/Work";
-
-import { useCallback, useEffect, useRef, useState } from "react";
+import { ExecutionLoad, useExecutionRead } from "./ExecutionLoad";
+import { useRef, useState } from "react";
 import { adminApi, errorMessage, errorStatus, type AdminPermission, type DeskClaim } from "@/lib/adminApi";
 import { money, toMinor } from "@/lib/trade";
 import { formatDay } from "@/lib/verification";
@@ -30,43 +29,29 @@ type Sheet = { kind: "review" | "survey" | "escalate" | "drop" | "insurer"; id: 
  */
 export function DeskClaimPanel({ dealCode, perms }: { dealCode: string; perms: AdminPermission[] }) {
   const toast = useToast();
-  const [claim, setClaim] = useState<DeskClaim | null>(null);
   const [form, setForm] = useState<Form | null>(null);
   const [sheet, setSheet] = useState<Sheet>(null);
   const [evidenceKind, setEvidenceKind] = useState("survey");
   const fileRef = useRef<HTMLInputElement>(null);
   const canManage = perms.includes("claims.manage");
 
-  const [absent, setAbsent] = useState(false);
-  const [loadFailed, setLoadFailed] = useState(false);
-  const load = useCallback(async () => {
-    setLoadFailed(false);
-    setAbsent(false);
-    try {
-      setClaim(await adminApi.dealClaim(dealCode));
-    } catch (err) {
-      if (errorStatus(err) === 404) setAbsent(true);
-      else setLoadFailed(true);
-      setClaim(null);
-    }
-  }, [dealCode]);
-  useEffect(() => {
-    void load();
-  }, [load]);
+  const { data: claim, error, reload } = useExecutionRead(dealCode, adminApi.dealClaim);
 
   const act = async (fn: () => Promise<unknown>, done: string) => {
     try {
       await fn();
       toast(done, "verified");
       setForm(null);
-      await load();
+      reload();
     } catch (e) {
       toast(errorMessage(e, "Couldn’t do that."), "frozen");
     }
   };
 
-  if (absent) return <p className="op-empty">No claim on this deal.</p>;
-  if (loadFailed || claim === null) return <PanelLoad failed={loadFailed} retry={load} />;
+  if (errorStatus(error) === 404 && errorMessage(error) === "There's no claim on this deal.") {
+    return <p className="op-empty">No claim on this deal.</p>;
+  }
+  if (claim === null) return <ExecutionLoad stage="Claims" error={error} retry={reload} />;
   const c = claim;
   const isOpen = OPEN.includes(c.status);
   const formMinor = form ? toMinor(form.amount) : null;

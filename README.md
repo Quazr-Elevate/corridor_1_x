@@ -125,7 +125,7 @@ cd backend
 To run the suite on Postgres, set `TEST_DATABASE_URL` to an empty Postgres
 database, for example `postgresql+asyncpg://postgres@127.0.0.1:5432/cor1x_test`.
 
-**The hourly job** (expiries, clocks, close, calendar, retention) runs from cron in production:
+**The hourly job** handles expiries, clocks, closing, calendar and retention. Before deploying, verify that a single scheduler runs the following command hourly with the backend environment. Confirm successful runs in the job logs. RFQ lists enforce the deadline immediately, but eligible refunds wait for the job. This command changes data, so keep it out of read-only validation.
 
 ```bash
 cd backend

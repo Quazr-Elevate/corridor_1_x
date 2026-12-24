@@ -258,6 +258,19 @@ def setup(browser):
         args = {k: v[0] for k, v in parse_qs(u.query).items()}
         if key == "counters/pending" and sum(k == key for _, k, _ in calls) == 1:
             return route.fulfill(status=503, json={"detail": "Retry later."})
+        if key == "deals/DL-00000001/timeline":
+            return route.fulfill(status=404, json={"detail": "Deal not found."})
+        if key == "deals/DL-00000002/timeline":
+            if sum(k == key for _, k, _ in calls) == 1:
+                return route.fulfill(status=503, json={"detail": "Retry later."})
+            return route.fulfill(json=dict(dealCode="DL-00000002", status="CANCELLED", nextStep="Cancelled.",
+                                           vessel=None, eta=None, blNumbers={}, steps=[]))
+        if key == "deals/DL-00000002/production":
+            return route.fulfill(status=409, json={"detail": "This deal has no purchase contract in effect."})
+        if key == "deals/DL-00000002/acceptance":
+            return route.fulfill(json={"status": "CANCELLED"})
+        if key == "deals/DL-00000002/inspections":
+            return route.fulfill(status=403, json={"detail": "Forbidden"})
         if key == "me":
             return route.fulfill(json={**staff[0], **state})
         if key == "users":
@@ -402,6 +415,27 @@ def actions(page, calls, errors, state):
     button(page, "Decision").click()
     expect(page.get_by_text("Approve and publish")).to_be_visible()
     print("Review tools, filters, preview and retry passed", flush=True)
+
+    visit(page, "execution")
+    field = page.get_by_placeholder("DL-12345678")
+    field.fill("DL-00000001")
+    button(page, "Open deal").click()
+    expect(page.locator(".op-slot").get_by_role("alert")).to_contain_text("buyer selects an offer")
+    button(page, "Change deal code").click()
+    expect(field).to_have_value("DL-00000001")
+    field.fill("DL-00000002")
+    button(page, "Open deal").click()
+    button(page, "Try again").click()
+    expect(page.get_by_text("Cancelled.", exact=True)).to_be_visible()
+    button(page, "Production").click()
+    expect(page.get_by_text("Production unavailable")).to_be_visible()
+    expect(page.locator(".op-slot")).to_contain_text("effective purchase contract")
+    expect(button(page, "Try again")).to_have_count(0)
+    button(page, "Inspection").click()
+    expect(page.locator(".op-slot").get_by_role("alert")).to_contain_text("staff role")
+    button(page, "Delivery").click()
+    expect(page.get_by_text("This deal was cancelled before delivery.")).to_be_visible()
+    print("Execution eligibility, transient retry, contract, role and cancellation passed", flush=True)
 
     visit(page, "finance")
     page.locator(".op-finance-cell").filter(has_text="Payments to match").click()

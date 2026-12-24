@@ -261,7 +261,7 @@ cents), per deal and per side.
 
 ## 8. What runs on its own
 
-One script (`backend/scripts/expire_rfqs.py`) runs **every hour**:
+The hourly job (`backend/scripts/expire_rfqs.py`) owns RFQ expiry. Reading a queue, opening a match or saving a quotation never runs the expiry job. If a run is late, overdue requests without an offer still appear expired and cannot be worked. Check the job if eligible credit refunds are delayed.
 
 | Job | What it does |
 |---|---|

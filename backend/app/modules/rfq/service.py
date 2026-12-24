@@ -40,6 +40,7 @@ from app.modules.deals.machine import Actor
 from app.modules.masking import service as masking
 from app.modules.fx import service as fx
 from app.modules.rfq import matching, ranking, seed
+from app.modules.rfq.queries import expiry_due, visible_status, waiting_for_desk
 from app.modules.rfq.schemas import (
     CertificateNeed,
     DeskLeakFlag,
@@ -478,10 +479,10 @@ async def seller_view(db: AsyncSession, rfq: Rfq) -> RfqSellerView:
     )
 
 
-def tracking(rfq: Rfq, deal_status: str | None) -> str:
+def tracking(status: str, deal_status: str | None) -> str:
     """The one word the buyer's list shows (plan: Awaiting / Quoted / Expired)."""
-    if rfq.status in (R.draft, R.rejected, R.unmatched, R.expired):
-        return rfq.status
+    if status in (R.draft, R.rejected, R.unmatched, R.expired):
+        return status
     if deal_status and deal_status != D.RFQ_OPEN:
         return "quoted" if deal_status != D.CANCELLED else "cancelled"
     return "awaiting"
@@ -489,13 +490,16 @@ def tracking(rfq: Rfq, deal_status: str | None) -> str:
 
 async def to_read(db: AsyncSession, rfq: Rfq) -> RfqRead:
     view = await seller_view(db, rfq)
-    deal_status = await db.scalar(select(Deal.status).where(Deal.id == rfq.deal_id)) if rfq.deal_id else None
+    status, deal_status = (await db.execute(
+        select(visible_status(), Deal.status).select_from(Rfq).outerjoin(Deal, Deal.id == Rfq.deal_id)
+        .where(Rfq.id == rfq.id)
+    )).one()
     return RfqRead(
         **view.model_dump(),
         kind=rfq.kind,
         listing_id=str(rfq.listing_id) if rfq.listing_id else None,
-        status=rfq.status,
-        tracking=tracking(rfq, deal_status),
+        status=status,
+        tracking=tracking(status, deal_status),
         target_price_min=rfq.target_price_min,
         target_price_max=rfq.target_price_max,
         currency=rfq.currency,
@@ -512,7 +516,6 @@ async def get_own(db: AsyncSession, user: User, rfq_id: uuid.UUID | None) -> Rfq
 
 async def list_own(db: AsyncSession, user: User, *, limit: int, offset: int) -> tuple[int, list[Rfq]]:
     """The company's requests, newest first."""
-    await expire_due(db)
     mine = Rfq.buyer_business_id == user.business_id
     total = await db.scalar(select(func.count(Rfq.id)).where(mine)) or 0
     rows = await db.scalars(select(Rfq).where(mine).order_by(Rfq.created_at.desc()).offset(offset).limit(limit))
@@ -527,7 +530,8 @@ def _inbox_stmt(user: User):
         select(RfqMatch, Rfq)
         .join(Rfq, Rfq.id == RfqMatch.rfq_id)
         .where(
-            RfqMatch.seller_business_id == user.business_id, RfqMatch.status == "confirmed", Rfq.status == R.matched
+            RfqMatch.seller_business_id == user.business_id, RfqMatch.status == "confirmed", Rfq.status == R.matched,
+            ~expiry_due(utcnow()),
         )
     )
 
@@ -535,7 +539,6 @@ def _inbox_stmt(user: User):
 async def list_matched(db: AsyncSession, user: User, *, limit: int, offset: int) -> tuple[int, list[MatchedRfqRow]]:
     """Requests the desk matched to this company and that are still open.
     The row is free to read; opening one is what costs credits."""
-    await expire_due(db)
     stmt = _inbox_stmt(user)
     total = await db.scalar(select(func.count()).select_from(stmt.subquery())) or 0
     rows = (await db.execute(stmt.order_by(RfqMatch.confirmed_at.desc()).offset(offset).limit(limit))).all()
@@ -564,7 +567,6 @@ async def matched_for(db: AsyncSession, user: User, rfq_id: uuid.UUID | None) ->
 async def open_matched(db: AsyncSession, user: User, rfq_id: uuid.UUID | None) -> RfqSellerView:
     """Open a matched RFQ. The first opening debits RFQ_VIEW; later ones are
     free, and a retry of the first charges once."""
-    await expire_due(db)
     match, rfq = await matched_for(db, user, rfq_id)
     if match.viewed_at is None:
         await credits.spend(db, user, "RFQ_VIEW", idempotency_key=view_key(match.id), reference=("rfq", str(rfq.id)))
@@ -579,13 +581,10 @@ async def open_matched(db: AsyncSession, user: User, rfq_id: uuid.UUID | None) -
 async def expire_due(db: AsyncSession, now: datetime | None = None) -> int:
     """Close every RFQ whose open period ran out without an offer: the RFQ
     becomes ``expired`` and its deal is cancelled. When no seller quoted at
-    all, the buyer gets the RFQ back (credits or the free use, A-053). Safe to
-    call often; it is run before the lists are read and by
-    ``scripts/expire_rfqs.py``."""
+    all, the buyer gets the RFQ back (credits or the free use, A-053). Only the scheduled
+    job persists expiry. Reads project it without writing to the ledger."""
     now = now or utcnow()
-    due = list(await db.scalars(
-        select(Rfq).where(Rfq.status.in_((R.submitted, R.held, R.matched)), Rfq.expires_at < now)
-    ))
+    due = list(await db.scalars(select(Rfq).where(expiry_due(now))))
     closed = 0
     for rfq in due:
         deal = await db.get(Deal, rfq.deal_id)
@@ -614,15 +613,15 @@ async def _desk_rfq(db: AsyncSession, rfq_id: uuid.UUID | None) -> Rfq:
 async def desk_list(db: AsyncSession, *, queue: str, limit: int, offset: int) -> tuple[int, list[DeskRfqRow]]:
     """``queue=pending``: waiting on the desk, oldest first. ``queue=all``:
     every submitted RFQ, newest first."""
-    await expire_due(db)
-    stmt = select(Rfq).where(Rfq.status != R.draft)
+    stmt = select(Rfq, visible_status()).where(Rfq.status != R.draft)
     if queue == "pending":
-        stmt = stmt.where(Rfq.status.in_(R.QUEUE))
+        stmt = stmt.where(waiting_for_desk())
         order = (Rfq.submitted_at.asc(),)
     else:
         order = (Rfq.submitted_at.desc(),)
     total = await db.scalar(select(func.count()).select_from(stmt.subquery())) or 0
-    rfqs = list(await db.scalars(stmt.order_by(*order).offset(offset).limit(limit)))
+    rows = (await db.execute(stmt.order_by(*order).offset(offset).limit(limit))).all()
+    rfqs = [rfq for rfq, _ in rows]
     ids = [r.id for r in rfqs]
     counts: dict[tuple[uuid.UUID, str], int] = {}
     if ids:
@@ -638,11 +637,11 @@ async def desk_list(db: AsyncSession, *, queue: str, limit: int, offset: int) ->
         DeskRfqRow(
             id=str(r.id), deal_code=deals.get(r.deal_id), buyer_code=_code(buyers.get(r.buyer_business_id)),
             category=r.category, product_name=r.product_name, quantity=r.quantity, unit=r.unit,
-            delivery_country=r.delivery_country, status=r.status, submitted_at=r.submitted_at,
+            delivery_country=r.delivery_country, status=status, submitted_at=r.submitted_at,
             expires_at=r.expires_at, proposed=counts.get((r.id, "proposed"), 0),
             confirmed=counts.get((r.id, "confirmed"), 0),
         )
-        for r in rfqs
+        for r, status in rows
     ]
 
 
@@ -681,7 +680,7 @@ async def desk_detail(db: AsyncSession, rfq_id: uuid.UUID | None) -> DeskRfqDeta
     return DeskRfqDetail(
         rfq=await seller_view(db, rfq),
         kind=rfq.kind,
-        status=rfq.status,
+        status=await db.scalar(select(visible_status()).where(Rfq.id == rfq.id)),
         target_price_min=rfq.target_price_min,
         target_price_max=rfq.target_price_max,
         currency=rfq.currency,
@@ -701,8 +700,15 @@ async def desk_detail(db: AsyncSession, rfq_id: uuid.UUID | None) -> DeskRfqDeta
     )
 
 
+async def ensure_not_expired(db: AsyncSession, rfq: Rfq) -> None:
+    """Refuse stale actions even when the scheduled job hasn't run yet."""
+    if await db.scalar(select(visible_status()).where(Rfq.id == rfq.id)) == R.expired:
+        raise Conflict("This request has expired.")
+
+
 async def _open_for_desk(db: AsyncSession, rfq_id: uuid.UUID | None) -> Rfq:
     rfq = await _desk_rfq(db, rfq_id)
+    await ensure_not_expired(db, rfq)
     if rfq.status != R.submitted:
         raise Conflict(f"This request is {_LABEL.get(rfq.status, rfq.status)}, so its matches can't be changed.")
     return rfq
@@ -769,6 +775,7 @@ async def desk_close(
     """Reject an RFQ, or close it as unmatched: refund the buyer and cancel
     the deal (A-038). ``to`` is ``rejected`` or ``unmatched``."""
     rfq = await _desk_rfq(db, rfq_id)
+    await ensure_not_expired(db, rfq)
     _move(rfq, to)
     now = utcnow()
     rfq.decided_at, rfq.decided_by = now, admin_id
@@ -788,6 +795,7 @@ async def desk_close(
 
 async def desk_hold(db: AsyncSession, rfq_id: uuid.UUID | None, reason: str) -> Rfq:
     rfq = await _desk_rfq(db, rfq_id)
+    await ensure_not_expired(db, rfq)
     _move(rfq, R.held)
     rfq.desk_reason = reason
     return rfq
@@ -796,6 +804,7 @@ async def desk_hold(db: AsyncSession, rfq_id: uuid.UUID | None, reason: str) -> 
 async def desk_release(db: AsyncSession, rfq_id: uuid.UUID | None) -> Rfq:
     """Put a held RFQ back in the queue once it has been looked at."""
     rfq = await _desk_rfq(db, rfq_id)
+    await ensure_not_expired(db, rfq)
     if rfq.status != R.held:
         raise Conflict("Only a request on hold can be released.")
     _move(rfq, R.submitted)

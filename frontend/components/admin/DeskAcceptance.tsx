@@ -1,9 +1,7 @@
 "use client";
 
-import { PanelLoad } from "@/components/admin/Work";
-
-import { useCallback, useEffect, useState } from "react";
-import { adminApi, errorMessage, type DeskAcceptance } from "@/lib/adminApi";
+import { ExecutionLoad, useExecutionRead } from "./ExecutionLoad";
+import { adminApi, errorMessage } from "@/lib/adminApi";
 import { formatDay } from "@/lib/verification";
 import { Button } from "@/components/ui/Button";
 import { Notice } from "@/components/ui/Surface";
@@ -18,34 +16,27 @@ export function DeskAcceptancePanel({ dealCode, canManage, canSettle }: {
   dealCode: string; canManage: boolean; canSettle: boolean;
 }) {
   const toast = useToast();
-  const [data, setData] = useState<DeskAcceptance | null>(null);
 
-  const [loadFailed, setLoadFailed] = useState(false);
-  const load = useCallback(async () => {
-    setLoadFailed(false);
-    try {
-      setData(await adminApi.dealAcceptance(dealCode));
-    } catch {
-      setLoadFailed(true);
-      setData(null);
-    }
-  }, [dealCode]);
-  useEffect(() => {
-    void load();
-  }, [load]);
+  const { data, error, reload } = useExecutionRead(dealCode, adminApi.dealAcceptance);
 
   const act = async (fn: () => Promise<unknown>, done: string) => {
     try {
       await fn();
       toast(done, "verified");
-      await load();
+      reload();
     } catch (e) {
       toast(errorMessage(e, "Couldn’t do that."), "frozen");
     }
   };
 
-  if (loadFailed || data === null) return <PanelLoad failed={loadFailed} retry={load} />;
-  if (!["SHIPPED", "ARRIVED", "DELIVERED", "DISPUTED", "ACCEPTED", "SETTLED", "CLOSED"].includes(data.status)) return null;
+  if (data === null) return <ExecutionLoad stage="Delivery" error={error} retry={reload} />;
+  if (!["SHIPPED", "ARRIVED", "DELIVERED", "DISPUTED", "ACCEPTED", "SETTLED", "CLOSED"].includes(data.status)) {
+    return (
+      <p className="op-empty" role="status">
+        {data.status === "CANCELLED" ? "This deal was cancelled before delivery." : "Delivery tracking begins when the shipment leaves port."}
+      </p>
+    );
+  }
   const open = data.claims.find((c) => !["settled", "withdrawn"].includes(c.status));
   return (
     <section aria-labelledby={`acc-${dealCode}`} className="well rounded-[18px] p-4">

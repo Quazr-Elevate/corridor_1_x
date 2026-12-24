@@ -235,7 +235,8 @@ Inside RFQ matching, a preview follows the first visible request until a request
 
 ### 4.4 Execution (`/admin/execution`)
 
-A deal-code search opens a switcher for the six stages of the deal.
+A deal-code search opens a switcher for the six stages of the deal. All six share `ExecutionLoad`. The desk can correct an unknown or early code without losing the input. A production conflict means the purchase contract is not in effect. Cancelled deals show a delivery explanation. Only access denials show role guidance, and temporary failures offer a retry.
+
 1. `DeskTimelinePanel`
 2. `DeskProductionPanel`
 3. `DeskInspectionPanel`

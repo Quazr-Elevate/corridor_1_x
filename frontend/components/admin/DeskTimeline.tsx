@@ -1,23 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { adminApi,errorMessage } from "@/lib/adminApi";
+import { adminApi } from "@/lib/adminApi";
+import { ExecutionLoad, useExecutionRead } from "./ExecutionLoad";
 import { formatDay } from "@/lib/verification";
 
-type DeskTimeline = Awaited<ReturnType<typeof adminApi.deskTimeline>>;
-
 /** Both legs' timeline for the desk and logistics (CX-119), with the next internal step. */
-export function DeskTimelinePanel({ dealCode }: { dealCode: string }) {
-  const [data, setData] = useState<DeskTimeline | null>(null);
-  const [error,setError]=useState("");
-  useEffect(() => {
-    let live = true;
-    adminApi.deskTimeline(dealCode).then((t) => live && setData(t)).catch(e=>live&&setError(errorMessage(e,"Unable to find that deal.")));
-    return () => {
-      live = false;
-    };
-  }, [dealCode]);
-  if (!data) return <div className="op-empty" role={error?"alert":"status"}>{error||"Loading shipment…"}</div>;
+export function DeskTimelinePanel({ dealCode, changeDeal }: { dealCode: string; changeDeal: () => void }) {
+  const { data, error, reload } = useExecutionRead(dealCode, adminApi.deskTimeline);
+  if (!data) return <ExecutionLoad stage="Journey" error={error} changeDeal={changeDeal} retry={reload} />;
   return (
     <section aria-labelledby={`tl-${dealCode}`} className="well rounded-[18px] p-4">
       <h3 id={`tl-${dealCode}`} className="t-title3 text-fg">Timeline</h3>

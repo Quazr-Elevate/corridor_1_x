@@ -65,7 +65,7 @@ export default function ExecutionPage() {
           key={open}
           label="Deal stages"
           views={[
-            { name: "Journey", icon: "route", body: <DeskTimelinePanel key={`t-${open}`} dealCode={open} /> },
+            { name: "Journey", icon: "route", body: <DeskTimelinePanel key={open} dealCode={open} changeDeal={() => setOpen("")} /> },
             {
               name: "Production",
               icon: "building",

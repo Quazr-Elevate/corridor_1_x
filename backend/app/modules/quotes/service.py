@@ -86,7 +86,6 @@ async def _required_limits(db: AsyncSession, rfq: Rfq) -> dict[str, str]:
 async def save_quote(db: AsyncSession, user: User, rfq_id: uuid.UUID | None, payload: QuoteIn) -> Quote:
     """Create this seller's quote on a matched RFQ, or revise it."""
     ensure_can_trade(user.business)
-    await rfqs.expire_due(db)
     match, rfq = await rfqs.matched_for(db, user, rfq_id)
     if match.viewed_at is None:
         raise Conflict("Open the request before quoting on it.")
@@ -188,7 +187,9 @@ async def _desk_quote(db: AsyncSession, quote_id: uuid.UUID | None) -> tuple[Quo
     quote = await db.get(Quote, quote_id) if quote_id else None
     if quote is None:
         raise NotFound("Quote not found.")
-    return quote, await db.get(Rfq, quote.rfq_id)
+    rfq = await db.get(Rfq, quote.rfq_id)
+    await rfqs.ensure_not_expired(db, rfq)
+    return quote, rfq
 
 
 async def _convert_lines(
@@ -321,6 +322,7 @@ async def approve_cost_sheet(db: AsyncSession, admin_id: uuid.UUID, sheet_id: uu
         raise Conflict("This sheet is not waiting for an approval.")
     if sheet.created_by == admin_id:
         raise Forbidden("Someone other than the sheet's author has to approve it.")
+    await _desk_quote(db, sheet.quote_id)  # Recheck the deadline after the manager's review.
     sheet.approved_by, sheet.approved_at, sheet.status = admin_id, utcnow(), "ready"
     return sheet
 

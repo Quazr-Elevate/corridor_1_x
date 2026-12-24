@@ -1,8 +1,7 @@
 "use client";
 
-import { PanelLoad } from "@/components/admin/Work";
-
-import { useCallback, useEffect, useState } from "react";
+import { ExecutionLoad, useExecutionRead } from "./ExecutionLoad";
+import { useState } from "react";
 import { adminApi, errorMessage, type DealInspections, type Inspection } from "@/lib/adminApi";
 import { formatDay } from "@/lib/verification";
 import { Button } from "@/components/ui/Button";
@@ -27,7 +26,6 @@ const lines = (s: string) => s.split(/[\n,]/).map((x) => x.trim()).filter(Boolea
  */
 export function DeskInspectionPanel({ dealCode, canManage, canCancel }: { dealCode: string; canManage: boolean; canCancel: boolean }) {
   const toast = useToast();
-  const [data, setData] = useState<DealInspections | null>(null);
   const [when, setWhen] = useState("");
   const [fee, setFee] = useState("");
   const [values, setValues] = useState<Record<string, string>>({});
@@ -35,19 +33,7 @@ export function DeskInspectionPanel({ dealCode, canManage, canCancel }: { dealCo
   const [loading, setLoading] = useState({ containers: "", seals: "", retained: "" });
   const [cancelling, setCancelling] = useState(false);
 
-  const [loadFailed, setLoadFailed] = useState(false);
-  const load = useCallback(async () => {
-    setLoadFailed(false);
-    try {
-      setData(await adminApi.dealInspections(dealCode));
-    } catch {
-      setLoadFailed(true);
-      setData(null);
-    }
-  }, [dealCode]);
-  useEffect(() => {
-    void load();
-  }, [load]);
+  const { data, setData, error, reload } = useExecutionRead(dealCode, adminApi.dealInspections);
 
   const act = async (fn: () => Promise<DealInspections>, done: string) => {
     try {
@@ -58,7 +44,7 @@ export function DeskInspectionPanel({ dealCode, canManage, canCancel }: { dealCo
     }
   };
 
-  if (loadFailed || data === null) return <PanelLoad failed={loadFailed} retry={load} />;
+  if (data === null) return <ExecutionLoad stage="Inspection" error={error} retry={reload} />;
   const current = data.inspections.at(-1);
   const canBook = data.dealStatus === "IN_PRODUCTION" && (!current || (current.status === "failed" && current.attempt === 1));
   const reinspection = current?.status === "failed";
