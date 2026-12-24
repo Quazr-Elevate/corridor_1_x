@@ -169,7 +169,9 @@ Columns:
 | `/admin/credits` | `app/admin/credits/page.tsx` | Credit pricing and availability | `CreditSettings` | `adminApi.prices`, `setPrice`, `plans`, `setPlan` |
 | `/admin/trade-controls` | `app/admin/trade-controls/page.tsx` | Trade settings and held countries | `TradeControls` | `adminApi.tradeSettings`, `setTradeSetting`, country holds |
 
-`components/admin/Work.tsx` provides the compact page heading, tool switcher, queues and table footer. The switcher keeps the active tool visible when the other tools move into a menu. The directory queries the server. Queue filters apply to returned records. Long forms, files and histories have their own reading area. The application queue retains its dedicated preview and access-reason flow.
+`components/admin/Work.tsx` provides the compact page heading, tool switcher, queues and table footer. The switcher keeps the active tool visible when the other tools move into a menu. The directory queries the server. Queue filters apply to returned records. Long forms, files and histories have their own reading area. The application queue retains its dedicated preview and access-reason flow. When the queue is clear, reviewers with the relevant permissions can open document requirements and verified accounts. The badge on the rail and dock counts submissions. Document updates contribute to the full application queue.
+
+The directory shows the USR reference alongside the company code when one exists. Narrow layouts place the last review, join date and email confirmation below the business identity. The country picker counts active document types. Staff rows and the account sheet show lock type, disabled status and temporary password independently.
 
 ---
 
@@ -212,7 +214,7 @@ ORIGIN=http://127.0.0.1:3177 python docs/testing/admin_portal.py
 
 ### 4.3 Trade desk (`/admin/rfqs`)
 
-RFQ matching is the first tool. The other seven queues open independently through the switcher.
+RFQ matching is the first tool. The other seven queues open independently through the switcher. Matching keeps the current filter, page, request and reason in memory while switching tools. Offers also retains unsaved inputs while reviewing the same request. Leaving the route clears that page state.
 
 | Panel | File | What |
 |---|---|---|
@@ -248,7 +250,7 @@ Buttons appear only for the permissions the admin holds.
 
 ### 4.5 Finance console (`/admin/finance`)
 
-The finance overview links totals to their queues. The switcher opens one permitted section at a time. Logistics has the two release views.
+The finance overview links totals to their queues. The switcher opens one permitted section at a time. Logistics has the two release views. Import statement loads on first use and preserves its bank format draft while other finance tools are open. Drafts stay in memory until the page closes.
 
 | # | Section | File | Permission |
 |---|---|---|---|
@@ -267,12 +269,12 @@ The finance overview links totals to their queues. The switcher opens one permit
 
 ### 4.6 Tower home (`/admin`)
 
-From top to bottom:
-1. `SecurityAlerts`, shown only to admins with `security.view`.
-2. `CompliancePanel` (`components/admin/Compliance.tsx`): due within 7 days or overdue; calendar managers add, complete and cancel.
-3. "Corridor and queues": the `CorridorMap` with live ports, and `QueueTile`s.
-4. The sign-up chart (`SignupChart`) and the stations.
-5. "Needs attention" (`AttentionRow`s).
+1. Overview shows the permitted queues, sign-up trend and business stages. Totals opens account, listing, RFQ, stalled signup, submission and document counts. Products and listings share a single database count. The review workload counts submissions and documents separately.
+2. Attention lists overdue applications, overdue documents and up to ten stalled accounts, with totals above the list.
+3. Calendar shows compliance obligations. Calendar managers can add, complete and cancel them.
+4. Security and Retention require `security.view`.
+
+For local verification, set `ORIGIN` to the loopback production build and run `docs/testing/admin_portal.py`, `docs/testing/admin_workspace.py` and `docs/testing/admin_parity.py` with Python and Playwright. They intercept staff API requests and use synthetic data.
 
 ---
 

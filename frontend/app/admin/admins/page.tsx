@@ -134,12 +134,13 @@ export default function AdminsPage() {
       ) : (
         <Records
           items={rows}
+          rowHeight={86}
           empty="No staff accounts."
           match={(r) => [r.fullName, r.email, r.status, r.role, r.id].join(" ")}
           filter={{ label: "Role", get: (r) => ADMIN_ROLE_LABEL[r.role] }}
           render={(r) => (
             <button
-              className="op-line"
+              className="op-line op-staff"
               onClick={() => {
                 pick(r.id);
                 ask("");
@@ -156,17 +157,9 @@ export default function AdminsPage() {
                 </b>
                 <small>{r.email}</small>
               </span>
-              <span className="text-right">
+              <span className="op-staff-role">
                 <b>{ADMIN_ROLE_LABEL[r.role]}</b>
-                <small>
-                  {r.status === "disabled"
-                    ? "Disabled"
-                    : r.lockState !== "none"
-                      ? "Locked"
-                      : r.mustChangePassword
-                        ? "Temporary password"
-                        : "Active"}
-                </small>
+                <StaffFlags account={r} />
               </span>
               <Icon name="chevron-right" size={16} />
             </button>
@@ -190,6 +183,7 @@ export default function AdminsPage() {
             <p className="op-baseline">
               {a.lastLoginAt ? "Last sign-in " + fmtAgo(a.lastLoginAt) : "Never signed in"} · Added by {a.createdBy}
             </p>
+            <StaffFlags account={a} />
             {a.id === me?.id ? (
               <p>This is your account.</p>
             ) : task ? (
@@ -254,6 +248,20 @@ export default function AdminsPage() {
       />
       <TemporaryPasswordSheet issued={issued} onClose={() => setIssued(null)} />
     </Work>
+  );
+}
+
+function StaffFlags({ account }: { account: AdminAccount }) {
+  const flags = [
+    account.status === "disabled" && "Disabled",
+    account.lockState === "support" && "Unlock required",
+    account.lockState === "temporary" && "Temporary lock",
+    account.mustChangePassword && "Temporary password",
+  ].filter(Boolean);
+  return (
+    <span className="op-flags">
+      {flags.length ? flags.map((flag) => <span key={String(flag)}>{flag}</span>) : <small>Active</small>}
+    </span>
   );
 }
 

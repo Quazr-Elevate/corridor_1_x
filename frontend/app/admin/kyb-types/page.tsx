@@ -105,13 +105,16 @@ export default function KybTypesPage() {
     <Work
       title="Document rules"
       actions={
-        <div className="w-36">
+        <div className="op-country">
           <Select
             label="Country"
             floating
             value={country}
             onChange={(e) => setCountry(e.target.value)}
-            options={countries.map((c) => ({ value: c, label: nameOf(c) }))}
+            options={countries.map((code) => ({
+              value: code,
+              label: `${nameOf(code)} · ${(rows ?? []).filter((r) => r.country === code && r.active).length} active`,
+            }))}
           />
         </div>
       }

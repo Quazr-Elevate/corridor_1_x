@@ -75,7 +75,7 @@ export default function TradePage() {
       <Views
         label="Trade tools"
         views={[
-          { name: "RFQ matching", icon: "match", body: <DeskPage /> },
+          { name: "RFQ matching", preserve: true, icon: "match", body: <DeskPage /> },
           { name: "Counters", icon: "relay", body: <PendingCounters /> },
           { name: "Held messages", icon: "lock", body: <HeldMessages /> },
           { name: "Samples", icon: "sack", body: <OpenSamples /> },
@@ -496,6 +496,7 @@ function DeskPage() {
                 },
                 {
                   name: "Offers",
+                  preserve: true,
                   body: quotes.length ? (
                     <div>
                       <p className="t-label text-fg-3">Quotes</p>

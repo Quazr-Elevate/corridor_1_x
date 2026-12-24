@@ -24,7 +24,7 @@ import "@/components/admin/work.css";
 
 interface TowerCtx {
   tools: HTMLDivElement | null;
-  setQueueCount: (count: number | null) => void;
+  setSubmissionCount: (count: number | null) => void;
 
   email: string | null;
   me: AdminMe | null;
@@ -36,7 +36,7 @@ interface TowerCtx {
 
 const TowerContext = createContext<TowerCtx>({
   tools: null,
-  setQueueCount: () => {},
+  setSubmissionCount: () => {},
   email: null,
   me: null,
   can: () => false,
@@ -80,7 +80,7 @@ function TowerShellInner({ children }: { children: ReactNode }) {
   const [dark, setDark] = useStaffTheme();
   useTowerSurface(dark);
   const [tools, setTools] = useState<HTMLDivElement | null>(null);
-  const [queueCount, setQueueCount] = useState<number | null>(null);
+  const [submissionCount, setSubmissionCount] = useState<number | null>(null);
   const [compact, setCompact] = useState<boolean | null>(null);
   const [menu, setMenu] = useState<string | null>(null);
   const close = useCallback(() => setMenu(null), []);
@@ -151,19 +151,23 @@ function TowerShellInner({ children }: { children: ReactNode }) {
   };
   const item = (g: Group, dock: boolean) => {
     const active = g.name === current?.name;
-    const count = g.name === "Reviews" ? (queueCount ?? stats?.pendingVerificationBusinesses) : 0;
+    // The badge always counts submissions. The application queue also includes document updates.
+    const count = g.name === "Reviews" && can("kyb.review")
+      ? (submissionCount ?? stats?.pendingVerificationBusinesses)
+      : 0;
     const label = dock && g.name === "Trade desk" ? "Trade" : g.name;
     const content = (
       <>
         <Icon name={g.icon} size={19} />
         <span>{label}</span>
-        {!dock && !!count && <em>{count}</em>}
+        {!!count && <em>{count > 99 ? "99+" : count}</em>}
       </>
     );
     const first = g.links[0];
     const props = {
       className: "ct-nav",
-      title: g.name,
+      title: count ? g.name + " · " + count + " pending submissions" : g.name,
+      "aria-description": count ? count + " pending submissions" : undefined,
       "aria-label": g.name,
       "aria-current": active ? ("page" as const) : undefined,
     };
@@ -182,7 +186,7 @@ function TowerShellInner({ children }: { children: ReactNode }) {
   const links = menu === "More" ? groups.slice(4).flatMap((g) => g.links) : selected?.links;
   const account = menu === "Account";
   return (
-    <TowerContext.Provider value={{ email, me, can, stats, refreshStats, tools, setQueueCount }}>
+    <TowerContext.Provider value={{ email, me, can, stats, refreshStats, tools, setSubmissionCount }}>
       <div className="ct-shell" data-surface={dark ? "tower" : "trader"} data-compact={compact ?? "auto"}>
         <header className="ct-header">
           <Brand />

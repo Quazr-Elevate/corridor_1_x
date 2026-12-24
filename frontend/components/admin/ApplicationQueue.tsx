@@ -173,7 +173,7 @@ function CasePreview({
 
 const splitQuery = "(min-width: 980px) and (min-height: 536px)";
 export function ApplicationQueue({ rows, active, decisions, now, error, onOpen, onRetry }: Props) {
-  const { tools, can, setQueueCount } = useTower();
+  const { tools, can, setSubmissionCount } = useTower();
   const [panel, setPanel] = useState<Panel>(null);
   const [query, setQuery] = useState("");
   const [filters, setFilters] = useState<Filters>({});
@@ -210,9 +210,9 @@ export function ApplicationQueue({ rows, active, decisions, now, error, onOpen, 
   const caseKey = (entry: Application) => entry.row.userId + "-" + (decision(entry)?.at ?? "pending");
 
   useEffect(() => {
-    setQueueCount(rows?.length ?? null);
-    return () => setQueueCount(null);
-  }, [rows, setQueueCount]);
+    setSubmissionCount(rows?.filter((r) => r.reviewKind !== "documents").length ?? null);
+    return () => setSubmissionCount(null);
+  }, [rows, setSubmissionCount]);
   useEffect(() => {
     const media = window.matchMedia(splitQuery);
     function sync() {
@@ -423,6 +423,16 @@ export function ApplicationQueue({ rows, active, decisions, now, error, onOpen, 
             ) : !item ? (
               <div className="ct-message" role="status">
                 {count ? "No matches" : history ? "No decisions this session" : "Queue is clear"}
+                {!count && !history && (
+                  <div className="op-tools justify-center">
+                    {can("catalog.view") && (
+                      <Link className="ct-secondary" href="/admin/kyb-types">Document requirements</Link>
+                    )}
+                    {can("users.view") && (
+                      <Link className="ct-secondary" href="/admin/users?status=verified">Verified accounts</Link>
+                    )}
+                  </div>
+                )}
                 <button
                   className="ct-secondary"
                   onClick={() => (count ? apply({}, true) : history ? setHistory(false) : onRetry())}

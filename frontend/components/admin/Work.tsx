@@ -4,7 +4,7 @@ import { Icon, type IconName } from "@/components/ui/Icon";
 import { Sheet } from "@/components/ui/Sheet";
 import { Select } from "@/components/ui/Field";
 
-type View = { name: string; body: ReactNode; icon?: IconName; available?: boolean };
+type View = { name: string; body: ReactNode; icon?: IconName; available?: boolean; preserve?: boolean };
 export function Work({ title, actions, children }: { title: ReactNode; actions?: ReactNode; children: ReactNode }) {
   return (
     <div className="op-work">
@@ -34,16 +34,22 @@ export function Views({
   keep?: boolean;
 }) {
   const list = views.filter((v) => v.available !== false);
+  // Keep only visited draft tools mounted. Other tools still reload on entry.
+  const [retained, retain] = useState<string[]>([]);
   const [chosen, set] = useState(initial ?? "");
   const [menu, show] = useState(false);
   const active = list.find((v) => v.name === (current ?? chosen)) ?? list[0];
   const pane = useRef<HTMLDivElement>(null);
   const select = (s: string) => {
+    if (active?.preserve && !retained.includes(active.name)) {
+      retain((names) => [...names, active.name]);
+    }
     set(s);
     onChange?.(s);
     show(false);
     if (pane.current) pane.current.scrollTop = 0;
   };
+  const mounted = list.filter((v) => keep || v === active || (v.preserve && retained.includes(v.name)));
   if (!active) return <p className="op-empty">No tools available for this role.</p>;
   return (
     <div className="op-views">
@@ -76,7 +82,7 @@ export function Views({
         </div>
       )}
       <div className="op-pane" ref={pane}>
-        {(keep ? list : [active]).map((v) => (
+        {mounted.map((v) => (
           <div key={v.name} hidden={v !== active} className="op-inside">
             <div className="op-slot">{v.body}</div>
             <p className="op-empty">Nothing to display in {v.name.toLowerCase()}.</p>
@@ -94,7 +100,9 @@ export function useCapacity(height = 62) {
     if (!el) return;
     const obs = new ResizeObserver((entries) => {
       const h = entries[0].contentRect.height;
-      if (h) set(Math.min(40, Math.max(1, Math.floor(h / height))));
+      if (!h) return;
+      const row = parseFloat(getComputedStyle(el).getPropertyValue("--op-row-height")) || height;
+      set(Math.min(40, Math.max(1, Math.floor(h / row))));
     });
     obs.observe(el);
     return () => obs.disconnect();
@@ -166,6 +174,7 @@ export function Find({
 }
 export function Records<T>({
   items,
+  rowHeight = 68,
   onFirst,
   onSelectionLost,
   filter,
@@ -178,6 +187,7 @@ export function Records<T>({
   disabled,
 }: {
   items: T[] | null;
+  rowHeight?: number;
   onFirst?: (row: T | undefined) => void;
   onSelectionLost?: (first: T | undefined) => void;
   filter?: { label: string; get: (item: T) => string };
@@ -189,7 +199,7 @@ export function Records<T>({
   tools?: ReactNode;
   disabled?: boolean;
 }) {
-  const [ref, size] = useCapacity(68);
+  const [ref, size] = useCapacity(rowHeight);
   const [q, setQ] = useState(""),
     [choice, choose] = useState(""),
     [cursor, jump] = useState(0),

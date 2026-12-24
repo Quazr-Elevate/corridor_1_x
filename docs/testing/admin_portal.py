@@ -79,8 +79,8 @@ def setup(browser):
             status="active",
             createdBy="Staff",
             lastLoginAt=now,
-            lockState="none",
-            mustChangePassword=False,
+            lockState="support" if i == 1 else "none",
+            mustChangePassword=i == 1,
         )
         for i, role in enumerate(ROLES)
     ]
@@ -93,7 +93,7 @@ def setup(browser):
             emailVerified=True,
             createdAt=now,
             fullName="Example owner",
-            companyCode=None,
+            companyCode="IN-10498211" if i == 1 else None,
             lastReview=None,
         )
         for i in range(29)
@@ -121,7 +121,7 @@ def setup(browser):
         pendingVerificationBusinesses=8,
         verifiedBusinesses=212,
         rejectedBusinesses=25,
-        totalProducts=160,
+        totalProducts=146,
         recentSignups24H=16,
         stuckSignups=4,
         pendingDocs=6,
@@ -161,6 +161,9 @@ def setup(browser):
         "escrow-releases": batch([]),
         "statement-lines/unmatched": batch([]),
         "counters/pending": batch([]),
+        "samples": batch([]),
+        "statement-maps": batch([]),
+        "rfqs/r0/quotes": batch([]),
         "finance/overview": dict(
             unmatchedLines=6,
             payoutsToApprove=4,
@@ -256,6 +259,13 @@ def setup(browser):
         key = u.path.removeprefix("/api/v1/admin/")
         calls.append((r.method, key, r.post_data))
         args = {k: v[0] for k, v in parse_qs(u.query).items()}
+        if key == "verify/queue" and state.get("empty"):
+            return route.fulfill(json=batch([]))
+        if key == "rfqs/r0":
+            rfq = dict(routes["rfqs"]["items"][0], specs=[], incoterms=["FOB"], paymentTerms=None,
+                       certificates=[], expiresAt=None, deliveryFrom=None, deliveryTo=None)
+            return route.fulfill(json=dict(rfq=rfq, kind="open", matches=[], status="submitted", leakFlags=[],
+                                           targetPriceMin=None, targetPriceMax=None))
         if key == "counters/pending" and sum(k == key for _, k, _ in calls) == 1:
             return route.fulfill(status=503, json={"detail": "Retry later."})
         if key == "deals/DL-00000001/timeline":

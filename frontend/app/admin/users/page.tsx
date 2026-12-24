@@ -8,7 +8,7 @@ import { Icon } from "@/components/ui/Icon";
 import { Notice } from "@/components/ui/Surface";
 import { StatusChip } from "@/components/admin/parts";
 import { LastReview } from "@/components/admin/ReviewTrail";
-import { fmtDate, refId } from "@/components/admin/format";
+import { fmtAgo, fmtDate, refId } from "@/components/admin/format";
 
 import { Work, Floor, Find, useCapacity } from "@/components/admin/Work";
 import { Sheet } from "@/components/ui/Sheet";
@@ -132,9 +132,10 @@ export default function DirectoryPage() {
                       </i>
                       <span className="op-gap">
                         <b>{u.businessName || "No business name"}</b>
-                        <small>
-                          {u.companyCode || refId("USR", u.userId)} · {u.email}
+                        <small title={u.userId}>
+                          {refId("USR", u.userId)}{u.companyCode && " · " + u.companyCode}
                         </small>
+                        <small title={u.email}>{u.email}</small>
                       </span>
                     </span>
                     <span>
@@ -144,7 +145,8 @@ export default function DirectoryPage() {
                       <LastReview event={u.lastReview} />
                     </span>
                     <span>
-                      {fmtDate(u.createdAt)}
+                      <span>Joined {fmtDate(u.createdAt)}</span>
+                      <small className="op-relative">{fmtAgo(u.createdAt)}</small>
                       <small>{u.emailVerified ? "Email confirmed" : "Email unconfirmed"}</small>
                     </span>
                     <Icon name="chevron-right" size={16} />

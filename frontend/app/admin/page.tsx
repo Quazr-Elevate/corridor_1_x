@@ -15,6 +15,7 @@ import {
 import { useTower } from "@/components/shell/TowerShell";
 import { Work, Views } from "@/components/admin/Work";
 import { RetentionHistory } from "@/components/admin/Settings";
+import { Sheet } from "@/components/ui/Sheet";
 import { Button } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
 import { Icon, type IconName } from "@/components/ui/Icon";
@@ -92,6 +93,21 @@ export default function TowerHomePage() {
   );
   const queuesKnown = queues.kyb !== null && queues.docs !== null;
 
+  const [totalsOpen, showTotals] = useState(false);
+  const overdue = queuesKnown ? overdueKyb.length + overdueDocs.length : null;
+  const workload = stats ? stats.pendingVerificationBusinesses + stats.pendingDocs : null;
+  const updates = queues.kyb?.filter((r) => r.reviewKind === "documents").length ?? 0;
+  const queueSummary = queues.kyb
+    ? `${queues.kyb.length - updates} submissions · ${updates} updates`
+    : "Submissions & document updates";
+  const totals = [
+    ["Accounts", stats?.totalUsers],
+    ["Listings", stats?.totalListings],
+    ["RFQs", stats?.totalDeskRequests],
+    ["Drafts over 24h", stats?.stuckSignups],
+    ["Pending submissions", stats?.pendingVerificationBusinesses],
+    ["Pending documents", stats?.pendingDocs],
+  ] as const;
   const today = new Date();
   const dateLabel = today.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
 
@@ -123,7 +139,7 @@ export default function TowerHomePage() {
       "/admin/verify",
       "passport",
       "Business applications",
-      "Submissions & document updates",
+      queueSummary,
       queues.kyb?.length ?? stats?.pendingVerificationBusinesses,
     ],
     [
@@ -151,7 +167,7 @@ export default function TowerHomePage() {
       undefined,
     ],
     [can("execution.view"), "/admin/execution", "ship", "Trade execution", "Track a deal by code", undefined],
-    [can("users.view"), "/admin/users", "users", "Account directory", "Business accounts", stats?.totalBusinesses],
+    [can("users.view"), "/admin/users", "users", "Account directory", "User accounts", stats?.totalUsers],
   ];
   const links = all.filter(([allowed]) => allowed);
   const home = (
@@ -159,7 +175,10 @@ export default function TowerHomePage() {
       <section className="op-paper op-queues">
         <div className="op-between">
           <h2>Work queues</h2>
-          <span className="op-baseline">{dateLabel}</span>
+          <button className="op-link op-totals-trigger" onClick={() => showTotals(true)}>
+            {overdue ? <span>{overdue} overdue</span> : null}
+            Totals <Icon name="chevron-right" size={14} />
+          </button>
         </div>
         {links.slice(0, 4).map(([, href, icon, name, sub, count]) => (
           <Link className="op-line" key={href} href={href}>
@@ -168,7 +187,7 @@ export default function TowerHomePage() {
             </i>
             <span className="op-gap">
               <b>{name}</b>
-              <small>{sub}</small>
+              <small className={href === "/admin/verify" ? "op-review-breakdown" : undefined}>{sub}</small>
             </span>
             {count != null && <strong>{count}</strong>}
             <Icon name="chevron-right" size={16} />
@@ -238,6 +257,28 @@ export default function TowerHomePage() {
         </button>
       }
     >
+      <Sheet
+        title="Operations totals"
+        description={dateLabel}
+        open={totalsOpen}
+        onClose={() => showTotals(false)}
+        className="ct-sheet"
+        size="sm"
+      >
+        <dl className="op-totals">
+          {totals.map(([label, value]) => (
+            <div key={label}><dt>{label}</dt><dd>{value?.toLocaleString() ?? "—"}</dd></div>
+          ))}
+        </dl>
+        <div className="op-summary">
+          <strong>{workload ?? "—"} reviews pending</strong>
+          <p>Submissions and documents counted separately</p>
+          {can("kyb.review") && (
+            overdue === null ? <p>Overdue counts unavailable</p> :
+            <p>{overdue} overdue · {overdueKyb.length} applications · {overdueDocs.length} documents</p>
+          )}
+        </div>
+      </Sheet>
       {err && <Notice tone="frozen">{err}</Notice>}
       <Views
         label="Operations views"
@@ -250,6 +291,10 @@ export default function TowerHomePage() {
             body: (
               <div className="op-paper">
                 <h2 className="t-title2">Needs attention</h2>
+                <p className="op-baseline">
+                  {stats?.stuckSignups ?? "—"} stalled signups · {overdue ?? "—"} overdue reviews
+                  {queuesKnown && ` (${overdueKyb.length} applications, ${overdueDocs.length} documents)`}
+                </p>
                 {!queuesKnown || stuck === null ? (
                   <p role="status" className="op-baseline">
                     {refreshing ? "Loading reviews…" : "Some records are unavailable. Refresh to retry."}

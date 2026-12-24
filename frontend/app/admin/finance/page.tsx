@@ -78,7 +78,7 @@ export default function FinancePage() {
           { name: "Bank pack", icon: "file", available: finance, body: <BankPackSection /> },
           { name: "Deal books", icon: "list", available: finance, body: <DealBooks /> },
           { name: "Accounts", icon: "building", available: finance, body: <AccountsToVerify /> },
-          { name: "Import statement", icon: "plus", available: can("statements.work"), body: <ImportStatement /> },
+          { name: "Import statement", preserve: true, icon: "plus", available: can("statements.work"), body: <ImportStatement /> },
           { name: "Unmatched lines", icon: "match", available: can("statements.work"), body: <UnmatchedPayments /> },
         ]}
       />
@@ -512,7 +512,7 @@ function ImportStatement() {
       </h2>
       <p className="t-sub mt-1 text-fg-3">
         The bank’s CSV export. Credits from a buyer’s verified account that name the deal code and equal a payment due
-        are matched; everything else waits below. The same file is never imported twice.
+        are matched. Find the rest under Unmatched lines. The same file is never imported twice.
       </p>
       {maps.length ? (
         <div className="mt-4 grid items-end gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]">
