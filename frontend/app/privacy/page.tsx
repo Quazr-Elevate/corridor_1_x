@@ -13,6 +13,7 @@ export default function PrivacyPage() {
       title="Privacy Policy"
       updated="29 August 2026"
       subtitle="How Corridor One X collects, uses, stores, and protects your personal data under India's DPDP Act and UAE's PDPL."
+      contact="privacy@cor1x.com"
       media="portDay"
     >
       <p className="text-fg">

@@ -13,6 +13,7 @@ export default function TermsPage() {
       title="Terms of Service"
       updated="29 August 2026"
       subtitle="The agreement between you and Corridor One X when you use our marketplace."
+      contact="legal@cor1x.com"
       media="warehouse"
     >
       <p className="text-fg">

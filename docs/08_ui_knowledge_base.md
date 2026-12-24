@@ -49,9 +49,9 @@ Trader sign-in, registration and recovery use the Daybreak and Night Passage the
 | **Daybreak or Night Passage · trader** | `TraderShell` (`components/shell/TraderShell.tsx`) | `app/dashboard/layout.tsx` (auth required) · `app/products/layout.tsx` (`requireAuth={false}`) | `/dashboard/*`, `/products/*` | Seller Home, Business profile, Account & Passport and Credit Wallet share the portal frame (§4.11–4.14). Elsewhere the selected theme sets the portal colours and port photo. A **top cluster**, inline on mobile and sticky on laptops, shows the logo, a glass pill "Search or jump to… ⌘K" (`components/trader/CommandPalette.tsx`), the verification state and the avatar. A glass **bottom dock** with five places (§2.1) |
 | **Control Tower** | `TowerShell` (`components/shell/TowerShell.tsx`) | `app/admin/layout.tsx` (with `AccessReasonProvider`) | `/admin/*` except `/admin/login` | Daybreak and Night Passage via `useStaffTheme`. Adaptive sidebar, mobile dock, role-aware groups and staff account controls. |
 | **Staff authentication** | `Bridge` | `app/admin/login/Bridge.tsx` | `/admin/login` | Dark navigation display with independent Daybreak and Night Passage lighting |
-| **Night** | `NightShell` + `NightCard`, `NightCardFoot`, `NightEyebrow`, `NightDivider` (`components/shell/NightShell.tsx`) | Used directly by the pages | `app/error.tsx`, `app/not-found.tsx` | A full-bleed night-port photo with an ink gradient, warm glows, the wordmark top-left and a `glass-night` card. `tone="tower"` is the cooler variant for staff sign-in |
+| **Public** | `components/landing/PublicShell.tsx` | Landing, legal and recovery routes | `/`, `/privacy`, `/terms`, 404 and application error | Daybreak or Night Passage, trader theme preference, original brand artwork and no private account fetch |
 
-The **landing page** (`/`, `app/page.tsx`) uses its own landing sections (§6.6), not `NightShell`.
+The **landing page** uses the anonymous catalogue facets with a 1.5-second timeout. Commodity links go to the filtered market. The How it works dialog also opens from `/#how`. The policies derive navigation from the section titles and accept `#section-1` links. Only long clauses need an internal reading scroll.
 
 **Root layout** (`app/layout.tsx`):
 - loads `globals.css` and the local Fragment Mono font;
@@ -112,13 +112,14 @@ Columns:
 
 | Route | File | R | Shell | Purpose | Key components | API |
 |---|---|---|---|---|---|---|
-| `/` | `app/page.tsx` | S | landing | Marketing landing | `LandingHero`, `ProofBand`, `CommodityStrip`, `HowItWorks`, `CorridorSection`, `ClosingCta`, `LandingFooter` | `publicApi.facets` |
+| `/` | `app/page.tsx` | S | `PublicShell` | Market entry, registration, guide and port map | `Landing`, `CorridorMap` | `publicApi.facets` |
+| Unknown URL or page failure | `app/not-found.tsx`, `app/error.tsx` | S / C | `PublicShell` | Return to a known route or retry the failed segment | `Recovery` | Next retry and optional error digest |
 | `/login` | `app/login/page.tsx` | C | Daybreak or Night Passage | Trader sign-in | `Credentials`, `Input`, `PressButton`, `SignInTransition` | `api.login` |
 | `/signup` | `app/signup/page.tsx` | C | Daybreak or Night Passage | Company details → verify work email → password and consent | `SignupSteps`, `AuthPassword`, `Checkbox`, `Select` | `api.signupCode`, `api.signupVerify`, `api.signupComplete` |
 | `/forgot-password` | `app/forgot-password/page.tsx` | C | Daybreak or Night Passage | Work email → code and new password → sign-in | `TraderAuth`, `VerificationCode`, `AuthPassword`, `PasswordMeter` | `api.forgotPassword`, `api.resetPassword` |
 | `/products` | `app/products/page.tsx` | S | Trader (public) | Buyer Market (§4.30) | `BuyerMarket`, `Filters`, `Inspection`, `Comparison` | `publicApi.listProducts`, `publicApi.facets` |
 | `/products/[id]` | `app/products/[id]/page.tsx` | S | Trader (public) | Shared lot (§4.30) | `Inspection`, `Request` | `publicApi.getProduct`, `trade.createRfq` |
-| `/privacy`, `/terms` | `app/privacy/page.tsx`, `app/terms/page.tsx` | S | `PolicyShell` | Legal text (to be replaced, CX-006) | `PolicyShell` | none |
+| `/privacy`, `/terms` | `app/privacy/page.tsx`, `app/terms/page.tsx` | S | `PolicyShell` | Legal text (to be replaced, CX-006) | `PolicyShell`, `PolicyReader` | none |
 | `/gallery`, `/gallery/photos` | `app/gallery/…` | S | none | Internal showcase of illustrations and photo treatments | `CommodityArt`, `CorridorMap`, `Iso*` art, `Photo`, `AmbientPhoto` | none |
 
 ### 3.2 Trader portal (`/dashboard`, `TraderShell`, sign-in required)
@@ -633,8 +634,8 @@ server-rendered pages. Details are in `DESIGN.md` → Motion.
 | Folder | Components |
 |---|---|
 | `components/art/` | `CommodityArt`, `CorridorMap`, `Photo`, `AmbientPhoto`, `ArtSvg`, isometric art (`IsoShip`, `IsoCrane`, `IsoWarehouse`, `IsoContainerStack`, `IsoGrainHeap`, `IsoRiceSack`), `tone.ts` |
-| `components/landing/` | `LandingHero`, `ProofBand`, `CommodityStrip`, `HowItWorks`, `CorridorSection`, `ClosingCta`, `LandingFooter`, `SectionHead`, `MountInView` |
-| `components/legal/` | `PolicyShell` |
+| `components/landing/` | `PublicShell`, `Landing`, `Recovery` |
+| `components/legal/` | `PolicyShell`, `PolicyReader` |
 | `components/auth/` | `TraderAuth`, `AuthPassword`, `AuthSubmit`, `VerificationCode`, `PasswordMeter`, `SignupSteps`, `PasswordInput`, `SignInTransition` |
 | `components/fx/` | `FxContext` (display currency) |
 | `components/providers/`, `components/pwa/` | `MotionProvider`, `ServiceWorkerRegister` |
@@ -692,6 +693,7 @@ right client. Don't call `fetch` from a component.
 | Where | What | Truth |
 |---|---|---|
 | `app/products/page.tsx` subtitle; `components/products/ContactGate.tsx`, `RevealCard.tsx`; `api.revealContact`; `POST /products/{id}/contact-reveal` | Copy and components from the old **contact reveal**, where a verified business could see a seller's contact | Retired: A-026 and A-030 (CX-083). The backend setting turns it off (`contactRevealEnabled: false`) and the reveal UI hides itself. The code was meant to be removed one sprint later and hasn't been. Never build on it; removing it is a separate task |
+| `app/privacy/page.tsx` and `app/terms/page.tsx` | Historical wording on contact disclosure, pricing and custody | Legal review remains open under CX-006. Do not treat historical copy as a product specification. |
 | `components/ui/PasswordInput.tsx` and `components/auth/PasswordInput.tsx` | Two password inputs | Trader sign-in, registration and recovery use `AuthPassword` from `TraderAuth`. Check imports on other pages |
 | `/dashboard/account` vs `/dashboard/business` | Contact and trade preferences vs company verification | Business profile links to Passport. Legacy document and registered address links under Account redirect to Business profile. |
 | `docs/03_admin_design_system.md` | The old admin design system | Superseded by Corridor Materials; the file only points to `DESIGN.md` |

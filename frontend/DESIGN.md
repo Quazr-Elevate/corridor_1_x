@@ -12,10 +12,16 @@ This file is the short version for anyone writing UI in this repo.
 | **Daybreak or Night Passage · Control Tower** | `/admin/*` | `TowerShell` (adaptive sidebar, mobile dock, staff lighting preference) |
 | **Trader authentication** | `/login`, `/signup`, `/forgot-password` | Daybreak or Night Passage, with inline mobile controls and a laptop port panel (A-091 to A-093) |
 | **Staff authentication** | `/admin/login` | Bridge B (A-094), dark instrument glass in both lighting conditions |
-| **Night** | `/` | `NightShell` + `NightCard` (night glass over a drawn port scene) |
+| **Public · Daybreak or Night Passage** | `/`, `/privacy`, `/terms`, 404 and route errors | `PublicShell` with the trader theme, brand and sign-in controls |
 
 Every colour class (`bg-surface`, `text-fg-2`, `text-accent`, `bg-amber-soft`, …)
 resolves per surface through CSS variables, so components work on both.
+
+### Public pages · Corridor Materials 2.0
+
+Use the original transparent X, wordmark and trader theme preference. Place the landing headline and actions against a soft gradient over the port photograph. Keep the five photographic commodity links visible. The route opens the guide with a labelled map. Respect reduced motion for the ship, guide and map. Show a live count or a browse link when the catalogue does not provide a count.
+
+Keep legal navigation outside the reading pane. Use a section index on laptop and a native contents menu on mobile. Long clauses scroll within the reader. Print the entire document in order. Keep legal wording, effective dates and contacts under policy-owner review. A failed page offers a retry and a safe reference. An unknown URL offers routes back to the market, home and dashboard.
 
 ### Trader authentication · Corridor Materials 2.0
 
