@@ -9,16 +9,16 @@ from __future__ import annotations
 import asyncio
 import uuid
 from collections.abc import Iterable
-from datetime import date, timedelta
+from datetime import date, datetime, time, timedelta, timezone
 from decimal import Decimal
 
 import httpx
 import pytest
 from conftest import force_published, png_bytes, set_status, signup_and_login
 from sqlalchemy import insert, select, update
-from sqlalchemy.exc import IntegrityError
+from sqlalchemy.exc import DBAPIError, IntegrityError
 
-from app.core.db import SessionLocal
+from app.core.db import SessionLocal, engine
 from app.core.time import utcnow
 from app.integrations.fx import (
     FawazProvider,
@@ -35,7 +35,7 @@ from app.integrations.fx import (
 from app.models import Business, ExchangeRate, Product, User
 from app.models.business import BusinessStatus
 from app.modules.fx import service as fx
-from app.modules.fx.scheduler import FxRefresher
+from app.modules.fx.scheduler import FxRefresher, _delay_until
 
 TODAY = utcnow().date()
 
@@ -392,10 +392,17 @@ def _rate(**over) -> dict:
         ({"rate": Decimal("0")}, "ck_exchange_rates_rate_positive"),
         ({"rate": Decimal("-1")}, "ck_exchange_rates_rate_positive"),
         ({"quote": "RUPEE"}, "ck_exchange_rates_codes"),
+        ({"quote": "IN"}, "ck_exchange_rates_codes"),
         ({"base": "US"}, "ck_exchange_rates_codes"),
     ],
 )
 async def test_exchange_rate_checks(over, name):
+    # PostgreSQL enforces CHAR(3) before the length check can run.
+    if engine.dialect.name == "postgresql" and over.get("quote") == "RUPEE":
+        with pytest.raises(DBAPIError) as exc:
+            await _insert(ExchangeRate.__table__, **_rate(**over))
+        assert exc.value.orig.sqlstate == "22001"  # string_data_right_truncation
+        return
     with pytest.raises(IntegrityError, match=name):
         await _insert(ExchangeRate.__table__, **_rate(**over))
 
@@ -403,7 +410,11 @@ async def test_exchange_rate_checks(over, name):
 async def test_exchange_rate_unique_per_day():
     await _insert(ExchangeRate.__table__, **_rate())
     await _insert(ExchangeRate.__table__, **_rate(as_of=TODAY - timedelta(days=1)))
-    with pytest.raises(IntegrityError, match="UNIQUE"):
+    constraint = (
+        "uq_exchange_rates_quote_day" if engine.dialect.name == "postgresql"
+        else r"UNIQUE constraint failed: exchange_rates.base, exchange_rates.quote, exchange_rates.as_of"
+    )
+    with pytest.raises(IntegrityError, match=constraint):
         await _insert(ExchangeRate.__table__, **_rate(rate=Decimal("96")))
 
 
@@ -440,3 +451,25 @@ async def test_refresher_runs_on_start_when_missing_and_stops_cleanly():
     await _store("INR", "95", TODAY + timedelta(days=1), "manual")  # bootstrap placeholder → due again
     async with SessionLocal() as db:
         assert await fx.refresh_due(db)
+
+
+def test_first_check_uses_next_utc_window():
+    now = datetime(2026, 12, 26, 17, 14, tzinfo=timezone.utc)
+    assert _delay_until(now, time(17, 15)) == 60
+    assert _delay_until(now, time(17, 13)) == 86400 - 60
+    assert _delay_until(now, time(17, 14)) == 86400
+
+
+async def test_deferred_refresh_leaves_rates_untouched_at_startup(monkeypatch):
+    from app.core.config import Settings
+
+    monkeypatch.setenv("FX_FIRST_REFRESH_UTC", "17:15:00")
+    config = Settings()
+    assert config.fx_first_refresh_utc == time(17, 15)
+    refresher = FxRefresher(interval_hours=24, first_check=config.fx_first_refresh_utc)
+    refresher.start()
+    try:
+        await asyncio.sleep(0.1)
+        assert not await _rate_rows("INR")
+    finally:
+        await refresher.stop()

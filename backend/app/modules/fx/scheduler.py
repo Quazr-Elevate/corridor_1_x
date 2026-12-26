@@ -1,7 +1,7 @@
 """In-process daily rate refresh (started from the FastAPI lifespan when
 ``FX_ENABLED``).
 
-Runs on start when today's rates are missing, then every
+Checks on start (or at FX_FIRST_REFRESH_UTC when configured), then every
 ``FX_REFRESH_HOURS``; a failed run retries after ``RETRY_SECONDS``. It is a
 plain asyncio task — it never blocks requests and is cancelled on shutdown.
 Each API process runs its own copy (harmless: the refresh is an idempotent
@@ -13,8 +13,10 @@ from __future__ import annotations
 import asyncio
 import contextlib
 import logging
+from datetime import datetime, time, timedelta
 
 from app.core.db import SessionLocal
+from app.core.time import utcnow
 from app.modules.fx.service import refresh_due, refresh_rates
 
 log = logging.getLogger("app.fx")
@@ -22,8 +24,16 @@ log = logging.getLogger("app.fx")
 RETRY_SECONDS = 15 * 60
 
 
+def _delay_until(now: datetime, first_check: time) -> float:
+    target = datetime.combine(now.date(), first_check, tzinfo=now.tzinfo)
+    if target <= now:
+        target += timedelta(days=1)
+    return (target - now).total_seconds()
+
+
 class FxRefresher:
-    def __init__(self, interval_hours: float) -> None:
+    def __init__(self, interval_hours: float, *, first_check: time | None = None) -> None:
+        self.first_check = first_check
         self.interval = max(60.0, interval_hours * 3600)
         self._task: asyncio.Task | None = None
 
@@ -39,6 +49,10 @@ class FxRefresher:
                 await task
 
     async def _run(self) -> None:
+        if self.first_check is not None:
+            delay = _delay_until(utcnow(), self.first_check)
+            log.info("fx: first check deferred by %.0f seconds", delay)
+            await asyncio.sleep(delay)
         first = True
         while True:
             delay = self.interval

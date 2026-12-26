@@ -6,6 +6,7 @@ root (``--app-dir backend``).
 """
 from __future__ import annotations
 
+from datetime import time
 from pathlib import Path
 
 from pydantic import field_validator
@@ -200,6 +201,8 @@ class Settings(BaseSettings):
     # are missing, then every FX_REFRESH_HOURS). scripts/refresh_rates.py
     # does the same from cron.
     fx_enabled: bool = True
+    # Optional UTC time for the first check on deployments that must not write at boot.
+    fx_first_refresh_utc: time | None = None
     # Tried in order per currency: frankfurter | fawazahmed0 | static
     fx_providers: str = "frankfurter,fawazahmed0"
     # Listing + display currencies. Must match ck_users_display_currency.

@@ -1,12 +1,6 @@
-# Railway service config for the backend (root directory = backend).
-# Build + start come from railpack.json (pip install → alembic upgrade head
-# && uvicorn). This pins the DEPLOY settings.
-#
-# Healthcheck hits /health (returns {"status":"ok"}). The timeout is generous
-# because the start command runs `alembic upgrade head` against Postgres
-# before uvicorn binds — a cold start (first Postgres connect + migrations)
-# can take longer than the 30s default, which would otherwise fail the deploy.
-
+# Seller API backport on the existing schema. Override the service's legacy
+# migration and demo-seeding command. Preserve the daily 17:15 UTC FX window.
 [deploy]
+startCommand = "env FX_FIRST_REFRESH_UTC=17:15:00 uvicorn app.main:app --host 0.0.0.0 --port $PORT"
 healthcheckPath = "/health"
 healthcheckTimeout = 300

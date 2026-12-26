@@ -123,7 +123,7 @@ def _lifespan_for(s: Settings):
     @asynccontextmanager
     async def _lifespan(_: FastAPI):
         # Daily exchange-rate refresh: a background task, never on a request.
-        refresher = FxRefresher(s.fx_refresh_hours) if s.fx_enabled else None
+        refresher = FxRefresher(s.fx_refresh_hours, first_check=s.fx_first_refresh_utc) if s.fx_enabled else None
         if refresher is not None:
             refresher.start()
         try:
