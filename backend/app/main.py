@@ -24,6 +24,7 @@ from app.modules.credits.router import wallet_router, webhooks_router
 from app.modules.negotiation.router import router as deals_router
 from app.modules.contracts.router import router as documents_router
 from app.modules.payments.router import router as milestones_router
+from app.modules.seller_home.router import router as seller_home_router
 from app.modules.banking.router import router as bank_accounts_router
 from app.modules.execution.router import router as execution_router
 from app.modules.claims.router import router as claims_router
@@ -122,7 +123,7 @@ def _lifespan_for(s: Settings):
     @asynccontextmanager
     async def _lifespan(_: FastAPI):
         # Daily exchange-rate refresh: a background task, never on a request.
-        refresher = FxRefresher(s.fx_refresh_hours) if s.fx_enabled else None
+        refresher = FxRefresher(s.fx_refresh_hours, first_check=s.fx_first_refresh_utc) if s.fx_enabled else None
         if refresher is not None:
             refresher.start()
         try:
@@ -195,6 +196,7 @@ def create_app(s: Settings = settings) -> FastAPI:
         auth_router,
         onboarding_router,
         me_router,
+        seller_home_router,
         verification_router,
         kyb_types_router,
         kyb_public_router,
