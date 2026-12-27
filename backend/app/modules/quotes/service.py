@@ -26,7 +26,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.errors import BadRequest, Conflict, Forbidden, NotFound
-from app.modules.negotiation.service import ensure_can_trade
+from app.modules.negotiation.service import require_verified_trade
 from app.core.time import utcnow
 from app.models.business import Business
 from app.models.deal import Deal
@@ -85,8 +85,8 @@ async def _required_limits(db: AsyncSession, rfq: Rfq) -> dict[str, str]:
 
 async def save_quote(db: AsyncSession, user: User, rfq_id: uuid.UUID | None, payload: QuoteIn) -> Quote:
     """Create this seller's quote on a matched RFQ, or revise it."""
-    ensure_can_trade(user.business)
     match, rfq = await rfqs.matched_for(db, user, rfq_id)
+    require_verified_trade(user.business)
     if match.viewed_at is None:
         raise Conflict("Open the request before quoting on it.")
     today = utcnow().date()
@@ -512,6 +512,7 @@ async def unlock_offer(db: AsyncSession, user: User, offer_id: uuid.UUID | None)
         select(OfferUnlock.id).where(OfferUnlock.offer_id == offer.id, OfferUnlock.buyer_business_id == user.business_id)
     )
     if already is None:
+        require_verified_trade(user.business)
         if offer.status != "published":
             raise Conflict("This offer has expired.")
         await credits.spend(

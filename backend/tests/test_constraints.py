@@ -9,9 +9,9 @@ from decimal import Decimal
 import pytest
 from conftest import signup_and_login
 from sqlalchemy import delete, insert, update
-from sqlalchemy.exc import IntegrityError
+from sqlalchemy.exc import DBAPIError, IntegrityError
 
-from app.core.db import SessionLocal
+from app.core.db import SessionLocal, engine
 from app.core.errors import BadRequest
 from app.core.time import utcnow
 from app.models import (
@@ -76,6 +76,17 @@ async def _rejects(coro_factory) -> IntegrityError:
     return exc.value
 
 
+async def _rejects_overlong_code(coro_factory, constraint: str) -> None:
+    # PostgreSQL enforces CHAR(n) before the length check. SQLite relies on the check.
+    if engine.dialect.name == "postgresql":
+        with pytest.raises(DBAPIError) as exc:
+            await coro_factory()
+        assert exc.value.orig.sqlstate == "22001"  # string_data_right_truncation
+        return
+    err = await _rejects(coro_factory)
+    assert constraint in str(err.orig)
+
+
 # ── businesses ───────────────────────────────────────────────────────
 
 
@@ -84,7 +95,7 @@ async def _rejects(coro_factory) -> IntegrityError:
     [
         ({"trade_position": "trader"}, "ck_businesses_trade_position"),
         ({"entity_type": "corporation"}, "ck_businesses_entity_type"),
-        ({"country": "IND"}, "ck_businesses_country"),
+        ({"country": "I"}, "ck_businesses_country"),
         ({"verification_status": "verified", "verification_submitted_at": NOW}, "ck_businesses_verified_has_date"),
         ({"verification_status": "rejected", "verification_submitted_at": NOW}, "ck_businesses_rejected_has_reason"),
         ({"verification_status": "pending_verification"}, "ck_businesses_submitted_has_date"),
@@ -95,6 +106,10 @@ async def test_business_checks(values, name):
     base.update(values)
     err = await _rejects(lambda: _insert(Business.__table__, **base))
     assert name in str(err.orig)
+
+
+async def test_business_rejects_overlong_country():
+    await _rejects_overlong_code(lambda: _business(country="IND"), "ck_businesses_country")
 
 
 async def test_business_consistent_states_are_accepted():
@@ -214,7 +229,7 @@ async def test_document_checks(values, name):
     [
         ({"category": "Gold"}, "ck_products_category"),
         ({"unit": "tons"}, "ck_products_unit"),
-        ({"currency": "RUPEE"}, "ck_products_currency"),
+        ({"currency": "IN"}, "ck_products_currency"),
         ({"quantity": Decimal("-1")}, "ck_products_amounts"),
         ({"moq": Decimal("-1")}, "ck_products_amounts"),
         ({"price_per_unit": Decimal("-0.01")}, "ck_products_amounts"),
@@ -226,6 +241,11 @@ async def test_product_checks(values, name):
     bid = await _business()
     err = await _rejects(lambda: _product(bid, **values))
     assert name in str(err.orig)
+
+
+async def test_product_rejects_overlong_currency():
+    bid = await _business()
+    await _rejects_overlong_code(lambda: _product(bid, currency="RUPEE"), "ck_products_currency")
 
 
 # ── contact_reveals ──────────────────────────────────────────────────

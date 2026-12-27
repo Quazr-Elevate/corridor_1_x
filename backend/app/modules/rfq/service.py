@@ -17,12 +17,12 @@ from datetime import datetime, timedelta
 from decimal import Decimal
 from typing import Any
 
-from sqlalchemy import func, select
+from sqlalchemy import func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.errors import BadRequest, Conflict, Forbidden, NotFound
 from app.core.time import utcnow
-from app.modules.negotiation.service import ensure_can_trade
+from app.modules.negotiation.service import ensure_can_trade, require_verified_trade
 from app.models.business import Business
 from app.models.deal import Deal
 from app.models.deal import DealStatus as D
@@ -159,11 +159,25 @@ async def _refuse_leaks(db: AsyncSession, business_id: uuid.UUID, values: dict[s
 # ── Buyer: drafts ────────────────────────────────────────────────────
 
 
-async def _own(db: AsyncSession, user: User, rfq_id: uuid.UUID | None) -> Rfq:
-    """The caller's own RFQ; anyone else's does not exist for them."""
-    rfq = None
-    if rfq_id is not None:
-        rfq = await db.scalar(select(Rfq).where(Rfq.id == rfq_id, Rfq.buyer_business_id == user.business_id))
+async def _own(
+    db: AsyncSession, user: User, rfq_id: uuid.UUID | None, *, for_write: bool = False
+) -> Rfq:
+    """Serialize draft edits, deletion and submission before checking status or spending."""
+    if rfq_id is None:
+        raise NotFound("Request not found.")
+    owned = (Rfq.id == rfq_id, Rfq.buyer_business_id == user.business_id)
+    stmt = select(Rfq).where(*owned)
+    if for_write:
+        if db.get_bind().dialect.name == "sqlite":
+            # SQLite ignores FOR UPDATE. Acquire its writer lock before reading the draft.
+            await db.execute(
+                update(Rfq).where(*owned, Rfq.status == R.draft).values(updated_at=Rfq.updated_at)
+                .execution_options(synchronize_session=False)
+            )
+        else:
+            stmt = stmt.with_for_update()
+        stmt = stmt.execution_options(populate_existing=True)
+    rfq = await db.scalar(stmt)
     if rfq is None:
         raise NotFound("Request not found.")
     return rfq
@@ -229,7 +243,7 @@ async def create_rfq(db: AsyncSession, user: User, payload: RfqCreate) -> Rfq:
 
 
 async def update_rfq(db: AsyncSession, user: User, rfq_id: uuid.UUID | None, payload: RfqUpdate) -> Rfq:
-    rfq = await _own(db, user, rfq_id)
+    rfq = await _own(db, user, rfq_id, for_write=True)
     if rfq.status != R.draft:
         raise Conflict("A request can only be changed before it is submitted.")
     changes = payload.model_dump(include=payload.model_fields_set)
@@ -245,7 +259,7 @@ async def update_rfq(db: AsyncSession, user: User, rfq_id: uuid.UUID | None, pay
 
 
 async def delete_draft(db: AsyncSession, user: User, rfq_id: uuid.UUID | None) -> None:
-    rfq = await _own(db, user, rfq_id)
+    rfq = await _own(db, user, rfq_id, for_write=True)
     if rfq.status != R.draft:
         raise Conflict("Only a draft can be deleted.")
     await db.delete(rfq)
@@ -299,7 +313,7 @@ async def submit_cost(db: AsyncSession, user: User) -> SubmitCost:
 async def submit_rfq(db: AsyncSession, user: User, rfq_id: uuid.UUID | None) -> Rfq:
     """Send a draft to the desk. One transaction: the charge, the deal, the
     status and the proposed matches all happen or none do."""
-    rfq = await _own(db, user, rfq_id)
+    rfq = await _own(db, user, rfq_id, for_write=True)
     if not user.business.is_verified:
         raise Forbidden("Get your business verified before submitting a request. Your draft is saved.")
     ensure_can_trade(user.business)
@@ -573,6 +587,7 @@ async def open_matched(db: AsyncSession, user: User, rfq_id: uuid.UUID | None) -
     free, and a retry of the first charges once."""
     match, rfq = await matched_for(db, user, rfq_id)
     if match.viewed_at is None:
+        require_verified_trade(user.business)
         await credits.spend(db, user, "RFQ_VIEW", idempotency_key=view_key(match.id), reference=("rfq", str(rfq.id)))
         match.viewed_at = utcnow()
         await db.commit()
