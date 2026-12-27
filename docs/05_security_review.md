@@ -3,6 +3,12 @@
 **Date:** 31 October 2026 · **Code:** `main` @ `6a50644` + ported QA suite · **Scope:** backend API, web app, data at rest, dependencies
 **Policy checked against:** the security plan agreed in this project (authentication, authorization, data storage — 36 items, tracker CX-031…CX-060) and the data-handling commitments in the Platform Overview (DPDP Act 2023, UAE PDPL, CERT-In).
 
+## RFQ integrity and verification · 27 December 2026 · PR #19
+
+The shared backend at `d196e2e` locks owner-scoped drafts before changes and rechecks eligibility for new paid access, quotes and offer selection. Reopening a previously paid item remains free. See `backend/tests/test_trade_reentry.py`. Expiry reads leave settlement to the hourly job. Scheduling is still pending under CX-178.
+
+The local suite passed 1,045 checks per database. Another 106 branching scenarios passed on each engine. The Railway check used anonymous reads and CORS preflights only. GitHub audit runs 52066862911 and 52138236016 both reported Pillow, pypdf and node-semver. These dependency findings remain open.
+
 ## Control Tower follow-up · 22 December 2026 · CX-217
 
 The workspace checks the permissions from the current staff session before mounting a protected route. The trade desk can read trade settings. Writes require `trade.configure`. Credit settings require `credits.manage`. The role editor excludes the signed-in account and requires confirmation. Business details still require a reason. Backend route dependencies remain the authorization boundary.
