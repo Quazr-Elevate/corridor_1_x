@@ -186,6 +186,7 @@ export function DocumentRow({
       body: (
         <>
           <Note icon="file">{summary}</Note>
+          {type.helpText && <p>{type.helpText}</p>}
           <p>
             {!product || (!live && product.category !== category) ? "Uploading saves your draft first. " : ""}
             Documents attach immediately. New files are internal until approved.

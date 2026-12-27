@@ -10,7 +10,7 @@ from playwright.sync_api import expect, sync_playwright
 ORIGIN = "http://localhost:3000"
 
 
-def check(browser, width, height, reduced):
+def check(browser, width, height, reduced, market=False):
     page = browser.new_page(
         viewport={"width": width, "height": height},
         has_touch=width < 900,
@@ -49,7 +49,10 @@ def check(browser, width, height, reduced):
         route.continue_()
 
     page.route("**/*", intercept)
-    page.goto(ORIGIN + "/signup")
+    selected = "%2Fproducts%2Ftest-lot"
+    page.goto(ORIGIN + "/signup" + ("?next=" + selected if market else ""))
+    expect(page.get_by_role("link", name="Market", exact=True)).to_have_attribute("href", "/products")
+
     def button(name):
         return page.get_by_role("button", name=name, exact=True)
 
@@ -155,7 +158,8 @@ def check(browser, width, height, reduced):
     expect(page.get_by_text("Loading your business profile…")).to_be_visible()
     expect(page.get_by_role("link", name="Continue")).to_be_visible()
     pending.pop().continue_()
-    expect(page).to_have_url(ORIGIN + "/dashboard/business?welcome=1")
+    destination = ORIGIN + "/dashboard/business?welcome=1"
+    expect(page).to_have_url(destination + ("&next=" + selected if market else ""))
     expect(page.get_by_text("Account created", exact=True)).not_to_be_visible()
     assert not errors, errors
     assert attempts == ["code"] * 4 + ["verify"] * 2 + ["complete"]
@@ -168,4 +172,5 @@ if __name__ == "__main__":
         for size in [(320, 568, True), (390, 844, False), (1280, 800, False)]:
             check(browser, *size)
             print("Passed", size)
+        check(browser, 390, 844, True, market=True)
         browser.close()

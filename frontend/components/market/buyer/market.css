@@ -346,3 +346,15 @@ html:has(.market) ::view-transition-old(root),html:has(.market) ::view-transitio
  .market .glass { padding:0 6px;gap:2px }
  .market .hero { padding:9px }
 }
+
+.market {
+ & .guest .verify { padding:0 15px;min-height:44px;border-radius:15px;font-weight:700;white-space:nowrap }
+ & .lot .lot-code,& .meta strong { font-variant-numeric:tabular-nums;letter-spacing:.02em }
+ & .fields p.currency { color:var(--muted);font-size:.88em }
+ @media(max-width:540px) {
+   & .topline.guest { gap:6px }
+   & .guest .tool,& .guest .verify { padding:0 9px;font-size:13px;white-space:nowrap }
+   & .guest .wordmark span { width:clamp(76px,calc(100vw - 290px),116px) }
+ }
+ @media(max-width:359px) { & .guest .wordmark span { display:none } }
+}

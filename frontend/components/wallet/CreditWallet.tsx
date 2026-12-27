@@ -20,6 +20,7 @@ const tabs = ["Activity", "Credit costs"] as const;
 
 export function CreditWallet({ me }: { me: Me }) {
   const [dark, setDark] = useTraderTheme();
+  const verified = me.verification.status === "verified";
   const toggle = () => setDark(!dark);
   const { lens } = useLens();
   const [panel, setPanel] = useState<Panel | null>(null);
@@ -64,7 +65,7 @@ export function CreditWallet({ me }: { me: Me }) {
           <h1>Credit Wallet</h1>
           <div id="company">
             <span title={company}>{company}</span>
-            {me.verification.status === "verified" && <Icon name="shield" label="Verified" />}
+            {verified && <Icon name="shield" label="Verified" />}
           </div>
           <Theme {...{ dark, toggle }} />
         </div>
@@ -90,7 +91,7 @@ export function CreditWallet({ me }: { me: Me }) {
                 pending={!!checkout.pending}
                 highlight={!!highlight}
               />
-              <Costs {...{ wallet, masked, details }} buyer={lens === "buying"} rates={() => open("rates")} />
+              <Costs verified={verified} {...{ wallet, masked, details }} buyer={lens === "buying"} rates={() => open("rates")} />
               <section id="activity" className="panel">
                 <div id="mobileSwitch">
                   <Switch options={tabs} current={tab} onChange={switchTab} label="Wallet sections" />
@@ -112,10 +113,10 @@ export function CreditWallet({ me }: { me: Me }) {
                   <p role="status">Loading plans…</p>
                 </Sheet>
               ) : planError || !plans?.length ? (
-                <Unavailable {...{ wallet, planError, load, close }} />
+                <Unavailable verified={verified} {...{ wallet, planError, load, close }} />
               ) : (
                 <Purchase
-                  {...{ plans, wallet, masked, close }}
+                  {...{ plans, wallet, verified, masked, close }}
                   manage={sheet === "manage"}
                   pay={(p) => {
                     close();
@@ -125,7 +126,7 @@ export function CreditWallet({ me }: { me: Me }) {
               )
             ) : sheet === "rates" ? (
               <Sheet step="rates" title="Credit costs" close={close}>
-                <Rates wallet={wallet} />
+                <Rates verified={verified} wallet={wallet} />
               </Sheet>
             ) : sheet === "info" ? (
               <Sheet step="info" title="Balance breakdown" close={close}>

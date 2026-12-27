@@ -222,7 +222,7 @@ def journey(b, w, h, theme):
     expect(text).to_have_value("")
     f.failure = 400
     text.fill("Unsent")
-    click(p, "Send message")
+    text.press("Control+Enter")
     expect(p.locator("dialog h2")).to_have_text("Message failed")
     click(p, "Done")
     expect(text).to_have_value("Unsent")
@@ -331,6 +331,8 @@ def boundaries(b):
         expect(p.locator(".compare button.commit")).to_have_count(0)
         click(p, "Messages")
         expect(p.locator(".sendbox")).to_have_count(0)
+        if suspended:
+            expect(p.locator(".frozen")).to_contain_text("Contact support")
         click(p, "Close")
     f.chat["side"] = "buyer"
     p.reload()

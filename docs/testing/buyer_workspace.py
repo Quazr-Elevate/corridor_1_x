@@ -491,6 +491,14 @@ def run(browser):
     with p.expect_response(lambda res: res.url.endswith(DEAL + "/chat") and res.request.method == "POST"):
         click("Send")
     assert f.calls[-1][1:] == (DEAL + "/chat", {"body": "Confirmed, thank you."})
+    field = p.get_by_label("Message", exact=True)
+    field.fill("First line")
+    field.press("Enter")
+    field.press("A")
+    assert field.input_value() == "First line\nA"
+    with p.expect_response(lambda res: res.url.endswith(DEAL + "/chat") and res.request.method == "POST"):
+        field.press("Meta+Enter")
+    assert f.calls[-1][1:] == (DEAL + "/chat", {"body": "First line\nA"})
     section("counters")
     click("Propose")
     check("proposal")
@@ -528,8 +536,11 @@ def run(browser):
     click("Evidence · 0")
     check("evidence")
     p.keyboard.press("Escape")
-    p.goto(ORIGIN + "/dashboard/no-such-trader-screen")
+    response = p.goto(ORIGIN + "/dashboard/no-such-trader-screen")
+    assert response.status == 404
     p.get_by_role("heading", name="Page not found").wait_for()
+    for href in ("/", "/products", "/dashboard", "/terms", "/privacy"):
+        p.locator(f'.bs-recovery a[href="{href}"]').first.wait_for()
     check("recovery")
     print("Layout checks", checks, "issues", len(errors))
     print("Verified writes:", [c[1] for c in f.calls])

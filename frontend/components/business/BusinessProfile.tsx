@@ -1,5 +1,7 @@
 "use client";
 
+import { marketReturnPath } from "@/lib/productFilters";
+
 import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { api, ApiError, type Me } from "@/lib/api";
@@ -31,6 +33,7 @@ export function BusinessProfile({ me, refetch }: { me: Me; refetch: () => Promis
   const toast = useToast();
   const { confirmIfDirty } = useUnsavedGuard();
   const welcome = params.get("welcome") === "1";
+  const market = welcome ? marketReturnPath(params.get("next")) : null;
   const v = me.verification;
   const rejected = v.status === "rejected";
   const flagged = rejected ? (v.rejectedItems ?? []) : [];
@@ -133,7 +136,7 @@ export function BusinessProfile({ me, refetch }: { me: Me; refetch: () => Promis
     setSection(v.status === "verified" ? "Company" : "Documents");
   }
   function cancel() {
-    if (welcome || needsCompany) confirmIfDirty(() => router.push(homePath(me, lens)));
+    if (welcome || needsCompany) confirmIfDirty(() => router.push(market ?? homePath(me, lens)));
     else {
       setEditing(false);
       setDraft({});
@@ -151,6 +154,7 @@ export function BusinessProfile({ me, refetch }: { me: Me; refetch: () => Promis
       await refetch();
       close();
       toast("Sent for verification", "verified");
+      if (market) router.replace(market);
     } catch (e) {
       setSubmitError(e instanceof ApiError ? e.message : "Couldn’t send for verification. Try again.");
       await refetch();

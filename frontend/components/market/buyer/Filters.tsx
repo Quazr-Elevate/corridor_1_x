@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { DISPLAY_CURRENCIES, isDisplayCurrency, useFx } from "@/components/fx/FxContext";
+import { convertAmount, formatApproxMoney } from "@/components/products/format";
 import { Icon } from "@/components/ui/Icon";
 import { Input } from "@/components/ui/Field";
 import { toMinor } from "@/lib/trade";
@@ -17,11 +18,18 @@ export function Filters({ filters, facets, category, apply, close }: {
 }) {
   const { me } = useMe();
   const priced = me?.verification.status === "verified";
-  const { displayCurrency } = useFx();
+  const { displayCurrency, rates } = useFx();
   const [list, choose] = useState<List | null>(category ? "category" : null);
   const [draft, set] = useState(filters);
   const [count, setCount] = useState<{ key: string; total: number }>();
   const currency = isDisplayCurrency(draft.priceCurrency) ? draft.priceCurrency : displayCurrency;
+  function priceHint(value: string | null | undefined) {
+    if (!priced || !value) return null;
+    const converted = convertAmount(Number(value), facets?.priceCurrency || "USD", currency, rates);
+    return converted === null ? null : formatApproxMoney(converted, currency);
+  }
+  const min = priceHint(facets?.priceMin);
+  const max = priceHint(facets?.priceMax);
   const data = { ...draft, offset: undefined, priceCurrency: priced && (draft.minPrice || draft.maxPrice) ? currency : undefined };
   const key = searchParamsFromFilters(data);
   const low = toMinor(draft.minPrice || "0");
@@ -45,7 +53,7 @@ export function Filters({ filters, facets, category, apply, close }: {
     const values = list === "category" ? facets?.categories : facets?.originStates;
     const options = list === "priceCurrency" ? DISPLAY_CURRENCIES.map(id => ({ id, label: id })) :
       [{ id: "", label: list === "category" ? "All categories" : "All origins" },
-        ...(values ?? []).map(({ value }) => ({ id: value, label: value }))];
+        ...(values ?? []).map(({ value, count }) => ({ id: value, label: value + " · " + count }))];
     return <Sheet title={names[list]} close={() => category ? close() : choose(null)}>
       <Choices options={options} value={list === "priceCurrency" ? currency : draft[list] ?? ""} select={value => {
         const next = { ...data, [list]: value };
@@ -55,6 +63,7 @@ export function Filters({ filters, facets, category, apply, close }: {
     </Sheet>;
   }
   return <Sheet title="Filters" close={close}>
+    {facets && <p>{facets.categories.length} {facets.categories.length === 1 ? "commodity" : "commodities"} · {facets.originStates.length} {facets.originStates.length === 1 ? "origin state" : "origin states"}</p>}
     <div className="fields">
       {(["category", "originState"] as const).map(k =>
         <button className="option" key={k} onClick={() => choose(k)}>{draft[k] || names[k]}<Icon name="chevron-down" /></button>)}
@@ -62,6 +71,7 @@ export function Filters({ filters, facets, category, apply, close }: {
       <Input label="Order quantity" inputMode="decimal" value={draft.orderQuantity ?? ""} onChange={e => set({ ...draft, orderQuantity: e.target.value })} />
       {priced && <>
         <button className="option currency" onClick={() => choose("priceCurrency")}>Price range · {currency}<Icon name="chevron-down" /></button>
+        {min && max && <p className="currency">Market range · {min}–{max}</p>}
         {(["minPrice", "maxPrice"] as const).map(k => <Input key={k} label={k === "minPrice" ? "Minimum" : "Maximum"}
           inputMode="decimal" value={draft[k] ?? ""} onChange={e => set({ ...draft, [k]: e.target.value })} />)}
       </>}

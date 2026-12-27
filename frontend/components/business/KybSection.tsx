@@ -327,11 +327,23 @@ export function DocumentEditor({
     const name = String(values.get("name") ?? "").trim();
     if (custom && name.length < 2) return setError("Enter the document’s name.");
     if (type?.needsValue && !value && !doc?.hasValue) return setError("Enter the " + label + " number.");
+    if (value && type?.valuePattern) {
+      const normalized = value.replace(/\s+/g, "").toUpperCase();
+      if (normalized.length > 100) return setError("Use at most 100 characters for the document number.");
+      try {
+        if (!new RegExp("^(?:" + type.valuePattern + ")$", "u").test(normalized)) {
+          const example = type.valuePlaceholder ? " Expected format: " + type.valuePlaceholder + "." : "";
+          return setError("Check the " + label + " number." + example);
+        }
+      } catch {
+        // Python-only patterns are validated by the API when the document is saved.
+      }
+    }
     if (type?.needsFile && !file && !doc?.hasFile) return setError("Upload a copy of " + label + ".");
     if (!value && !file && (!doc || !custom || name === doc.certType)) {
       return setError(doc ? "Make a change before saving." : "Enter a number or upload a copy.");
     }
-    // The API validates the configured format and cross-document rules.
+    // The server still enforces format and cross-document rules.
     const patch = { value: value || undefined, file, customName: custom && name !== doc?.certType ? name : undefined };
     void commit(() =>
       doc ? api.updateKybEntry(doc.id, patch) : api.addKybEntry({ documentTypeId: type?.id, ...patch }),

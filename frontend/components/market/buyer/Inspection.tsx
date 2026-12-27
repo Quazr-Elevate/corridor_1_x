@@ -5,7 +5,7 @@ import { useMe } from "@/lib/useMe";
 import { photoUrl, type PublicProductDetail } from "@/lib/publicApi";
 import { Icon, type IconName } from "@/components/ui/Icon";
 import { ApproxPrice } from "@/components/fx/FxContext";
-import { formatQty, specValue } from "@/components/products/format";
+import { formatQty, listingCode, specValue } from "@/components/products/format";
 import { Ask, LotPhoto, Pager, Sheet } from "./Controls";
 import { listed, minimum, origin, photo, price, terms, warning, type Lot } from "./model";
 
@@ -79,9 +79,9 @@ export function Inspection({ lot, detail, compare, back, start, quantity, retry,
         <span className="glass"><Icon name="shield" size={16} /><span>Verified supplier</span>{lot.seller.companyCode && " · " + lot.seller.companyCode}</span>
         <button aria-label="View photo" className="glass" onClick={() => open(true)}><Icon name="image" /></button>
       </div>
-      <button className="identity-text" onClick={() => expand([lot.name, origin(lot), lot.grade, lot.variety, lot.category].filter(Boolean).join(" · "))}>
+      <button className="identity-text" onClick={() => expand([listingCode(lot.id), lot.name, origin(lot), lot.grade, lot.variety, lot.category].filter(Boolean).join(" · "))}>
         <span className="lot-name">{lot.name}</span>
-        <span className="meta"><Icon name="pin" size={17} />{[origin(lot), lot.grade || lot.variety].filter(Boolean).join(" · ")}</span>
+        <span className="meta"><strong>{listingCode(lot.id)}</strong> · <Icon name="pin" size={17} />{[origin(lot), lot.grade || lot.variety].filter(Boolean).join(" · ")}</span>
       </button>
     </div>
     <div className="lower">

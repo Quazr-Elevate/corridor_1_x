@@ -437,3 +437,11 @@
   .auth[data-step="0"]:not([data-recovery]) .steps { margin-bottom:5px; }
   .auth footer { width:min(100%,712px); }
 }
+
+@media (max-width: 540px) {
+  .auth:is([data-step], [data-recovery]) footer { gap: clamp(6px, 2.5vw, 12px); }
+  .auth:is([data-step], [data-recovery]) footer :is(a, button) { font-size: 13px; }
+}
+@media (max-width: 360px) {
+  .auth:is([data-step], [data-recovery]) footer svg { display: none; }
+}

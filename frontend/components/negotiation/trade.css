@@ -365,7 +365,7 @@ dialog::backdrop{background:#13181166;backdrop-filter:blur(9px)}
  .pin span{max-width:180%;line-height:1.4}
  .axis:has(>:only-child){justify-content:center}
  .sendbox>div{flex:1;min-width:0}
- .sendbox input.field{color:var(--ink);background:transparent;box-shadow:none;padding:0;border:none;height:32px;border-radius:0;outline:none}
+ .sendbox textarea.field{min-height:0;resize:none;line-height:20px;font-size:16px;color:var(--ink);background:transparent;box-shadow:none;padding:0;border:none;height:40px;border-radius:0;outline:none}
  .send svg{transform:rotate(-90deg)}
  .bubble{white-space:normal}.bubble span{min-width:0}
  .messageRow:is(.corridor,.system) .bubble{background:var(--bluebg,var(--low));color:var(--fg)}

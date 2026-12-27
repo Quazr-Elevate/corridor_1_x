@@ -28,7 +28,7 @@ export default function Requests() {
         !r.timeline && ["awaiting", "quoted"].includes(r.rfq.tracking),
         !!r.timeline,
       ][section] &&
-      [r.rfq.productName, r.rfq.dealCode, r.rfq.destinationPort, r.rfq.category, r.rfq.tracking]
+      [r.rfq.productName, r.rfq.dealCode, r.rfq.destinationPort, r.rfq.deliveryCountry, r.rfq.category, r.rfq.tracking]
         .join(" ")
         .toLowerCase()
         .includes(q.toLowerCase().trim()),
@@ -102,7 +102,8 @@ export default function Requests() {
                   <div>
                     <b>{r.rfq.productName}</b>
                     <small>
-                      {r.rfq.dealCode ?? r.rfq.category} · {quantity(r.rfq.quantity, r.rfq.unit)}
+                      {[r.rfq.deliveryCountry, quantity(r.rfq.quantity, r.rfq.unit), r.rfq.dealCode ?? r.rfq.category]
+                        .filter(Boolean).join(" · ")}
                     </small>
                   </div>
                   <em>{label(r)}</em>

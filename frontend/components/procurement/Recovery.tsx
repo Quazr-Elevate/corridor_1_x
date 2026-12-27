@@ -36,6 +36,14 @@ export function Recovery({ retry, reference }: { retry?: () => void; reference?:
             Back to home
           </Link>
         </div>
+        {!retry && (
+          <nav className="recovery-links" aria-label="Other destinations">
+            <Link href="/products">Market</Link>
+            <Link href="/">Public home</Link>
+            <Link href="/privacy">Privacy</Link>
+            <Link href="/terms">Terms</Link>
+          </nav>
+        )}
       </div>
     </section>
   );

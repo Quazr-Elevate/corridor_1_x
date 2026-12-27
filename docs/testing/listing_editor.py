@@ -26,7 +26,7 @@ TEMPLATE = {
         )
     ],
     "certificateTypes": [
-        {"id": f"d{i}", "name": name, "isRequired": i == 0}
+        {"id": f"d{i}", "name": name, "isRequired": i == 0, "helpText": "Include the lot reference."}
         for i, name in enumerate(
             ["Certificate of analysis", "Quality test report", "Product certificate"]
         )
@@ -276,6 +276,7 @@ def journey(b, w, h, theme):
     if w <= 900:
         click(p, "Documents")
     click(p, "Manage Certificate of analysis")
+    expect(p.locator("dialog")).to_contain_text("Include the lot reference.")
     with p.expect_file_chooser() as fc:
         click(p, "Replace file")
     fc.value.set_files(

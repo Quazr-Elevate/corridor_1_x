@@ -151,6 +151,7 @@ export function TraderAuth({
           <Icon name="info" size={17} />
           {helpTitle}
         </motion.button>
+        {(multiStep || recovery) && <PressLink {...press} href="/products">Market</PressLink>}
         <PressLink {...press} href="/privacy">
           Privacy
         </PressLink>

@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { Icon } from "@/components/ui/Icon";
-import { Input } from "@/components/ui/Field";
+import { MessageField, suspensionHelp } from "@/components/trade/MessageField";
 import { Pager } from "@/components/quotation/Fields";
 import { type DealChat, type ChatMessage } from "@/lib/trade";
 import { time } from "./model";
@@ -37,6 +37,12 @@ export function Conversation({ chat, draft, change, send, open, busy, canWrite, 
   const end = at === -1 ? messages.length : at + 1;
   const start = Math.max(0, end - cap);
   const pages = Math.ceil(end / cap) + Math.ceil((messages.length - end) / cap);
+  function submit() {
+    if (busy || !draft.trim()) return;
+    setAnchor(undefined);
+    send();
+  }
+
   return (
     <section className="chat panel" aria-label="Conversation">
       <div className="chatbar row">
@@ -93,33 +99,16 @@ export function Conversation({ chat, draft, change, send, open, busy, canWrite, 
         ))}
       </div>
       {canWrite ? (
-        <form
-          className="sendbox"
-          onSubmit={(e) => {
-            e.preventDefault();
-            if (!busy && draft.trim()) {
-              setAnchor(undefined);
-              send();
-            }
-          }}
-        >
-          <Input
-            aria-label="Message"
-            autoComplete="off"
-            value={draft}
-            disabled={busy}
-            onChange={(e) => change(e.target.value)}
-            maxLength={2000}
-            placeholder="Write a message…"
-          />
-          <button className="send" aria-label="Send message" disabled={!draft.trim() || busy}>
+        <div className="sendbox">
+          <MessageField {...{ draft, change, busy }} send={submit} />
+          <button className="send" aria-label="Send message" disabled={!draft.trim() || busy} onClick={submit}>
             <Icon name="arrow-right" />
           </button>
-        </form>
+        </div>
       ) : (
         <small className="frozen">
           <Icon name="lock" />
-          {error ? "Refresh to reply" : chat.suspended ? "Trading suspended" : "Conversation closed"}
+          {error ? "Refresh to reply" : chat.suspended ? suspensionHelp : "Conversation closed"}
         </small>
       )}
     </section>

@@ -1,5 +1,7 @@
 "use client";
 
+import { marketReturnPath } from "@/lib/productFilters";
+
 import { useRouter, useSearchParams } from "next/navigation";
 import { TraderAuth, MarketLink, AuthPassword, AuthSubmit } from "@/components/auth/TraderAuth";
 import { Suspense, useRef, useState, type FormEvent } from "react";
@@ -30,6 +32,7 @@ function loginError(err: unknown) {
 function Credentials({ dark }: { dark: boolean }) {
   const router = useRouter();
   const params = useSearchParams();
+  const market = marketReturnPath(params.get("next"));
   const begin = useSignInTransition();
   const reset = params.get("reset") === "1";
   const resetEmail = useResetEmail();
@@ -143,6 +146,13 @@ function Credentials({ dark }: { dark: boolean }) {
         )}
         <AuthSubmit busy={submitting}>{submitting ? "Signing in…" : "Sign in"}</AuthSubmit>
       </form>
+      <MarketLink mobile />
+      <div className={s.signup}>
+        New to Corridor?{" "}
+        <PressLink {...press} href={market ? "/signup?next=" + encodeURIComponent(market) : "/signup"}>
+          Register your company
+        </PressLink>
+      </div>
     </>
   );
 }
@@ -171,13 +181,6 @@ export default function LoginPage() {
       <Suspense fallback={<div className={s.placeholder} aria-label="Loading sign in" />}>
         <Credentials dark={dark} />
       </Suspense>
-      <MarketLink mobile />
-      <div className={s.signup}>
-        New to Corridor?{" "}
-        <PressLink {...press} href="/signup">
-          Register your company
-        </PressLink>
-      </div>
     </TraderAuth>
   );
 }

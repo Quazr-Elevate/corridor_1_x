@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { MessageField, suspensionHelp } from "@/components/trade/MessageField";
 import { trade, toMinor, money } from "@/lib/trade";
 import {
   Field,
@@ -32,6 +33,16 @@ export function Messages({ code, chat }: Context) {
   const start = Math.max(0, list.length - (count - page) * size);
   const end = list.length - (count - page - 1) * size;
   const open = data.side === "buyer" && data.dealCode === code && data.canWrite && !data.suspended;
+  function send() {
+    if (!open || busy || !draft.trim()) return;
+    void run(async () => {
+      await trade.sendDealMessage(code, draft.trim());
+      D("");
+      O(0);
+      feed.refresh();
+    });
+  }
+
   return (
     <>
       <div className="spread">
@@ -67,31 +78,13 @@ export function Messages({ code, chat }: Context) {
         </button>
       ) : open ? (
         <footer>
-          <input
-            aria-label="Message"
-            maxLength={2000}
-            placeholder="Write a message"
-            disabled={busy}
-            value={draft}
-            onChange={(e) => D(e.target.value)}
-          />
-          <button
-            className="primary"
-            disabled={busy || !draft.trim()}
-            onClick={() =>
-              run(async () => {
-                await trade.sendDealMessage(code, draft.trim());
-                D("");
-                O(0);
-                feed.refresh();
-              })
-            }
-          >
+          <MessageField draft={draft} change={D} busy={busy} send={send} />
+          <button className="primary" disabled={busy || !draft.trim()} onClick={send}>
             Send <Icon name="arrow-right" />
           </button>
         </footer>
       ) : (
-        <Notice icon="lock">Read only</Notice>
+        <Notice icon="lock">{data.suspended ? suspensionHelp : "Read only"}</Notice>
       )}
       {read && (
         <Sheet title="Message" close={() => R("")}>

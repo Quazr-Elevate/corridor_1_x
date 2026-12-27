@@ -24,7 +24,7 @@ function Activity({ me, alerts }: { me: Me; alerts: boolean }) {
   return <TradeList {...{ me, alerts, rows: items }} />;
 }
 
-export function MarketHeader({ dark, toggle, search }: { dark: boolean; toggle: () => void; search: () => void }) {
+export function MarketHeader({ dark, toggle, search, returnTo }: { returnTo: string; dark: boolean; toggle: () => void; search: () => void }) {
   const { me, loading } = useMe();
   const [panel, setPanel] = useState<Panel | null>(null);
   const [wallet, set] = useState<Wallet | null>(null);
@@ -37,7 +37,10 @@ export function MarketHeader({ dark, toggle, search }: { dark: boolean; toggle: 
   if (!me) return <header className="topline guest">
     <Logo href="/" variant="bare" className="wordmark" />
     <Theme dark={dark} toggle={toggle} />
-    {!loading && <Link className="tool" href="/login?next=%2Fproducts">Sign in</Link>}
+    {!loading && <>
+      <Link className="tool" href={"/login?next=" + encodeURIComponent(returnTo)}>Sign in</Link>
+      <Link className="primary verify" href={"/signup?next=" + encodeURIComponent(returnTo)}>Get verified</Link>
+    </>}
   </header>;
   return <>
     <Navigation {...{ me, dark, toggle, credits: wallet?.balance ?? null }} alerts={Number(me.status !== "verified")}

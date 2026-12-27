@@ -68,3 +68,8 @@ export function activeFilterCount(f: CatalogFilters): number {
     0,
   );
 }
+
+// Preserve a market visit through registration without accepting arbitrary redirects.
+export function marketReturnPath(next: string | null) {
+  return next && /^\/products(?:\/[a-z0-9-]+)?$/i.test(next) ? next : null;
+}

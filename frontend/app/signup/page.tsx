@@ -1,5 +1,7 @@
 "use client";
 
+import { marketReturnPath } from "@/lib/productFilters";
+
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
@@ -633,7 +635,8 @@ function DetailsStep({
       if (!form.isConnected) return;
       setPassword("");
       setConfirm("");
-      const destination = "/dashboard/business?welcome=1";
+      const market = marketReturnPath(new URLSearchParams(window.location.search).get("next"));
+      const destination = "/dashboard/business?welcome=1" + (market ? "&next=" + encodeURIComponent(market) : "");
       begin({ dark, destination, from: "/signup" });
       router.replace(destination);
     } catch (err) {

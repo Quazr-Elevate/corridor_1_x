@@ -10,6 +10,7 @@ import { Icon } from "@/components/ui/Icon";
 import type { CatalogFilters } from "@/lib/publicApi";
 import { activeFilterCount, filtersFromSearchParams, searchParamsFromFilters } from "@/lib/productFilters";
 import { newRequest } from "@/components/buyer/model";
+import { listingCode } from "@/components/products/format";
 import { MarketHeader } from "./MarketHeader";
 import { Comparison, PickLot } from "./Comparison";
 import { Filters } from "./Filters";
@@ -157,7 +158,7 @@ export function BuyerMarket({ initial }: { initial: Initial }) {
   const back = () => navigate(filters, true);
   const create = () => router.push(me ? newRequest : "/login?next=" + encodeURIComponent(newRequest));
   const changePage = (n: number) => navigate({ ...filters, offset: n });
-  const header = <MarketHeader key={viewer} dark={dark} toggle={() => setDark(!dark)} search={search} />;
+  const header = <MarketHeader key={viewer} returnTo={!showList && lot ? lotUrl(lot) : "/products"} dark={dark} toggle={() => setDark(!dark)} search={search} />;
   return <MotionConfig reducedMotion="user">
     <div className="seller-home market" data-mode={dark ? "dark" : "light"}
       data-screen={screen} data-guest={!me} data-comparing={comparing}>
@@ -188,7 +189,7 @@ export function BuyerMarket({ initial }: { initial: Initial }) {
               <LotPhoto lot={x} />
               <div><b>{x.name}</b><span>{[x.originState || x.originCountry, x.grade || x.variety].filter(Boolean).join(" · ")}</span>
                 <small>Min {minimum(x)} · {listed(x)} listed</small></div>
-              <div><span className="price">{price(x)}</span>{warning(x, filters.orderQuantity) && <small className="warning">Check qty</small>}</div>
+              <div><span className="price">{price(x)}</span><small className="lot-code">{listingCode(x.id)}</small>{warning(x, filters.orderQuantity) && <small className="warning">Check qty</small>}</div>
             </a>)}
             {!visible.length && <div className="empty" role="status">
               {error ? <><h2>Market unavailable</h2><button className="primary" onClick={reload}>Retry</button></>

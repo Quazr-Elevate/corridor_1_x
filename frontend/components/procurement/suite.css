@@ -544,6 +544,7 @@
     font-size: 13px;
     font-weight: 630;
   }
+  & footer textarea.field,
   & input:not(.sr-only),
   & .bs-choice {
     background: var(--well);
@@ -562,6 +563,18 @@
       border-color 0.2s,
       box-shadow 0.2s;
   }
+  & footer:has(textarea) > div {
+    min-width: 0;
+    flex: 1;
+  }
+  & footer textarea.field {
+    min-height: 0;
+    resize: none;
+    line-height: 20px;
+    height: 54px;
+    padding-block: 6px;
+  }
+  & footer textarea.field:focus,
   & input:not(.sr-only):focus,
   & .bs-choice:focus-visible,
   & .rv-page:focus-within {
@@ -876,6 +889,19 @@
     position: fixed;
     inset: 0;
     z-index: 60;
+  }
+  & .recovery-links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    column-gap: 14px;
+    font-size: 13px;
+    color: var(--tint);
+  }
+  & .recovery-links a {
+    line-height: 44px;
+    text-decoration: underline;
+    text-underline-offset: 3px;
   }
   &.bs-recovery .bs-empty {
     margin: auto;

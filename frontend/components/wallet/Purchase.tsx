@@ -20,6 +20,7 @@ function duration(p: CreditPlan) {
   return p.kind === "top_up" ? "Never expire" : p.periodDays ? p.periodDays + " days" : "Plan credits";
 }
 export function Purchase({
+  verified,
   plans,
   wallet,
   manage,
@@ -28,6 +29,7 @@ export function Purchase({
   masked,
 }: {
   plans: CreditPlan[];
+  verified: boolean;
   wallet: Wallet;
   manage: boolean;
   close: () => void;
@@ -139,7 +141,7 @@ export function Purchase({
               <Icon name="arrow-right" />
             </button>
           </>
-        ) : wallet.freeRfqs === null ? (
+        ) : !verified ? (
           <>
             <p>Verify your business to buy credits.</p>
             <Link href="/dashboard/business" className="cta lime main">
@@ -161,17 +163,19 @@ export function Purchase({
 }
 
 export function Unavailable({
+  verified,
   wallet,
   planError,
   load,
   close,
 }: {
+  verified: boolean;
   wallet: Wallet;
   planError: boolean;
   load: () => void;
   close: () => void;
 }) {
-  const verify = !wallet.checkoutAvailable && wallet.freeRfqs === null;
+  const verify = !wallet.checkoutAvailable && !verified;
   return (
     <Sheet step="unavailable" title="Add credits" close={close} center>
       <Icon name="info" size={34} />

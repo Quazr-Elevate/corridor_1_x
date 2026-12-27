@@ -102,6 +102,7 @@ export function CreditSurface({
 }
 
 export function Costs({
+  verified,
   wallet: w,
   buyer,
   masked,
@@ -109,6 +110,7 @@ export function Costs({
   details,
 }: {
   wallet: Wallet;
+  verified: boolean;
   buyer: boolean;
   masked: boolean;
   rates: () => void;
@@ -139,7 +141,7 @@ export function Costs({
               {buyer
                 ? free
                   ? free + " free, then " + value(first)
-                  : !w.freeRfqs
+                  : !verified
                     ? "After verification"
                     : "Per request"
                 : !masked && first?.credits
@@ -202,7 +204,7 @@ export function Breakdown({ wallet: w, masked, buy }: { wallet: Wallet; masked: 
     </>
   );
 }
-export function Rates({ wallet: w }: { wallet: Wallet }) {
+export function Rates({ wallet: w, verified }: { wallet: Wallet; verified: boolean }) {
   const free = w.freeRfqs;
   return (
     <>
@@ -216,7 +218,7 @@ export function Rates({ wallet: w }: { wallet: Wallet }) {
       </div>
       <div className="rateBlock">
         <h3>Free requests</h3>
-        <p>{free ? free.remaining + " of " + free.allowance + " left." : "Available after verification."}</p>
+        <p>{free ? free.remaining + " of " + free.allowance + " left." : verified ? "No free quota assigned." : "Available after verification."}</p>
         <p>Reopening a matched RFQ is free.</p>
         {w.prices.some((p) => p.isPlaceholder) && <p>* Price to be confirmed.</p>}
       </div>
