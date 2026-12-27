@@ -18,6 +18,13 @@ def _in_kg(amount: Decimal | None, unit: str | None) -> Decimal | None:
     return amount * _KG[unit] if amount is not None and unit in _KG else None
 
 
+def below_minimum(rfq: Rfq, listing: Product) -> bool:
+    """Compare the submitted amount and the current published minimum in the same unit."""
+    amount = _in_kg(rfq.quantity, rfq.unit)
+    minimum = _in_kg(listing.moq, listing.unit)
+    return minimum is not None and (amount is None or amount < minimum)
+
+
 def check_category(rfq: Rfq, listing: Product) -> dict[str, Any]:
     ok = listing.category == rfq.category
     return {"rule": "category", "ok": ok, "detail": f"Listing is {listing.category}; the request is for {rfq.category}."}

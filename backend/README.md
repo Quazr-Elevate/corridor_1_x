@@ -292,3 +292,18 @@ no background refresh) and a temp storage dir (see
 | Catalog | `GET/POST /products`, `DELETE /products/{id}`, `POST /products/upload-photo`, `POST /products/{id}/contact-reveal`, `GET /public/products`, `GET /public/products/{id}`, `GET /public/catalog/facets`, `GET /public/fx/rates`, `GET /uploads/products/{file}` |
 | Lookups | `GET /pincode/{pincode}`, `GET /ifsc/{code}` |
 | Admin | `POST /admin/login`, `POST /admin/logout`, `GET /admin/me`, `GET /admin/dashboard/{stats,timeline,stuck}`, `GET /admin/verify/queue`, `GET /admin/users`, `GET/PATCH /admin/users/{id}`, `POST /admin/users/{id}/{verify,reject}` (act on the user's business), `GET /admin/docs/pending`, `GET /admin/docs/{id}/file`, `POST /admin/docs/{id}/{approve,reject}` |
+
+### RFQ submission and re-verification
+
+Only the owner can edit, delete or submit a draft. These writes serialize on
+the RFQ before checking status. Concurrent submissions produce a single deal
+and wallet entry. On a 409, reload the saved request. Listing requests must
+meet the current minimum after unit conversion.
+
+While a company is pending or rejected, previously paid views remain readable.
+First opens, new or revised quotes, first offer unlocks and offer selection
+require verification. After approval, retry the original action.
+
+Lists show overdue requests immediately. They do not settle refunds. Monitor
+the hourly job in `scripts/expire_rfqs.py` for successful completion. It also
+runs unrelated settlement and retention work. Do not invoke it as a smoke test.

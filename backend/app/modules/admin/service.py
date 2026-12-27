@@ -24,6 +24,7 @@ from app.models.user_identity import UserIdentity
 from app.models.user import User
 from app.modules.accounts.uniqueness import commit_or_conflict, ensure_phone_available
 from app.modules.catalog.queries import awaiting_review_clause
+from app.modules.rfq.queries import waiting_for_desk
 from app.modules.masking import service as masking
 from app.modules.admin.schemas import (
     AccountSecurityOut,
@@ -156,7 +157,7 @@ async def dashboard_stats(db: AsyncSession) -> DashboardStats:
                 .where(Product.deleted_at.is_(None), awaiting_review_clause())
                 .scalar_subquery(),
                 select(func.count(Rfq.id)).where(Rfq.status != RfqStatus.draft).scalar_subquery(),
-                select(func.count(Rfq.id)).where(Rfq.status.in_(RfqStatus.QUEUE)).scalar_subquery(),
+                select(func.count(Rfq.id)).where(waiting_for_desk()).scalar_subquery(),
                 select(func.count(BusinessDocument.id))
                 .join(Business, Business.id == BusinessDocument.business_id)
                 .where(*_docs_in_review())
