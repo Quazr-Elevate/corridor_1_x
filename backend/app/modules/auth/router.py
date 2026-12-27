@@ -129,6 +129,7 @@ async def signup_complete(
         company_name=payload.company_name,
         country=payload.country,
         position=payload.position,
+        consent_version=payload.consent_version,
         password=payload.password,
     )
     sessions.record_event(db, subject_type="user", subject_id=user.id, event="login_succeeded", client=client)
