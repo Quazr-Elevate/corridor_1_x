@@ -12,6 +12,7 @@
  *     uvicorn port. Either way the version prefix is added (lib/apiBase.ts).
  */
 
+import { apiError, ApiError } from "./apiError";
 import { versioned } from "./apiBase";
 
 const RAW_BASE = process.env.NEXT_PUBLIC_API_BASE_URL || "/api";
@@ -29,13 +30,7 @@ export function resolveApiBase(): string {
   return PUBLIC_BASE;
 }
 
-export class PublicApiError extends Error {
-  status: number;
-  constructor(message: string, status: number) {
-    super(message);
-    this.status = status;
-  }
-}
+export class PublicApiError extends ApiError {}
 
 /**
  * `cookie` is the visitor's Cookie header, passed by server components
@@ -75,13 +70,7 @@ async function get<T>(
     throw new PublicApiError("We couldn't reach the market. Try again in a moment.", 0);
   }
   const body = await res.json().catch(() => ({}));
-  if (!res.ok) {
-    const detail = (body as { detail?: unknown })?.detail;
-    throw new PublicApiError(
-      typeof detail === "string" ? detail : `Request failed (${res.status})`,
-      res.status,
-    );
-  }
+  if (!res.ok) throw apiError(body, res.status, PublicApiError);
   return body as T;
 }
 

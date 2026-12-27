@@ -1,3 +1,4 @@
+import { apiError, type ApiError } from "./apiError";
 import type { ItemList, ProductRead } from "./api";
 import { versioned } from "./apiBase";
 import type { CertificateType, SpecParameter } from "./publicApi";
@@ -874,9 +875,7 @@ export interface UsersListOut {
 
 /* ── Errors ── */
 
-export interface AdminError extends Error {
-  status?: number;
-}
+export type AdminError = Error & Partial<Pick<ApiError, "status" | "code" | "fields">>;
 
 /** Human message from a thrown admin API error (or anything else). */
 export function errorMessage(e: unknown, fallback = "Something went wrong."): string {
@@ -895,21 +894,6 @@ export function docFileUrl(url: string | null): string {
   return `${API_BASE}${url.startsWith("/") ? "" : "/"}${url}`;
 }
 
-function detailToMessage(detail: unknown, status: number): string {
-  if (typeof detail === "string" && detail) return detail;
-  // FastAPI validation errors: [{ loc, msg, type }, …]
-  if (Array.isArray(detail) && detail.length) {
-    return detail
-      .map((d) => {
-        const item = d as { msg?: string; loc?: unknown[] };
-        const field = Array.isArray(item.loc) ? item.loc[item.loc.length - 1] : null;
-        return field && typeof field === "string" ? `${field}: ${item.msg ?? "invalid"}` : item.msg ?? "Invalid value";
-      })
-      .join(" · ");
-  }
-  return `Request failed (${status})`;
-}
-
 async function req<T>(path: string, init?: RequestInit): Promise<T> {
   // A file upload sets its own multipart boundary.
   const isForm = typeof FormData !== "undefined" && init?.body instanceof FormData;
@@ -923,9 +907,7 @@ async function req<T>(path: string, init?: RequestInit): Promise<T> {
   });
   const body = await res.json().catch(() => ({}));
   if (!res.ok) {
-    const err = new Error(detailToMessage((body as { detail?: unknown })?.detail, res.status)) as AdminError;
-    err.status = res.status;
-    throw err;
+    throw apiError(body, res.status);
   }
   return body as T;
 }
@@ -1240,9 +1222,7 @@ export const adminApi = {
     });
     if (!res.ok) {
       const body = await res.json().catch(() => ({}));
-      const err = new Error(detailToMessage((body as { detail?: unknown })?.detail, res.status)) as AdminError;
-      err.status = res.status;
-      throw err;
+      throw apiError(body, res.status);
     }
     return res.blob();
   },
@@ -1461,9 +1441,7 @@ export const adminApi = {
     });
     if (!res.ok) {
       const body = await res.json().catch(() => ({}));
-      const err = new Error(detailToMessage((body as { detail?: unknown })?.detail, res.status)) as AdminError;
-      err.status = res.status;
-      throw err;
+      throw apiError(body, res.status);
     }
     return res.blob();
   },

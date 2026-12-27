@@ -1,3 +1,5 @@
+import { apiError } from "./apiError";
+export { ApiError } from "./apiError";
 import { versioned } from "./apiBase";
 import type { signupPolicies } from "./signupPolicies";
 
@@ -491,30 +493,6 @@ export interface SecurityOverview {
   maxSessionDays: number;
 }
 
-export class ApiError extends Error {
-  status: number;
-  constructor(message: string, status: number) {
-    super(message);
-    this.status = status;
-  }
-}
-
-/** Turn a FastAPI error body into a readable message. */
-function messageFrom(body: unknown, status: number): string {
-  const b = body as { detail?: unknown; error?: string } | null;
-  if (b && typeof b.detail === "string") return b.detail;
-  if (b && Array.isArray(b.detail) && b.detail.length) {
-    // Pydantic validation errors: [{loc, msg}]
-    const first = b.detail[0] as { msg?: string; loc?: unknown[] };
-    const field = Array.isArray(first.loc) ? String(first.loc[first.loc.length - 1]) : "";
-    return first.msg ? `${field ? field + ": " : ""}${first.msg.replace(/^Value error, /, "")}` : `Request failed (${status})`;
-  }
-  if (b && typeof b.error === "string") return b.error;
-  if (status === 429) return "Too many attempts. Please wait a moment and try again.";
-  if (status >= 500) return "Something went wrong on our side. Please try again.";
-  return `Request failed (${status})`;
-}
-
 export async function jsonFetch<T>(path: string, init?: RequestInit): Promise<T> {
   const isForm = typeof FormData !== "undefined" && init?.body instanceof FormData;
   const res = await fetch(`${API_BASE}${path}`, {
@@ -527,7 +505,7 @@ export async function jsonFetch<T>(path: string, init?: RequestInit): Promise<T>
   });
   if (res.status === 204) return undefined as T;
   const body = await res.json().catch(() => ({}));
-  if (!res.ok) throw new ApiError(messageFrom(body, res.status), res.status);
+  if (!res.ok) throw apiError(body, res.status);
   return body as T;
 }
 

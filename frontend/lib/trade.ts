@@ -3,23 +3,7 @@
  * currency's minor unit, per unit, exactly as the API sends them: format with
  * `money()` and never do float arithmetic on them.
  */
-import { API_BASE, ApiError } from "@/lib/api";
-
-async function call<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(`${API_BASE}${path}`, {
-    ...init,
-    credentials: "include",
-    // A file upload sets its own multipart boundary.
-    headers: init?.body instanceof FormData ? init?.headers : { "Content-Type": "application/json", ...(init?.headers ?? {}) },
-  });
-  if (res.status === 204) return undefined as T;
-  const body = await res.json().catch(() => ({}));
-  if (!res.ok) {
-    const detail = (body as { detail?: unknown }).detail;
-    throw new ApiError(typeof detail === "string" ? detail : "Something went wrong. Try again.", res.status);
-  }
-  return body as T;
-}
+import { API_BASE, jsonFetch as call } from "@/lib/api";
 
 export type PaymentTerms =
   | "advance" | "lc_sight" | "lc_usance" | "advance_balance_docs" | "open_account" | "cad" | "da" | "escrow";
