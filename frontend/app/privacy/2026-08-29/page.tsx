@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { PolicyShell } from "@/components/legal/PolicyShell";
 
 export const metadata: Metadata = {
+  robots: { index: false },
   title: "Privacy Policy — Corridor One X",
   description:
     "How Corridor One X collects, uses, stores, and protects your personal data under India's DPDP Act and UAE's PDPL.",

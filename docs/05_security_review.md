@@ -190,7 +190,7 @@ Tests: 238 passing (47 new). Phase B (2FA before launch, private encrypted stora
 
 | ID | Control | Status | Evidence |
 |---|---|---|---|
-| E1 | Consent recorded (date + policy version) | ✅ | `users.consent_at`, `consent_version` |
+| E1 | Consent recorded (date + policy version) | ✅ | `users.consent_at`, `consent_version`. Signup requires acceptance. Only the August and December editions are allowed. Omission preserves the legacy edition. See `tests/test_auth.py`. |
 | E2 | Purpose limitation / minimisation | ✅ | No card, bank or Aadhaar data; public views minimal |
 | E3 | Right to access & correct | ✅ | `/me`, business profile, entry list; documents downloadable by owner |
 | E4 | Right to erasure | ✅ | Self-service deletion (C15) |

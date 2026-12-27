@@ -45,10 +45,6 @@ MAX_CODE_ATTEMPTS = 5
 # After the code is verified the user has this long to finish the form.
 VERIFIED_WINDOW = timedelta(minutes=30)
 
-#: Both signup forms link to the August agreement. A review draft is not
-#: consent. Change this only with a coordinated release of all signup forms.
-TERMS_VERSION = "2026-08-29"
-
 ACCOUNT_EXISTS = "An account with this email already exists. Please log in."
 
 
@@ -211,6 +207,7 @@ async def complete_signup(
     company_name: str,
     country: str,
     position: str | None,
+    consent_version: str,
     password: str,
 ) -> User:
     """One transaction: business (draft, named) + owner user + code consumed.
@@ -248,7 +245,7 @@ async def complete_signup(
         position=(position or "").strip() or None,
         session_version=0,
         consent_at=now,
-        consent_version=TERMS_VERSION,
+        consent_version=consent_version,
         last_login_at=now,
     )
     db.add_all([business, user])

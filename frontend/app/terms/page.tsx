@@ -3,7 +3,6 @@ import type { Metadata } from "next";
 import { PolicyShell } from "@/components/legal/PolicyShell";
 
 export const metadata: Metadata = {
-  robots: { index: false },
   title: "Terms of Service — Corridor One X",
   description:
     "The agreement between you and Corridor One X when you use our marketplace.",
@@ -13,17 +12,15 @@ export default function TermsPage() {
   return (
     <PolicyShell
       title="Terms of Service"
-      updated="27 December 2026 · Draft"
+      updated={signupPolicies.date}
       subtitle="The agreement between you and Corridor One X when you use our marketplace."
       contact="legal@cor1x.com"
       media="warehouse"
     >
       <p className="text-fg">
-        This revision is for review only. When you register, you accept
-        the {" "}
-        <a href={signupPolicies.terms} className="underline">
-          {signupPolicies.date} Terms of Service
-        </a>.
+        These Terms govern your use of Corridor One X (&quot;<b>Cor1x</b>&quot;).
+        By creating an account you agree to them. If you disagree with any
+        clause, don&apos;t use the service.
       </p>
 
       <Section title="1. What Cor1x is">

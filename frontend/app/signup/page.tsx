@@ -632,6 +632,7 @@ function DetailsStep({
         country,
         password,
         acceptTerms: true,
+        consentVersion: signupPolicies.version,
       });
       if (!form.isConnected) return;
       setPassword("");
@@ -660,7 +661,10 @@ function DetailsStep({
             setErrors({ companyName: m.replace(/^companyName:\s*/i, "") });
           } else if (/^fullName/i.test(m)) onRestart(m.replace(/^fullName:\s*/i, ""));
           else if (/^password/i.test(m)) setErrors({ password: m.replace(/^password:\s*/i, "") });
-          else if (/^acceptTerms/i.test(m))
+          else if (/^consentVersion/i.test(m)) {
+            setAccept(false);
+            setErrors({ terms: "Please reload this page to review the current Terms and Privacy Policy." });
+          } else if (/^acceptTerms/i.test(m))
             setErrors({ terms: "Please accept the Terms and Privacy Policy to continue." });
           else setFormError(m);
         } else {

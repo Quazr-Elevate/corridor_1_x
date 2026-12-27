@@ -144,6 +144,7 @@ If it changes the build plan's scope, say so to the user.
 | A-120 | **Listing requests (CX-216).** Allow draft edits. Compare quantity against the live minimum in kilograms before submission or spending. Open requests are unaffected. |
 | A-121 | **Public UI completion (CX-007, redesign 28–31 and 34).** Carry Soft Material B into the landing, legal and recovery pages in both trader themes. Keep the existing legal text pending CX-006. Use the current catalogue and avoid private reads on these pages. |
 | A-122 | **Policy wording (CX-006, 27 Dec 2026).** Update Terms §§1, 4–7 and Privacy §§1, 4 for managed trading, masked identities, communications, credit usage and data sharing. Keep the reader unchanged. Legal review remains open. |
+| A-123 | **Shared signup consent (CX-006).** The original portal retains August 2026. Activate December 2026 on the redesigned portal. Validate the submitted edition, use August for omitted versions and leave prior consent records unchanged. |
 
 ## Proposed: awaiting approval
 

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { PolicyShell } from "@/components/legal/PolicyShell";
 
 export const metadata: Metadata = {
+  robots: { index: false },
   title: "Terms of Service — Corridor One X",
   description:
     "The agreement between you and Corridor One X when you use our marketplace.",

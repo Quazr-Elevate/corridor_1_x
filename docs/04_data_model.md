@@ -110,7 +110,7 @@ trade_position (on `businesses`).
 | phone_normalized | varchar(20) | yes | **unique**; digits and `+` only, synced automatically |
 | session_version | integer | no | default 0; also stamped in the session cookie. Bumping it rejects every older cookie → logs out all devices (password change, "log out everywhere", account deletion) |
 | consent_at | timestamptz | yes | terms/privacy acceptance (DPDP / PDPL) |
-| consent_version | varchar(30) | yes | |
+| consent_version | varchar(30) | yes | Edition accepted at signup. The legacy UI omits the field and records `2026-08-29`. The redesigned UI sends `2026-12-27`. |
 | last_login_at | timestamptz | yes | |
 | created_at | timestamptz | no | default now() |
 | updated_at | timestamptz | no | default now(), on update |

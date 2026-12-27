@@ -1,4 +1,5 @@
 import { versioned } from "./apiBase";
+import type { signupPolicies } from "./signupPolicies";
 
 // ── Shared response shapes ─────────────────────────────────────────────
 
@@ -405,6 +406,7 @@ export interface SignupCompleteIn {
   position?: string;
   password: string;
   acceptTerms: true;
+  consentVersion: typeof signupPolicies.version;
 }
 
 export interface LoginResponse {

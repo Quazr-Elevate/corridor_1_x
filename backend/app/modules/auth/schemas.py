@@ -1,4 +1,5 @@
 from datetime import datetime
+from typing import Literal
 
 from pydantic import EmailStr, Field, field_validator
 
@@ -61,6 +62,9 @@ class SignupCompleteRequest(RequestModel):
     position: text(120) | None = None  # type: ignore[valid-type]
     password: str = Field(min_length=8, max_length=200)
     accept_terms: bool
+    # The original portal sends only acceptTerms. Omission must continue
+    # to mean August, never whichever edition was published most recently.
+    consent_version: Literal["2026-08-29", "2026-12-27"] = "2026-08-29"
 
     @field_validator("country")
     @classmethod

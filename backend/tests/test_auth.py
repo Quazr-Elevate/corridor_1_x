@@ -137,6 +137,44 @@ async def test_complete_validation(client):
     assert (await client.post("/auth/signup/complete", json=_complete(email))).status_code == 201
 
 
+async def test_signup_saves_the_accepted_edition_without_changing_existing_consent(client, make_client):
+    legacy = "legacy@kaverifoods.in"
+    await signup_and_login(client, legacy)
+    async with SessionLocal() as db:
+        original = await db.scalar(select(User).where(user_with_email(legacy)))
+        assert original.consent_version == "2026-08-29"
+        accepted_at = original.consent_at
+
+    for name, version in (("revised", "2026-12-27"), ("august", "2026-08-29")):
+        other = make_client()
+        email = f"{name}@kaverifoods.in"
+        code = await _code(other, email)
+        assert (await other.post("/auth/signup/verify", json={"email": email, "code": code})).status_code == 200
+        body = _complete(email, consentVersion=version)
+        r = await other.post("/auth/signup/complete", json=body)
+        assert r.status_code == 201, r.text
+        async with SessionLocal() as db:
+            user = await db.scalar(select(User).where(user_with_email(email)))
+            assert user.consent_at and user.consent_version == version
+
+    async with SessionLocal() as db:
+        unchanged = await db.scalar(select(User).where(user_with_email(legacy)))
+        assert (unchanged.consent_version, unchanged.consent_at) == ("2026-08-29", accepted_at)
+
+
+async def test_unknown_consent_and_missing_acceptance_do_not_consume_verified_code(client):
+    email = "edition@kaverifoods.in"
+    code = await _code(client, email)
+    await client.post("/auth/signup/verify", json={"email": email, "code": code})
+    path = "/auth/signup/complete"
+    for bad in (None, "", "2027-01-01", "latest"):
+        r = await client.post(path, json=_complete(email, consentVersion=bad))
+        assert r.status_code == 422 and r.json()["fields"][0]["field"] == "consentVersion"
+    body = _complete(email, consentVersion="2026-12-27")
+    assert (await client.post(path, json={**body, "acceptTerms": False})).status_code == 422
+    assert (await client.post(path, json=body)).status_code == 201
+
+
 async def test_double_complete_rejected(client, make_client):
     email = "twice@kaverifoods.in"
     await signup_and_login(client, email)
