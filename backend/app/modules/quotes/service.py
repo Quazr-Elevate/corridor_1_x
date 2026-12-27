@@ -26,7 +26,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.errors import BadRequest, Conflict, Forbidden, NotFound
-from app.modules.negotiation.service import ensure_can_trade
+from app.modules.negotiation.service import require_verified_trade
 from app.core.time import utcnow
 from app.models.business import Business
 from app.models.deal import Deal
@@ -85,9 +85,8 @@ async def _required_limits(db: AsyncSession, rfq: Rfq) -> dict[str, str]:
 
 async def save_quote(db: AsyncSession, user: User, rfq_id: uuid.UUID | None, payload: QuoteIn) -> Quote:
     """Create this seller's quote on a matched RFQ, or revise it."""
-    ensure_can_trade(user.business)
-    await rfqs.expire_due(db)
     match, rfq = await rfqs.matched_for(db, user, rfq_id)
+    require_verified_trade(user.business)
     if match.viewed_at is None:
         raise Conflict("Open the request before quoting on it.")
     today = utcnow().date()
@@ -188,7 +187,9 @@ async def _desk_quote(db: AsyncSession, quote_id: uuid.UUID | None) -> tuple[Quo
     quote = await db.get(Quote, quote_id) if quote_id else None
     if quote is None:
         raise NotFound("Quote not found.")
-    return quote, await db.get(Rfq, quote.rfq_id)
+    rfq = await db.get(Rfq, quote.rfq_id)
+    await rfqs.ensure_not_expired(db, rfq)
+    return quote, rfq
 
 
 async def _convert_lines(
@@ -321,6 +322,7 @@ async def approve_cost_sheet(db: AsyncSession, admin_id: uuid.UUID, sheet_id: uu
         raise Conflict("This sheet is not waiting for an approval.")
     if sheet.created_by == admin_id:
         raise Forbidden("Someone other than the sheet's author has to approve it.")
+    await _desk_quote(db, sheet.quote_id)  # Recheck the deadline after the manager's review.
     sheet.approved_by, sheet.approved_at, sheet.status = admin_id, utcnow(), "ready"
     return sheet
 
@@ -510,6 +512,7 @@ async def unlock_offer(db: AsyncSession, user: User, offer_id: uuid.UUID | None)
         select(OfferUnlock.id).where(OfferUnlock.offer_id == offer.id, OfferUnlock.buyer_business_id == user.business_id)
     )
     if already is None:
+        require_verified_trade(user.business)
         if offer.status != "published":
             raise Conflict("This offer has expired.")
         await credits.spend(

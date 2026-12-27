@@ -225,6 +225,27 @@ async def test_the_buyers_own_listing_is_never_matched_to_their_rfq(client, admi
     assert r.status_code == 400  # an RFQ on your own listing
 
 
+async def test_listing_rfq_below_minimum_order_is_refused_without_spending(client, make_client, admin_client):
+    _, pid = await _seller(client, admin_client, moq="20")
+    buyer = make_client()
+    await _buyer(buyer)
+    before = (await buyer.get("/wallet")).json()
+    body = await _body(buyer, kind="listing", listingId=pid, quantity="5", unit="MT")
+    draft = await buyer.post("/rfqs", json=body)
+    assert draft.status_code == 201, draft.text
+    path = f"/rfqs/{draft.json()['id']}"
+    for amount, unit in [("5", "MT"), ("19999.99", "kg"), ("199", "quintal")]:
+        assert (await buyer.patch(path, json={"quantity": amount, "unit": unit})).status_code == 200
+        result = await buyer.post(path + "/submit")
+        assert result.status_code == 400, result.text
+        assert "minimum order" in result.json()["detail"] and "20.00 MT" in result.json()["detail"]
+        assert (await buyer.get(path)).json()["status"] == "draft"
+    after = (await buyer.get("/wallet")).json()
+    assert (before["balance"], before["freeRfqs"]) == (after["balance"], after["freeRfqs"])
+    assert (await buyer.patch(path, json={"quantity": "20000", "unit": "kg"})).status_code == 200
+    assert (await buyer.post(path + "/submit")).status_code == 200
+
+
 async def test_an_rfq_from_a_listing_proposes_that_listing_only(client, make_client, admin_client):
     _, pid = await _seller(client, admin_client)
     second = make_client()
@@ -431,6 +452,30 @@ async def test_a_seller_pays_once_to_open_and_never_sees_the_price_or_the_buyer(
 # ── Expiry and settings ──────────────────────────────────────────────
 
 
+async def test_overdue_desk_queue_is_read_only_and_blocks_stale_actions(client, admin_client):
+    await _buyer(client)
+    request = await _submitted(client)
+    url = f"/admin/rfqs/{request['id']}"
+    async with SessionLocal() as db:
+        await db.execute(update(Rfq).values(expires_at=utcnow() - timedelta(minutes=1)))
+        await db.commit()
+
+    for _ in range(2):
+        assert (await admin_client.get("/admin/rfqs")).json()["total"] == 0
+        assert (await admin_client.get("/admin/dashboard/stats")).json()["deskRequestsWaiting"] == 0
+        assert (await admin_client.get("/admin/rfqs?queue=all")).json()["items"][0]["status"] == "expired"
+        assert (await admin_client.get(url)).json()["status"] == "expired"
+        assert (await admin_client.get(f"{url}/quotes")).status_code == 200
+    assert (await admin_client.post(f"{url}/rematch")).status_code == 409
+    async with SessionLocal() as db:
+        assert await db.scalar(select(Rfq.status)) == "submitted"
+        assert await db.scalar(select(Deal.status)) == "RFQ_OPEN"
+        assert list(await db.scalars(select(DealEvent.action))) == ["rfq_submitted"]
+        assert list(await db.scalars(select(CreditLedgerEntry.entry_type))) == ["RFQ_POST"]
+        assert await rfqs.expire_due(db) == 1
+        assert await rfqs.expire_due(db) == 0
+
+
 async def test_an_rfq_with_no_offer_expires_and_its_deal_is_cancelled(client, make_client, admin_client):
     await _seller(client, admin_client)
     buyer = make_client()
@@ -442,11 +487,16 @@ async def test_an_rfq_with_no_offer_expires_and_its_deal_is_cancelled(client, ma
         await db.execute(update(Rfq).values(expires_at=utcnow() - timedelta(minutes=1)))
         await db.commit()
 
-    mine = (await buyer.get("/rfqs")).json()["items"][0]  # reading the list runs the expiry
+    mine = (await buyer.get("/rfqs")).json()["items"][0]  # projected until the hourly job runs
     assert (mine["status"], mine["tracking"]) == ("expired", "expired")
     assert (await client.get("/matched-rfqs")).json()["total"] == 0
     assert (await client.post(f"/matched-rfqs/{rfq['id']}/open")).status_code == 404
     async with SessionLocal() as db:
+        assert await db.scalar(select(Rfq.status)) == "matched"
+        assert await db.scalar(select(Deal.status)) == "RFQ_OPEN"
+        assert list(await db.scalars(select(CreditLedgerEntry.entry_type))) == ["RFQ_POST"]
+        assert await rfqs.expire_due(db) == 1
+        assert await db.scalar(select(Rfq.status)) == "expired"
         deal = await db.scalar(select(Deal))
         assert (deal.status, deal.cancel_reason) == ("CANCELLED", "expired")
         last = (await db.scalars(select(DealEvent).order_by(DealEvent.created_at.desc()))).first()

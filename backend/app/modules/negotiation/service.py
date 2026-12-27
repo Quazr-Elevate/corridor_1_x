@@ -61,6 +61,13 @@ def ensure_can_trade(business: Business) -> None:
         raise Forbidden(SUSPENDED)
 
 
+def require_verified_trade(business: Business) -> None:
+    """Gate new commercial actions, leaving existing paid views and aftercare accessible."""
+    ensure_can_trade(business)
+    if not business.is_verified:
+        raise Forbidden("Get your business verified before continuing this trade. Review your business profile.")
+
+
 # ── Choosing an offer ────────────────────────────────────────────────
 
 
@@ -81,10 +88,10 @@ async def choose_offer(db: AsyncSession, user: User, code: str, offer_id: uuid.U
     )
     if deal is None:
         raise NotFound("Deal not found.")
-    ensure_can_trade(user.business)
     offer = await db.scalar(select(Offer).where(Offer.id == offer_id, Offer.deal_id == deal.id)) if offer_id else None
     if offer is None:
         raise NotFound("Offer not found.")
+    require_verified_trade(user.business)
     if deal.status != DealStatus.QUOTED:
         raise Conflict("An offer has already been chosen on this deal." if deal.chosen_offer_id else
                        "This deal isn't taking offers.")

@@ -10,8 +10,8 @@ files past their retention (cron, hourly: CX-178, CX-183, CX-173, CX-149,
 CX-104, CX-114, CX-046, CX-056, CX-115, CX-122, CX-126, CX-127, CX-128,
 CX-057, CX-015).
 
-The lists also run this when they are read, so a missed run only delays the
-status change; it never lets an expired RFQ be worked.
+This job owns RFQ cancellation and refunds. Lists show overdue requests as
+expired immediately, but never commit changes. Monitor the job for missed runs.
 
     python scripts/expire_rfqs.py
 """

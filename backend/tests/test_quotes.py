@@ -260,6 +260,36 @@ async def test_a_margin_under_the_floor_needs_a_manager_who_is_not_the_author(pa
 # ── Offer ────────────────────────────────────────────────────────────
 
 
+async def test_overdue_cost_sheet_cannot_be_approved_before_sweep(parties, admin_client, make_client):
+    _, quote = await _quoted(parties["seller_client"], parties["buyer_client"], admin_client, parties["seller"])
+    _, manager = await _new_admin(admin_client, make_client, role="desk_manager", email="manager@cor1x.test")
+    sheet = (await admin_client.put(f"/admin/quotes/{quote['id']}/cost-sheet", json={**SHEET, "marginPct": "3"})).json()
+    assert sheet["status"] == "pending_approval"
+    async with SessionLocal() as db:
+        await db.execute(update(quotes.Rfq).values(expires_at=utcnow() - timedelta(minutes=1)))
+        await db.commit()
+    r = await manager.post(f"/admin/cost-sheets/{sheet['id']}/approve")
+    assert r.status_code == 409 and "expired" in r.json()["detail"]
+    async with SessionLocal() as db:
+        assert await db.scalar(select(CostSheet.status)) == "pending_approval"
+
+
+async def test_overdue_open_request_cannot_be_quoted_or_published_before_sweep(parties, admin_client):
+    seller, buyer = parties["seller_client"], parties["buyer_client"]
+    rfq, quote = await _quoted(seller, buyer, admin_client, parties["seller"])
+    sheet = (await admin_client.put(f"/admin/quotes/{quote['id']}/cost-sheet", json=SHEET)).json()
+    async with SessionLocal() as db:
+        await db.execute(update(quotes.Rfq).values(expires_at=utcnow() - timedelta(minutes=1)))
+        await db.commit()
+    r = await seller.put(f"/matched-rfqs/{rfq['id']}/quote", json=_quote_body(rfq["view"]))
+    assert r.status_code == 404
+    r = await admin_client.post(f"/admin/cost-sheets/{sheet['id']}/publish", json={})
+    assert r.status_code == 409 and "expired" in r.json()["detail"]
+    async with SessionLocal() as db:
+        assert await db.scalar(select(Deal.status)) == "RFQ_OPEN"
+        assert await db.scalar(select(Offer)) is None
+
+
 async def test_publishing_moves_the_deal_to_quoted_and_the_offer_ends_before_the_quote(parties, admin_client):
     b = parties["buyer_client"]
     rfq, quote = await _quoted(parties["seller_client"], b, admin_client, parties["seller"])  # quote valid 10 days
@@ -288,6 +318,8 @@ async def test_publishing_moves_the_deal_to_quoted_and_the_offer_ends_before_the
         await db.execute(update(quotes.Rfq).values(expires_at=utcnow() - timedelta(days=1)))
         await db.commit()
         assert await rfqs.expire_due(db) == 0  # a quoted deal is not expired with its RFQ
+    assert (await b.get("/rfqs")).json()["items"][0]["tracking"] == "quoted"
+    assert (await admin_client.get("/admin/rfqs?queue=all")).json()["items"][0]["status"] == "matched"
 
 
 async def test_a_buyer_sees_terms_for_free_and_the_price_after_unlocking_once(parties, admin_client, make_client):
