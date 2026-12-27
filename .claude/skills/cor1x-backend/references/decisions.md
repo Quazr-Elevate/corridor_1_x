@@ -143,6 +143,7 @@ If it changes the build plan's scope, say so to the user.
 | A-119 | **Control Tower parity (CX-217, CX-218).** Restore the missing dashboard totals, review shortcuts, directory fields, document counts and independent staff warnings in Soft Material B. Keep RFQ and statement import drafts in memory during same-page tool changes. Validate phone and laptop in both themes with isolated fixtures. |
 | A-120 | **Listing requests (CX-216).** Allow draft edits. Compare quantity against the live minimum in kilograms before submission or spending. Open requests are unaffected. |
 | A-121 | **Public UI completion (CX-007, redesign 28–31 and 34).** Carry Soft Material B into the landing, legal and recovery pages in both trader themes. Keep the existing legal text pending CX-006. Use the current catalogue and avoid private reads on these pages. |
+| A-122 | **Policy wording (CX-006, 27 Dec 2026).** Update Terms §§1, 4–7 and Privacy §§1, 4 for managed trading, masked identities, communications, credit usage and data sharing. Keep the reader unchanged. Legal review remains open. |
 
 ## Proposed: awaiting approval
 

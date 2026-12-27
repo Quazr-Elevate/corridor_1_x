@@ -78,7 +78,7 @@ async def test_signup_code_verify_complete_logs_in(client):
 
     async with SessionLocal() as db:
         user = await db.scalar(select(User).where(user_with_email(email)))
-        assert user.consent_at and user.consent_version and user.email_verified_at
+        assert user.consent_at and user.consent_version == "2026-12-27" and user.email_verified_at
         assert user.business.verification_status == BusinessStatus.draft
         row = await db.scalar(select(EmailCode).where(EmailCode.email == email))
         assert row.verified_at and row.consumed_at

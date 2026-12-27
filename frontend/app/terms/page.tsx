@@ -11,7 +11,7 @@ export default function TermsPage() {
   return (
     <PolicyShell
       title="Terms of Service"
-      updated="29 August 2026"
+      updated="27 December 2026"
       subtitle="The agreement between you and Corridor One X when you use our marketplace."
       contact="legal@cor1x.com"
       media="warehouse"
@@ -24,11 +24,15 @@ export default function TermsPage() {
 
       <Section title="1. What Cor1x is">
         <p>
-          A verified marketplace for agricultural commodities — currently
-          focused on rice — that connects producers, exporters, and importers.
-          We provide identity verification and a directory. We do NOT take
-          custody of goods, hold funds in escrow, sign contracts on your
-          behalf, or arbitrate disputes between users.
+          Corridor One X (Cor1x) operates a managed marketplace for
+          agricultural commodities. We verify businesses, match requests
+          for quotations with suppliers and manage negotiations.
+        </p>
+        <p>
+          Cor1x buys from the seller under a purchase contract and sells
+          to the buyer under a separate sales contract. Your contract with
+          Cor1x governs your rights and obligations, including payment,
+          delivery and claims.
         </p>
       </Section>
 
@@ -61,52 +65,69 @@ export default function TermsPage() {
         </p>
       </Section>
 
-      <Section title="4. Public vs private data">
+      <Section title="4. Public listings and identity">
         <p>
-          Once you publish a product, its non-sensitive details (name,
-          category, variety, quantity, price, origin state, packaging,
-          photos, your company name, city, and Verified badge status) become
-          visible to any signed-in verified buyer on our public catalog.
-          Your phone number, email, and full address remain private until
-          you consent to a specific contact-reveal.
+          Anyone can view published listings, including specifications,
+          quantity, origin, packaging, photos and the seller&apos;s company
+          code, state and verification status. Listing prices are visible
+          only to the owner and signed-in verified businesses.
+        </p>
+        <p>
+          Certificate types may be public. Verified businesses can sign in
+          to download files approved by our staff. We log these downloads.
+        </p>
+        <p>
+          Keep names, logos and contact details out of public listings.
+          Photos or product details may still identify your business.
         </p>
       </Section>
 
-      <Section title="5. Contact reveal">
+      <Section title="5. Trading and messages">
         <p>
-          When a verified buyer requests to see a seller&apos;s contact
-          details, Cor1x records the reveal (buyer, seller, product,
-          timestamp). Both parties are notified. Neither party is under any
-          obligation to transact; contact reveal is not a sale, offer, or
-          contract.
+          We use company codes throughout a trade. Verification, buying
+          credits and unlocking offers do not reveal the other trader&apos;s
+          personal or business name, email, phone number or full address.
+          Each party receives its own trade documents.
+        </p>
+        <p>
+          Keep negotiations on Cor1x. We screen messages before relaying
+          them and may block them or hold them for staff review. Our
+          Privacy Policy explains when staff can access identity details.
         </p>
       </Section>
 
-      <Section title="6. Fees">
+      <Section title="6. Fees and credits">
         <p>
-          Cor1x is currently free for Phase 1. When paid tiers launch, the
-          pricing page will be published at least 30 days before charging
-          begins and existing users will be given a grace period. Continuing
-          to use the service after a fee schedule takes effect constitutes
-          acceptance.
+          Opening a matched request or unlocking an offer may cost credits.
+          We apply any free allowance first. Unlocking an offer shows its
+          commercial terms without committing you to a trade.
+        </p>
+        <p>
+          Where available, verified businesses can buy plans or top-ups at
+          the prices shown in the Credit Wallet. We add credits after payment
+          confirmation. Plan credits are used first and expire when the plan
+          ends. Top-up credits do not expire.
         </p>
       </Section>
 
       <Section title="7. Prohibited use">
         <ul>
+          <Li>Do not scrape, automatically collect or resell Cor1x data.</Li>
+          <Li>List only goods you own and can legally supply.</Li>
+          <Li>Do not harass, threaten or spam others.</Li>
           <Li>
-            No scraping, automated harvesting, or reselling of Cor1x data.
+            Do not seek or share protected names or contact details
+            without permission, even in links, photos or files.
           </Li>
           <Li>
-            No listing of goods you don&apos;t own or can&apos;t legally
-            supply (including but not limited to prohibited pesticides,
-            adulterated food, or export-restricted varieties).
-          </Li>
-          <Li>
-            No harassment, threats, or spam via the platform&apos;s messaging
-            or contact-reveal features.
+            Do not bypass message screening, verification or security
+            checks, or trade outside Cor1x with parties we introduce.
           </Li>
         </ul>
+        <p>
+          We may block messages, restrict trading, or suspend or close
+          accounts for violations.
+        </p>
       </Section>
 
       <Section title="8. Limitation of liability">

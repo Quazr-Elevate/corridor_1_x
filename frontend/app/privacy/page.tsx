@@ -11,7 +11,7 @@ export default function PrivacyPage() {
   return (
     <PolicyShell
       title="Privacy Policy"
-      updated="29 August 2026"
+      updated="27 December 2026"
       subtitle="How Corridor One X collects, uses, stores, and protects your personal data under India's DPDP Act and UAE's PDPL."
       contact="privacy@cor1x.com"
       media="portDay"
@@ -28,40 +28,22 @@ export default function PrivacyPage() {
       <Section title="1. What we collect and why">
         <ul>
           <Li>
-            <b>Mobile number</b> — required. We use it as your login ID and to
-            send OTP verification codes. Stored in the <code>identities</code>{" "}
-            table, encrypted at rest by our hosting provider.
+            <b>Signup.</b> We collect your name, work email, company name
+            and country. We verify your email by code and record the date
+            and version of the policies you accept.
           </Li>
           <Li>
-            <b>Full name, email</b> — collected at signup. Used to address you
-            in the product, notify you of account activity, and let admin
-            support respond to your queries.
+            <b>Verification.</b> We check your address, contact details,
+            business IDs and documents against your country&apos;s requirements.
           </Li>
           <Li>
-            <b>Address, alternate contacts, social links</b> — optional. You
-            add these from your dashboard. They&apos;re used to complete your
-            trust profile and enable buyer/seller matching.
+            <b>Trading.</b> We publish product details and photos. We use
+            certificates, quotes, messages, contracts and shipping records
+            to manage trades and claims.
           </Li>
           <Li>
-            <b>Business identity (GSTIN, PAN, company name, business type,
-            nature of business)</b> — optional; required only if you want an
-            admin-issued Verified badge. Stored in <code>business_profiles</code>{" "}
-            and verified against government databases where legally permitted.
-          </Li>
-          <Li>
-            <b>Regulatory IDs (Udyam, Aadhaar, TAN)</b> — optional. Aadhaar is
-            never displayed in full anywhere in our product; only the last 4
-            digits are visible, per the Aadhaar Act, 2016.
-          </Li>
-          <Li>
-            <b>Bank account (number, IFSC, holder name)</b> — required only
-            for sellers who want to receive payouts. Account numbers are
-            masked in every UI and API response; the full value is used only
-            when initiating a payout to your bank.
-          </Li>
-          <Li>
-            <b>Product listings</b> — data you publish about goods you offer.
-            Public to signed-in verified buyers.
+            <b>Payments.</b> We use bank details to verify payments and
+            payouts, and credit records to maintain your wallet.
           </Li>
         </ul>
       </Section>
@@ -87,27 +69,28 @@ export default function PrivacyPage() {
       </Section>
 
       <Section title="4. Who we share with">
-        <p>Three limited categories:</p>
         <ul>
           <Li>
-            <b>OTP + SMS providers</b> (MSG91): receive your mobile number
-            when we send a verification code. They act on our instructions
-            and cannot use your data for their own purposes.
+            <b>Visitors</b> see listings, photos, seller codes, states
+            and verification status.
           </Li>
           <Li>
-            <b>Government verification APIs</b> (Masters India for GSTIN
-            search, India Post for pincode, Razorpay for IFSC): receive the
-            specific identifier being verified. No profile data is sent.
+            <b>Traders</b> see company codes instead of names or contact
+            details. Verified businesses can sign in to see prices and
+            download approved certificates.
           </Li>
           <Li>
-            <b>Other users on the platform</b> only when you consent — when
-            a verified buyer requests to see your contact details, or when
-            you publish a product listing to the catalog.
+            <b>Authorised staff</b> may review messages and identities for
+            trade, compliance and claims. We log identity access.
+          </Li>
+          <Li>
+            <b>Providers</b> receive data needed for email, business checks
+            and payments.
           </Li>
         </ul>
         <p>
-          We never share your data with advertisers, data brokers, or law
-          enforcement without a valid legal order.
+          We disclose data to authorities as required by law.
+          We do not share it with advertisers or data brokers.
         </p>
       </Section>
 
