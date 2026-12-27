@@ -1,5 +1,6 @@
 "use client";
 
+import { signupPolicies } from "@/lib/signupPolicies";
 import { marketReturnPath } from "@/lib/productFilters";
 
 import { useRouter } from "next/navigation";
@@ -747,14 +748,14 @@ function DetailsStep({
         label={
           <>
             I agree to the{" "}
-            <PressLink {...press} href="/terms" target="_blank" rel="noopener">
+            <PressLink {...press} href={signupPolicies.terms} target="_blank" rel="noopener">
               Terms
             </PressLink>{" "}
             and{" "}
-            <PressLink {...press} href="/privacy" target="_blank" rel="noopener">
+            <PressLink {...press} href={signupPolicies.privacy} target="_blank" rel="noopener">
               Privacy Policy
-            </PressLink>
-            .
+            </PressLink>{" "}
+            ({signupPolicies.date}).
           </>
         }
       />

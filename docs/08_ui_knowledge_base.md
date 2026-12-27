@@ -119,7 +119,7 @@ Columns:
 | `/forgot-password` | `app/forgot-password/page.tsx` | C | Daybreak or Night Passage | Work email → code and new password → sign-in | `TraderAuth`, `VerificationCode`, `AuthPassword`, `PasswordMeter` | `api.forgotPassword`, `api.resetPassword` |
 | `/products` | `app/products/page.tsx` | S | Trader (public) | Buyer Market (§4.30) | `BuyerMarket`, `Filters`, `Inspection`, `Comparison` | `publicApi.listProducts`, `publicApi.facets` |
 | `/products/[id]` | `app/products/[id]/page.tsx` | S | Trader (public) | Shared lot (§4.30) | `Inspection`, `Request` | `publicApi.getProduct`, `trade.createRfq` |
-| `/privacy`, `/terms` | `app/privacy/page.tsx`, `app/terms/page.tsx` | S | `PolicyShell` | Versioned policy text (CX-006) | `PolicyShell`, `PolicyReader` | none |
+| `/privacy`, `/terms` | `app/privacy/page.tsx`, `app/terms/page.tsx` | S | `PolicyShell` | December drafts for review (CX-006) | `PolicyShell`, `PolicyReader` | none |
 | `/gallery`, `/gallery/photos` | `app/gallery/…` | S | none | Internal showcase of illustrations and photo treatments | `CommodityArt`, `CorridorMap`, `Iso*` art, `Photo`, `AmbientPhoto` | none |
 
 ### 3.2 Trader portal (`/dashboard`, `TraderShell`, sign-in required)
@@ -693,7 +693,7 @@ right client. Don't call `fetch` from a component.
 | Where | What | Truth |
 |---|---|---|
 | `app/products/page.tsx` subtitle; `components/products/ContactGate.tsx`, `RevealCard.tsx`; `api.revealContact`; `POST /products/{id}/contact-reveal` | Copy and components from the old **contact reveal**, where a verified business could see a seller's contact | Retired: A-026 and A-030 (CX-083). The backend setting turns it off (`contactRevealEnabled: false`) and the reveal UI hides itself. The code was meant to be removed one sprint later and hasn't been. Never build on it; removing it is a separate task |
-| `app/privacy/page.tsx` and `app/terms/page.tsx` | Terms §§1, 4–7 and Privacy §§1, 4 revised on 27 December 2026. Other sections still include legacy references to phone-based accounts and Aadhaar. | Legal review remains open under CX-006. Keep both public pages and the signup consent version aligned across clients that share a backend. |
+| `app/privacy/page.tsx` and `app/terms/page.tsx` | Terms §§1, 4–7 and Privacy §§1, 4 revised on 27 December 2026. Other sections still include legacy references to phone-based accounts and Aadhaar. | Legal review remains open under CX-006. The December copies are drafts. Both portals accept the August agreement. The comparison portal pins signup to `/terms/2026-08-29` and `/privacy/2026-08-29`. Change the shared signup version only when every portal can serve the corresponding documents. |
 | `components/ui/PasswordInput.tsx` and `components/auth/PasswordInput.tsx` | Two password inputs | Trader sign-in, registration and recovery use `AuthPassword` from `TraderAuth`. Check imports on other pages |
 | `/dashboard/account` vs `/dashboard/business` | Contact and trade preferences vs company verification | Business profile links to Passport. Legacy document and registered address links under Account redirect to Business profile. |
 | `docs/03_admin_design_system.md` | The old admin design system | Superseded by Corridor Materials; the file only points to `DESIGN.md` |

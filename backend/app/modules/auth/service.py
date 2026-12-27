@@ -45,9 +45,9 @@ MAX_CODE_ATTEMPTS = 5
 # After the code is verified the user has this long to finish the form.
 VERIFIED_WINDOW = timedelta(minutes=30)
 
-#: Version of the Terms / Privacy Policy accepted at signup (DPDP / PDPL
-#: trail). Bump when /terms or /privacy change materially.
-TERMS_VERSION = "2026-12-27"
+#: Both signup forms link to the August agreement. A review draft is not
+#: consent. Change this only with a coordinated release of all signup forms.
+TERMS_VERSION = "2026-08-29"
 
 ACCOUNT_EXISTS = "An account with this email already exists. Please log in."
 

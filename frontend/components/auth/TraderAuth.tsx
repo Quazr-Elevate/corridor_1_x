@@ -1,5 +1,6 @@
 "use client";
 
+import { signupPolicies } from "@/lib/signupPolicies";
 import { motion } from "framer-motion";
 import { useRef, useState, type ReactNode } from "react";
 import { press, PressButton, PressLink } from "@/components/motion/Press";
@@ -152,10 +153,10 @@ export function TraderAuth({
           {helpTitle}
         </motion.button>
         {(multiStep || recovery) && <PressLink {...press} href="/products">Market</PressLink>}
-        <PressLink {...press} href="/privacy">
+        <PressLink {...press} href={signupPolicies.privacy}>
           Privacy
         </PressLink>
-        <PressLink {...press} href="/terms">
+        <PressLink {...press} href={signupPolicies.terms}>
           Terms
         </PressLink>
       </footer>

@@ -1,7 +1,9 @@
+import { signupPolicies } from "@/lib/signupPolicies";
 import type { Metadata } from "next";
 import { PolicyShell } from "@/components/legal/PolicyShell";
 
 export const metadata: Metadata = {
+  robots: { index: false },
   title: "Privacy Policy — Corridor One X",
   description:
     "How Corridor One X collects, uses, stores, and protects your personal data under India's DPDP Act and UAE's PDPL.",
@@ -11,18 +13,17 @@ export default function PrivacyPage() {
   return (
     <PolicyShell
       title="Privacy Policy"
-      updated="27 December 2026"
+      updated="27 December 2026 · Draft"
       subtitle="How Corridor One X collects, uses, stores, and protects your personal data under India's DPDP Act and UAE's PDPL."
       contact="privacy@cor1x.com"
       media="portDay"
     >
       <p className="text-fg">
-        This policy explains what data Corridor One X (&quot;<b>Cor1x</b>,&quot;
-        &quot;<b>we</b>,&quot; &quot;<b>us</b>&quot;) collects when you use our
-        website and dashboard, why we collect it, and what rights you have over
-        it. It applies whether you are in India (governed by the Digital
-        Personal Data Protection Act, 2023) or the UAE (governed by Federal
-        Decree-Law No. 45 of 2021).
+        This revision is for review only. When you register, you accept
+        the {" "}
+        <a href={signupPolicies.privacy} className="underline">
+          {signupPolicies.date} Privacy Policy
+        </a>.
       </p>
 
       <Section title="1. What we collect and why">
