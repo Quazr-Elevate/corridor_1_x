@@ -8,6 +8,7 @@
  & .topline .theme span,& .topline .search{display:none}
  & .finder,& .between,& .actions,& .paging,& .finder button,& .find,& .find .category,& .actions button,& .lot,& .mini,& .meta,& .glass,& .facts>*,& .chips,& .chips button,& .pair .pair-name,& .round{display:flex;align-items:center;gap:10px}
  & .finder{gap:var(--gap);padding-block:clamp(2px,1.2dvh,18px)}
+ & .inspection-title{display:none}
  & .finder h1{font-size:clamp(30px,2.9vw,54px);margin-right:auto;letter-spacing:-.055em}
  & .finder :is(.find,.tool,.new){height:clamp(44px,5.9dvh,58px);border-radius:17px;padding:0 20px;font-size:clamp(14px,1.04vw,17px)}
  & .finder .find{width:53%;min-width:0;box-shadow:var(--relief);gap:14px;border:1px solid transparent;color:var(--muted)}
@@ -101,9 +102,11 @@
 .market{
  grid-template-rows:var(--top) auto minmax(0,1fr);--s:clamp(14px,3.9vw,18px);--p:clamp(13px,4vw,23px);
  & .topline .search{display:grid;place-items:center}
- & .topline>.theme{width:auto}
+ & .topline>.theme{width:44px;min-width:38px}
  & .finder{padding-block:0;gap:8px}
- & .finder h1,& .find .category,& .finder button span,& .nothing{display:none}
+ & .inspection-title{display:block}
+ & .finder h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ & .find .category,& .finder button span,& .nothing{display:none}
  & .finder .find{width:0;flex:1;gap:8px;padding-inline:12px}
  & .finder .find input{font-size:16px}
  & .finder .find input::placeholder{font-size:13px}
@@ -357,4 +360,12 @@ html:has(.market) ::view-transition-old(root),html:has(.market) ::view-transitio
    & .guest .wordmark span { width:clamp(76px,calc(100vw - 290px),116px) }
  }
  @media(max-width:359px) { & .guest .wordmark span { display:none } }
+}
+
+@media (max-width:900px) and (min-height:700px) {
+  .seller-home.market :is(button.glass,a.glass,.chips button,button.quote) { min-height:44px; min-width:44px }
+}
+
+@media (max-width:900px) and (min-height:700px) {
+  .seller-home.market .lower .spec { min-height:52px }
 }

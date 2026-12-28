@@ -62,7 +62,7 @@
  & .pr-freight{min-height:0;flex:1;border-radius:16px;background:url("/media/seller/freight.webp") center/contain no-repeat,linear-gradient(130deg,var(--well),var(--ground));animation:pr-land .72s var(--spring)}
  & .pr-rail{display:flex;position:relative;isolation:isolate}
  & .pr-rail:before{content:"";position:absolute;top:14px;inset-inline:10%;height:2px;background:var(--rule);z-index:-1}
- & .pr-rail button{flex:1;flex-direction:column;font-size:clamp(9px,3.6cqw,13px);gap:5px;color:var(--muted)}
+ & .pr-rail button{flex:1;flex-direction:column;font-size:clamp(11px,3.6cqw,13px);gap:5px;color:var(--muted)}
  & .pr-rail i{height:30px;width:30px;font-style:normal;background:var(--ground);border-radius:50%;box-shadow:0 0 0 3px var(--paper)}
  & .pr-rail button[data-done=true] i{background:var(--hint);color:var(--hint-ink)}
  & .pr-rail button[aria-current] i{background:var(--green);color:#12160a;animation:pr-pop .5s var(--spring)}
@@ -89,7 +89,7 @@
  & .pr-history b{font-size:13px}
  & .pr-side .pr-tip{padding:10px}
  & .pr-journey{flex:1;gap:8px}
- & .pr-rail button{font-size:9px}
+ & .pr-rail button{font-size:11px}
  & .pr-lot-info{min-height:51%}
  & .pr-review .pr-facts>div{padding-block:6px}
  }}
@@ -131,7 +131,7 @@
  & .pr-rail i{width:36px;height:36px}
  & .pr-rail:before{top:17px}
  & .pr-review .pr-facts>div{padding-block:7px}
- & .pr-rail button{font-size:clamp(9px,3.2cqw,13px)}
+ & .pr-rail button{font-size:clamp(11px,3.2cqw,13px)}
  & .pr-history p{display:block}
  }}
 @media(max-width:900px) and (max-height:740px),(max-height:520px){

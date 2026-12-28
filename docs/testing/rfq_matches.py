@@ -222,6 +222,22 @@ def journey(browser, w, h):
     ctx.close()
 
 
+def verification_pause(browser, width, height):
+    ctx, p, fixture, errors = setup(browser, width, height, "reduce")
+    for status in ("pending_verification", "rejected"):
+        fixture.status = status
+        visit(p)
+        p.locator(".rfq-row").first.click()
+        expect(p.get_by_role("link", name="Verify business")).to_have_attribute("href", "/dashboard/business")
+        expect(p.get_by_role("button", name="Open for 2 credits")).to_have_count(0)
+        p.keyboard.press("Escape")
+        click(p, "Ready to quote")
+        p.locator(".rfq-row").first.click()
+        expect(p.get_by_role("link", name="View request")).to_be_visible()
+    assert not fixture.calls and not errors, errors
+    ctx.close()
+
+
 def failures(browser):
     ctx, p, f, errors = setup(browser)
     f.balance = 1
@@ -251,6 +267,7 @@ if __name__ == "__main__":
     with sync_playwright() as pw:
         b = pw.chromium.launch(executable_path=which("chromium"), args=["--no-sandbox"])
         for size in [(1440, 900), (390, 844)]:
+            verification_pause(b, *size)
             journey(b, *size)
         failures(b)
         print("RFQ journeys passed", flush=True)

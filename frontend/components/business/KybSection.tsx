@@ -97,7 +97,6 @@ export function KybSection({
       (report.status === "rejected" &&
         (report.rejectedItems?.includes(e.key) || report.rejectedItems?.includes("doc:" + e.doc?.id))));
   const corrections = entries.filter((e) => flagged(e) && (e.doc?.status === "rejected" || missing.has(e.key)));
-  const current = corrections[0];
   const ordered = [...entries].sort(
     (a, b) => Number(flagged(b)) - Number(flagged(a)) || Number(!!b.type?.isMandatory) - Number(!!a.type?.isMandatory),
   );
@@ -108,6 +107,8 @@ export function KybSection({
   const confirm = useReviewConfirm();
   const [busy, setBusy] = useState(false);
   const recommended = ordered.find((e) => missing.has(e.key));
+  // Optional corrections must not displace a missing required document.
+  const current = recommended ? corrections.find((e) => e.key === recommended.key) : corrections[0];
   const jump = (e: Entry) => (preview ? company() : open(e));
 
   // Single-number corrections fit the main panel. Multipart entries use
@@ -152,6 +153,7 @@ export function KybSection({
         <Input
           className="bp-field"
           id="correct-number"
+          onInput={() => setError("")}
           name="value"
           autoComplete="off"
           label={"Corrected " + label}
@@ -173,6 +175,7 @@ export function KybSection({
             </button>
           )}
         </div>
+        {error && <p role="alert" className="issueMsg">{error}</p>}
         <div className="actions">
           <button className="quiet" type="button" onClick={review}>
             Review note
@@ -181,11 +184,6 @@ export function KybSection({
             {busy ? "Saving…" : "Save correction"} <Icon name="arrow-right" />
           </button>
         </div>
-        {error && (
-          <ProfileDialog title="Check the correction" close={() => setError("")}>
-            <p role="alert">{error}</p>
-          </ProfileDialog>
-        )}
       </form>
     );
   }
@@ -450,7 +448,7 @@ export function DocumentEditor({
         </div>
       </form>
       {remove && doc && (
-        <ProfileDialog title="Remove document?" close={() => setRemove(false)}>
+        <ProfileDialog decision title="Remove document?" close={() => setRemove(false)}>
           <p>This removes {label} from your business profile.</p>
           <div className="actions">
             <button className="quiet" onClick={() => setRemove(false)}>

@@ -144,6 +144,7 @@ function Editor({
     );
   return (
     <Sheet
+      drawer={step !== 2}
       title={step === 2 ? "Review account" : heading}
       {...{ close, error, busy }}
       footer={

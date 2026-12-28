@@ -41,7 +41,7 @@ export function ReviewConfirmProvider({ verified, children }: { verified: boolea
     <Ctx.Provider value={ask}>
       {children}
       {what && (
-        <ProfileDialog title="Send back for review?" close={() => close(false)}>
+        <ProfileDialog decision title="Send back for review?" close={() => close(false)}>
           <div className="notice warning">
             <Icon name="alert" />
             <p>

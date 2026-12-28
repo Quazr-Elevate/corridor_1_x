@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { api } from "@/lib/api";
+import { useTraderTheme } from "@/lib/useTraderTheme";
 import { useMe } from "@/lib/useMe";
 import { PASSPORT_PATH } from "@/lib/verification";
 import { Button } from "@/components/ui/Button";
@@ -50,6 +51,7 @@ export function QuickTour({ buying = false }: { buying?: boolean }) {
   ] : STEPS;
   const { me, refetch } = useMe();
   const router = useRouter();
+  const [dark] = useTraderTheme();
   const [open, setOpen] = useState(true);
   const [i, setI] = useState(0);
   const [saving, setSaving] = useState(false);
@@ -73,6 +75,7 @@ export function QuickTour({ buying = false }: { buying?: boolean }) {
 
   return (
     <Sheet
+      traderNight={dark}
       open={open}
       onClose={() => setOpen(false)}
       size="sm"

@@ -184,6 +184,7 @@ function Deal({ rfq: r, pending, reload }: { rfq: Rfq; pending: boolean; reload:
         </button>
       }
     >
+      <h1 className="sr-only">RFQ workspace · {r.productName}</h1>
       <div className="bs-grid bs-deal">
         <aside className="bs-card bs-summary">
           <Hero

@@ -20,7 +20,7 @@
 /* Soft Material B. Each row owns part of the dynamic viewport. */
 .seller-home {
   --ink:#161a16; --muted:#545b54; --paper:#fcfbfa; --ground:#f5f2ed; --seg:#f3f0eb;
-  --rule:#171b1714; --well:#171b170b; --green:#c4d82e; --highlight:#a3bc00;
+  --rule:#171b1714; --well:#171b170b; --green:#c4d82e; --highlight:#a3bc00; --focus-ring:#647406;
   --amber:#915400; --red:#b3261e; --amber-bg:#fbebc7; --red-bg:#f9e2df;
   --hint:#e9f1c3; --hint-ink:#344909; --wash:#c4d82e20; --frost:#f5f2edea;
   --relief:-5px -5px 18px #ffffffba,5px 7px 20px #6c573416,inset 0 0 0 1px #ffffffa6;
@@ -33,7 +33,7 @@
   &[data-mode="dark"] {
     color-scheme:dark;
     --ink:#f4f3ef; --muted:#bac4bd; --paper:#1b1e1c; --ground:#101211; --seg:#141514;
-    --rule:#ffffff17; --well:#ffffff0e; --highlight:#cce438; --wash:#c4d82e18; --frost:#151715ee;
+    --rule:#ffffff17; --well:#ffffff0e; --highlight:#cce438; --focus-ring:#cce438; --wash:#c4d82e18; --frost:#151715ee;
     --amber:#ffcb74; --red:#ff9b93; --amber-bg:#403323; --red-bg:#412522;
     --hint:#323e1b; --hint-ink:#dcf884; --route:#9af4fa; --route-halo:#07374699;
     --relief:0 7px 20px #0003,inset 0 0 0 1px #ffffff12;
@@ -51,7 +51,7 @@
   & :is(button,a) { transition:scale .32s cubic-bezier(.22,1.55,.32,1),color .22s,background-color .28s,box-shadow .32s }
   & :is(button:enabled,a,select) { cursor:pointer }
   & :is(button:enabled,a):active { scale:.97 }
-  & :is(a,button,select,input):focus-visible { outline:2px solid var(--highlight); outline-offset:-2px }
+  & :is(a,button,select,input):focus-visible { outline:2px solid var(--focus-ring); outline-offset:2px }
   & svg { flex:none }
   & h1,& h2,& h3 { font:750 clamp(19px,1.66vw,28px)/1.14 var(--title); letter-spacing:-.046em }
   & small { font-size:clamp(12px,.97vw,15px); color:var(--muted); font-weight:500 }
@@ -67,6 +67,7 @@
   & .title-row,& .title-row button,& .cycle,& .line { display:flex; align-items:center; gap:6px; justify-content:center }
   & .topline { gap:var(--gap); position:relative; z-index:3 }
   & .topline>.theme { display:none }
+  & .topline :is(a.wordmark,a.seller-label) { height:min(100%,44px) }
   & .wordmark { margin-right:auto; gap:7px }
   & .wordmark svg { color:var(--green); width:24px; height:24px }
   & .wordmark span { background:currentColor; width:120px; aspect-ratio:1583/173; mask:url("/brand/wordmark.png") center/contain no-repeat; font-size:0 }
@@ -191,7 +192,7 @@
   & .ranges { height:36px; width:134px; font-size:12px; font-weight:600 }
   & .trend { flex:1; display:flex; position:relative; min-height:0; margin:4.6dvh 0 0 44px; isolation:isolate }
   & .gridline { position:absolute; left:0; right:0; height:0; border-bottom:1px dashed var(--rule); z-index:-1 }
-  & .gridline span,& .trend small { position:absolute; font-size:clamp(10px,.82vw,14px); font-weight:560; color:var(--muted); white-space:nowrap }
+  & .gridline span,& .trend small { position:absolute; font-size:clamp(11px,.82vw,14px); font-weight:560; color:var(--muted); white-space:nowrap }
   & .gridline span { left:-44px; translate:0 -50% }
   & .trend button { display:flex; flex:1; min-width:0; align-items:end; justify-content:center; position:relative }
   & .trend small { top:calc(100% + 7px) }
@@ -207,7 +208,7 @@
   & .dial circle { transition:stroke-dasharray .52s var(--ease) }
   & .dial::before { content:""; position:absolute; inset:18%; border-radius:inherit; background:var(--well); box-shadow:var(--inset); z-index:-1 }
   & .dial b { font:760 min(6.2cqw,18cqh)/1.2 var(--title); letter-spacing:-.06em }
-  & .dial small { font:500 min(2.5cqw,7cqh)/1.4 var(--font-mono),monospace; text-transform:uppercase }
+  & .dial small { font:600 clamp(11px,2.5cqw,14px)/1.2 "DM Sans",sans-serif; letter-spacing:0 }
   & .deadlines>div+div { align-self:stretch; display:grid; grid-template-rows:1fr 1fr; min-width:0 }
   & .deadlines button { position:relative; text-align:left; display:flex; justify-content:center; flex-direction:column; gap:6px; min-width:0 }
   & .deadlines button>span { display:flex; align-items:center; font-weight:670; gap:6px; font-size:clamp(13px,1.08vw,17px); white-space:nowrap }
@@ -253,7 +254,7 @@
     & .task { gap:5px }
     & .metrics small { font-size:11px }
     & .metrics strong { font-size:23px }
-    & .gridline span,& .trend small { font-size:9px }
+    & .gridline span,& .trend small { font-size:11px }
     & .wordmark span { width:105px }
   }
   @media (min-width:901px) and (max-width:1020px) {
@@ -332,7 +333,7 @@
     & .metrics { grid-template-columns:1.14fr .88fr .84fr 1.09fr; padding:1dvh 0 1.2dvh }
     & .metrics>* { justify-content:center; min-width:0; text-align:center; gap:3px; padding:0 2px }
     & .metrics>*+* { padding-left:2px }
-    & .metrics>*>span { justify-content:center; font-size:clamp(10px,2.75vw,14px) }
+    & .metrics>*>span { justify-content:center; font-size:clamp(11px,2.95vw,14px) }
     & .metrics>:last-child svg { display:none }
     & .metrics svg { display:block; width:13px; height:13px }
     & .metrics strong { font-size:clamp(16px,4.8vw,25px) }
@@ -375,7 +376,7 @@
     & .range-picker [role=combobox] { width:102px; height:40px; padding:0 18px 0 0; text-align:right; font:inherit; background:none; border:0; box-shadow:none }
     & .range-picker button+svg { right:0; color:inherit }
     & .trend { margin:6px 0 0 }
-    & .trend small { font-size:10px; top:calc(100% + 3px) }
+    & .trend small { font-size:11px; top:calc(100% + 3px) }
     & .trend button:first-of-type small { display:inline; left:0 }
     & .trend button:last-child small { display:inline; right:0 }
     & .bar { border-radius:4px 4px 1px 1px; width:75% }
@@ -388,7 +389,7 @@
     & .deadlines button>span { justify-content:space-between; width:100%; font-size:clamp(10px,2.85vw,14px); gap:1px }
     & .deadlines .count { min-width:18px; height:18px; padding:0 4px; font-size:11px }
     & .dial b { font-size:min(8.8cqw,21cqh) }
-    & .dial small { display:block; font-size:5px }
+    & .dial small { display:block; font-size:11px }
     & .pipeline { font-size:10px; gap:0 4px }
     & .pipeline i { height:5px }
   }
@@ -473,7 +474,7 @@
     & .business-logo { width:35px; font-size:16px }
     & .intro h1 { font-size:16px; max-width:100% }
     & .identity>.primary { min-width:32px; height:32px; padding:0 }
-    & .metrics>*>span { font-size:10px }
+    & .metrics>*>span { font-size:11px }
     & .metrics strong { font-size:16px }
     & .workspace { grid-template-columns:43fr 57fr; grid-template-rows:100% }
     & .attention { padding-block:5px }
@@ -518,3 +519,52 @@
 @keyframes seller-grow { from { transform:scaleY(0) } to { transform:scaleY(1) } }
 @keyframes seller-trace { to { stroke-dashoffset:-30 } }
 @keyframes seller-pulse { to { opacity:.55 } }
+
+/* Keep compact navigation artwork inside finger-sized controls. */
+@media (max-width:900px) and (min-height:650px) {
+  .seller-home .topline :is(.theme,.profile,.alerts,.search,.circle,.balance,.seller-label,.wordmark) {
+    min-height:44px;
+  }
+  .seller-home[data-mode] header.topline :is(button.theme,button.profile,button.alerts,button.search,button.circle) {
+    min-width:44px; min-height:44px; flex-shrink:0
+  }
+  .seller-home:is(.term-home,.negotiation,.sample-home,.quote-shell) { grid-template-rows:44px minmax(0,1fr) }
+  .seller-home:is(.term-home,.negotiation,.sample-home,.quote-shell) header.topline { gap:6px }
+  .seller-home:is(.term-home,.negotiation,.sample-home) .topline .seller-label { min-width:0 }
+  .seller-home:is(.term-home,.negotiation,.sample-home) .topline .wordmark span { width:clamp(72px,25vw,118px) }
+  .seller-home .primary-nav>* { white-space:normal; overflow-wrap:anywhere; line-height:1.1 }
+  .seller-home .business { grid-template-rows:auto minmax(min-content,42%) }
+  .seller-home:has(>.business) { grid-template-rows:var(--top) minmax(clamp(132px,18.25dvh,210px),max-content) minmax(0,1fr) }
+  .seller-home .attention { grid-template-rows:auto repeat(6,minmax(min-content,1fr)); overflow-y:auto }
+  .seller-home .attention .task { min-height:40px }
+  .seller-home .attention .description { flex-wrap:wrap; gap:0 4px }
+  .seller-home .attention .description b { max-width:100% }
+  .seller-home .attention .title-row { flex-wrap:wrap }
+  .seller-home .attention .title-row button { min-height:36px }
+  .seller-home .deck-switch { height:44px; top:3px }
+  .seller-home .deck-switch button { min-width:0; min-height:38px }
+  .seller-home .primary-nav { height:auto; min-height:var(--dock) }
+  .seller-home .primary-nav>* { min-height:calc(var(--dock) - 12px) }
+  .seller-home .shipments .empty :is(a,button) { min-height:44px }
+  .seller-home .dial small { transform:translateY(3px) }
+  .seller-home .dial b { font-size:clamp(11px,7cqw,14px) }
+  .seller-home .business-logo { overflow:hidden; flex-shrink:0 }
+  .seller-home .topline .profile { overflow:hidden }
+  .seller-home .business .metrics svg { flex-shrink:1 }
+  .seller-home .business .metrics>*>span { flex-wrap:wrap; justify-content:center }
+}
+@media (max-width:900px) and (min-height:810px) {
+  .seller-home:not(.buyer-home):has(>.business) { --gap:8px; --top:96px; --deck:clamp(150px,18.5dvh,242px) }
+  .seller-home .attention { padding-block:5px }
+  .seller-home .attention .task { min-height:44px }
+}
+@media (max-width:900px) and (min-height:650px) {
+  .seller-home .business .metrics>*>span { white-space:normal; line-height:1.12; overflow-wrap:anywhere }
+  .seller-home .business .intro { min-width:0 }
+  .seller-home .business .verification { max-width:100%; flex-wrap:wrap }
+  .seller-home .deck-switch>* { white-space:normal; line-height:1.1; overflow-wrap:anywhere }
+}
+@media (prefers-reduced-transparency:reduce) {
+  .seller-home .business::after { backdrop-filter:none; background:var(--ground); mask:linear-gradient(transparent 46%,#000 60%) }
+  .seller-home .verification,.seller-home .identity .theme { background:#172018; backdrop-filter:none }
+}

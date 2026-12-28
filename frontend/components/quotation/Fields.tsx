@@ -1,4 +1,4 @@
-import { useState, useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
+import { useState, useLayoutEffect, useRef, type ReactNode } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { Icon } from "@/components/ui/Icon";
 import { Input, Textarea } from "@/components/ui/Field";
@@ -308,7 +308,7 @@ export function Terms(props: EditorProps) {
 
 export function Dialog({ title, close, children }: { title: string; close: () => void; children: ReactNode }) {
   const ref = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const node = ref.current!;
     node.showModal();
     return () => node.close();
@@ -317,6 +317,7 @@ export function Dialog({ title, close, children }: { title: string; close: () =>
     <dialog
       ref={ref}
       className="quote-dialog"
+      data-placement={title === "Submitted" || title === "Cancel revision" ? "decision" : "drawer"}
       aria-label={title}
       onCancel={(e) => {
         e.preventDefault();

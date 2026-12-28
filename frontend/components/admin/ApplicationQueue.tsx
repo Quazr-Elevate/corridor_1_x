@@ -492,6 +492,7 @@ export function ApplicationQueue({ rows, active, decisions, now, error, onOpen, 
         {split && preview}
       </div>
       <Sheet
+        drawer
         className="ct-sheet"
         size={panel === "filters" ? "md" : "sm"}
         open={panel !== null}

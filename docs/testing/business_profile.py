@@ -114,7 +114,13 @@ def check(browser):
     page.set_default_timeout(4800)
     errors = []
     page.on("pageerror", lambda err: errors.append(str(err)))
-    page.on("dialog", lambda dialog: dialog.accept())
+
+    def native_prompt(dialog):
+        if dialog.type != "beforeunload":
+            errors.append("Unexpected browser prompt: " + dialog.type)
+        dialog.accept()
+
+    page.on("dialog", native_prompt)
     root = page.locator(".seller-home.bp")
 
     def visit(status, width=1440, height=900, suffix=""):
@@ -182,7 +188,20 @@ def check(browser):
     visit("draft", 390, 844, "?welcome=1")
     click(".mobileProgress")
     expect(dialog().locator(".checklist button")).to_have_count(5)
-    click("dialog[open] .circle")
+    panel = dialog().bounding_box()
+    assert panel and 0 <= 844 - panel["y"] - panel["height"] <= 20
+    page.keyboard.press("Escape")
+    expect(root.locator(".mobileProgress")).to_be_focused()
+    page.locator("#address-line").fill("79 Field Lane")
+    click("#companyForm .quiet")
+    expect(dialog()).to_contain_text("Discard unsaved changes?")
+    dialog().get_by_role("button", name="Keep editing").click()
+    expect(page.locator("#address-line")).to_have_value("79 Field Lane")
+    click("#companyForm .quiet")
+    hold(dialog().get_by_role("button", name="Discard", exact=False))
+    expect(page).to_have_url(ORIGIN + "/dashboard")
+    visit("draft", 390, 844, "?welcome=1")
+    page.locator("#address-line").fill("79 Field Lane")
     click("#country")
     shot("options")
     page.get_by_role("option", name="United Arab Emirates").click()
@@ -192,6 +211,12 @@ def check(browser):
     click(".section-btn[data-go=company]")
     page.locator("#address-line").fill("10 Palm Street, Dubai")
     page.locator("#state").fill("Dubai")
+    page.route("**/me/business-profile", lambda route: route.fulfill(
+        status=422, json={"detail": "Please check the address and retry."}), times=1)
+    click("#companyForm .mainAction")
+    expect(page.locator("#companyForm [role=alert]")).to_contain_text("Please check the address")
+    expect(dialog()).not_to_be_visible()
+    expect(page.locator("#address-line")).to_have_value("10 Palm Street, Dubai")
     click("#companyForm .mainAction")
     expect(root.locator(".docView .mainAction")).to_be_visible()
     assert account.calls[-1][:2] == ("PUT", "/me/business-profile")
@@ -269,6 +294,24 @@ def check(browser):
     submit()
     print("Rejected correction and resubmission passed")
 
+    # A rejected optional number must not hide the action that unblocks review.
+    visit("pending_verification", 390, 844)
+    del account.docs["pan"]
+    account.docs["extra_number"] = dict(
+        id="extra_number", documentTypeId="extra_number", certType="EXTRA", status="rejected",
+        valueMasked="•••• 0001", hasValue=True, uploadedAt="2026-06-01"
+    )
+    TYPES["IN"].append(kind("extra_number", "Optional number", mandatory=False))
+    try:
+        page.reload()
+        click(".section-btn[data-go=documents]")
+        expect(root.locator(".docView .mainAction")).to_contain_text("Add PAN")
+        click(".docView .mainAction")
+        expect(dialog()).to_contain_text("PAN")
+    finally:
+        TYPES["IN"].pop()
+    print("Missing PAN takes priority over optional correction")
+
     visit("draft", suffix="#kyb:unused")
     account.fail = True
     page.reload()
@@ -278,6 +321,8 @@ def check(browser):
     expect(root.locator(".progress .checklist")).to_contain_text("GSTIN")
     visit("draft", suffix="#kyb-pan")
     expect(dialog()).to_contain_text("PAN")
+    panel = dialog().bounding_box()
+    assert panel and 0 < 1440 - panel["x"] - panel["width"] <= 32
     assert not account.calls
     print("Loading errors, retry and deep links passed")
 

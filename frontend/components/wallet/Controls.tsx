@@ -1,4 +1,4 @@
-import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import { useReducedMotion } from "framer-motion";
 import { Icon, type IconName } from "@/components/ui/Icon";
 
@@ -147,7 +147,7 @@ export function Sheet({
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const reduced = useReducedMotion();
-  useEffect(() => {
+  useLayoutEffect(() => {
     const dialog = ref.current!;
     dialog.showModal();
     let height = 0;

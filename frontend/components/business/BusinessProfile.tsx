@@ -31,7 +31,7 @@ export function BusinessProfile({ me, refetch }: { me: Me; refetch: () => Promis
   const { lens } = useLens();
   const [dark, setDark] = useTraderTheme();
   const toast = useToast();
-  const { confirmIfDirty } = useUnsavedGuard();
+  const { confirmIfDirty, isDirty } = useUnsavedGuard();
   const welcome = params.get("welcome") === "1";
   const market = welcome ? marketReturnPath(params.get("next")) : null;
   const v = me.verification;
@@ -212,9 +212,15 @@ export function BusinessProfile({ me, refetch }: { me: Me; refetch: () => Promis
       data-mode={dark ? "dark" : "light"}
       onClickCapture={(e) => {
         const link = (e.target as Element).closest("a");
-        if (link && link.target !== "_blank" && !confirmIfDirty(() => {})) {
+        if (!link || link.target === "_blank" || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+        if (isDirty) {
           e.preventDefault();
           e.stopPropagation();
+          confirmIfDirty(() => {
+            setDraft({});
+            setPanel(null);
+            router.push(link.href);
+          });
         }
       }}
     >
@@ -307,7 +313,7 @@ export function BusinessProfile({ me, refetch }: { me: Me; refetch: () => Promis
         )}
         {modal === "send" && (
           <ProfileDialog
-            title={rejected ? "Resubmit for review?" : "Submit for review?"}
+            decision title={rejected ? "Resubmit for review?" : "Submit for review?"}
             close={() => {
               if (!sending) close();
             }}

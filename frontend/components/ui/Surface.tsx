@@ -137,7 +137,6 @@ export function Notice({
   const icon: IconName =
     iconProp ??
     (tone === "frozen" ? "alert" : tone === "verified" ? "shield" : tone === "move" ? "clock" : "info");
-  const neutral = tone === "info" || tone === "night";
   return (
     <div
       role={tone === "frozen" ? "alert" : "status"}
@@ -168,7 +167,6 @@ export function Notice({
                 title && "mt-0.5",
                 tone === "info" && "text-fg-2",
                 tone === "night" && "text-cream/75",
-                !neutral && "opacity-90",
               )}
             >
               {children}

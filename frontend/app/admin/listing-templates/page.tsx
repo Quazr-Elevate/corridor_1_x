@@ -209,6 +209,7 @@ export default function ListingTemplatesPage() {
         ]}
       />
       <Sheet
+        drawer
         key="spec"
         open={adding === "spec"}
         onClose={() => {
@@ -241,6 +242,7 @@ export default function ListingTemplatesPage() {
         )}
       </Sheet>
       <Sheet
+        drawer
         key="document"
         open={adding === "document"}
         onClose={() => {
@@ -308,7 +310,7 @@ function Row({
         </Chip>
         <Icon name="chevron-right" size={15} />
       </button>
-      <Sheet className="ct-sheet" open={opened} title={title} description={sub} onClose={() => show(false)} size="sm">
+      <Sheet drawer className="ct-sheet" open={opened} title={title} description={sub} onClose={() => show(false)} size="sm">
         <div className="grid gap-4">
           <p>{!active ? "Retired" : required ? "Required to submit a listing" : "Optional"}</p>
           {global && <p>A required document for every category blocks any new submission without it.</p>}

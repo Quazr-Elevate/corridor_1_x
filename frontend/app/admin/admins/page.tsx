@@ -167,6 +167,7 @@ export default function AdminsPage() {
         />
       )}
       <Sheet
+        drawer
         open={!!a}
         onClose={() => {
           if (!busyId) pick(null);
@@ -304,6 +305,8 @@ function AddAdminSheet({
 
   return (
     <Sheet
+      drawer
+      className="ct-sheet"
       open={open}
       onClose={onClose}
       title="Add admin"
@@ -340,6 +343,7 @@ function TemporaryPasswordSheet({ issued, onClose }: { issued: AdminWithPassword
   useEffect(() => setCopied(false), [issued]);
   return (
     <Sheet
+      className="ct-sheet"
       open={!!issued}
       onClose={onClose}
       title="Temporary password"

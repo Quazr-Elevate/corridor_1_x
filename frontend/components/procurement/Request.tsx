@@ -49,7 +49,7 @@ export function requestRows(r: Rfq): Pair[] {
 }
 export function Steps({ index, go }: { index: number; go?: (n: number) => void }) {
   return (
-    <aside className="bs-card bs-steps">
+    <aside aria-label="Request steps" className="bs-card bs-steps">
       <h3>Create RFQ</h3>
       <small>Request for quotation</small>
       <div>
@@ -143,7 +143,7 @@ export function Start({ listing }: { listing: string | null }) {
         <aside className="bs-card bs-summary">
           <Hero src={photo(cat)} eyebrow={listing ? "Market listing" : "Open request"} title={title || cat} />
           <div className="bs-inset">
-            <h3>Before you start</h3>
+            <h2 className="section-caption">Before you start</h2>
             <p>Set the quality, volume and delivery dates you need. The trade desk checks suitable suppliers.</p>
             <Notice icon="lock">
               Sellers see your company code and country. Your target price stays private.

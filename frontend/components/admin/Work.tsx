@@ -68,7 +68,7 @@ export function Views({
             {list.indexOf(active) < 5 && <b className="op-more-label">More tools</b>}
             <Icon name="chevron-down" size={15} />
           </button>
-          <Sheet open={menu} onClose={() => show(false)} title={label} className="ct-sheet" size="md">
+          <Sheet drawer open={menu} onClose={() => show(false)} title={label} className="ct-sheet" size="md">
             <div className="op-options">
               {list.map(({ name, icon }) => (
                 <button key={name} className="ct-choice" onClick={() => select(name)}>
@@ -275,7 +275,7 @@ export function Records<T>({
         )}
         {tools}
       </Floor>
-      <Sheet open={menu} onClose={() => show(false)} title="Filter queue" className="ct-sheet" size="sm">
+      <Sheet drawer open={menu} onClose={() => show(false)} title="Filter queue" className="ct-sheet" size="sm">
         <div className="grid gap-4">
           <Find
             value={q}

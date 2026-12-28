@@ -77,7 +77,7 @@ export function Passport({ me, refetch }: { me: Me; refetch: () => Promise<void>
   const value = { ...base, ...patch };
   const dirty = JSON.stringify(value) !== JSON.stringify(base);
   useDirtyFlag(dirty);
-  const { confirmIfDirty } = useUnsavedGuard();
+  const { confirmIfDirty, isDirty } = useUnsavedGuard();
   const verified = me.verification.status === "verified";
   const seller = {
     companyCode: verified ? me.companyCode : null,
@@ -228,9 +228,16 @@ export function Passport({ me, refetch }: { me: Me; refetch: () => Promise<void>
       data-mode={dark ? "dark" : "light"}
       onClickCapture={(e) => {
         const link = (e.target as Element).closest("a");
-        if (link && link.target !== "_blank" && (pending.current || !confirmIfDirty(discard))) {
+        if (!link || link.target === "_blank" || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+        if (pending.current) { e.preventDefault(); e.stopPropagation(); return; }
+        if (isDirty) {
           e.preventDefault();
           e.stopPropagation();
+          confirmIfDirty(() => {
+            discard();
+            setPanel(null);
+            router.push(link.href);
+          });
         }
       }}
     >
@@ -274,7 +281,7 @@ export function Passport({ me, refetch }: { me: Me; refetch: () => Promise<void>
                 <BuyerPreview seller={seller} privacy={() => showHelp("What stays private?", privacy)} />
               ) : (
                 <>
-                  <aside className="panel account">
+                  <aside aria-label="Account details" className="panel account">
                     <div className="heading">
                       <h2>Account</h2>
                     </div>

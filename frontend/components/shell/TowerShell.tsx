@@ -1,5 +1,7 @@
 "use client";
 
+import { usePageTitle } from "@/components/providers/BrowserAppearance";
+
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
@@ -137,6 +139,9 @@ function TowerShellInner({ children }: { children: ReactNode }) {
     (g) => g.links.length,
   );
   const current = groups.find((g) => g.links.some((l) => matches(pathname, l.href)));
+  const page = current?.links.find((link) => matches(pathname, link.href));
+  const label = pathname.startsWith("/admin/users/") ? "Account details" : page?.label;
+  usePageTitle(label && label + " · Control Tower");
   const isQueue = pathname === "/admin/verify";
   const blocked = !current && GROUPS.some((g) => g.links.some((l) => matches(pathname, l.href)));
   const selected = groups.find((g) => g.name === menu);
@@ -250,6 +255,7 @@ function TowerShellInner({ children }: { children: ReactNode }) {
           )}
         </nav>
         <Sheet
+          drawer
           open={!!menu}
           title={account ? me?.fullName || "Staff account" : menu}
           onClose={close}

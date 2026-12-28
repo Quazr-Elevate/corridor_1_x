@@ -136,6 +136,7 @@ export function RejectSheet({
 
   return (
     <Sheet
+      className="ct-sheet"
       open={open}
       onClose={close}
       title={title}

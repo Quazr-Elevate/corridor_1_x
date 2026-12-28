@@ -1,5 +1,7 @@
 "use client";
 
+import { usePageTitle } from "@/components/providers/BrowserAppearance";
+
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { press, PressLink } from "@/components/motion/Press";
@@ -8,6 +10,7 @@ import { PublicShell } from "./PublicShell";
 import s from "./Public.module.css";
 
 export function Recovery({ retry, digest }: { retry?: () => void; digest?: string }) {
+  usePageTitle(retry ? "Page unavailable" : "Page not found");
   return (
     <PublicShell>
       <main className={s.hero}>

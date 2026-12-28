@@ -336,7 +336,7 @@ export function HoldButton({
         className={cn("absolute inset-y-0 left-0", fillCls)}
         style={{ width: `${progress * 100}%` }}
       />
-      <span className={cn("relative inline-flex items-center", size === "sm" ? "gap-1.5" : "gap-2")}>
+      <span className={cn("relative inline-flex items-center", hint && "invisible", size === "sm" ? "gap-1.5" : "gap-2")}>
         {loading ? (
           <svg width={sz.icon} height={sz.icon} viewBox="0 0 24 24" className="animate-spin" aria-hidden="true">
             <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" strokeOpacity=".25" strokeWidth="2" />
@@ -346,10 +346,12 @@ export function HoldButton({
           <Icon name={icon} size={sz.icon} />
         )}
         {children}
-        <span className={cn("t-label", hint ? "opacity-100" : "opacity-60", size === "sm" ? "ml-0.5 text-[10px]" : "ml-1")}>
-          {progress > 0 ? "Keep holding" : hint ? "Press and hold" : "Hold"}
+        <span className={cn("t-label", "opacity-60", size === "sm" ? "ml-0.5 text-[10px]" : "ml-1")}>
+          Hold
         </span>
       </span>
+      {/* A changing hint must not resize the button under a held pointer. */}
+      {hint && <span className="absolute inset-x-1 text-center text-xs leading-tight">Press and hold</span>}
     </button>
   );
 }

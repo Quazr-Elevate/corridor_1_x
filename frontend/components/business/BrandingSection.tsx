@@ -248,7 +248,7 @@ export function BrandingSection({
       />
       {remove && (
         <ProfileDialog
-          title={`Remove ${remove}?`}
+          decision title={`Remove ${remove}?`}
           close={() => {
             if (!busy) setRemove(undefined);
           }}

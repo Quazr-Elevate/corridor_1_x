@@ -348,7 +348,7 @@ function Workspace({
               </div>
               <div className="sh-history">
                 <div className="ts-line">
-                  <h3>Milestones</h3>
+                  <h2 className="section-caption">Milestones</h2>
                   <button className="ts-pill" onClick={() => show("Trade history")}>
                     All {t.steps.length}
                     <Icon name="chevron-right" />

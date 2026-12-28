@@ -1,4 +1,6 @@
 "use client";
+
+import { usePageTitle } from "@/components/providers/BrowserAppearance";
 import Link from "next/link";
 import { useTraderTheme } from "@/lib/useTraderTheme";
 import { useMe } from "@/lib/useMe";
@@ -13,8 +15,9 @@ export function Recovery({ retry, reference }: { retry?: () => void; reference?:
   const { me } = useMe(),
     { lens } = useLens();
   const home = homePath(me, lens);
+  usePageTitle(retry ? "Page unavailable" : "Page not found");
   return (
-    <section className="buyer-suite bs-recovery" data-mode={dark ? "dark" : "light"}>
+    <main className="buyer-suite bs-recovery" data-mode={dark ? "dark" : "light"}>
       <header className="bs-header">
         <Logo variant="bare" className="wordmark" href={home} />
         <div className="tools">
@@ -45,6 +48,6 @@ export function Recovery({ retry, reference }: { retry?: () => void; reference?:
           </nav>
         )}
       </div>
-    </section>
+    </main>
   );
 }

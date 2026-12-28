@@ -27,7 +27,7 @@ export function ActionList({ summary, show }: Props) {
     <section className="paper attention">
       <div className="title-row">
         <h2>Needs attention</h2>
-        <button onClick={() => setPriority(!priority)} aria-label="Sort by deadline" aria-pressed={priority}>
+        <button onClick={() => setPriority(!priority)} aria-label={priority ? "By deadline, sort by type" : "By type, sort by deadline"}>
           <Icon name="sort" size={15} />{priority ? "By deadline" : "By type"}
         </button>
       </div>

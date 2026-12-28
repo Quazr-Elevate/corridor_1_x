@@ -100,6 +100,13 @@ def check(browser, width, height, reduced, market=False):
         country.click()
         page.get_by_role("option", name="India").click()
     expect(country).to_contain_text("India")
+    person.fill("Q")
+    email.fill("single@example.com")
+    submit.click()
+    expect(person).to_be_focused()
+    expect(page.get_by_text("Enter at least two characters.")).to_be_visible()
+    assert not attempts
+    person.fill("Maya Patel")
     email.fill("taken@example.com")
     request("code", submit.click).fulfill(status=409, json={"detail": "Already registered"})
     expect(page.get_by_role("link", name="Sign in instead")).to_have_attribute(
@@ -149,7 +156,7 @@ def check(browser, width, height, reduced, market=False):
     complete = request("complete", submit.click)
     assert complete.request.post_data_json == {
         "fullName": "Maya Patel", "companyName": "Meridian Exports", "country": "IN",
-        "email": sample, "password": "example-only", "acceptTerms": True,
+        "email": sample, "password": "example-only", "acceptTerms": True, "consentVersion": "2026-12-27",
     }
     page.context.add_cookies([{"name": "cor1x_session", "value": "local-test", "url": ORIGIN}])
     with page.expect_request("**/dashboard/business?welcome=1*"):

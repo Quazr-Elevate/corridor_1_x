@@ -1,5 +1,6 @@
+import { PASSPORT_PATH } from "@/lib/verification";
 import Link from "next/link";
-import { useEffect, useRef, type ReactNode } from "react";
+import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { LotCover } from "@/components/market/LotPhoto";
 import { day, itemPath } from "@/lib/sellerHome";
@@ -12,14 +13,16 @@ export function Sheet({
   title,
   close,
   busy = false,
+  decision = false,
 }: {
   children: ReactNode;
   title: string;
   close: () => void;
   busy?: boolean;
+  decision?: boolean;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const node = ref.current!;
     node.showModal();
     return () => node.close();
@@ -28,6 +31,7 @@ export function Sheet({
     <dialog
       ref={ref}
       className="rfq-sheet"
+      data-placement={decision ? "decision" : "drawer"}
       aria-label={title}
       onCancel={(e) => {
         e.preventDefault();
@@ -77,6 +81,7 @@ export function Place({ code }: { code: string | null }) {
 
 export function Preview({
   row: r,
+  verified,
   now,
   balance,
   failed,
@@ -85,6 +90,7 @@ export function Preview({
   view,
 }: {
   row: Match;
+  verified: boolean;
   now: number;
   balance?: number;
   failed: boolean;
@@ -158,7 +164,11 @@ export function Preview({
         </div>
       </div>
       <div className="rfq-actions">
-        {locked ? (
+        {locked && !verified ? (
+          <Link className="primary" href={PASSPORT_PATH}>
+            Verify business {arrow}
+          </Link>
+        ) : locked ? (
           <>
             <div>
               <small>{short ? "Opening cost" : "After opening"}</small>
@@ -187,7 +197,7 @@ export function Preview({
           </>
         ) : r.opened ? (
           <Link prefetch={false} className="primary" href={itemPath(r.id)}>
-            {r.tab === "quoted" ? "View quote" : closed ? "View request" : "Prepare quote"}
+            {r.tab === "quoted" ? "View quote" : closed || !verified ? "View request" : "Prepare quote"}
             {arrow}
           </Link>
         ) : (

@@ -40,7 +40,7 @@
 }
 .shell > header { height: clamp(62px, 10dvh, 92px); font-weight: 650; font-size: 15px; }
 .shell > footer { font-size: 13px; color: var(--mute); min-height: clamp(42px, 6.8dvh, 70px); }
-.shell > footer a, .market, .brand { display: flex; align-items: center; min-height: 42px; }
+.shell > footer a, .market, .brand { display: flex; align-items: center; min-height: 44px; }
 .shell > footer a:hover, .market:hover { color: var(--olive); text-decoration: underline; }
 .brand, .shell > footer span { margin-right: auto; }
 .appearance { gap: 0; border-radius: 50px; background: var(--line); padding: 3px; }
@@ -120,8 +120,8 @@
   .shell > header { height: clamp(56px,8.5dvh,76px); font-size: 14px; }
   .brand > span { --size: clamp(19px,5.8vw,27px); }
   .market { display: none; }
-  .signin { min-height: 40px; padding: 0 14px; }
-  .appearance button { width: 35px; height: 34px; }
+  .signin { min-height: 44px; padding: 0 12px; }
+  .appearance button { width: 44px; height: 44px; }
   .shell > footer { font-size: 12px; gap: 14px; }
   .hero {
     padding: clamp(18px,4dvh,50px) 5vw; align-items: start; border-radius: 24px;
@@ -150,7 +150,7 @@
   .actions { margin-top: 14px; }
   .hero { padding-block: 15px; }
   .copy > p:not(.kicker) { font-size: 14px; }
-  .actions :is(a,button) { min-height: 42px; }
+  .actions :is(a,button) { min-height: 44px; }
 }
 @media (max-width: 720px) and (max-height: 669px) {
   .copy h1 { font-size: min(12.2vw, 7.3dvh); }

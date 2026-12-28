@@ -141,7 +141,17 @@ def actions(page,calls,errors,state):
     button(page,"Sort applications").click()
     button(page,"Oldest first").click()
     button(page,"Filters").click()
-    page.get_by_role("combobox").nth(0).click()
+    # An immediate keyboard selection must survive the sheet's initial focus.
+    second = page.get_by_role("combobox").nth(1)
+    second.focus()
+    page.wait_for_timeout(100)
+    expect(second).to_be_focused()
+    country = page.get_by_role("combobox").first
+    country.click()
+    page.keyboard.press("Escape")
+    expect(country).to_have_attribute("aria-expanded", "false")
+    expect(page.get_by_role("dialog")).to_be_visible()
+    country.click()
     page.get_by_role("option", name="UAE", exact=True).click()
     page.get_by_role("combobox").nth(3).click()
     page.get_by_role("option", name="Overdue", exact=True).click()

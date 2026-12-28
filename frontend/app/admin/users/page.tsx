@@ -175,7 +175,7 @@ export default function DirectoryPage() {
           )}
         </Floor>
       </section>
-      <Sheet title="Account status" open={menu} onClose={() => show(false)} className="ct-sheet" size="sm">
+      <Sheet drawer title="Account status" open={menu} onClose={() => show(false)} className="ct-sheet" size="sm">
         {STATUS_OPTIONS.map((o) => (
           <button
             key={o.value}

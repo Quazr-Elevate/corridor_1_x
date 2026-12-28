@@ -1,6 +1,7 @@
 """CX-214. Set LISTINGS_TEST_ORIGIN to a local production build. No external requests."""
 
 import os
+import re
 from pathlib import Path
 from shutil import which
 from urllib.parse import urlsplit
@@ -420,7 +421,7 @@ def run(browser):
     p.set_viewport_size({"width": 375, "height": 667})
     f.draft.update(kind="listing", listingId="p1", quantity="19999", unit="kg")
     visit("/d1")
-    click("Change section")
+    p.get_by_role("button", name=re.compile(r".+, change section$", re.I)).click()
     click("Review")
     p.get_by_text("Minimum order · 20 MT", exact=True).wait_for()
     assert not p.locator(".bs-spend").count()
@@ -438,10 +439,10 @@ def run(browser):
         "/rfqs",
         {"kind": "open", "category": "Rice", "productName": "1121 Steam Basmati"},
     )
-    click("Change section")
+    p.get_by_role("button", name=re.compile(r".+, change section$", re.I)).click()
     check("sections")
     click("Delivery")
-    click("Delivery country")
+    p.get_by_role("button", name=re.compile(r"^Delivery country, .+")).click()
     check("country")
     p.keyboard.press("Escape")
     p.get_by_label("Destination port").fill("Khalifa")

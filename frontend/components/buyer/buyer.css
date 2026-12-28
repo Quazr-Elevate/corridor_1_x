@@ -131,7 +131,7 @@
  .buyer-home .quote{gap:5px;font-size:13px;padding:0 7px}
  .buyer-home .entry>svg{display:none}
  .buyer-home .entry>span small{font-size:11px}
- .buyer-home .metrics>*>span{font-size:9px}
+ .buyer-home .metrics>*>span{font-size:11px}
 }
 
 @media(max-height:665px) and (max-width:900px),(max-height:480px){
@@ -293,4 +293,9 @@
  .buyer-home .seller-panel .line{min-height:30px;padding-block:3px}
  .buyer-home .seller-panel .line small{display:none}
  .buyer-home .seller-panel .title-row{margin:0}
+}
+
+@media (max-width:900px) and (min-height:700px) {
+  .seller-home.buyer-home .buyer-grid { grid-template-rows:52px minmax(0,1fr) }
+  .seller-home.buyer-home .buyer-grid .go { min-height:44px }
 }

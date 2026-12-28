@@ -162,7 +162,7 @@
   & .sh-status{grid-column:1/-1}
   & .sh-history small,& .sh-history .ts-pill svg{display:none}
   & .sh-history .ts-pill{padding:0 5px;font-size:11px}
-  & .sh-history h3{font-size:13px}
+  & .sh-history :is(h3,.section-caption){font-size:13px}
   & .sh-history .ts-line{gap:3px}
   & .sh-history b{font-size:11px}
   & .sh-reader{display:grid;grid-template-columns:minmax(0,1fr) 94px;grid-template-rows:1fr 1fr}

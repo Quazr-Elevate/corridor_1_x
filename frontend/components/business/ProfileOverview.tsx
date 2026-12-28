@@ -128,7 +128,7 @@ export function Menu({
     "Optional",
   ];
   return (
-    <aside className="panel profileMenu">
+    <aside aria-label="Business profile sections" className="panel profileMenu">
       <h2>Business profile</h2>
       <div
         className="tabs"

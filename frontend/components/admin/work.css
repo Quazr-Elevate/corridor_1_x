@@ -1112,3 +1112,12 @@
     display: none;
   }
 }
+
+@media (max-width: 799px) and (min-height: 650px) {
+  .ct-shell :is(.op-filter,.op-picker,.ct-secondary,.op-totals-trigger,.op-link,.op-links button,.op-status a) { min-height: 44px; }
+}
+
+@media (max-width:799px) and (min-height:800px) {
+  .op-dashboard { grid-template-rows:minmax(260px,1.3fr) minmax(130px,1fr) auto }
+  .op-dashboard .op-queues .op-line { min-height:44px }
+}

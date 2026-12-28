@@ -26,7 +26,7 @@
     --c-line-2: rgb(10 10 10 / 0.15);
     --c-accent: #55620e;
     --c-lime-soft: #e5ecb2;
-    --c-amber: #8a5a00;
+    --c-amber: #744b00;
     --c-amber-soft: #f4e3bc;
     --c-danger: #b3261e;
     --c-danger-soft: #f3d4cd;
@@ -59,7 +59,7 @@
     --c-surface-3: #1b1b1b;
     --c-fg: #edefea;
     --c-fg-2: #c1c8be;
-    --c-fg-3: #8a9285;
+    --c-fg-3: #a2ab9d;
     --c-line: rgb(237 239 234 / 0.08);
     --c-line-2: rgb(237 239 234 / 0.15);
     --c-accent: #c4d82e;
@@ -123,6 +123,11 @@
     font-size: 15px;
     line-height: 1.55;
     overflow-x: clip;
+  }
+
+  input::placeholder, textarea::placeholder {
+    color: var(--c-fg-3);
+    opacity: 1;
   }
 
   ::selection {
@@ -570,4 +575,63 @@
     background: #c4d82e;
     box-shadow: none;
   }
+}
+
+/* Corridor Materials 2.0. Contextual tools keep the originating work visible.
+   Native dialogs keep their local material, focus handling and content sizing. */
+.sheet-layer {
+  --sheet-offset: 0 20px;
+}
+@media (min-width: 900px) {
+  .sheet-layer {
+    align-items: center;
+    padding: clamp(12px, 1.6vw, 24px);
+    --sheet-offset: 0 8px;
+  }
+  .sheet-layer[data-placement="drawer"] {
+    justify-content: end;
+    --sheet-offset: 32px 0;
+  }
+  body dialog[open][data-placement="drawer"]:not(.keyboard) {
+    margin: auto clamp(12px, 1.6vw, 24px) auto auto;
+    --sheet-offset: 32px 0;
+  }
+}
+@media (max-width: 899px) {
+  body dialog[open][data-placement]:not(.keyboard) {
+    --sheet-offset: 0 24px;
+    margin: auto auto max(8px, env(safe-area-inset-bottom));
+  }
+  body dialog[open][data-placement]:not(.keyboard):not([data-placement="decision"]) {
+    max-width: min(100vw - 16px, 570px);
+    border-radius: 24px;
+  }
+}
+@keyframes corridor-sheet-in {
+  from { translate: var(--sheet-offset, 0 12px); opacity: 0; }
+  to { translate: 0 0; opacity: 1; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sheet-layer [data-sheet-panel],
+  body dialog[open][data-placement]:not(.keyboard) {
+    animation: corridor-sheet-in 320ms cubic-bezier(.2,.8,.2,1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  body dialog[open][data-placement],
+  body dialog[open][data-placement]::backdrop {
+    animation: none;
+  }
+}
+
+.discard-changes, .sheet-layer[data-surface="trader"] {
+  font-family: "DM Sans", sans-serif;
+}
+.discard-changes h2, .sheet-layer[data-surface="trader"] h2 {
+  font: 760 21px/1.2 "Nunito Sans", sans-serif;
+  letter-spacing: -.035em;
+}
+.discard-changes::backdrop {
+  background: #08130f66;
+  backdrop-filter: blur(7px);
 }

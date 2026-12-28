@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { PASSPORT_PATH } from "@/lib/verification";
+import { useMe } from "@/lib/useMe";
 import Link from "next/link";
 import { money, paymentLabel, trade, type Rfq, type Offer } from "@/lib/trade";
 import { quantity, newRequest, orderTotal } from "@/components/buyer/model";
@@ -35,6 +37,7 @@ export function Offers({
   refreshing: boolean;
   refresh: () => void;
 }) {
+  const { me } = useMe();
   const [id, pick] = useState(() => window.location.hash.replace(/^#offer-/, ""));
   const { busy, run } = useAction();
   const index = Math.max(
@@ -105,7 +108,11 @@ export function Offers({
       <Facts key={o.id} items={lines(o)} />
       {!refreshing && !chosen && live && rfq.dealCode && (
         <footer key={o.id}>
-          {o.unlocked ? (
+          {me?.verification.status !== "verified" ? (
+            <Link className="primary" href={PASSPORT_PATH}>
+              Verify business
+            </Link>
+          ) : o.unlocked ? (
             <>
               <button className="minor" onClick={() => show(!info)}>
                 What happens?

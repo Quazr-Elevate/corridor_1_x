@@ -95,7 +95,7 @@ export function Samples({ me, id }: { me: Me; id: string }) {
             </button>
           </div>
         </div>
-        <main className="sampleDesk" data-empty={!row}>
+        <div className="sampleDesk" data-empty={!row}>
           <RequestQueue {...{ model, id }} />
           {data && row ? (
             <>
@@ -121,7 +121,7 @@ export function Samples({ me, id }: { me: Me; id: string }) {
               </Link>
             </section>
           )}
-        </main>
+        </div>
         {sheet && (data || sheet.name === "Requests") && (
           <Dialog key={sheet.name} title={sheet.name} close={close}>
             {sheet.name === "Requests" && <RequestQueue {...{ id, model, close }} />}

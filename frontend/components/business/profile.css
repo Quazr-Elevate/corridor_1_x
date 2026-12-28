@@ -1,6 +1,6 @@
 /* Profile panels share the portal’s spacing, type, navigation and theme. */
 .seller-home.bp {
-  --line:#171b1717; --shade:#171b170a; --soft:#516500; --groove:#dcdad1; --meter:#a5bd0b; --title-ink:#141816; --black-ink:#131709; --ctrl:#fff; --field-border:rgba(35,46,36,.15); --low:#f4f3ef; --blue:#275ca8; --bluebg:#e7f0ff; --amberbg:#fff0d7; --violet:#7951ad; --violetbg:#efe9fa; --soft-danger:#fff2ef; --glow:0 4px 15px #76851218; --spring:cubic-bezier(.27,1.53,.41,1); --fs:clamp(14px,1.06vw,18px); --sub:clamp(13px,.97vw,16px); --h2:clamp(21px,1.68vw,30px); --button-h:clamp(44px,5.35dvh,55px); --field-h:clamp(46px,5.95dvh,62px); --thumb:#141615; --on-thumb:#fff; --focus-line:#a4be04;
+  --line:#171b1717; --shade:#171b170a; --soft:#516500; --groove:#dcdad1; --meter:#a5bd0b; --title-ink:#141816; --black-ink:#131709; --ctrl:#fff; --field-border:rgba(35,46,36,.15); --low:#f4f3ef; --blue:#275ca8; --bluebg:#e7f0ff; --amberbg:#fff0d7; --violet:#7951ad; --violetbg:#efe9fa; --soft-danger:#fff2ef; --glow:0 4px 15px #76851218; --spring:cubic-bezier(.27,1.53,.41,1); --fs:clamp(14px,1.06vw,18px); --sub:clamp(13px,.97vw,16px); --h2:clamp(21px,1.68vw,30px); --button-h:clamp(44px,5.35dvh,55px); --field-h:clamp(46px,5.95dvh,62px); --thumb:#141615; --on-thumb:#fff; --focus-line:var(--focus-ring);
   &[data-mode="dark"] { --line:#ffffff1a; --shade:#ffffff0c; --soft:#dae972; --groove:#3e4540; --meter:#c9dd3e; --title-ink:#f4f3ee; --ctrl:#161917; --field-border:rgba(203,213,206,.16); --low:#252825; --blue:#a1c8ff; --bluebg:#233143; --amberbg:#403323; --violet:#d8b7ff; --violetbg:#372d46; --soft-danger:#382724; --thumb:#edece6; --on-thumb:#0c0e0d; --focus-line:var(--green)
  }
   & :where(.bp-identity,.bp-body,.bp-sheet) h1,& :where(.bp-identity,.bp-body,.bp-sheet) h2,& :where(.bp-identity,.bp-body,.bp-sheet) h3,& :where(.bp-identity,.bp-body,.bp-sheet) p { margin:0 }
@@ -79,7 +79,7 @@
   & textarea.field { padding-block:14px; height:clamp(74px,10.7dvh,125px); resize:none }
   & :is(input,button).field:focus,& textarea.field:focus { box-shadow:inset 0 0 0 1px var(--focus-line),0 0 0 3px var(--wash) }
   & :is(input,button).field[aria-invalid=true],& textarea.field[aria-invalid=true] { box-shadow:inset 0 0 0 1px var(--danger) }
-  & :where(.bp-identity,.bp-body,.bp-sheet) ::placeholder { color:color-mix(in srgb,var(--muted) 75%,var(--paper)) }
+  & :where(.bp-identity,.bp-body,.bp-sheet) ::placeholder { color:var(--muted);opacity:1 }
   & .formHint { font-size:var(--sub); color:var(--muted); font-weight:450; gap:7px }
   & .formHint svg { width:16px; height:16px }
   & .formFields .formHint { margin-top:-1.2dvh }
@@ -588,3 +588,29 @@
   @media (prefers-reduced-motion:reduce) { & .bp-view { animation:none } }
 }
 @keyframes bp-enter { from { opacity:.5; transform:translateY(5px) } }
+
+/* Failed saves keep the typed values and actions in the same panel. */
+.seller-home.bp :is(#companyForm, #correction):has(> .issueMsg) {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  gap: 8px;
+}
+.seller-home.bp #companyForm:has(> .issueMsg) .formFields {
+  min-height: max-content;
+  gap: 10px;
+}
+.seller-home.bp #companyForm:has(> .issueMsg) :is(.formHint, .bp-intro p) {
+  display: none;
+}
+.seller-home.bp :is(#companyForm, #correction) > .issueMsg {
+  font-size: var(--sub);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  color: var(--danger);
+}
+
+@media (max-width:900px) and (min-height:730px) {
+  .seller-home.bp .bp-body { grid-template-rows:52px minmax(0,1fr) }
+  .seller-home.bp .mobileProgress { min-height:44px }
+  .seller-home.bp .editCover { min-width:44px; min-height:44px }
+}

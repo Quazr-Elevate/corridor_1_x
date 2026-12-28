@@ -141,7 +141,8 @@
  & .ts-photo:after{display:none}
  & .ts-goods{color:var(--ink)}
  & .ts-goods small{display:none}
- & .ts-goods button{font-size:var(--small);color:var(--muted)}
+ & .ts-goods button{font-size:var(--small);color:var(--muted);min-height:clamp(32px,5.25dvh,44px)}
+ & .ts-goods button+button{margin-top:4px}
  & .ts-goods button:first-of-type{font-size:19px;color:var(--ink)}
  & .ts-summary .ts-pill,& .ts-details{display:flex;flex:none}
  & .ts-tabs{grid-template-columns:repeat(var(--count),1fr);gap:0;border-radius:100px;background:var(--seg);padding:4px;box-shadow:var(--inset);isolation:isolate;position:relative}
@@ -258,4 +259,12 @@
 .term-home .terms .ts-actions .ts-pill{display:none}
 @media(max-height:620px) and (min-height:520px) and (max-width:900px){
  .term-home .terms .ts-pair strong{-webkit-line-clamp:2}
+}
+
+@media(max-width:900px) and (min-height:650px) {
+  .term-home .terms .ts-circle { min-width:44px; min-height:44px }
+  .term-home .terms :is(.ts-ref,.ts-pill) { min-height:44px }
+  .term-home .terms .ts-tabs button { min-height:44px; height:auto; line-height:1.15; overflow-wrap:anywhere; white-space:normal }
+  .term-home .terms .ts-tabs { grid-template-columns:repeat(var(--count),minmax(0,1fr)); border-radius:24px }
+  .term-home .terms .ts-tabs button span { min-width:0; white-space:normal }
 }

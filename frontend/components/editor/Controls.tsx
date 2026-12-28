@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Icon, type IconName } from "@/components/ui/Icon";
 import { HoldButton } from "@/components/ui/Controls";
 import { Pager } from "@/components/listings/Changes";
@@ -6,17 +6,18 @@ import { LotCover } from "@/components/market/LotPhoto";
 import { assetUrl } from "@/lib/api";
 import { priceLabel, type FormState } from "./model";
 
-export type Sheet = { title: string; body: ReactNode; style?: string };
+export type Sheet = { title: string; body: ReactNode; style?: string; decision?: boolean };
 export type Show = (sheet: Sheet | null) => void;
 export function Dialog({ sheet, close }: { sheet: Sheet; close: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const dialog = ref.current!;
     dialog.showModal();
     return () => dialog.close();
   }, []);
   return (
     <dialog
+      data-placement={sheet.decision ? "decision" : "drawer"}
       ref={ref}
       aria-labelledby="editor-title"
       onCancel={(e) => {
@@ -54,6 +55,7 @@ export function confirmSheet(
     commit();
   };
   show({
+    decision: true,
     title,
     body: (
       <>
@@ -141,14 +143,15 @@ export function Pick({
         />
       ),
     });
+  const displayValue = current && value ? label(current) : value || "Optional";
   const control = (
     <button
-      aria-label={title}
+      aria-label={title + ", " + displayValue}
       className={"well pick " + (value ? "" : "muted")}
       aria-haspopup="dialog"
       onClick={open}
     >
-      <span>{current && value ? label(current) : value || "Optional"}</span>
+      <span>{displayValue}</span>
       <Icon name="chevron-down" />
     </button>
   );

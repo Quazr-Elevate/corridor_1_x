@@ -53,8 +53,8 @@
   --headline: clamp(44px,6.5dvh,74px);
   --front: #1d2924;
   --front2: #404338;
-  --metal: url(/media/wallet/metal-light.webp);
-  --dial: url(/media/wallet/dial-light.webp);
+  --metal: url(/media/wallet/metal-light-compact.webp);
+  --dial: url(/media/wallet/dial-light-compact.webp);
   --needle: url(/media/wallet/needle-light.webp);
   --sheen: rgba(255,253,240,.48);
   --track1: #254f43;
@@ -72,9 +72,9 @@
 ;
   &[data-mode=dark] {
     --front: #f6f5e9;
-    --front2: #e0e2db;
-    --metal: url(/media/wallet/metal-dark.webp);
-    --dial: url(/media/wallet/dial-dark.webp);
+    --front2: #ffffff;
+    --metal: url(/media/wallet/metal-dark-compact.webp);
+    --dial: url(/media/wallet/dial-dark-compact.webp);
     --needle: url(/media/wallet/needle-dark.webp);
     --track1: #d1e470;
     --track2: #8eaeab;
@@ -972,4 +972,10 @@
 @keyframes wallet-reveal {
   from { opacity: .16; translate: 0 5px; }
   to { opacity: 1; translate: 0 0; }
+}
+
+@media (max-width:900px) and (min-height:730px) {
+  .seller-home.credit-wallet #mobileSwitch .switch { height:52px }
+  .seller-home.credit-wallet #activity .filterButton { width:44px; height:44px }
+  .seller-home.credit-wallet #balance .miniPlan { min-height:38px; bottom:calc(var(--pad) + var(--go)) }
 }

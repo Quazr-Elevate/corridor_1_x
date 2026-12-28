@@ -2,14 +2,15 @@
 
 import {
   createContext,
+  createElement,
   useCallback,
   useContext,
   useEffect,
-  useRef,
   useState,
   type ReactNode,
 } from "react";
-import { createElement } from "react";
+import { flushSync } from "react-dom";
+import { DiscardChanges } from "@/components/ui/DiscardChanges";
 
 /**
  * Cross-component "you have unsaved changes" flag.
@@ -39,6 +40,8 @@ const UnsavedGuardContext = createContext<Ctx>({
 export function UnsavedGuardProvider({ children }: { children: ReactNode }) {
   const [isDirty, setDirty] = useState(false);
 
+  const [pending, setPending] = useState<{ leave: () => void; stay?: () => void } | null>(null);
+
   // Warn on hard navigations (refresh, close tab, url bar edit).
   useEffect(() => {
     if (!isDirty) return;
@@ -52,49 +55,25 @@ export function UnsavedGuardProvider({ children }: { children: ReactNode }) {
     return () => window.removeEventListener("beforeunload", handler);
   }, [isDirty]);
 
-  // Guard the browser's Back/Forward buttons via popstate. We push a sentinel
-  // history entry (with a distinct hash so browsers keep it as its own entry)
-  // when dirty flips on, so the first back click is absorbed by our handler.
-  // On confirm, we replay the back navigation manually — the bypass ref keeps
-  // the resulting popstate from re-prompting.
-  const bypassRef = useRef(false);
+  // Back consumes the sentinel. Restore it on cancel, or finish the original
+  // navigation after the input guard has been removed.
   useEffect(() => {
     if (!isDirty) return;
     const originalHref = window.location.href;
-    window.history.pushState(
+    const mark = () => window.history.pushState(
       { __unsavedSentinel: true },
       "",
       window.location.pathname + window.location.search + "#__guard",
     );
-
-    const onPop = () => {
-      if (bypassRef.current) {
-        bypassRef.current = false;
-        return;
-      }
-      const ok = window.confirm(
-        "You have unsaved changes. Leave without saving?",
-      );
-      if (ok) {
-        // The pop already consumed the sentinel; step back once more to reach
-        // the page the user actually wanted. Set bypass, then fire back on a
-        // task so Next.js's own popstate listener finishes with the current
-        // pop before we fire another. Don't touch dirty here — the form will
-        // unmount on nav and its useDirtyFlag cleanup will clear it.
-        bypassRef.current = true;
-        window.setTimeout(() => window.history.back(), 20);
-      } else {
-        // Re-plant the sentinel so subsequent back clicks keep prompting.
-        window.history.pushState(
-          { __unsavedSentinel: true },
-          "",
-          window.location.pathname + window.location.search + "#__guard",
-        );
-      }
-    };
+    mark();
+    const onPop = () => setPending({
+      stay: mark,
+      leave: () => window.setTimeout(() => window.history.back(), 20),
+    });
     window.addEventListener("popstate", onPop);
     return () => {
       window.removeEventListener("popstate", onPop);
+      setPending(null);
       // If we still have the sentinel URL in the address bar (e.g. save
       // succeeded without a navigation), quietly wipe the #__guard hash so
       // the user's URL doesn't stay marked. Uses replaceState so we don't
@@ -111,14 +90,8 @@ export function UnsavedGuardProvider({ children }: { children: ReactNode }) {
         nav();
         return true;
       }
-      const ok = window.confirm(
-        "You have unsaved changes. Leave without saving?",
-      );
-      if (ok) {
-        setDirty(false);
-        nav();
-      }
-      return ok;
+      setPending({ leave: nav });
+      return false;
     },
     [isDirty],
   );
@@ -127,6 +100,21 @@ export function UnsavedGuardProvider({ children }: { children: ReactNode }) {
     UnsavedGuardContext.Provider,
     { value: { isDirty, setDirty, confirmIfDirty } },
     children,
+    isDirty && pending && createElement(DiscardChanges, {
+      stay: () => {
+        setPending(null);
+        pending.stay?.();
+      },
+      leave: () => {
+        // Restore the pre-edit URL first. Doing it after router.push can
+        // replace the destination with the form that the user just left.
+        flushSync(() => {
+          setPending(null);
+          setDirty(false);
+        });
+        pending.leave();
+      },
+    }),
   );
 }
 

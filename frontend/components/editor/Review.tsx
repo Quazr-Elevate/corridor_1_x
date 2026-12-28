@@ -33,7 +33,7 @@ export function Rail({
   return (
     <nav id="rail" aria-label="Listing steps" className="panel">
       <div className="railHead">
-        <h3>Listing steps</h3>
+        <h2 className="section-caption">Listing steps</h2>
         <small>{current + 1} / 5</small>
       </div>
       <div className="steps">

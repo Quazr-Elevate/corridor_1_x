@@ -48,6 +48,7 @@ function Editor({ edit, close, saved }: { edit: Edit; close: () => void; saved: 
   };
   return (
     <Sheet
+      drawer
       open
       onClose={() => {
         if (!busy) close();

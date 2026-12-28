@@ -94,7 +94,7 @@ function Password({ email, close, changed }: { email: string; close: () => void;
   }
   return (
     <Sheet
-      title="Change password"
+      drawer title="Change password"
       {...{ close, busy, error }}
       footer={
         <button className="pill cta" type="submit" form="changePassword" disabled={busy}>
@@ -327,7 +327,7 @@ export function Security({ data, email, password, openPassword, closePassword }:
       </div>
       {device && (
         <Sheet
-          title={selected.name}
+          drawer title={selected.name}
           close={() => setDevice(null)}
           footer={
             <>
@@ -365,7 +365,7 @@ export function Security({ data, email, password, openPassword, closePassword }:
       )}
       {event && (
         <Sheet
-          title={events[event.event] || "Account activity"}
+          drawer title={events[event.event] || "Account activity"}
           close={() => setEvent(null)}
           footer={
             <button className="pill secondary" onClick={change}>

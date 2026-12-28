@@ -1208,7 +1208,7 @@
       font-size: 25px;
     }
     .letter .kicker {
-      font-size: 10px;
+      font-size: 11px;
     }
     .letter small,
     .productline small,
@@ -1350,7 +1350,7 @@
       font-size: 13px;
     }
     .productline small {
-      font-size: 10px;
+      font-size: 11px;
     }
   }
   @media (max-height: 746px) and (max-width: 900px) {
@@ -1487,7 +1487,7 @@
       grid-template-rows: minmax(0, 1fr) 44px;
     }
     .strip .clock {
-      font-size: 10px;
+      font-size: 11px;
     }
     .editor .control span,
     .editor .control label {
@@ -1568,7 +1568,7 @@
     }
     .units {
       width: 101px;
-      font-size: 10px;
+      font-size: 11px;
       height: 27px;
       padding: 2px;
     }

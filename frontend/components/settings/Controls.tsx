@@ -2,6 +2,7 @@ import {
   createContext,
   useContext,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   type CSSProperties,
@@ -163,6 +164,7 @@ export function Selector<T extends string>({
 }
 
 export function Sheet({
+  drawer = false,
   title,
   close,
   busy = false,
@@ -174,11 +176,12 @@ export function Sheet({
   close: () => void;
   busy?: boolean;
   children: ReactNode;
+  drawer?: boolean;
   footer?: ReactNode;
   error?: string;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const node = ref.current!;
     node.showModal();
     // Native keyboards shrink the visible viewport on mobile, even when 100dvh is unchanged.
@@ -201,6 +204,7 @@ export function Sheet({
   return (
     <dialog
       ref={ref}
+      data-placement={drawer ? "drawer" : "decision"}
       aria-labelledby="settingsTitle"
       aria-busy={busy}
       onClick={(e) => {

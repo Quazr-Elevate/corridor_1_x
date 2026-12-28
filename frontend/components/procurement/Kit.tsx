@@ -337,7 +337,7 @@ export function Pick({
   return (
     <div className="bs-field">
       <span>{label}</span>
-      <button className="bs-choice" aria-label={label} onClick={() => O(true)}>
+      <button className="bs-choice" aria-label={label + ", " + (value || "Choose")} aria-expanded={open} onClick={() => O(true)}>
         <span>{value || "Choose"}</span>
         <Icon name="chevron-down" size={15} />
       </button>
@@ -366,11 +366,11 @@ export function Switcher({
   const [open, O] = useState(false);
   return (
     <>
-      <button className="bs-kicker" onClick={() => O(true)} aria-label="Change section">
+      <button className="bs-kicker" onClick={() => O(true)} aria-expanded={open} aria-haspopup="dialog">
         <b>
           {String(active + 1).padStart(2, "0")} / {items.length}
         </b>
-        {items[active]}
+        {items[active]}<span className="sr-only">, change section</span>
         <Icon name="chevron-down" size={14} />
       </button>
       {open && (

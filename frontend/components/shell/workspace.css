@@ -24,7 +24,7 @@
   --ct-lime: #c4d82e;
   --ct-glow: #dce99c59;
   --ct-selected: #edf2cb;
-  --ct-red: #b43931;
+  --ct-red: #9d2f27;
   --ct-gold: #915715;
   --ct-blue: #32649b;
   --ct-shadow: 0 10px 28px #493c2409, 0 2px 5px #493c2406, inset 0 0 0 1px #fff6;
@@ -246,7 +246,7 @@
   color: var(--ct-muted);
 }
 .ct-cap span {
-  font: 10px var(--font-mono);
+  font: 12px var(--font-mono);
   text-transform: uppercase;
   letter-spacing: 0.1em;
 }
@@ -318,7 +318,7 @@
 }
 .ct-port span {
   white-space: nowrap;
-  font: 10px var(--font-mono);
+  font: 12px var(--font-mono);
   margin-top: 6px;
 }
 .ct-dock {
@@ -419,7 +419,7 @@
     padding-left: 12px;
   }
   .ct-port span {
-    font-size: 9px;
+    font-size: 11px;
   }
   .ct-nav {
     gap: 8px;
@@ -494,8 +494,8 @@
   .ct-theme,
   .ct-icon,
   .ct-avatar {
-    width: 39px;
-    height: 39px;
+    width: 44px;
+    height: 44px;
     padding: 0;
     justify-content: center;
   }
@@ -522,7 +522,7 @@
     justify-content: center;
     gap: 4px;
     height: 51px;
-    font-size: 10.5px;
+    font-size: 12px;
     padding: 0;
     min-width: 0;
   }
@@ -541,7 +541,7 @@
     gap: 3px;
   }
   .ct-dock .ct-nav {
-    font-size: 10px;
+    font-size: 11px;
   }
 }
 @media (max-height: 610px) {
@@ -642,8 +642,38 @@
   top: 0;
   right: 2px;
   min-width: 16px;
-  font-size: 10px;
+  font-size: 11px;
   line-height: 14px;
   padding: 1px 3px;
   box-shadow: 0 0 0 1px var(--ct-paper);
+}
+
+/* Keep the action available when a country has many document types. */
+.ct-sheet:has(.ct-drawer-actions) {
+  scroll-padding-bottom: 96px;
+}
+.ct-drawer-actions {
+  position: sticky;
+  bottom: -22px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  padding-block: 12px;
+  background: var(--ct-paper);
+  border-top: 1px solid var(--ct-rule);
+}
+@media (max-height: 610px) {
+  .ct-drawer-actions { bottom: -12px; }
+}
+
+@media (max-width: 799px) {
+  .ct-header .ct-theme button, .ct-shell .ct-icon {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .ct-dock .ct-nav { white-space: normal; overflow-wrap: anywhere; line-height: 1.1; height: auto; min-height: 51px; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .ct-shell .ct-dock { background: var(--ct-paper); backdrop-filter: none; }
 }

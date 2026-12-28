@@ -346,6 +346,7 @@ export default function ListingReviewPage() {
       />
 
       <Sheet
+        className="ct-sheet"
         open={!!releasing}
         onClose={() => setReleasing(null)}
         title="Let buyers download this document"

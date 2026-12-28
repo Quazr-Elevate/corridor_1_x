@@ -1,5 +1,7 @@
 "use client";
 
+import { usePageTitle } from "@/components/providers/BrowserAppearance";
+
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -104,27 +106,8 @@ function TraderShellInner({ children, requireAuth }: { children: ReactNode; requ
     return () => document.removeEventListener("visibilitychange", onVisible);
   }, [fetchMe]);
 
-  const fittedPages: Record<string, string> = {
-    "/dashboard/business": "business profile",
-    "/dashboard/account": "Passport",
-    "/dashboard/wallet": "wallet",
-    "/dashboard/settings": "settings",
-    "/dashboard/products": "listings",
-    "/dashboard/requests/matched": "RFQ matches",
-  };
-  if (/^\/dashboard\/requests\/matched\/[^/]+$/.test(pathname)) fittedPages[pathname] = "quotation";
-  if (/^\/dashboard\/requests\/matched\/[^/]+\/trade$/.test(pathname)) fittedPages[pathname] = "negotiation";
-  if (/^\/dashboard\/requests\/matched\/[^/]+\/trade\/samples$/.test(pathname)) fittedPages[pathname] = "sample dispatch";
-  if (/^\/dashboard\/requests\/matched\/[^/]+\/trade\/contract$/.test(pathname)) fittedPages[pathname] = "purchase contract";
-  if (/^\/dashboard\/requests\/matched\/[^/]+\/trade\/production$/.test(pathname)) fittedPages[pathname] = "shipment readiness";
-  if (/^\/dashboard\/requests\/matched\/[^/]+\/trade\/loi$/.test(pathname)) fittedPages[pathname] = "letter of intent";
-  if (/^\/dashboard\/requests\/matched\/[^/]+\/trade\/terms$/.test(pathname)) fittedPages[pathname] = "term sheet";
-  if (/^\/dashboard\/requests\/matched\/[^/]+\/trade\/shipping$/.test(pathname)) fittedPages[pathname] = "shipment tracking";
-  if (/^\/dashboard\/requests\/matched\/[^/]+\/trade\/disputes$/.test(pathname)) fittedPages[pathname] = "disputes and claims";
-  if (/^\/dashboard\/requests\/matched\/[^/]+\/trade\/payments$/.test(pathname)) fittedPages[pathname] = "payment schedule";
-  if (/^\/dashboard\/requests\/matched\/[^/]+\/trade\/tools$/.test(pathname)) fittedPages[pathname] = "trade review";
-  if (pathname === "/dashboard/requests" || /^\/dashboard\/requests\/(?!matched$)[^/]+$/.test(pathname))
-    fittedPages[pathname] = "buyer requests";
+  const page = traderPage(pathname);
+  usePageTitle(page);
   const signedIn = !!me;
   const showDock = signedIn;
   const [dark] = useTraderTheme();
@@ -141,7 +124,7 @@ function TraderShellInner({ children, requireAuth }: { children: ReactNode; requ
           <main data-surface="trader" data-night={dark} className="h-dvh overflow-clip bg-ground text-fg">
             {me ? children : (
               <div role="status" className="grid h-full place-items-center">
-                Loading {fittedPages[pathname] ?? "Home"}…
+                Loading {page ?? "Home"}…
               </div>
             )}
           </main>
@@ -205,14 +188,6 @@ function TopCluster({ me, loading, pathname }: { me: Me | null; loading: boolean
   const home = homePath(me, lens);
   const signOut = useSignOut();
   const [paletteOpen, setPaletteOpen] = useState(false);
-  const fittedPages: Record<string, string> = {
-    "/dashboard/business": "business profile",
-    "/dashboard/account": "Passport",
-    "/dashboard/wallet": "wallet",
-    "/dashboard/settings": "settings",
-    "/dashboard/products": "listings",
-    "/dashboard/requests/matched": "RFQ matches",
-  };
   const signedIn = !!me;
 
   // ⌘K / Ctrl+K from anywhere on the trader surface.
@@ -553,4 +528,38 @@ function ShellError({ message, onRetry }: { message: string; onRetry: () => void
       </motion.button>
     </div>
   );
+}
+
+const pages: Record<string, string> = {
+  "/dashboard": "Seller Home",
+  "/dashboard/buying": "Buyer Home",
+  "/dashboard/business": "Business Profile",
+  "/dashboard/account": "Account & Passport",
+  "/dashboard/settings": "Settings",
+  "/dashboard/wallet": "Credit Wallet",
+  "/dashboard/products": "My Listings",
+  "/dashboard/products/new": "Create listing",
+  "/dashboard/requests": "My RFQs",
+  "/dashboard/requests/new": "Create RFQ",
+  "/dashboard/requests/matched": "RFQ Matches",
+};
+
+const tradePages: Record<string, string> = {
+  samples: "Sample requests",
+  terms: "Term sheet",
+  loi: "Letter of intent",
+  contract: "Purchase contract",
+  production: "Production & shipment readiness",
+  shipping: "Shipping documents & tracking",
+  payments: "Payment schedule",
+  disputes: "Disputes & claims",
+  tools: "Trade review",
+};
+
+function traderPage(path: string) {
+  if (pages[path]) return pages[path];
+  if (/^\/dashboard\/products\/[^/]+$/.test(path)) return "Edit listing";
+  if (/^\/dashboard\/requests\/[^/]+$/.test(path)) return "Buyer RFQ workspace";
+  const match = path.match(/^\/dashboard\/requests\/matched\/[^/]+(\/trade(?:\/([^/]+))?)?$/);
+  if (match) return match[2] ? tradePages[match[2]] : match[1] ? "Negotiation" : "Quotation";
 }

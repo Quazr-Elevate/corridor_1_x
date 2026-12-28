@@ -26,7 +26,7 @@ p,small{color:var(--muted);font-size:var(--sub);font-weight:475;line-height:1.5}
 .row,.pagehead,.pname,.options,.flag{display:flex;align-items:center;gap:10px}
 .row,.pagehead{justify-content:space-between}
 h1{font-size:clamp(30px,2.7vw,52px)}
-h3{font-size:clamp(18px,1.55vw,29px);letter-spacing:-.036em}
+h3,h2.section-caption{font-size:clamp(18px,1.55vw,29px);letter-spacing:-.036em}
 .pname{gap:15px}.pname small{font-weight:650;letter-spacing:.01em;margin-top:4px;padding:6px 10px;background:var(--shade);border-radius:10px}
 .options{gap:14px}.options>.theme{padding:0 13px}
 .circle,.mini,.secondary,.primary,.theme{border-radius:99px;font-weight:660;box-shadow:var(--rise);background:var(--plate);height:var(--tap)}
@@ -414,3 +414,8 @@ dialog::backdrop{background:#14191261;backdrop-filter:blur(10px)}
 @keyframes sample-appear{from{opacity:0;translate:0 9px}}
 @keyframes sample-pop{from{opacity:0;scale:.76}}
 @keyframes sample-paper{from{opacity:0;transform:perspective(1100px) rotateX(-7deg) translateY(-10px)}}
+
+@media (max-width:900px) and (min-height:700px) {
+  .seller-home .samples .pagehead :is(.circle,.mini) { min-height:44px; min-width:44px }
+  .seller-home .samples .address { min-height:44px }
+}

@@ -127,6 +127,7 @@ export function Bridge({
       </motion.div>
       <dialog
         ref={help}
+        data-placement="bottom"
         aria-labelledby="staff-help"
         onClick={(e) => {
           if (e.target === help.current) help.current.close();

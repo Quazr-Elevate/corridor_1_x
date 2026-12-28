@@ -14,7 +14,7 @@ export function RequestQueue({ model, id, close }: { model: Model; id: string; c
   return (
     <section className="panel requestQueue" aria-label="Pending requests">
       <div className="row">
-        <h3>To dispatch</h3>
+        <h2 className="section-caption">To dispatch</h2>
         {queue && !queueError && <span className="count">{queue.total}</span>}
       </div>
       {queueError ? (

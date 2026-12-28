@@ -133,9 +133,9 @@
   .turn{transform:rotateY(var(--rot));transition:transform .89s cubic-bezier(.34,.04,.14,1.035)}
   &.buyer .deck{--rot:-180deg}
   .rim{background:linear-gradient(115deg,#d1cfab,#64816c,#829888,#d7ece6);box-shadow:inset 0 0 0 1px #e8ead070;transform:translateZ(0)}
-  .face{display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;transform:translateZ(1.3px);padding:5.9cqw 6.35cqw 5.4cqw;color:#fffef6;background:#143729 url(/media/seller/front-light.webp) center / cover;box-shadow:inset 1px 1px 1px #fff5,inset -1px -1px 3px #00170877,0 1.5px 0 #746c4d;isolation:isolate;text-shadow:0 1px 2px #061b1480}
-  .back{transform:rotateY(180deg) translateZ(1.3px);background-image:url(/media/seller/reverse-light.webp);color:#14382f;text-shadow:0 1px 0 #fff6}
-  &[data-mode=dark] .back{background-image:url(/media/seller/reverse-dark.webp);color:#102f38}
+  .face{display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;transform:translateZ(1.3px);padding:5.9cqw 6.35cqw 5.4cqw;color:#fffef6;background:#143729 url(/media/seller/front-light-compact.webp) center / cover;box-shadow:inset 1px 1px 1px #fff5,inset -1px -1px 3px #00170877,0 1.5px 0 #746c4d;isolation:isolate;text-shadow:0 1px 2px #061b1480}
+  .back{transform:rotateY(180deg) translateZ(1.3px);background-image:url(/media/seller/reverse-light-compact.webp);color:#14382f;text-shadow:0 1px 0 #fff6}
+  &[data-mode=dark] .back{background-image:url(/media/seller/reverse-dark-compact.webp);color:#102f38}
   .face:after,.face:before{position:absolute;content:"";inset:0;pointer-events:none;border-radius:inherit}
   .face:after{background:radial-gradient(ellipse 60% 88% at var(--lx,26%) var(--ly,2%),#fff6cf34,#d2e7dc0a 65%,transparent);mix-blend-mode:screen}
   .face:before{background:linear-gradient(118deg,transparent 22%,#fff0 32%,#fff5 45%,#fffffb17 56%,transparent 72%);transform:translateX(-125%)}
@@ -214,7 +214,9 @@
   @media(max-width:900px){
    &{--hero:0;--head:96px;--mw:530px;--sub:13px;--cardmax:26dvh;--dock:clamp(56px,7.4dvh,70px);--item-gap:10px} .pp-body{--pad:clamp(15px,4.55vw,27px);--fs:14px;--sub:13px;--h2:21px;--field-h:clamp(42px,5.55dvh,55px);--button-h:clamp(42px,5.5dvh,54px)}
    &{grid-template-rows:var(--head) minmax(0,1fr);padding-bottom:calc(var(--gy) + var(--dock) + var(--gap) + env(safe-area-inset-bottom))}
-   .hero,.account>.heading,.account>.wide,.editor,.passportInfo,.public-view .account,.bottomNote,&.editing .account,&.editing .credential{display:none}
+   .hero{position:absolute;width:1px;height:1px;clip-path:inset(50%);padding:0}
+   .hero :is(button,a){display:none}
+   .account>.heading,.account>.wide,.editor,.passportInfo,.public-view .account,.bottomNote,&.editing .account,&.editing .credential{display:none}
    .pp-body{display:flex;flex-direction:column;gap:var(--gap);min-width:0} .pp-view{display:flex;flex-direction:column}.viewSlot{flex:1}
    .credential{order:-1;flex:none;background:none;box-shadow:none;padding:0;gap:clamp(9px,1.55dvh,15px)}
    .credential .heading{min-height:32px;padding:0 3px}
@@ -386,3 +388,10 @@
 @keyframes passport-return{31%{transform:translateY(13px) scaleX(.18);opacity:.35}}
 @keyframes passport-enter{from{opacity:.5;transform:translateY(5px)}}
 @keyframes passport-polish{to{transform:translateX(125%)}}
+
+.seller-home.pp .face.back[data-ready="false"] { background-image: none; }
+@media (min-width: 1500px) and (min-resolution: 1.5dppx) {
+  .seller-home.pp .front { background-image: url(/media/seller/front-light.webp); }
+  .seller-home.pp .back { background-image: url(/media/seller/reverse-light.webp); }
+  .seller-home.pp[data-mode=dark] .back { background-image: url(/media/seller/reverse-dark.webp); }
+}

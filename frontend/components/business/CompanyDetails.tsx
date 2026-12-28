@@ -7,7 +7,6 @@ import { Input, Select, Textarea } from "@/components/ui/Field";
 import { Icon } from "@/components/ui/Icon";
 import { Logo, XMark } from "@/components/ui/Logo";
 import { useToast } from "@/components/ui/Toast";
-import { ProfileDialog } from "./ProfileDialog";
 import { useReviewConfirm } from "./ReviewConfirm";
 import { companyValues, type Company, type Profile } from "./useProfile";
 
@@ -156,6 +155,7 @@ export function CompanyForm({
     countries.push({ value: initial.country, label: countryName(initial.country) || initial.country });
   }
   const flagged = me.verification.status === "rejected" ? (me.verification.rejectedItems ?? []) : [];
+  const correction = MANDATORY_FIELDS.find((f) => flagged.includes(f.key) && me.verification.missing.includes(f.key));
   const mark = (key: keyof Company) =>
     flagged.includes(key) && initial[key] === value[key] ? "bp-field flagged" : "bp-field";
   const complete = !MANDATORY_FIELDS.some((f) => me.verification.missing.includes(f.key));
@@ -175,6 +175,10 @@ export function CompanyForm({
       const field = data.legalName.length < 2 ? "legal-name" : !data.country ? "country" : "address-line";
       document.getElementById(field)?.focus();
       return toast("Enter the registered name, country and address.", "frozen");
+    }
+    if (correction && !changed && value.state === initial.state) {
+      document.getElementById(correction.anchor)?.focus();
+      return setError("Update the highlighted field before resubmitting.");
     }
     if (changed && !(await confirmReview("your company details"))) return;
     setBusy(true);
@@ -201,12 +205,14 @@ export function CompanyForm({
           )}
         </div>
         <p>
-          {welcome
-            ? "Welcome. Use your registered business details."
-            : "Use the details on your business registration."}
+          {correction
+            ? "Correct the highlighted details before resubmitting."
+            : welcome
+              ? "Welcome. Use your registered business details."
+              : "Use the details on your business registration."}
         </p>
       </div>
-      <fieldset className="formFields" disabled={busy}>
+      <fieldset className="formFields" disabled={busy} onInput={() => setError("")}>
         <Input
           id="legal-name"
           name="legalName"
@@ -227,7 +233,7 @@ export function CompanyForm({
             required
             options={countries}
             value={value.country}
-            onChange={(e) => change({ country: e.target.value })}
+            onChange={(e) => { setError(""); change({ country: e.target.value }); }}
           />
           <Input
             id="state"
@@ -259,6 +265,7 @@ export function CompanyForm({
           {profile.preview ? "Save the country before adding its documents." : "Document requirements vary by country."}
         </span>
       </fieldset>
+      {error && <p role="alert" className="issueMsg">{error}</p>}
       <div className="actions">
         <button type="button" className="quiet" disabled={busy} onClick={cancel}>
           {welcome || !complete ? "Finish later" : "Cancel"}
@@ -267,11 +274,6 @@ export function CompanyForm({
           {busy ? "Saving…" : me.status === "verified" ? "Save changes" : "Save & continue"} <Icon name="arrow-right" />
         </button>
       </div>
-      {error && (
-        <ProfileDialog title="Check company details" close={() => setError("")}>
-          <p role="alert">{error}</p>
-        </ProfileDialog>
-      )}
     </form>
   );
 }

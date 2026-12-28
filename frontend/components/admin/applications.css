@@ -601,7 +601,8 @@
     width: 100%;
   }
   .ct-heading {
-    height: 42px;
+    height: auto;
+    min-height: 44px;
     margin: 0;
     flex: none;
   }
@@ -812,4 +813,17 @@
   .ct-sheet .ct-preview .ct-note {
     min-height: 28px;
   }
+}
+
+@media (max-width: 799px) and (min-height: 650px) {
+  .ct-heading h1 { min-width: 0; overflow-wrap: anywhere; }
+  .ct-controls .ct-tabs { height: auto; flex-wrap: wrap; }
+  .ct-controls .ct-tabs button, .ct-heading .ct-lanes { min-height: 44px; }
+  .ct-buttons :is(button,.ct-secondary) { min-width: 44px; min-height: 44px; }
+}
+
+@media (max-width:799px) {
+  .ct-list footer { min-height: 54px; height:auto; flex-shrink:0; }
+  .ct-list footer > div { flex-shrink:0; white-space:nowrap; }
+  .ct-controls .ct-tabs button { height:auto; min-height:44px; }
 }

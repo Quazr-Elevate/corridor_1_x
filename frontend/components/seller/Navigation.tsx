@@ -28,7 +28,7 @@ export function Glyph({ name }: { name: keyof typeof paths }) {
 
 interface Base { me: Me; dark: boolean; toggle: () => void }
 export function Theme({ dark, toggle }: Pick<Base, "dark" | "toggle">) {
-  return <button className="theme" onClick={toggle} aria-label={dark ? "Switch to Daybreak" : "Switch to Night Passage"}>
+  return <button className="theme" onClick={toggle} aria-label={dark ? "Night Passage, switch to Daybreak" : "Daybreak, switch to Night Passage"}>
     <Glyph name={dark ? "moon" : "sun"} /><span>{dark ? "Night Passage" : "Daybreak"}</span>
   </button>;
 }

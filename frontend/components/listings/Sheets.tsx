@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { api, type ProductRead as Lot, type ProductWrite } from "@/lib/api";
 import { Icon } from "@/components/ui/Icon";
@@ -23,7 +23,7 @@ function Dialog({
   children: ReactNode;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const dialog = ref.current!;
     dialog.showModal();
     return () => dialog.close();
@@ -33,6 +33,7 @@ function Dialog({
   }, [kind]);
   return (
     <dialog
+      data-placement={kind === "details" || kind in actions ? "decision" : "drawer"}
       aria-label={title}
       ref={ref}
       onCancel={(e) => {

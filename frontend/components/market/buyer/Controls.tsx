@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { Icon } from "@/components/ui/Icon";
 import { useMe } from "@/lib/useMe";
@@ -19,12 +19,12 @@ export function Sheet({ title, close, children, busy }: {
   title: string; close: () => void; children: ReactNode; busy?: boolean;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const el = ref.current!;
     el.showModal();
     return () => el.close();
   }, []);
-  return <dialog ref={ref} className="market-sheet" aria-label={title}
+  return <dialog ref={ref} className="market-sheet" data-placement="drawer" aria-label={title}
     onCancel={e => { e.preventDefault(); if (!busy) close(); }}
     onClick={e => { if (e.target === e.currentTarget && !busy) close(); }}>
     <div className="sheet">

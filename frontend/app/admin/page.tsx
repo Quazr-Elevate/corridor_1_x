@@ -258,6 +258,7 @@ export default function TowerHomePage() {
       }
     >
       <Sheet
+        drawer
         title="Operations totals"
         description={dateLabel}
         open={totalsOpen}

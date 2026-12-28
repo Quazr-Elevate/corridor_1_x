@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
+import { BrowserAppearance } from "@/components/providers/BrowserAppearance";
 import { ServiceWorkerRegister } from "@/components/pwa/ServiceWorkerRegister";
 import { MotionProvider } from "@/components/providers/MotionProvider";
 import { SignInTransition } from "@/components/auth/SignInTransition";
@@ -45,8 +46,7 @@ export const viewport: Viewport = {
   initialScale: 1,
   maximumScale: 5,
   viewportFit: "cover",
-  themeColor: "#F4F1EC",
-  colorScheme: "light",
+  colorScheme: "light dark",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -61,6 +61,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
       </head>
       <body>
+        <BrowserAppearance />
         <MotionProvider>
           <SignInTransition>{children}</SignInTransition>
         </MotionProvider>

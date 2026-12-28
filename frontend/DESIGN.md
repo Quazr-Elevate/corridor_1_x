@@ -17,6 +17,14 @@ This file is the short version for anyone writing UI in this repo.
 Every colour class (`bg-surface`, `text-fg-2`, `text-accent`, `bg-amber-soft`, …)
 resolves per surface through CSS variables, so components work on both.
 
+### Shared accessibility checks · Corridor Materials 2.0
+
+- Give each task a browser title. Lead with the task or portal and keep private identifiers out of the title. Use the active staff or trader theme for the browser colour.
+- Include the visible label in a control’s accessible name. For a switcher, identify the current selection and the destination or action. Keep mobile page headings available to assistive technology when the visible title is hidden.
+- Keep normal text, including examples in fields, at 4.5:1 against the rendered surface. Use a darker olive for Daybreak focus indicators and luminous lime for Night Passage. Check focus against both the control and its surroundings.
+- Aim for a 44 × 44 CSS px touch area. Test adjacent actions individually. Keep essential captions readable in dense layouts. At enlarged type sizes, allow a list to scroll inside its region so every action remains reachable.
+- With reduced transparency enabled, use an opaque background under text in the trader verification badge and Control Tower dock.
+
 ### Public pages · Corridor Materials 2.0
 
 Use the original transparent X, wordmark and trader theme preference. Place the landing headline and actions against a soft gradient over the port photograph. Keep the five photographic commodity links visible. The route opens the guide with a labelled map. Respect reduced motion for the ship, guide and map. Show a live count or a browse link when the catalogue does not provide a count.
@@ -48,6 +56,14 @@ Use the same controls in Daybreak and Night Passage. Long evidence and history s
 ### Staff authentication
 
 Use the Bridge display for both staff sign-in and first password setup. Keep the original brand and authentication typography. Store the staff lighting choice separately from the trader theme. The decorative radar belongs beside the form on laptops and in the corner on phones. Pause the sweep during input and disable it for reduced motion. Use the ink confirmation while the Control Tower loads.
+
+## Contextual tools and decisions
+
+- Put a recoverable input error beside the form. Keep the entered values and the retry action available.
+- Use a drawer for filters, menus, detail readers and editors. Use a bottom sheet below 900 px and a right drawer on wider screens. Preserve the current page and selection. Long document-rule forms keep their actions visible and scroll inside the drawer.
+- Reserve focused dialogs for short decisions such as discard, verification submission, access reasons and signing. Keep hold controls stable while pressing. Only the browser can intercept a hard refresh or tab close.
+- A picker handles Escape before its parent. Closing a panel restores focus to its opener when still present. Render portal content with the originating theme. Respect reduced motion.
+- Use `drawer` on the shared `Sheet` and `data-placement="drawer"` on native dialogs. Use `data-placement="decision"` for short native confirmations. Close native dialogs in layout cleanup before React removes them.
 
 ## Materials (one effect each)
 
@@ -117,7 +133,7 @@ body subtitle.
 - `components/trade/parts.tsx` — `RequestSheet` (a request exactly as a seller reads it; the buyer's
   preview, the seller's view and the desk all render it) and `TrackingChip`. `lib/trade.ts` has the RFQ,
   quote and offer calls, and `money()` / `toMinor()` for minor-unit prices.
-- `Sheet` (glass dialog / bottom sheet), `ToastProvider` + `useToast()`.
+- `Sheet` (contextual drawer or decision dialog), `ToastProvider` + `useToast()`.
 - `Icon` — drawn set, 24 grid, 1.5 stroke. Product glyphs: corridor, grain, match,
   relay, vault, passport, radar, shield, lock, pen, sack, ship, plane, truck,
   doc-check, stamp, hold, route, chart… UI glyphs include arrows, chevrons

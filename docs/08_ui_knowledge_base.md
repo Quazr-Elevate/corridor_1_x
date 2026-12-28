@@ -180,6 +180,8 @@ The directory shows the USR reference alongside the company code when one exists
 
 ### 4.1 Buyer request and deal workspace (CX-214)
 
+If verification lapses, the buyer keeps access to unlocked offers. The action area links to Business Profile until the company can unlock or choose offers again.
+
 1. The new request screen creates a draft only on confirmation. `RfqForm` restores saved values and loads the category template. Continue saves changed fields. The six stages are product, quality, quantity, delivery, terms and review. Review uses `trade.sellerPreview`. A private target sits outside that preview. Submission requires verification, no missing fields and a fresh wallet check. The seventh state confirms a successful submission.
 2. `Workspace` loads the buyer’s request and offers. A chat 404 before selection leaves offers and the request accessible. Other errors provide retry. The chosen deal must return the buyer side and matching deal code. Direct links support `#offer-<id>` and the sections below. The page uses the deal stage when a section is unspecified.
 3. Each section in `components/procurement/` reads its own data. Desktop uses a paged menu beside the task. Phone uses a section picker. Both show previous and next controls. The shared kit sizes pages to the available space and exposes long values through the paged reader.
@@ -321,7 +323,7 @@ For local verification, set `ORIGIN` to the loopback production build and run `d
 
 ### 4.12 Business profile and verification (`/dashboard/business`, CX-194)
 
-1. New accounts can finish setup later. Verified businesses see their company code and review date. Rejected businesses see the review note and links to the flagged company fields or documents. Contact details and trade preferences live in Account & Passport at `/dashboard/account`.
+1. New accounts can finish setup later. Verified businesses see their company code and review date. Rejected businesses see the review note and links to the flagged company fields or documents. For field-only rejections, saving each flagged field clears its pending correction. Case and whitespace changes alone do not count. Missing required documents take priority over optional corrections. Contact details and trade preferences live in Account & Passport at `/dashboard/account`.
 2. The laptop layout keeps sections, the active panel and a checklist alongside one another. Phones put the sections below the banner. Tapping the badge or progress opens the checklist. The shared navigation respects the current tab’s buying or selling mode.
 3. `me.verification` supplies the status, progress total, missing keys, labels and review feedback. The backend checks company name, registered address, country and active mandatory document types. Country selection previews the requirements from `kyb/document-types`. Save the country before changing its documents. The server can reject a country change if an existing document belongs to the old country.
 4. Document type flags specify number, file, both or either. The server validates formats and cross-document rules. Values remain masked until an explicit reveal. Changing a verified company field or required document requires confirmation. Branding is independent of verification.
@@ -382,7 +384,7 @@ Run `docs/testing/listing_editor.py` with `LISTINGS_TEST_ORIGIN` set to a local 
 
 The seller navigation opens the paged inbox. Phones use a sheet and laptops show the preview beside the list. New and Ready to quote use free matched rows and the opened flag. The sent queue identifies Quoted rows. Missed shows the last 30 days of the seller’s missed queue. It is read-only. The deadline filter selects the next 24 hours.
 
-Selecting a row is free. The first opening shows the server price and wallet balance, requires a hold, checks the current match again and posts through `trade.openMatched`. The server owns the debit. Already opened requests lead to the quotation workspace (§4.19). A link to an unopened request returns to the preview. The wallet and Seller Home use `#match-<id>` to select the request without paying.
+Selecting a row is free. When verification lapses, unopened matches link to Business Profile. Sellers can still read paid requests and submitted quotes. Resuming verification restores eligible opening, submission and revision actions. The first opening shows the server price and wallet balance, requires a hold, checks the current match again and posts through `trade.openMatched`. The server owns the debit. Already opened requests lead to the quotation workspace (§4.19). A link to an unopened request returns to the preview. The wallet and Seller Home use `#match-<id>` to select the request without paying.
 
 Run `docs/testing/rfq_matches.py` against a local build with `LISTINGS_TEST_ORIGIN` set. All API responses are intercepted.
 
@@ -571,7 +573,7 @@ Full prop details for the primitives are in `frontend/DESIGN.md` →
 | `Chip.tsx` | `Chip` (tones `verified`, `move`, `frozen`, `neutral`, `solid`, `quiet`; sizes `sm`, `md`), `CountPill`, `CountBadge`; type `ChipTone` |
 | `Surface.tsx` | `Card`, `SolidPanel`, `PageHeader`, `SectionTitle`, `Notice` (tones `info`, `move`, `frozen`, `verified`, `night`), `EmptyState`, `Skeleton`, `Stat`, `CommodityTile` |
 | `Data.tsx` | `KeyValueList`, `KeyValue`, `StatBlock`, `DataTable` |
-| `Sheet.tsx` | `Sheet` (glass dialog or bottom sheet) |
+| `Sheet.tsx` | `Sheet` (right drawer for tools on wide screens, bottom sheet on phones, focused dialog for decisions) |
 | `Toast.tsx` | `ToastProvider`, `useToast()`: call `toast(message, tone?)` with tone `default`, `verified` or `frozen` |
 | `Combobox.tsx` | `Combobox` (searchable single select) |
 | `Dropzone.tsx` | `Dropzone` (file drop with size and type refusals) |
@@ -649,6 +651,7 @@ server-rendered pages. Details are in `DESIGN.md` → Motion.
 | **Data loading** | `const load = useCallback(async () => { try { setData(await api.x()) } catch { setData(null) } }, [deps]); useEffect(() => { void load() }, [load]);` Render `null` (or `Skeleton`) until loaded; cards return `null` when they don't apply | `components/trade/DealClaim.tsx` |
 | **States** | Loading → `Skeleton`; empty → `EmptyState`; error or blocked → `Notice tone="frozen"`; your move → `Notice tone="move"` or `Chip tone="move"` | `app/dashboard/requests/page.tsx` |
 | **Actions** | `act(fn, doneMessage)`: run, then `toast(done, "verified")`, reload; on error `toast(errorMessage(e, "Couldn’t …"), "frozen")` (`ApiError.message` on trader pages) | `components/admin/DeskClaim.tsx` |
+| **Panels** | Inline form feedback, contextual drawers for navigation, filters and editing. A nested picker closes before the parent. See `frontend/DESIGN.md`. | `Sheet.tsx`, `ProfileDialog.tsx` |
 | **Confirmation** | Irreversible or consequential → `HoldButton`. Staff action with a reason → `RejectSheet`. Never `window.confirm` | `Payouts.tsx`, `DealAcceptance.tsx` |
 | **Permissions (console)** | Hide what the role can't do: `const { can } = useTower()` or `perms.includes("x.y")` from `adminApi.me()`. The server enforces it anyway; the UI only hides | `app/admin/finance/page.tsx`, `components/admin/Compliance.tsx` |
 | **Money** | Amounts are integer minor units plus a currency. Display with `money(minor, currency)`; parse input with `toMinor(text)` (both in `lib/trade.ts`). Never float maths | `DeskClaim.tsx` |
@@ -658,6 +661,10 @@ server-rendered pages. Details are in `DESIGN.md` → Motion.
 | **Forms with unsaved changes** | `useUnsavedGuard` (`lib/useUnsavedGuard.ts`); the dock asks before navigating away | `TraderShell.tsx` |
 | **Page header** | Trader: `PageHeader` (eyebrow, title, subtitle). Console: `LaneHeader` | — |
 | **Credits** | Any action that spends credits uses `CreditButton` (shows the price and balance first) | `app/dashboard/requests/page.tsx` |
+
+### Browser titles and lighting
+
+`components/providers/BrowserAppearance.tsx` maps the current staff or trader theme to the browser colour and provides `usePageTitle`. Authentication routes use the entry titles there. `TraderShell` maps dashboard tasks, `TowerShell` uses the current permitted navigation entry, and recovery screens supply their own title. Keep the existing public page metadata, including the market listing title. When adding a route, verify both a direct visit and navigation from another task.
 
 ### 7.1 API clients (`frontend/lib/`)
 

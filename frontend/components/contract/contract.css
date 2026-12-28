@@ -72,7 +72,7 @@
    & .pc-status h2 {font-size:24px}
    & .pc-status .loi-record>div {gap:7px;font-size:13px}
    & .loi-record i {width:27px;height:27px}
-   & .loi-record small {font-size:11px}
+   & .loi-record small {font-size:12px}
  }
 }
 @media(max-width:410px){
@@ -101,7 +101,7 @@
    & .pc-status section {padding:12px 18px;gap:8px}
    & .pc-cover {display:none}
    & .pc-status h2 {font-size:20px}
-   & .loi-record small {font-size:11px}
+   & .loi-record small {font-size:12px}
    & .loi-record i {width:24px;height:24px}
    & .pc-status .loi-record {gap:6px}
  }

@@ -1,4 +1,5 @@
 "use client";
+import { PASSPORT_PATH } from "@/lib/verification";
 import Link from "next/link";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -143,6 +144,7 @@ function Workspace({
   toggle: () => void;
   inbox: string;
 }) {
+  const verified = me.verification.status === "verified";
   const r = data.rfq,
     limits =
       data.limits ??
@@ -268,6 +270,7 @@ function Workspace({
           <div className="doclayout">
             {!mobile && request}
             <Review
+              verified={verified}
               {...common}
               company={me.businessName || me.companyCode || "Seller"}
               sent={!editing}
@@ -298,10 +301,16 @@ function Workspace({
                 >
                   {step === "Pricing" ? "Request" : "Back"}
                 </button>
-                <button className="cta" onClick={advance}>
-                  {step === "Pricing" ? "Check quality" : step === "Quality" ? "Payment terms" : "Review quote"}
-                  <Icon name="arrow-right" />
-                </button>
+                {verified ? (
+                  <button className="cta" onClick={advance}>
+                    {step === "Pricing" ? "Check quality" : step === "Quality" ? "Payment terms" : "Review quote"}
+                    <Icon name="arrow-right" />
+                  </button>
+                ) : (
+                  <Link className="cta" href={PASSPORT_PATH}>
+                    Verify business
+                  </Link>
+                )}
               </div>
             </section>
             <Summary {...common} mobile={mobile} />

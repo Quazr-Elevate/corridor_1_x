@@ -2735,3 +2735,9 @@
     }
   }
 }
+
+@media (max-width:900px) and (min-height:700px) {
+  .seller-home.editor-shell { grid-template-rows:44px minmax(0,1fr) }
+  .seller-home.editor-shell .editor-body .tabs { min-height:52px }
+  .seller-home.editor-shell .editor-body .circle { min-height:44px; min-width:44px }
+}

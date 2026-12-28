@@ -206,6 +206,7 @@ export default function KybTypesPage() {
         ]}
       />
       <Sheet
+        drawer
         open={countryInfo}
         title="Country details"
         className="ct-sheet"
@@ -263,7 +264,7 @@ export default function KybTypesPage() {
           </div>
         )}
       </Sheet>
-      <Sheet open={!!inspecting} title={inspecting?.name} className="ct-sheet" size="sm" onClose={() => inspect(null)}>
+      <Sheet drawer open={!!inspecting} title={inspecting?.name} className="ct-sheet" size="sm" onClose={() => inspect(null)}>
         {inspecting && (
           <div className="grid gap-4">
             <p>
@@ -453,6 +454,8 @@ function TypeSheet({
 
   return (
     <Sheet
+      drawer
+      className="ct-sheet"
       open={open}
       onClose={onClose}
       size="md"
@@ -552,7 +555,7 @@ function TypeSheet({
           />
         </div>
         {error ? <Notice tone="frozen">{error}</Notice> : null}
-        <div className="flex justify-end gap-2 pt-2">
+        <div className="ct-drawer-actions">
           <Button type="button" variant="quiet" onClick={onClose}>
             Cancel
           </Button>
@@ -699,6 +702,8 @@ function CountrySheet({
 
   return (
     <Sheet
+      drawer
+      className="ct-sheet"
       open={open}
       onClose={onClose}
       size="lg"
@@ -828,7 +833,7 @@ function CountrySheet({
             : "Mark at least one document as required."}
         </p>
         {error ? <Notice tone="frozen">{error}</Notice> : null}
-        <div className="flex justify-end gap-2">
+        <div className="ct-drawer-actions">
           <Button type="button" variant="quiet" onClick={onClose}>
             Cancel
           </Button>
@@ -885,6 +890,8 @@ function CountryEditSheet({
 
   return (
     <Sheet
+      drawer
+      className="ct-sheet"
       open={country !== null}
       onClose={onClose}
       size="md"
@@ -912,7 +919,7 @@ function CountryEditSheet({
           />
         </div>
         {error ? <Notice tone="frozen">{error}</Notice> : null}
-        <div className="flex justify-end gap-2">
+        <div className="ct-drawer-actions">
           <Button type="button" variant="quiet" onClick={onClose}>
             Cancel
           </Button>

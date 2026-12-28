@@ -163,6 +163,7 @@ export function BuyerMarket({ initial }: { initial: Initial }) {
     <div className="seller-home market" data-mode={dark ? "dark" : "light"}
       data-screen={screen} data-guest={!me} data-comparing={comparing}>
       {header}
+      {!showList && lot && <h1 className="sr-only inspection-title">{lot.name}</h1>}
       <div className="finder">
         <h1>Market</h1>
         <div className="find paper">

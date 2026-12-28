@@ -232,7 +232,8 @@ function EmailStep({
     const clean = email.trim().toLowerCase();
     const fe: Partial<Record<StartKey, string>> = {};
     if (!fullName.trim()) fe.fullName = "Enter your full name.";
-    else if (/\d/.test(fullName)) fe.fullName = "Names can’t contain numbers.";
+    else if (Array.from(fullName.trim()).length < 2) fe.fullName = "Enter at least two characters.";
+    else if (/\p{Nd}/u.test(fullName)) fe.fullName = "Names can’t contain numbers.";
     if (companyName.trim().length < 2) fe.companyName = "Enter your company’s registered name.";
     if (!countries?.some((c) => c.code === country))
       fe.country = "Pick the country your business is registered in.";

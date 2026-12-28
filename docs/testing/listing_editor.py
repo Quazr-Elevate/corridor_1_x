@@ -229,10 +229,10 @@ def journey(b, w, h, theme):
     expect(p.locator("[name=name]")).to_have_value("Basmati rice")
     assert f.calls[0][0:2] == ("POST", "/products")
     assert set(f.calls[0][2]).isdisjoint({"status", "businessId", "ownerId"})
-    click(p, "Category")
+    click(p, "Category, Rice")
     click(p, "Sugar")
     click(p, "Switch category")
-    expect(p.get_by_role("button", name="Category", exact=True)).to_contain_text(
+    expect(p.get_by_role("button", name="Category, Sugar", exact=True)).to_contain_text(
         "Sugar"
     )
     click(p, "Quality")
@@ -250,7 +250,7 @@ def journey(b, w, h, theme):
     click(p, "Save method")
     click(p, "Supply & pricing")
     click(p, "Pricing")
-    click(p, "Price type")
+    click(p, "Price type, Fixed price")
     click(p, "Price range")
     p.locator("[name=priceMax]").fill("895")
     click(p, "Save draft")

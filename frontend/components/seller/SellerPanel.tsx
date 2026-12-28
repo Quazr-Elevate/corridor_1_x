@@ -1,7 +1,7 @@
 import { useLens } from "@/components/trader/lens";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { api, type Me, type Wallet } from "@/lib/api";
 import { DETAILS_PATH, PASSPORT_PATH, statusMeta } from "@/lib/verification";
@@ -103,7 +103,7 @@ export function SellerPanel({ me, panel, setPanel, summary, alerts, wallet, chil
   const path = usePathname();
   const profile = path === PASSPORT_PATH;
   const buyer = useLens().lens === "buying";
-  useEffect(() => {
+  useLayoutEffect(() => {
     const node = ref.current!;
     node.showModal();
     if (panel === "search") node.querySelector("input")?.focus();
@@ -113,7 +113,7 @@ export function SellerPanel({ me, panel, setPanel, summary, alerts, wallet, chil
     try { await api.logout(); } finally { router.replace("/login"); }
   }
   return (
-    <dialog ref={ref} className="paper seller-panel" aria-labelledby="seller-panel-title"
+    <dialog ref={ref} className="paper seller-panel" data-placement="drawer" aria-labelledby="seller-panel-title"
       onCancel={() => setPanel(null)} onClick={e => { if (e.target === e.currentTarget) setPanel(null); }}>
       <div onClick={e => { if ((e.target as Element).closest("a")) setPanel(null); }}>
         <div className="title-row">

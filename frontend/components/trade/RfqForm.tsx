@@ -475,7 +475,7 @@ export function RfqForm({
             eyebrow={rfq.kind === "open" ? "Open request" : "Market listing"}
           />
           <div className="bs-inset">
-            <h3>Request summary</h3>
+            <h2 className="section-caption">Request summary</h2>
             <Facts items={details} edit={go} />
             <Notice icon="calendar">{dates(form.deliveryFrom, form.deliveryTo) || "Delivery pending"}</Notice>
           </div>

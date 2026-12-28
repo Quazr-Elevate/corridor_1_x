@@ -71,7 +71,7 @@ export function Product({
       </Link>
       <div className="details">
         <div className="row">
-          <h3>Your quotation</h3>
+          <h2 className="section-caption">Your quotation</h2>
           <Link className="circle" href={href} aria-label="Quotation details">
             <Icon name="file" />
           </Link>
@@ -198,7 +198,7 @@ export function Market({ q, items, current: a, label, inspect, children }: Revie
       <Chart items={items} current={a} unit={q.unit} />
       <section className="compare panel">
         <div className="row">
-          <h3>{a.kind}</h3>
+          <h2 className="section-caption">{a.kind}</h2>
           <Tag label={label} />
         </div>
         <div className="matrix">

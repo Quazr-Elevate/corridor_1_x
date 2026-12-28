@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { useEffect, useRef, useState, type PointerEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Icon } from "@/components/ui/Icon";
 import { Logo } from "@/components/ui/Logo";
@@ -17,6 +17,16 @@ interface CardProps {
 
 function Faces({ buyer, flip, seller, owner }: CardProps) {
   const reduce = useReducedMotion();
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    const prepare = () => setReady(true);
+    if (window.requestIdleCallback) {
+      const id = window.requestIdleCallback(prepare, { timeout: 900 });
+      return () => window.cancelIdleCallback(id);
+    }
+    const timer = window.setTimeout(prepare, 350);
+    return () => window.clearTimeout(timer);
+  }, []);
   const { companyCode: code, state, verified } = seller;
   function tilt(event: PointerEvent<HTMLButtonElement>) {
     if (reduce || event.pointerType === "touch") return;
@@ -71,7 +81,7 @@ function Faces({ buyer, flip, seller, owner }: CardProps) {
                 </span>
               </span>
               <span className="rim" />
-              <span className="back face">
+              <span className="back face" data-ready={buyer || ready}>
                 <Logo variant="bare" href={null} className="stampLine" />
                 <span className="card-id">
                   <small>COMPANY CODE</small>
@@ -130,7 +140,7 @@ export function DigitalPassport(props: CardProps) {
       setManual(true);
     }
   }
-  useEffect(() => {
+  useLayoutEffect(() => {
     const node = dialog.current;
     if (!node || !large) return;
     node.showModal();

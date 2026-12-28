@@ -1,3 +1,5 @@
+import { PASSPORT_PATH } from "@/lib/verification";
+import Link from "next/link";
 import { useState, type CSSProperties } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { Icon } from "@/components/ui/Icon";
@@ -226,6 +228,7 @@ export function Summary({ d, r, go, limits, mobile }: Common & { mobile: boolean
 }
 
 type ReviewProps = Common & {
+  verified: boolean;
   company: string;
   sent: boolean;
   quote: Quote | null;
@@ -236,6 +239,7 @@ type ReviewProps = Common & {
   back: () => void;
 };
 export function Review({
+  verified,
   r,
   d,
   go,
@@ -345,14 +349,20 @@ export function Review({
             ? closed
               ? "Request closed"
               : "The desk has started review."
-            : sent
-              ? "Editable until desk review."
-              : "Review your terms before submitting."}
+            : !verified
+              ? "Verification required."
+              : sent
+                ? "Editable until desk review."
+                : "Review your terms before submitting."}
         </small>
         <button className="ghost" onClick={() => show("Quotation details")} disabled={busy}>
           Details
         </button>
-        {sent ? (
+        {!verified && !locked ? (
+          <Link className="cta" href={PASSPORT_PATH}>
+            Verify business
+          </Link>
+        ) : sent ? (
           locked ? (
             <span className="badge">
               <Icon name="lock" />

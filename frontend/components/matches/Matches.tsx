@@ -196,6 +196,7 @@ export function Matches({ me }: { me: Me }) {
     <Preview
       key={inspected.id}
       row={inspected}
+      verified={me.verification.status === "verified"}
       now={now}
       balance={balance}
       failed={wallet.failed}
@@ -436,7 +437,7 @@ export function Matches({ me }: { me: Me }) {
         </Sheet>
       )}
       {dialog === "confirm" && review && (
-        <Sheet title="Confirm opening" busy={busy} close={close}>
+        <Sheet decision title="Confirm opening" busy={busy} close={close}>
           <div className="rfq-content">
             <h2>Open this RFQ?</h2>
             <p>

@@ -245,7 +245,7 @@ export function Settings({ me }: { me: Me }) {
         </div>
         {profile && (
           <Sheet
-            title="Signed in as"
+            drawer title="Signed in as"
             close={() => setProfile(false)}
             footer={
               <>

@@ -111,7 +111,6 @@
     z-index: -1;
   }
   .rfq-tabs b {
-    opacity: 0.75;
     font-weight: 560;
     font-size: 0.86em;
     min-width: 1.6em;
@@ -808,4 +807,11 @@
     animation: none !important;
     transition: none !important;
   }
+}
+
+@media (max-width:540px) and (min-height:700px) {
+  .seller-home.rfq { grid-template-rows:44px minmax(0,1fr) }
+  .seller-home.rfq .rfq-tools .rfq-tabs { min-height:52px }
+  .seller-home.rfq .rfq-tabs button { min-height:44px }
+  .seller-home.rfq .rfq-tools .sort { width:44px; height:44px }
 }
