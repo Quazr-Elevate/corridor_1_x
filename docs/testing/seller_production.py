@@ -1,4 +1,5 @@
 """CX-207. Run with LISTINGS_TEST_ORIGIN pointing to a local Next build. APIs are intercepted."""
+import re
 from shutil import which
 
 from playwright.sync_api import expect, sync_playwright
@@ -82,7 +83,7 @@ def flow(browser, theme):
 
     fits("workspace")
     click(p, "Journey")
-    click(p, "Inspection")
+    p.get_by_role("button", name=re.compile(r"^(?:4\s*)?Inspection$")).click()
     click(p, "Close")
     click(p, "History")
     click(p, "Next page")

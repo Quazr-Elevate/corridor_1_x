@@ -90,8 +90,7 @@ export function Spend({ rows, currency, now, loading, partial, cycle, period: mo
       partial ? "Incomplete totals · retry to refresh" : "No effective contracts in this period"}</p>
       : <div className="bars" key={months + currency}>
         {bars.map(({ total: value, date }, i) => <button key={i} aria-pressed={i === current}
-          onClick={() => setSelected(i)} title={date + " · " + money(value, currency)}
-          aria-label={date + " · " + money(value, currency)}>
+          onClick={() => setSelected(i)} title={date + " · " + money(value, currency)}>
           <span style={{ height: Math.max(2, value * 72 / peak) + "%", animationDelay: i * 35 + "ms" }}>
             <b>{amount(value, currency, true)}</b>
           </span><small>{date}</small>

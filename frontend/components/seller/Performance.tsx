@@ -25,7 +25,7 @@ function SalesChart({ summary, series }: Pick<Props, "summary" | "series">) {
         <span>{n === 0 ? "0" : amount(step * n, series.currency, true)}</span>
       </span>)}
       {values.map((v, i) => (
-        <button key={i} aria-label={`${label(i)}, ${amount(v, series.currency)}`} aria-pressed={i === selected}
+        <button key={i} title={amount(v, series.currency)} aria-pressed={i === selected}
           onPointerEnter={() => setPicked(i)} onFocus={() => setPicked(i)} onClick={() => setPicked(i)}>
           <span className="bar" style={{ height: 100 * v / (3 * step) + "%" }}>
             {i === selected && <b className="tooltip">{amount(v, series.currency, v > 99999999)}</b>}

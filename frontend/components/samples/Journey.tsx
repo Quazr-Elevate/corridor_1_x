@@ -132,12 +132,12 @@ export function Journey({
           {["day", "night"].map((mode) => (
             <Image
               key={mode}
-              width={1320}
-              height={960}
-              priority
+              width={960}
+              height={698}
+              loading="eager"
               unoptimized
               className={"parcel " + mode}
-              src={`/media/samples/${mode}.webp`}
+              src={`/media/samples/${mode}-ui.webp`}
               alt=""
             />
           ))}

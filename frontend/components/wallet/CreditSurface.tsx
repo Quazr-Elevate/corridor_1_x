@@ -64,7 +64,8 @@ export function CreditSurface({
           <strong>{masked ? "•••" : <Counter value={w.balance} />}</strong>
           <span>{!masked && w.balance === 1 ? "credit" : "credits"}</span>
         </div>
-        <button id="breakdown" aria-label="See balance breakdown" onClick={details}>
+        <button id="breakdown" onClick={details}>
+          <span className="sr-only">See balance breakdown · </span>
           <span
             className={"track" + (!w.balance && !masked ? " noCredits" : "")}
             style={{ "--ratio": ratio + "%" } as CSSProperties}
@@ -82,6 +83,11 @@ export function CreditSurface({
             </span>
           </span>
         </button>
+        <button className="miniPlan" onClick={details}>
+          <Icon name="clock" />
+          {planNote(w, masked)}
+          <Icon name="chevron-right" />
+        </button>
         <div className="ctas">
           <button className="cta lime" onClick={() => buy(false)}>
             <Icon name={pending ? "refresh" : "plus"} />
@@ -92,11 +98,6 @@ export function CreditSurface({
           </button>
         </div>
       </div>
-      <button className="miniPlan" onClick={details}>
-        <Icon name="clock" />
-        {planNote(w, masked)}
-        <Icon name="chevron-right" />
-      </button>
     </section>
   );
 }

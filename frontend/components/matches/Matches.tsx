@@ -246,7 +246,7 @@ export function Matches({ me }: { me: Me }) {
         <div className="rfq-tools">
           <div className="segment rfq-tabs" role="group" aria-label="Match status">
             {keys.map((k) => (
-              <button key={k} aria-label={tabs[k]} aria-pressed={tab === k} onClick={() => change(k)}>
+              <button key={k} aria-pressed={tab === k} onClick={() => change(k)}>
                 {tab === k && (
                   <motion.i
                     layoutId="rfq-status"
@@ -254,7 +254,7 @@ export function Matches({ me }: { me: Me }) {
                   />
                 )}
                 {k === "ready" && mobile ? "Ready" : tabs[k]}
-                <b>{data ? items.filter((r) => r.tab === k).length : "–"}</b>
+                <b> {data ? items.filter((r) => r.tab === k).length : "–"}</b>
               </button>
             ))}
           </div>
@@ -275,7 +275,7 @@ export function Matches({ me }: { me: Me }) {
               </button>
               <button
                 className="rfq-chip sort"
-                aria-label="Filter and sort"
+                aria-label={`${sortLabel}, filter and sort matches`}
                 aria-pressed={due || sort !== "soon"}
                 onClick={openSort}
               >

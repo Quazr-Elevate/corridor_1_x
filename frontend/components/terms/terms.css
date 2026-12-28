@@ -33,7 +33,7 @@
  & .ts-left{justify-content:space-between}
  & .ts-summary{position:relative;border-radius:var(--radius) var(--radius) 0 0;isolation:isolate;overflow:clip;margin:calc(-1 * var(--pad));margin-bottom:0;flex:0 1 38%;display:flex;align-items:end;padding:var(--pad)}
  & .ts-photo,& .ts-photo:after{position:absolute;inset:0;z-index:-1}
- & .ts-photo:after{content:"";background:linear-gradient(transparent,#171411ed);z-index:1}
+ & .ts-photo:after{content:"";background:var(--lot-shade);z-index:1}
  & .ts-goods{width:100%;color:white}
  & .ts-goods small{color:inherit}
  & .ts-goods button{justify-content:start;width:100%;font-weight:530}
@@ -267,4 +267,22 @@
   .term-home .terms .ts-tabs button { min-height:44px; height:auto; line-height:1.15; overflow-wrap:anywhere; white-space:normal }
   .term-home .terms .ts-tabs { grid-template-columns:repeat(var(--count),minmax(0,1fr)); border-radius:24px }
   .term-home .terms .ts-tabs button span { min-width:0; white-space:normal }
+}
+
+@media (max-width: 799px) {
+  .term-home .terms .ts-fields {
+    grid-template-rows: repeat(4, minmax(min-content, 1fr));
+    overflow-y: auto;
+  }
+  .term-home .terms .ts-fields b { line-height: 1.18; white-space: normal; overflow-wrap: anywhere; text-align: right; }
+  .term-home .terms .ts-footer .ts-ref { white-space: normal; overflow-wrap: anywhere; text-align: left; }
+  .term-home .terms:has(.ts-grid, .loi-grid) { grid-template-rows: auto minmax(0,1fr); }
+  .term-home .terms .ts-bar h1 { min-width: 0; line-height: 1.1; white-space: normal; overflow-wrap: anywhere; flex: 1; text-wrap: balance; }
+  .term-home .terms .ts-bar small { min-width: 0; max-width: 26%; }
+  .term-home .terms .ts-fields button { display: grid; padding-block: 4px; grid-template-columns: auto minmax(0,1fr) 16px; }
+  .term-home .terms .ts-tabs button { padding-inline: 4px; }
+  .term-home .terms .ts-tabs { border-radius: 18px; }
+  .term-home .terms .ts-tabs::before { border-radius: 15px; }
+  .term-home .terms .ts-grid { overflow-y: auto; grid-template-rows: auto minmax(min-content, 1fr) auto; }
+  .term-home .terms .ts-grid .ts-fields { min-height: min-content; }
 }

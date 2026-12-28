@@ -130,7 +130,7 @@
  & .hero{flex-basis:40%}
  & .hero .lot-name{font-size:clamp(24px,7.1vw,39px)}
  & .glass.back{display:flex}
- & .glass{padding:0 8px;gap:4px;height:34px;font-size:.72em}
+ & .glass{padding:0 8px;gap:4px;height:34px;font-size:max(11px,.72em)}
  & .glass>span{font-size:0}
  & .glass>span:after{content:'Verified';font-size:11px}
  & .hero .between{gap:4px}
@@ -222,6 +222,8 @@
 @media(max-width:900px),(max-height:520px) and (orientation:landscape){
 .market .hero img,.market .lot img{view-transition-name:var(--photo)}
 .market .finder .find{min-width:0}
+.market .finder .find input{align-self:stretch;min-width:0}
+.market .finder .find:focus-within{border-color:var(--c-accent)}
 .market .hero>img{animation:none}
 .market[data-screen=list] .topline .search{display:none}
 .market[data-screen=list] .topline .portal{width:min(100%,186px);grid-column:1/3}
@@ -368,4 +370,8 @@ html:has(.market) ::view-transition-old(root),html:has(.market) ::view-transitio
 
 @media (max-width:900px) and (min-height:700px) {
   .seller-home.market .lower .spec { min-height:52px }
+}
+
+@media (max-width: 799px) and (min-height: 730px) {
+  .market .finder .find input { min-height: 44px; }
 }

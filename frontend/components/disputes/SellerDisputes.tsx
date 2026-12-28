@@ -160,7 +160,8 @@ function Overview({ data, review, payments }: { data: Schedule; review: () => vo
       : timeline.vessel || data.code;
   return (
     <div className="dc-overview">
-      <Link href={shippingPath(data.id)} className="dc-port" aria-label="Shipment tracking">
+      <Link href={shippingPath(data.id)} className="dc-port">
+        <span className="sr-only">Shipment tracking · </span>
         <Icon name="ship" />
         <span>{route}</span>
         <Icon name="arrow-up-right" />

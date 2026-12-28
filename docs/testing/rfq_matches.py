@@ -1,5 +1,6 @@
 """CX-200. Set LISTINGS_TEST_ORIGIN to a local Next build. All APIs are isolated."""
 
+import re
 from datetime import UTC, datetime, timedelta
 from shutil import which
 from urllib.parse import parse_qs, urlsplit
@@ -136,6 +137,12 @@ def visit(p, suffix=""):
     p.evaluate("document.fonts.ready")
 
 
+def status_tab(p, label):
+    # Small screens shorten Ready to quote and hide counts for inactive tabs.
+    name = r"Ready(?: to quote)?" if label == "Ready to quote" else re.escape(label)
+    return p.locator(".rfq-tabs").get_by_role("button", name=re.compile(rf"^{name}(?:\s*\d+)?$"))
+
+
 def layouts(browser):
     ctx, p, f, errors = setup(browser)
     visit(p)
@@ -166,9 +173,9 @@ def layouts(browser):
             p.locator(".rfq-chip.sort").evaluate("b=>b.click()")
             check("sort")
             p.keyboard.press("Escape")
-            p.locator('[aria-label="Missed"]').evaluate("b=>b.click()")
+            status_tab(p, "Missed").evaluate("b=>b.click()")
             check("missed")
-            p.locator('[aria-label="New"]').evaluate("b=>b.click()")
+            status_tab(p, "New").evaluate("b=>b.click()")
     ctx.close()
     assert not f.calls and not errors, (f.calls, errors)
     print(count, "layout checks", len(problems), "failures", flush=True)
@@ -188,20 +195,20 @@ def journey(browser, w, h):
     visit(p)
     click(p, "Next page")
     click(p, "Previous page")
-    click(p, "Filter and sort")
+    p.get_by_role("button", name=re.compile(r", filter and sort matches$")).click()
     click(p, "Largest quantity")
     expect(p.locator(".rfq-row").first).to_contain_text("Milling wheat")
     click(p, "Search RFQ matches")
     p.locator("dialog input").fill("pepper")
     click(p, "Search")
     expect(p.locator(".rfq-row")).to_have_count(1)
-    click(p, "Ready to quote")
+    status_tab(p, "Ready to quote").click()
     expect(p.locator(".rfq-row")).to_have_count(2)
-    click(p, "Quoted")
+    status_tab(p, "Quoted").click()
     expect(p.locator(".rfq-row")).to_have_count(1)
-    click(p, "Missed")
+    status_tab(p, "Missed").click()
     expect(p.locator(".rfq-row")).to_contain_text("Closed")
-    click(p, "New")
+    status_tab(p, "New").click()
     p.locator(".rfq-row").first.click()
     click(p, "Open for 2 credits")
     p.keyboard.press("Escape")
@@ -231,7 +238,7 @@ def verification_pause(browser, width, height):
         expect(p.get_by_role("link", name="Verify business")).to_have_attribute("href", "/dashboard/business")
         expect(p.get_by_role("button", name="Open for 2 credits")).to_have_count(0)
         p.keyboard.press("Escape")
-        click(p, "Ready to quote")
+        status_tab(p, "Ready to quote").click()
         p.locator(".rfq-row").first.click()
         expect(p.get_by_role("link", name="View request")).to_be_visible()
     assert not fixture.calls and not errors, errors

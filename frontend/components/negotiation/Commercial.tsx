@@ -86,11 +86,10 @@ export function Product({
           ]}
         />
       </div>
-      <Link
-        href={href}
-        className="proposedRoute"
-        aria-label={`Proposed route from ${q.portOfLoading || "unspecified origin"} to ${r.destinationPort || r.deliveryCountry || "unspecified destination"}`}
-      >
+      <Link href={href} className="proposedRoute">
+        <span className="sr-only">
+          {q.portOfLoading || "Departure"} to {r.destinationPort || r.deliveryCountry || "Arrival"} · View request
+        </span>
         <Voyage
           item={{ origin: q.portOfLoading, destination: r.destinationPort || r.deliveryCountry }}
           elapsed={null}

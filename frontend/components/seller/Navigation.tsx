@@ -59,7 +59,7 @@ function PortalSwitch({ dual, buyer }: { dual: boolean; buyer: boolean }) {
 }
 
 function initials(name: string) {
-  return name.trim().split(/\s+/).slice(0, 2).map(n => n[0]).join("").toUpperCase();
+  return name.trim().split(/\s+/).slice(0, 2).map(n => Array.from(n)[0]).join("").toUpperCase();
 }
 
 export function Navigation({ me, dark, toggle, credits, setPanel, alerts, masked }: Base & {
@@ -77,6 +77,13 @@ export function Navigation({ me, dark, toggle, credits, setPanel, alerts, masked
   const market = pathname === "/products" || pathname.startsWith("/products/");
   const buyerHome = (pathname === "/dashboard" || pathname === "/dashboard/buying") && lens === "buying";
   const buyer = market || buyerHome || (shared && lens === "buying");
+  const balance = credits?.toLocaleString();
+  const shortBalance = credits != null && credits >= 10000
+    ? new Intl.NumberFormat(undefined, { notation: "compact", maximumFractionDigits: 1 }).format(credits)
+    : balance;
+  const walletLabel = balance == null ? "Credit balance unavailable"
+    : shortBalance === balance ? `${balance} credits, open wallet`
+    : `${shortBalance} credits, open wallet. Exact balance ${balance}`;
   const home = homePath(me, market ? "buying" : lens);
   return (
     <header className="topline">
@@ -96,14 +103,14 @@ export function Navigation({ me, dark, toggle, credits, setPanel, alerts, masked
       </nav>
       <PortalSwitch buyer={buyer} dual={me.business.tradePosition === "both"} />
       <button aria-label={pathname === matchedPath ? "Search RFQ matches" : pathname === listingsPath ? "Search listings" : shared || buyerHome || market ? "Search" : "Search Seller Home"} className="tool search" onClick={() => setPanel("search")}><Icon name="search" /></button>
-      <Link href="/dashboard/wallet" className="tool balance" aria-current={wallet ? "page" : undefined} aria-label={`Credits, ${credits ?? "unavailable"}`}>
-        <Icon name="vault" />{credits?.toLocaleString() ?? "—"}<span>credits</span>
+      <Link href="/dashboard/wallet" className="tool balance" aria-current={wallet ? "page" : undefined} title={balance && `${balance} credits`} aria-label={walletLabel}>
+        <Icon name="vault" />{shortBalance ?? "—"}<span> credits</span>
       </Link>
       <Theme {...{ dark, toggle }} />
-      <button className="tool alerts" aria-label="Notifications" onClick={() => setPanel("alerts")}>
+      <button className="tool alerts" aria-label={alerts > 0 ? `Notifications, ${alerts}` : "Notifications"} onClick={() => setPanel("alerts")}>
         <Icon name="bell" />{alerts > 0 && <b>{alerts}</b>}
       </button>
-      <button className="profile" aria-current={profile ? "page" : undefined} onClick={() => setPanel("profile")} aria-label="Profile menu">
+      <button className="profile" aria-current={profile ? "page" : undefined} onClick={() => setPanel("profile")} aria-label={masked ? "Profile menu" : `Profile menu, ${initials(me.primary.fullName || me.email)}`}>
         {masked ? <Icon name="user" /> : initials(me.primary.fullName || me.email)}
       </button>
     </header>
@@ -133,10 +140,10 @@ export function CompanyBanner({ me, dark, toggle, action, children }: Base & {
     <section className="business" aria-label="Business overview">
       <div className="cover" style={hero ? { backgroundImage: `url(${JSON.stringify(hero)})` } : undefined} />
       <div className="identity">
-        <Link className="business-logo" href={PASSPORT_PATH} aria-label="Business profile"
+        <Link className="business-logo" href={PASSPORT_PATH} aria-label={logo ? "Business profile" : `Business profile, ${initials(company)}`}
           style={logo ? { backgroundImage: `url(${JSON.stringify(logo)})` } : undefined}>{!logo && initials(company)}</Link>
         <div className="intro">
-          <h1 title={company}>{company}</h1>
+          <h1 dir="auto" title={company}>{company}</h1>
           <span>{greeting}{name && `, ${name}`}</span>
           <Link className="verification" data-status={me.status} href={PASSPORT_PATH}>
             <b>{verified && <Icon name="check" size={13} />}{statusMeta(me.status).label}</b>

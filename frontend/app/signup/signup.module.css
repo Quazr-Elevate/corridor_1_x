@@ -24,8 +24,8 @@
 }
 .country button.info {
   min-height: 44px;
-  width: 40px;
-  margin-block: -12px;
+  width: 44px;
+  margin-block: -10px -4px;
   color: var(--muted);
 }
 .country button[role="combobox"] {

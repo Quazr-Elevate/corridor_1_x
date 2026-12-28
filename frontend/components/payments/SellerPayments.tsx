@@ -142,7 +142,7 @@ function Journey({ data }: { data: Schedule }) {
         <div className="pay-list" style={{ "--count": items.length, "--at": items.indexOf(active) } as CSSProperties}>
           {items.map(m => (
             <button key={m.sequence} aria-pressed={m === active} data-tone={tone(m)}
-              onClick={() => select(m.sequence)} aria-label={[KIND[m.kind], money(m.amountMinor, currency), STATUS[m.status].label, condition(m)].join(", ")}>
+              onClick={() => select(m.sequence)}>
               <i><Icon name={m.status === "paid" ? "check" : m.status === "void" ? "close" : m.kind === "retention" ? "lock" : "file"} /></i>
               <span><b><Kind item={m} /></b><small>{condition(m)}</small></span>
               <span className="pay-figure" data-long={money(m.amountMinor, currency).length > 12}><strong>{money(m.amountMinor, currency)}</strong><Badge item={m} /></span>
@@ -154,7 +154,7 @@ function Journey({ data }: { data: Schedule }) {
         </button>
       </section>
       <section className="paper pay-detail" aria-label="Selected payment">
-        <button className="pay-value" data-long={amount.length > 12} onClick={record} data-tone={tone(active)} aria-label={"Payment breakdown, " + KIND[active.kind] + ", " + amount}>
+        <button className="pay-value" data-long={amount.length > 12} onClick={record} data-tone={tone(active)} aria-haspopup="dialog" title="Open payment breakdown">
           <span className="ts-line"><b><Kind item={active} /><span className="pay-unit"> · {currency}</span></b><Badge item={active} /></span>
           <strong key={active.sequence}>{amount}</strong>
           <small>{condition(active)}</small>

@@ -47,7 +47,7 @@ export function Identity({
   return (
     <section className="bp-identity" aria-label="Business identity">
       <div className="photo" style={photo ? { backgroundImage: `url(${JSON.stringify(photo)})` } : undefined} />
-      <button className="brandMark" onClick={brand} aria-label="Edit business logo">
+      <button className="brandMark" onClick={brand} aria-label={logo ? "Edit business logo" : `${initials(name)}, edit business logo`}>
         {logo ? (
           <span className="logo-image" style={{ backgroundImage: `url(${JSON.stringify(logo)})` }} />
         ) : (

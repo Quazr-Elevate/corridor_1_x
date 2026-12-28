@@ -196,7 +196,7 @@ export function Buyer({
   const photo = <Cover form={f} />;
   if (compact)
     return (
-      <button className="strip" onClick={expand} aria-label="Expand buyer preview">
+      <button className="strip" onClick={expand} aria-haspopup="dialog" title="Expand buyer preview">
         {photo}
         <span>
           <small>

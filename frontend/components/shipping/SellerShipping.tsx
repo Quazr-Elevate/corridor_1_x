@@ -272,7 +272,8 @@ function Workspace({
     <>
       <div className="sh-grid" data-tab={file ? "Reader" : tab} data-alert={!!(late || stopped)}>
         <section className="paper sh-lot">
-          <button className="sh-photo" aria-label="Shipment details" onClick={() => show("Shipment details")}>
+          <button className="sh-photo" onClick={() => show("Shipment details")}>
+            <span className="sr-only">Shipment details · </span>
             <span className="sh-image">
               <LotCover category={data.category} priority />
             </span>

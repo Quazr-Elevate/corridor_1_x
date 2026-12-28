@@ -165,15 +165,14 @@ function TowerShellInner({ children }: { children: ReactNode }) {
       <>
         <Icon name={g.icon} size={19} />
         <span>{label}</span>
-        {!!count && <em>{count > 99 ? "99+" : count}</em>}
+        {!!count && <em> {count > 99 ? "99+" : count}</em>}
       </>
     );
     const first = g.links[0];
     const props = {
       className: "ct-nav",
-      title: count ? g.name + " · " + count + " pending submissions" : g.name,
-      "aria-description": count ? count + " pending submissions" : undefined,
-      "aria-label": g.name,
+      title: count ? g.name + " · " + count + (count === 1 ? " pending submission" : " pending submissions") : g.name,
+      "aria-label": count ? `${label} ${count > 99 ? "99+" : count} pending ${count === 1 ? "submission" : "submissions"}` : g.name,
       "aria-current": active ? ("page" as const) : undefined,
     };
     if (g.links.length > 1 && g.name !== "Reviews")
@@ -202,12 +201,13 @@ function TowerShellInner({ children }: { children: ReactNode }) {
             <div className="ct-tools" ref={setTools} />
             <Appearance dark={dark} setDark={setDark} className="ct-theme" />
             {me && (
-              <button className="ct-avatar" aria-label="Staff account" onClick={() => setMenu("Account")}>
+              <button className="ct-avatar" aria-haspopup="dialog" onClick={() => setMenu("Account")}>
+                <span className="sr-only">Staff account, </span>
                 {(me.fullName || me.email)
                   .trim()
                   .split(/\s+/)
                   .slice(0, 2)
-                  .map((n) => n[0])
+                  .map((n) => Array.from(n)[0])
                   .join("")
                   .toUpperCase()}
               </button>

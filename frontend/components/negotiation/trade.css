@@ -460,3 +460,7 @@ dialog::backdrop{background:#13181166;backdrop-filter:blur(9px)}
   .seller-home.negotiation .ng .ng-options .choices { min-height:50px }
   .seller-home.negotiation .ng .ng-options .circle { min-width:44px; min-height:44px }
 }
+
+@media (max-width: 799px) and (min-height: 730px) {
+  .ng .graph .pin { min-width: 44px; min-height: 44px; }
+}

@@ -662,6 +662,19 @@ server-rendered pages. Details are in `DESIGN.md` → Motion.
 | **Page header** | Trader: `PageHeader` (eyebrow, title, subtitle). Console: `LaneHeader` | — |
 | **Credits** | Any action that spends credits uses `CreditButton` (shows the price and balance first) | `app/dashboard/requests/page.tsx` |
 
+### Resilient controls
+
+Use the visible value in the accessible name for wallet balances and sorting controls.
+Large credit balances use compact notation in navigation. The exact value stays available
+through the accessible label, title and wallet. Review counts refer to submissions.
+
+The Control Tower overview handles totals, registration history and stalled accounts
+independently. A failed registration request leaves the review queues available. Refresh
+retries the request. An unavailable number must stay distinct from zero.
+
+Shared sheets link their description to the dialog and skip disabled, hidden or inert
+controls when moving focus. Only the topmost sheet handles Tab and Escape.
+
 ### Browser titles and lighting
 
 `components/providers/BrowserAppearance.tsx` maps the current staff or trader theme to the browser colour and provides `usePageTitle`. Authentication routes use the entry titles there. `TraderShell` maps dashboard tasks, `TowerShell` uses the current permitted navigation entry, and recovery screens supply their own title. Keep the existing public page metadata, including the market listing title. When adding a route, verify both a direct visit and navigation from another task.

@@ -190,7 +190,8 @@ function Workspace({ data, tools }: { data: Review; tools: () => void }) {
         </div>
         {tab === "Overview" && (
           <div className="rv-flow rv-overview">
-            <Link href={shippingPath(data.id)} className="rv-port" aria-label="Shipment tracking">
+            <Link href={shippingPath(data.id)} className="rv-port">
+              <span className="sr-only">Shipment tracking · </span>
               {closed && <ClosureSeal />}
               <span>
                 <Icon name="ship" />

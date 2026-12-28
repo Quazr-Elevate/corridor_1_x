@@ -62,7 +62,7 @@ export function Views({
               </button>
             ))}
           </div>
-          <button className="op-picker" onClick={() => show(true)} aria-label={label + " · " + active.name}>
+          <button className="op-picker" onClick={() => show(true)} aria-haspopup="dialog">
             <Icon name={active.icon ?? "list"} size={16} />
             <span>{active.name}</span>
             {list.indexOf(active) < 5 && <b className="op-more-label">More tools</b>}

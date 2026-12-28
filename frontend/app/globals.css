@@ -2,6 +2,19 @@
 @tailwind components;
 @tailwind utilities;
 
+@font-face {
+  font-family: "DM Sans";
+  src: url("/fonts/dm-sans.woff2") format("woff2");
+  font-weight: 100 1000;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Nunito Sans";
+  src: url("/fonts/nunito-sans.woff2") format("woff2");
+  font-weight: 200 1000;
+  font-display: swap;
+}
+
 /* ───────────────────────────────────────────────────────────────────
    Corridor Materials — design language v0.1
    Three materials, one effect:
@@ -128,6 +141,21 @@
   input::placeholder, textarea::placeholder {
     color: var(--c-fg-3);
     opacity: 1;
+  }
+
+  /* Match native editing cues to the surrounding material, even in nested sheets. */
+  :where(input, textarea, [contenteditable="true"]) {
+    caret-color: var(--c-accent);
+    accent-color: var(--c-accent);
+  }
+
+  :where([data-mode="dark"], [data-dark="true"]) {
+    --c-accent: #c4d82e;
+    --c-fg-3: #a2ab9d;
+  }
+
+  :where([data-surface], [data-mode], [data-dark]) {
+    scrollbar-color: var(--c-fg-3) transparent;
   }
 
   ::selection {

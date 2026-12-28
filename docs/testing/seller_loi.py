@@ -94,6 +94,35 @@ def read_all(p):
     raise AssertionError("Letter did not end")
 
 
+def oversized_text(browser, width, height, theme):
+    """Text-only zoom changes the rendered copy without resizing the page box."""
+    ctx, p, fixture, errors = start(browser, width, height, theme)
+    try:
+        copy = p.locator(".loi-copy[aria-live]")
+        pager = p.locator(".loi-controls b")
+        expect(copy).not_to_be_empty()
+        original_count = int(pager.inner_text().split()[-1])
+        copy.evaluate("""e => e.style.fontSize = 2 * parseFloat(getComputedStyle(e).fontSize) + 'px'""")
+        p.wait_for_function("""n => Number(document.querySelector('.loi-controls b')
+            .innerText.split(' ').pop()) > n""", arg=original_count)
+        chunks = []
+        for _ in range(120):
+            assert copy.evaluate("""e => {
+                const box = e.getBoundingClientRect()
+                const area = e.parentElement.getBoundingClientRect()
+                return box.bottom <= area.bottom + 1 && e.scrollWidth <= e.clientWidth + 1
+            }"""), (width, theme, pager.inner_text())
+            chunks.append(copy.text_content())
+            if not p.get_by_role("button", name="Next page").is_enabled():
+                break
+            click(p, "Next page")
+        assert "".join(chunks) == BODY[len("LETTER OF INTENT TO SELL"):]
+        assert not errors and not fixture.writes
+        print(width, theme, "double-size text", original_count, "to", len(chunks), "pages, all clauses preserved")
+    finally:
+        ctx.close()
+
+
 def ceremony(p):
     if p.get_by_role("button", name="Sign letter").count():
         click(p, "Sign letter")
@@ -236,6 +265,8 @@ if __name__ == "__main__":
         browser = pw.chromium.launch(executable_path=which("chromium"), args=["--no-sandbox"])
         for mode in ["light", "dark"]:
             layouts(browser, mode)
+            for w, h in [(390, 844), (1366, 768)]:
+                oversized_text(browser, w, h, mode)
         for index, result in enumerate(["success", "success", "lost", "stale", "suspended", "conflict"]):
             journey(browser, *((390, 844, "dark") if index % 2 else (1440, 900, "light")), result)
         restrictions(browser)

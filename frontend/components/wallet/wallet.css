@@ -441,16 +441,14 @@
     .legend i { width: 7px; height: 7px; margin-right: 1px; }
     .miniPlan {
       display: flex;
-      position: absolute;
-      left: var(--pad);
-      bottom: calc(var(--pad) + var(--go) + 1.37dvh);
+      flex-shrink: 0;
       color: var(--front2);
       font-size: 12.5px;
       gap: 6px;
       font-weight: 550;
     }
     .miniPlan svg { width: 14px; height: 14px; }
-    .ctas { width: 100%; gap: 9px; margin-top: 3.6dvh; }
+    .ctas { width: 100%; gap: 9px; flex-shrink: 0; }
     .cta { padding: 0 14px; flex: 1; border-radius: 15px; }
     #activity,#costs { grid-column: 1; grid-row: 2; padding: 12px var(--pad) 8px; }
     #costs,.showCosts #activity>*:not(#mobileSwitch),#columns,#filters { display: none; }
@@ -494,7 +492,6 @@
     --tile-size: 35px;
     #surface { grid-template-rows: minmax(0,44fr) minmax(0,56fr); }
     .front { top: 11px; }
-    .miniPlan { bottom: calc(var(--pad) + var(--go) + 1.14dvh); }
     #activity { padding-top: 10px; }
     #mobileSwitch .switch { height: 40px; }
     #mobileSwitch { margin-bottom: 2px; }
@@ -507,7 +504,6 @@
     --headline: 32px;
     --go: 41px;
     .miniPlan { font-size: 12px; }
-    .ctas { margin-top: 4.2dvh; }
     .planNote { padding: 9px 11px; }
   }
 
@@ -541,7 +537,6 @@
     .amount strong { font-size: 39px; }
     .amount { font-size: 16px; }
     #breakdown { gap: 5px; }
-    .ctas { margin-top: 4.5dvh; }
     .miniPlan { font-size: 11px; }
     .cost p,.planNote small { display: none; }
     #activity { padding-top: 8px; }
@@ -567,8 +562,6 @@
     .dial { top: 36%; left: 86%; }
     .amount strong { font-size: min(12dvh,58px); }
     #activity,#costs { grid-row: 1; grid-column: 2; }
-    .miniPlan { bottom: calc(var(--pad) + var(--go) + 4dvh); }
-    .ctas { margin-top: 10dvh; }
     .name b { font-size: 13px; }
     #activity .sectionHead h2 { font-size: 16px; }
   }
@@ -580,8 +573,7 @@
     --pad: 11px;
     --go: 37px;
     .ctas .cta { font-size: 12px; gap: 4px; padding: 0 8px; }
-    .ctas { margin-top: 8dvh; }
-    .miniPlan { font-size: 11px; bottom: calc(var(--pad) + var(--go) + 3dvh); }
+    .miniPlan { font-size: 11px; }
     .legend { font-size: 11px; gap: 6px; }
     .legend span { gap: 3px; }
     .legend i { display: none; }
@@ -977,5 +969,12 @@
 @media (max-width:900px) and (min-height:730px) {
   .seller-home.credit-wallet #mobileSwitch .switch { height:52px }
   .seller-home.credit-wallet #activity .filterButton { width:44px; height:44px }
-  .seller-home.credit-wallet #balance .miniPlan { min-height:38px; bottom:calc(var(--pad) + var(--go)) }
+  .seller-home.credit-wallet #balance .miniPlan { min-height:44px }
+}
+
+@media (max-width: 799px) and (min-height: 730px) {
+  .seller-home.credit-wallet #activity .pager .mini { width: 44px; height: 44px; }
+  .seller-home.credit-wallet #balance .available button { width: 44px; height: 44px; margin-block: -10px; }
+  .seller-home.credit-wallet #balance .available button::before { inset: 0; }
+  .seller-home.credit-wallet #balance #breakdown { min-height: 44px; padding-bottom: 4px; }
 }

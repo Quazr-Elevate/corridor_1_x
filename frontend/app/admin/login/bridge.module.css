@@ -11,8 +11,8 @@
 .shell[data-dark=true]{--metal:#2f363a;--trim:#acc4ce75}
 .bridge{position:absolute;inset:0;z-index:-2;overflow:hidden;pointer-events:none}
 .bridge>div{position:absolute;inset:auto 0 0;height:103.5%;background:50% top/cover no-repeat}
-.bridge .day{background-image:url(/media/bridge/day.webp)}
-.bridge .night{background-image:url(/media/bridge/night.webp);opacity:0}
+.bridge .day{background-image:url(/media/bridge/day-ui.webp)}
+.bridge .night{background-image:url(/media/bridge/night-ui.webp);opacity:0}
 .shell[data-dark=true] .night{opacity:1}
 .bridge:after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 10vw #05101648;background:linear-gradient(0deg,#0206095c,transparent 48%)}
 .mount{position:absolute;bottom:0;left:29%;width:42%;height:20%;background:linear-gradient(to right,#0d1013,#343539 2%,#0c0e10 5%,#18181a 49%,#0e1013 90%,#303134 98%,#15161c);z-index:-1;box-shadow:inset 0 -10px 30px #090807,0 12px 48px #000}
@@ -31,7 +31,7 @@
 
 /* Decorative navigation display */
 .navscreen{min-width:0;position:relative;align-self:stretch;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:clamp(10px,2svh,22px)}
-.scope{position:relative;isolation:isolate;width:min(100%,44svh);aspect-ratio:1;flex:none;background:url(/media/bridge/radar.webp) center/contain no-repeat;filter:saturate(.85) brightness(.9)}
+.scope{position:relative;isolation:isolate;width:min(100%,44svh);aspect-ratio:1;flex:none;background:url(/media/bridge/radar-ui.webp) center/contain no-repeat;filter:saturate(.85) brightness(.9)}
 
 .sweep,.echoes{position:absolute;inset:7.4%;border-radius:50%;overflow:hidden}
 .sweep{background:conic-gradient(from 40deg,transparent 0 280deg,#b6f14210 315deg,#b6f14242 354deg,#cefc6590 359deg,#e6ff98 359.7deg);mix-blend-mode:screen}
@@ -214,4 +214,39 @@
  .shell[data-setup=true] .scope{top:-45px}
  .shell[data-setup=true] .navscreen{mask-image:linear-gradient(90deg,transparent 64%,#000 85%)}
 }
+/* A short landscape display has space for two fields in a single row. */
+@media (min-width: 560px) and (max-width: 899px) and (max-height: 520px) {
+ .shell[data-setup=false] {
+  padding-block: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-bottom));
+  justify-content: center;
+ }
+ .shell[data-setup=false] .instrument { width: min(94vw, 680px); }
+ .shell[data-setup=false] .row .trader { display: inline-flex; margin-right: 12px; }
+ .shell[data-setup=false] .console .trader { display: none; }
+ .shell[data-setup=false] .console { padding-block: 8px; }
+ .shell[data-setup=false] .console main { max-width: none; }
+ .shell[data-setup=false] form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 14px;
+ }
+ .shell[data-setup=false] form > :not(div:has(input)) { grid-column: 1 / -1; }
+ .shell[data-setup=false] form > div:has(input) { min-width: 0; margin-top: 0; }
+ .shell[data-setup=false] .console form button[type=submit] { margin-top: 10px; }
+ .shell[data-setup=false] h1 { margin-bottom: 8px; }
+}
+@media (min-width: 560px) and (max-width: 899px) and (max-height: 360px) {
+ .shell[data-setup=false] { padding-block: max(3px, env(safe-area-inset-top)) max(3px, env(safe-area-inset-bottom)); }
+ .shell[data-setup=false] .console { padding-block: 5px; }
+ .shell[data-setup=false] .caption { display: none; }
+ .shell[data-setup=false] .device { margin-top: 4px; }
+}
 @media(forced-colors:active){.modes [aria-pressed=true],.console form input:focus{outline:2px solid Highlight}}
+
+@media (min-width: 1600px), (min-width: 1000px) and (min-resolution: 2dppx) {
+  .bridge .day { background-image: url(/media/bridge/day.webp); }
+  .bridge .night { background-image: url(/media/bridge/night.webp); }
+  .scope { background-image: url(/media/bridge/radar.webp); }
+}
+
+.glass footer a { min-width: 44px; }

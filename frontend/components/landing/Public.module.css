@@ -194,3 +194,9 @@
   .route { padding-block: 8px; }
   .crops i { max-height: 6dvh; }
 }
+
+@media (max-width: 799px) and (min-height: 650px) {
+  .help a { display: inline-flex; min-height: 44px; align-items: center; }
+  .shell > footer a { min-width: 44px; justify-content: center; }
+  .shell > footer { gap: 10px; }
+}

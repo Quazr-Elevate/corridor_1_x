@@ -12,7 +12,8 @@ export function Contract({ data, badge }: { data: ContractData; badge?: string }
   const value = currency ? money(total, currency) : "Pending";
   return (
     <section className="paper pay-contract">
-      <Link className="pay-cover" href={contractPath(id)} aria-label={"Purchase contract for " + product}>
+      <Link className="pay-cover" href={contractPath(id)}>
+        <span className="sr-only">Purchase contract · </span>
         <span className="pay-photo">
           <LotCover category={category} priority />
         </span>

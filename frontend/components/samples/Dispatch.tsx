@@ -118,7 +118,7 @@ export function Dispatch({ row, model, requests, history, result }: Props) {
           <div className="review">
             <div className="pair">
               <small>Courier reference</small>
-              <button onClick={history} className="address" aria-label="Shipment history">
+              <button onClick={history} className="address" aria-label={`${row.courierRef || "Unavailable"}, shipment history`}>
                 <span>{row.courierRef || "Unavailable"}</span>
                 <Icon name="chevron-right" />
               </button>

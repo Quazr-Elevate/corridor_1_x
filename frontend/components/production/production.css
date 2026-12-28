@@ -8,7 +8,7 @@
  & .pr-lot{gap:0;overflow:clip;padding:0}
  & .pr-photo,& .pr-port{position:relative;isolation:isolate;flex:1;justify-content:start;align-items:end;padding:var(--pad);color:white;min-height:0}
  & .pr-image,& .pr-photo:after{position:absolute;inset:0;z-index:-2}
- & .pr-photo:after{content:"";background:linear-gradient(transparent,#15130fed);z-index:-1}
+ & .pr-photo:after{content:"";background:var(--lot-shade);z-index:-1}
  & .pr-photo small{color:white}
  & .pr-photo h2{font-size:clamp(24px,2.35vw,42px);overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
  & .pr-photo :is(div+div,svg){display:none}

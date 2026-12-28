@@ -203,7 +203,7 @@ export function Listings({ me }: { me: Me }) {
                   <span>{query.term || "Search listings"}</span>
                 </button>
                 <button
-                  aria-label="Filter and sort"
+                  aria-label={`${query.category || "Filters"}, filter and sort listings`}
                   className={"minor" + (query.category || query.sort !== "recent" ? " on" : "")}
                   onClick={() => show({ view: "filters" })}
                 >

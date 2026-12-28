@@ -41,7 +41,6 @@ export function Rail({
           <button
             key={label}
             className={"step " + (current === i ? "current" : done[i] ? "done" : "")}
-            aria-label={label}
             aria-current={i === current ? "step" : undefined}
             disabled={locked}
             onClick={() => go(at(i))}

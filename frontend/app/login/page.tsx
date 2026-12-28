@@ -125,6 +125,11 @@ function Credentials({ dark }: { dark: boolean }) {
             id="password"
             name="password"
             label="Password"
+            action={
+              <PressLink {...press} href="/forgot-password" className={s.forgot}>
+                Forgot password?
+              </PressLink>
+            }
             autoComplete="current-password"
             enterKeyHint="go"
             autoFocus={(!reset && !!prefill) || passwordKey > 0}
@@ -134,9 +139,6 @@ function Credentials({ dark }: { dark: boolean }) {
             error={errors.password}
             onChange={() => setErrors(({ email }) => ({ email }))}
           />
-          <PressLink {...press} href="/forgot-password" className={s.forgot}>
-            Forgot password?
-          </PressLink>
         </div>
         {errors.message && (
           <p className={s.failure} role="alert">

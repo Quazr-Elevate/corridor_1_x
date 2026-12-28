@@ -1,15 +1,3 @@
-@font-face {
-  font-family: "DM Sans";
-  src: url("/fonts/dm-sans.woff2") format("woff2");
-  font-weight: 100 1000;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Nunito Sans";
-  src: url("/fonts/nunito-sans.woff2") format("woff2");
-  font-weight: 200 1000;
-  font-display: swap;
-}
 
 /* Soft Material B. Shared tokens also reach sheets portalled into body. */
 .ct-shell,
@@ -527,12 +515,13 @@
     min-width: 0;
   }
 }
-@media (max-width: 375px) {
+@media (max-width: 380px) {
   .ct-shell {
     --ct-pad: 10px;
   }
   .ct-header > [role="img"] {
-    --size: 19px;
+    /* Leave room for search, alerts, theme and account at 44px each. */
+    --size: clamp(17px, 16vw - 34px, 19px);
   }
   .ct-header {
     gap: 5px;
@@ -676,4 +665,15 @@
 }
 @media (prefers-reduced-transparency: reduce) {
   .ct-shell .ct-dock { background: var(--ct-paper); backdrop-filter: none; }
+}
+
+@media (max-width: 799px) and (min-height: 730px) {
+  .ct-shell .ct-main :is(button, a).inline-flex { min-height: 44px; }
+  .ct-shell .ct-heading .ct-lanes { min-width: 44px; }
+  .ct-shell .ct-main input[type="search"] { min-height: 44px; }
+}
+
+@media (max-width: 799px) and (min-height: 730px) {
+  .ct-shell .ct-dock .ct-nav span { line-height: 1.05; text-align: center; }
+  .ct-shell .ct-dock { bottom: max(5px, env(safe-area-inset-bottom)); }
 }

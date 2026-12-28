@@ -816,7 +816,21 @@
 }
 
 @media (max-width: 799px) and (min-height: 650px) {
-  .ct-heading h1 { min-width: 0; overflow-wrap: anywhere; }
+  /* Let enlarged headings use the full second line below the three actions. */
+  .ct-heading h1 {
+    width: 100%;
+    min-width: 0;
+    font-size: clamp(18px, 5.3vw, 26px);
+    letter-spacing: -.035em;
+    overflow-wrap: anywhere;
+  }
+  .ct-heading h1::before {
+    content: "";
+    float: right;
+    width: 142px;
+    height: 1.15em;
+  }
+  .ct-heading .ct-lanes { position: absolute; right: 0; top: 1px; }
   .ct-controls .ct-tabs { height: auto; flex-wrap: wrap; }
   .ct-controls .ct-tabs button, .ct-heading .ct-lanes { min-height: 44px; }
   .ct-buttons :is(button,.ct-secondary) { min-width: 44px; min-height: 44px; }
@@ -826,4 +840,11 @@
   .ct-list footer { min-height: 54px; height:auto; flex-shrink:0; }
   .ct-list footer > div { flex-shrink:0; white-space:nowrap; }
   .ct-controls .ct-tabs button { height:auto; min-height:44px; }
+}
+
+@media (max-width: 799px) {
+  .ct-list footer { flex-wrap: wrap; line-height: 1.2; }
+  /* The dock can gain a second line when system text grows. */
+  .ct-queue { padding-bottom: 12px; }
+  .ct-list footer > div { margin-left: auto; }
 }

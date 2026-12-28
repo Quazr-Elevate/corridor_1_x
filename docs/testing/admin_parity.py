@@ -33,7 +33,7 @@ def check(browser, w, h, night):
     visit(page, "")
     if (page.locator(".ct-shell").get_attribute("data-surface") == "tower") != night:
         button(page, "Night Passage" if night else "Daybreak").click()
-    expect(page.locator(".ct-nav[aria-label='Reviews']:visible em")).to_have_text("8")
+    expect(page.locator(".ct-nav[aria-label^='Reviews']:visible em")).to_have_text("8")
     page.locator(".op-totals-trigger").click()
     sheet = page.get_by_role("dialog")
     expect(sheet.locator("dd")).to_have_text(["326", "146", "21", "4", "8", "6"])
@@ -43,7 +43,7 @@ def check(browser, w, h, night):
     button(page, "Close").click()
     state["empty"] = True
     visit(page, "verify")
-    expect(page.locator(".ct-nav[aria-label='Reviews']:visible em")).to_have_count(0)
+    expect(page.locator(".ct-nav[aria-label^='Reviews']:visible em")).to_have_count(0)
     for name, url in [
         ("Document requirements", "/admin/kyb-types"),
         ("Verified accounts", "/admin/users?status=verified"),

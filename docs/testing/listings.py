@@ -1,6 +1,7 @@
 """CX-198. Run against a local Next build with every API call intercepted."""
 
 import os
+import re
 from shutil import which
 from urllib.parse import urlsplit
 
@@ -315,7 +316,7 @@ def journey(b, w, h):
     click(p, "Search")
     expect(p.locator(".row")).to_have_count(1)
     click(p, "Clear filters")
-    click(p, "Filter and sort")
+    p.get_by_role("button", name=re.compile(r", filter and sort listings$")).click()
     p.locator(".option").nth(1).click()
     click(p, "Next page")
     p.get_by_text("Wheat", exact=True).last.click()

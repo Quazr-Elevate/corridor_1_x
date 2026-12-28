@@ -141,16 +141,16 @@
   .face:before{background:linear-gradient(118deg,transparent 22%,#fff0 32%,#fff5 45%,#fffffb17 56%,transparent 72%);transform:translateX(-125%)}
   &.buyer .back:before,&:not(.buyer) .front:before{animation:passport-polish 1.18s .17s ease both}
   .card-id{display:flex;flex-direction:column;gap:1.1cqw}
-  .card-id strong{font:760 7.2cqw/1.14 var(--title);letter-spacing:-.041em}
+  .card-id strong{font:760 7.2cqw/1.14 var(--title);letter-spacing:-.04em}
   .card-id small,.bottomline,.back .card-id strong{font-weight:680;font-variant-numeric:tabular-nums}
-  .card-id small{font-size:2.78cqw;letter-spacing:.168em;color:#efdfae;line-height:1.17}
+  .card-id small{font-size:max(11px,2.78cqw);letter-spacing:.12em;color:#efdfae;line-height:1.17}
   &[data-mode=dark] .card-id small{color:#b3eddb}
   .back .card-id small,.back .bottomline,.back .card-id strong{color:inherit!important}
   .card-id span{font-weight:550;letter-spacing:-.01em;line-height:1.25;font-size:3.65cqw}
   .card-id span svg{width:1.07em;height:1.07em;margin-right:.25em}
   .bottomline{justify-content:space-between;width:100%;font-size:3.6cqw;letter-spacing:.065em;color:#f3e6bf}
   &[data-mode=dark] .bottomline{color:#c9f6e9}
-  .back .bottomline{font-size:2.85cqw;letter-spacing:.165em}
+  .back .bottomline{font-size:max(11px,2.85cqw);letter-spacing:.12em}
   .bottomline svg{height:5.5cqw;width:5.5cqw}
   .seg{display:flex;align-items:center;justify-content:center;height:44px;padding:4px;border-radius:50px;background:var(--seg);box-shadow:var(--inset);color:var(--muted)}
   .seg>button{flex:1;height:100%;border-radius:inherit;position:relative;gap:6px}

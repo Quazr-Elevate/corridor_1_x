@@ -2,6 +2,7 @@
 Every API response, including multipart uploads, is supplied by this fixture.
 """
 
+import re
 from pathlib import Path
 from shutil import which
 from urllib.parse import parse_qs, urlsplit
@@ -213,6 +214,12 @@ def hold(p):
     expect(p.locator(".editorBusy")).to_have_count(0)
 
 
+def choose_step(p, name):
+    # The accessible name includes the visible step label and any completion hint.
+    label = {"Supply & pricing": "Supply", "Photos & files": "(Photos & files|Files)"}.get(name, name)
+    p.get_by_role("button", name=re.compile(rf"^{label}\b")).and_(p.locator(".step")).click()
+
+
 def journey(b, w, h, theme):
     ctx, p, f, errors = setup(
         b, w, h, "no-preference" if theme == "light" else "reduce"
@@ -235,20 +242,20 @@ def journey(b, w, h, theme):
     expect(p.get_by_role("button", name="Category, Sugar", exact=True)).to_contain_text(
         "Sugar"
     )
-    click(p, "Quality")
+    choose_step(p, "Quality")
     expect(p.locator("#formRows")).to_contain_text("No additional")
     expect(p.locator("#saved")).to_contain_text("Draft saved")
     assert f.calls[-1][2] == {"category": "Sugar", "specs": []}
 
     visit(p, f, "draft")
-    click(p, "Expand buyer preview")
+    p.get_by_role("button", name=re.compile(r"^(?:Expand buyer preview|Buyer preview\b)")).click()
     expect(p.locator("dialog")).to_contain_text("1121 Basmati")
     click(p, "Close")
-    click(p, "Quality")
+    choose_step(p, "Quality")
     click(p, "Test method for Moisture")
     p.locator("dialog input").fill("ISO 712")
     click(p, "Save method")
-    click(p, "Supply & pricing")
+    choose_step(p, "Supply & pricing")
     click(p, "Pricing")
     click(p, "Price type, Fixed price")
     click(p, "Price range")
@@ -257,7 +264,7 @@ def journey(b, w, h, theme):
     expect(p.locator("#saved")).to_contain_text("Draft saved")
     assert f.item["priceMin"] == 850 and f.item["priceMax"] == 895
     assert f.item["specs"][0]["testMethod"] == "ISO 712"
-    click(p, "Photos & files")
+    choose_step(p, "Photos & files")
     click(p, "Photo 2")
     click(p, "Set as cover")
     expect(
@@ -283,7 +290,7 @@ def journey(b, w, h, theme):
         {"name": "Rice.pdf", "mimeType": "application/pdf", "buffer": b"%PDF-1.4"}
     )
     expect(p.locator("dialog")).to_have_count(0)
-    click(p, "Review")
+    choose_step(p, "Review")
     click(p, "Submit for review")
     hold(p)
     expect(p.locator("#celebrate")).to_contain_text("Sent for review")
@@ -297,7 +304,7 @@ def journey(b, w, h, theme):
 
     visit(p, f, "revision")
     expect(p.locator(".diff").last).to_contain_text("1,100")
-    click(p, "Product")
+    choose_step(p, "Product")
     p.locator("[name=grade]").fill("Premium export")
     click(p, "Review changes")
     click(p, "Save changes")
@@ -306,7 +313,7 @@ def journey(b, w, h, theme):
     assert f.calls[-1][2] == {"grade": "Premium export"}
 
     visit(p, f, "published")
-    click(p, "Supply & pricing")
+    choose_step(p, "Supply & pricing")
     click(p, "Pricing")
     p.locator("[name=priceMin]").fill("1020")
     click(p, "Review changes")
@@ -332,19 +339,19 @@ def journey(b, w, h, theme):
     f.status = "unverified"
     visit(p, f)
     previous = len(f.calls)
-    click(p, "Review")
+    choose_step(p, "Review")
     click(p, "Verification")
     expect(p.locator(".response")).to_contain_text("Verify your business")
     assert len(f.calls) == previous
     f.fail = "template"
     visit(p, f)
-    click(p, "Quality")
+    choose_step(p, "Quality")
     expect(p.locator("#entry")).to_contain_text("unavailable")
     f.fail = None
     click(p, "Retry requirements")
     expect(p.locator(".spec")).to_have_count(4)
     f.fail = "PATCH"
-    click(p, "Product")
+    choose_step(p, "Product")
     p.locator("[name=name]").fill("Preserve after failure")
     click(p, "Save draft")
     expect(p.locator("dialog [role=alert]")).to_be_visible()

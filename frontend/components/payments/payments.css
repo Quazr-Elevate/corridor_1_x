@@ -21,7 +21,7 @@
     color:white; border-radius:var(--radius) var(--radius) 0 0; overflow:clip; padding:var(--pad); text-align:left
   }
   & .pay-photo,& .pay-photo:after { position:absolute; inset:0; z-index:-1 }
-  & .pay-photo:after { content:""; background:linear-gradient(transparent,#16120acf); z-index:1 }
+  & .pay-photo:after { content:""; background:var(--lot-shade); z-index:1 }
   & .pay-cover small { color:inherit; font-weight:650; letter-spacing:.06em }
   & .pay-cover h2 { margin-top:5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
   & .pay-cover b { display:none }

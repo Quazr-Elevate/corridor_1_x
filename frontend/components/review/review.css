@@ -184,3 +184,7 @@
  & .rv-heading,& .rv-private,& .rv-score{display:none}
  & .rv-page>*{inset:6px;width:calc(100% - 12px);height:calc(100% - 12px)}
 }
+
+@media (max-width: 799px) {
+  .seller-home.term-home .terms .ts-bar .rv-tools { min-width: 44px; }
+}

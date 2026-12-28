@@ -438,7 +438,8 @@ function Workspace({ data, id, busy, lock, announce, save, reload }: Props) {
     <>
       <div className="pr-grid" data-tab={tab} inert={busy}>
         <section className="paper pr-lot">
-          <Link className="pr-photo" href={contractPath(id)} aria-label="View purchase contract">
+          <Link className="pr-photo" href={contractPath(id)}>
+            <span className="sr-only">View purchase contract · </span>
             <span className="pr-image">
               <LotCover category={rfq.category} priority />
             </span>
@@ -596,12 +597,11 @@ function Journey({ step, status, show }: { step: number; status: string; show: S
         {milestones.map((m, i) => (
           <button
             key={m}
-            aria-label={m}
             aria-current={step === i ? "step" : undefined}
             data-done={step >= i}
             onClick={() => show({ title: m, text: info[i] })}
           >
-            <i>{i < step ? <Icon name="check" /> : i + 1}</i>
+            <i>{i < step ? <Icon name="check" /> : i + 1}</i>{" "}
             {m}
           </button>
         ))}

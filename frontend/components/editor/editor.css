@@ -2741,3 +2741,7 @@
   .seller-home.editor-shell .editor-body .tabs { min-height:52px }
   .seller-home.editor-shell .editor-body .circle { min-height:44px; min-width:44px }
 }
+
+@media (max-width: 799px) and (min-height: 730px) {
+  .seller-home .editor-body #heading #saved button { min-height: 44px; }
+}

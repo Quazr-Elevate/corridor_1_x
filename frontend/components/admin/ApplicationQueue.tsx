@@ -315,10 +315,11 @@ export function ApplicationQueue({ rows, active, decisions, now, error, onOpen, 
       {tools &&
         createPortal(
           <>
-            <button className="ct-search" aria-label="Search applications" onClick={() => setPanel("search")}>
+            <button className="ct-search" aria-keyshortcuts="Meta+k Control+k" onClick={() => setPanel("search")}>
               <Icon name="search" />
-              <span>Search</span>
-              <kbd>⌘ K</kbd>
+              <span aria-hidden="true">Search</span>
+              <strong className="sr-only">Search applications</strong>
+              <kbd aria-hidden="true">⌘ K</kbd>
             </button>
             <button
               className="ct-bell ct-icon"
@@ -333,7 +334,7 @@ export function ApplicationQueue({ rows, active, decisions, now, error, onOpen, 
         )}
       <div className="ct-heading">
         <h1>{history ? "Session decisions" : "Business applications"}</h1>
-        <button className="ct-lanes" aria-label="Review queues" onClick={() => setPanel("lanes")}>
+        <button className="ct-lanes" aria-label="Business reviews, switch review queue" onClick={() => setPanel("lanes")}>
           <Icon name="list" />
           <span>Business reviews</span>
           <Icon name="chevron-down" size={14} />
@@ -366,7 +367,7 @@ export function ApplicationQueue({ rows, active, decisions, now, error, onOpen, 
           </div>
         )}
         <div className="ct-buttons">
-          <button className="ct-secondary" aria-label="Sort applications" onClick={() => setPanel("sort")}>
+          <button className="ct-secondary" aria-label={`Sort applications, ${order}`} onClick={() => setPanel("sort")}>
             <Icon name="sort" />
             <span>{order}</span>
           </button>

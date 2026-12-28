@@ -282,7 +282,7 @@
     content: "";
     position: absolute;
     inset: 0;
-    background: linear-gradient(transparent 12%, rgb(0 0 0/0.06) 30%, rgb(0 0 0/0.77));
+    background: var(--lot-shade);
   }
   .rfq-hero .rfq-time {
     position: absolute;

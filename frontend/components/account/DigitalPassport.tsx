@@ -43,9 +43,6 @@ function Faces({ buyer, flip, seller, owner }: CardProps) {
     for (const k of ["--rx", "--ry", "--lx", "--ly"]) event.currentTarget.style.removeProperty(k);
   }
   const id = code || "Not issued";
-  const label = buyer
-    ? [id, state, verified ? "Verified" : "Not verified", "Flip to My Passport"]
-    : [owner.name, owner.place, id, "Flip to Buyer view"];
   return (
     <div className="cardArea">
       <div className="holder">
@@ -55,12 +52,11 @@ function Faces({ buyer, flip, seller, owner }: CardProps) {
           onPointerMove={tilt}
           onPointerLeave={reset}
           onPointerCancel={reset}
-          aria-label={label.filter(Boolean).join(". ")}
           onClick={() => flip(!buyer)}
         >
           <span className="level">
-            <span className="turn" aria-hidden="true">
-              <span className="front face">
+            <span className="turn">
+              <span className="front face" aria-hidden={buyer}>
                 <Logo variant="bare" href={null} className="stampLine" />
                 <AnimatePresence initial={false}>
                   {!buyer && (
@@ -81,7 +77,7 @@ function Faces({ buyer, flip, seller, owner }: CardProps) {
                 </span>
               </span>
               <span className="rim" />
-              <span className="back face" data-ready={buyer || ready}>
+              <span className="back face" aria-hidden={!buyer} data-ready={buyer || ready}>
                 <Logo variant="bare" href={null} className="stampLine" />
                 <span className="card-id">
                   <small>COMPANY CODE</small>
@@ -104,6 +100,7 @@ function Faces({ buyer, flip, seller, owner }: CardProps) {
               </span>
             </span>
           </span>
+          <span className="sr-only">{buyer ? "Flip to My Passport" : "Flip to Buyer view"}</span>
         </button>
       </div>
       <div className="seg selector" role="group" aria-label="Passport visibility">

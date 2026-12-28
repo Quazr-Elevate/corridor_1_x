@@ -8,7 +8,7 @@
   & .sh-lot{padding:0;gap:0;overflow:clip}
   & .sh-photo{position:relative;isolation:isolate;flex:1;min-height:0;justify-content:space-between;text-align:left;align-items:end;padding:var(--pad);color:white}
   & .sh-image,& .sh-photo:after{position:absolute;inset:0;z-index:-2}
-  & .sh-photo:after{content:"";background:linear-gradient(transparent 20%,#100c07e8);z-index:-1}
+  & .sh-photo:after{content:"";background:var(--lot-shade);z-index:-1}
   & .sh-photo small{color:inherit}
   & .sh-photo strong{font:770 clamp(23px,2.3vw,38px)/1.22 var(--title);letter-spacing:-.05em;display:block}
   & :is(.sh-grid b,.sh-photo strong,.sh-files small,.sh-status small,.sh-folder article>small){overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}

@@ -321,7 +321,7 @@ export function HoldButton({
         release(e.key);
       }}
       onContextMenu={(e) => e.preventDefault()}
-      aria-label={typeof children === "string" ? `${children} — press and hold` : undefined}
+      aria-label={typeof children === "string" ? `${children} Hold to confirm` : undefined}
       className={cn(
         "relative inline-flex select-none items-center justify-center overflow-hidden font-medium tracking-[-0.01em]",
         "touch-none transition-[opacity,transform] duration-300 ease-expo disabled:pointer-events-none disabled:opacity-45",
@@ -345,7 +345,7 @@ export function HoldButton({
         ) : (
           <Icon name={icon} size={sz.icon} />
         )}
-        {children}
+        {children}{" "}
         <span className={cn("t-label", "opacity-60", size === "sm" ? "ml-0.5 text-[10px]" : "ml-1")}>
           Hold
         </span>

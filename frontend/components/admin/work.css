@@ -7,7 +7,7 @@
   overflow: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
-  scrollbar-color: var(--ct-rule) transparent;
+  scrollbar-color: var(--c-fg-3) transparent;
   container-type: inline-size;
 }
 .ct-main:has(.ct-queue) {

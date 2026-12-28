@@ -86,8 +86,19 @@ export function useReader(text: string, sectionBreaks?: number[]) {
     const node = area.current!,
       sample = probe.current!;
     let live = true;
+    const copy = node.querySelector<HTMLElement>(".loi-copy[aria-live]")!;
+    let measured = "";
     const resize = () => {
       if (!live || !node.clientWidth || !node.clientHeight) return;
+      // A browser text-size override can enlarge the live copy independently
+      // of the empty probe. Measure with the typography the reader actually sees.
+      const style = getComputedStyle(copy);
+      const layout = [node.clientWidth, node.clientHeight, style.fontSize, style.lineHeight, style.letterSpacing].join("/");
+      if (measured === layout) return;
+      measured = layout;
+      sample.style.fontSize = style.fontSize;
+      sample.style.lineHeight = style.lineHeight;
+      sample.style.letterSpacing = style.letterSpacing;
       const result = measure(text, sample, node.clientHeight, breaks);
       setProgress((old) => {
         const offset = old.pages[old.page]?.start ?? 0;
@@ -97,8 +108,12 @@ export function useReader(text: string, sectionBreaks?: number[]) {
     };
     const observer = new ResizeObserver(resize);
     observer.observe(node);
+    observer.observe(copy);
     resize();
-    document.fonts.ready.then(resize);
+    document.fonts.ready.then(() => {
+      measured = "";
+      resize();
+    });
     return () => {
       live = false;
       observer.disconnect();
@@ -140,6 +155,15 @@ export function Reader({
 }) {
   const { area, probe, pages, current, page, large, enlarge, jump } = reader;
   const touch = useRef<{ x: number; y: number } | null>(null);
+  const content = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const turn = content.current?.animate(
+      [{ opacity: 0.2, transform: "perspective(800px) rotateY(-4deg) translateX(6px)" }, { opacity: 1, transform: "none" }],
+      { duration: 360, easing: "ease-out" },
+    );
+    return () => turn?.cancel();
+  }, [current?.start]);
   function turn(delta: number) {
     if (pages[page + delta]) jump(pages[page + delta].start);
   }
@@ -188,7 +212,7 @@ export function Reader({
         }}
       >
         <div className="loi-copy loi-probe" ref={probe} aria-hidden="true" />
-        <div className="loi-copy" key={current?.start} aria-live="polite">
+        <div ref={content} className="loi-copy" aria-live="polite">
           {body
             .split(
               contract

@@ -6,6 +6,12 @@ import { createPortal } from "react-dom";
 import { cn } from "@/lib/cn";
 import { IconButton } from "./Button";
 
+function canFocus(el: HTMLElement) {
+  return el.tabIndex >= 0 && !el.matches(":disabled") &&
+    !el.closest('[hidden], [inert], [aria-hidden="true"]') &&
+    el.getClientRects().length > 0 && getComputedStyle(el).visibility === "visible";
+}
+
 /**
  * Sheet — a glass panel that floats over a scrim. Bottom sheet on phones,
  * contextual drawer or focused decision on wider screens. Esc and scrim-click close it; focus
@@ -65,18 +71,7 @@ export function Sheet({
         panel.querySelectorAll<HTMLElement>(
           'a[href], area[href], button, input, textarea, select, details, iframe, [tabindex]',
         ),
-      ).filter((el) => {
-        if (el.hasAttribute("disabled") || el.getAttribute("aria-hidden") === "true") {
-          return false;
-        }
-        // tabindex="-1" is explicitly out of tab order.
-        const ti = el.getAttribute("tabindex");
-        if (ti !== null && Number(ti) < 0) return false;
-        // ``offsetParent === null`` catches ``display:none`` and
-        // detached elements — but not visibility:hidden; cheap enough
-        // for the modal content we trap.
-        return el.offsetParent !== null;
-      });
+      ).filter(canFocus);
 
       // Panel has nothing to tab through — pin focus on the panel itself.
       if (focusables.length === 0) {
@@ -91,7 +86,7 @@ export function Sheet({
 
       // Focus has escaped (background click or a programmatic focus() by
       // some library). Snap it back to the nearest edge of the panel.
-      if (!active || !panel.contains(active)) {
+      if (!active || active === panel || !panel.contains(active)) {
         e.preventDefault();
         (e.shiftKey ? last : first).focus();
         return;
@@ -112,10 +107,12 @@ export function Sheet({
       const panel = panelRef.current;
       // Never move focus back to the first field after an early tap or Tab.
       if (!panel || panel.contains(document.activeElement) || document.querySelector("dialog:modal")) return;
-      const el = panel.querySelector<HTMLElement>(
-        "[autofocus], input, textarea, select, button:not([data-close])",
+      const panels = document.querySelectorAll("[data-sheet-panel]");
+      if (panels[panels.length - 1] !== panel) return;
+      const choices = panel.querySelectorAll<HTMLElement>(
+        "[autofocus], input, textarea, select, button:not([data-close]), a[href]",
       );
-      (el ?? panel).focus();
+      (Array.from(choices).find(canFocus) ?? panel).focus({ preventScroll: true });
     }, 30);
     return () => {
       document.removeEventListener("keydown", onKey);
@@ -150,6 +147,7 @@ export function Sheet({
             aria-modal="true"
             data-sheet-panel=""
             aria-labelledby={heading}
+            aria-describedby={description ? heading + "-description" : undefined}
             tabIndex={-1}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -165,9 +163,9 @@ export function Sheet({
             )}
           >
             <div className="flex items-start justify-between gap-4">
-              <div className="min-w-0">
+              <div className="min-w-0 [overflow-wrap:anywhere]">
                 <h2 id={heading} className="t-title2 text-fg">{title}</h2>
-                {description ? <p className="t-callout mt-2 text-fg-2">{description}</p> : null}
+                {description ? <p id={heading + "-description"} className="t-callout mt-2 text-fg-2">{description}</p> : null}
               </div>
               <IconButton icon="close" label="Close" onClick={onClose} data-close className="-mr-2 -mt-1 shrink-0" />
             </div>

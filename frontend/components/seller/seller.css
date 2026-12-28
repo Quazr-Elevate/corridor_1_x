@@ -1,20 +1,13 @@
 @font-face {
-  font-family: "DM Sans";
-  src: url("/fonts/dm-sans.woff2") format("woff2");
-  font-weight: 100 1000;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Nunito Sans";
-  src: url("/fonts/nunito-sans.woff2") format("woff2");
-  font-weight: 200 1000;
-  font-display: swap;
-}
-@font-face {
   font-family: "Portal Switzer";
   src: url("/media/seller/switzer-medium.woff2") format("woff2");
   font-weight: 500;
   font-display: swap;
+}
+
+/* Keep the image clear above the caption, even on very pale crops. */
+.seller-home {
+  --lot-shade: linear-gradient(transparent 10%, rgb(17 16 10 / 0.60) 65%, rgb(17 16 10 / 0.89));
 }
 
 /* Soft Material B. Each row owns part of the dynamic viewport. */
@@ -74,7 +67,7 @@
   & .tool,& .profile,& .identity>.primary,& .identity .theme { height:44px; min-width:44px; border-radius:15px; position:relative }
   & .balance { padding:0 16px; font-weight:700 }
   & .balance span { font-weight:500; margin-left:-2px }
-  & .alerts b { position:absolute; right:-4px; top:-4px; min-width:18px; line-height:18px; background:var(--green); color:#111; font-size:10px; border-radius:20px }
+  & .alerts b { position:absolute; right:0; top:0; min-width:18px; line-height:18px; background:var(--green); color:#111; font-size:11px; padding-inline:3px; font-variant-numeric:tabular-nums; border-radius:20px }
   & .profile { border-radius:50%; background:var(--ink); color:var(--paper); font-weight:700; box-shadow:var(--shadow) }
   & .segment { position:relative; padding:4px; border-radius:40px; background:var(--seg); box-shadow:var(--inset); color:var(--muted); gap:0 }
   & .segment>* { border-radius:inherit; height:100%; flex:1; white-space:nowrap }
@@ -123,7 +116,7 @@
   & .metrics>* { min-width:0; display:flex; flex-wrap:wrap; align-content:center; align-items:center; gap:4px 9px; text-align:left }
   & .metrics>*+* { padding-left:var(--pad); border-left:1px solid color-mix(in srgb,var(--ink) 16%,transparent) }
   & .metrics>*>span { width:100%; display:flex; align-items:center; gap:4px; font-size:clamp(13px,1vw,18px); white-space:nowrap; font-weight:600 }
-  & .metrics strong { font:750 clamp(26px,2.18vw,43px)/1.12 var(--title); letter-spacing:-.06em }
+  & .metrics strong { font:750 clamp(26px,2.18vw,43px)/1.12 var(--title); letter-spacing:-.04em }
   & .metrics small { flex:1 1 0; min-width:0 }
   & .metrics em { margin-right:10px }
   & .metrics em,& .cargo-info em { background:var(--hint); color:var(--hint-ink); font-size:11px; font-weight:700; border-radius:30px }
@@ -207,7 +200,7 @@
   & .dial svg { position:absolute; inset:0; width:100%; height:100% }
   & .dial circle { transition:stroke-dasharray .52s var(--ease) }
   & .dial::before { content:""; position:absolute; inset:18%; border-radius:inherit; background:var(--well); box-shadow:var(--inset); z-index:-1 }
-  & .dial b { font:760 min(6.2cqw,18cqh)/1.2 var(--title); letter-spacing:-.06em }
+  & .dial b { font:760 min(6.2cqw,18cqh)/1.2 var(--title); letter-spacing:-.04em }
   & .dial small { font:600 clamp(11px,2.5cqw,14px)/1.2 "DM Sans",sans-serif; letter-spacing:0 }
   & .deadlines>div+div { align-self:stretch; display:grid; grid-template-rows:1fr 1fr; min-width:0 }
   & .deadlines button { position:relative; text-align:left; display:flex; justify-content:center; flex-direction:column; gap:6px; min-width:0 }
@@ -357,7 +350,7 @@
     & .shipments h2,& .ports,& .map-caption,& .cargo-info em { display:none }
     & .cycle { gap:6px }
     & .cycle button { height:27px; width:27px }
-    & .origin,& .destination { font-size:10px; padding:2px 6px; translate:-50% calc(-100% - 8px) }
+    & .origin,& .destination { font-size:11px; padding:2px 6px; translate:-50% calc(-100% - 8px) }
     & .origin::after,& .destination::after { top:calc(100% + 8px); width:10px; height:10px; border-width:2px }
     & .cargo-info { grid-template-columns:minmax(0,1fr) auto; gap:6px; padding:6px var(--pad) 9px }
     & .cargo-info b { font-size:15px }
@@ -386,7 +379,7 @@
     & .responses .title-row>button { background:none; padding:0; min-width:22px }
     & .deadlines { gap:5%; grid-template-columns:39% 56% }
     & .deadlines button { gap:0 }
-    & .deadlines button>span { justify-content:space-between; width:100%; font-size:clamp(10px,2.85vw,14px); gap:1px }
+    & .deadlines button>span { justify-content:space-between; width:100%; font-size:clamp(11px,2.85vw,14px); gap:1px }
     & .deadlines .count { min-width:18px; height:18px; padding:0 4px; font-size:11px }
     & .dial b { font-size:min(8.8cqw,21cqh) }
     & .dial small { display:block; font-size:11px }
@@ -555,7 +548,7 @@
 }
 @media (max-width:900px) and (min-height:810px) {
   .seller-home:not(.buyer-home):has(>.business) { --gap:8px; --top:96px; --deck:clamp(150px,18.5dvh,242px) }
-  .seller-home .attention { padding-block:5px }
+  .seller-home .attention { padding-block:3px }
   .seller-home .attention .task { min-height:44px }
 }
 @media (max-width:900px) and (min-height:650px) {
@@ -567,4 +560,117 @@
 @media (prefers-reduced-transparency:reduce) {
   .seller-home .business::after { backdrop-filter:none; background:var(--ground); mask:linear-gradient(transparent 46%,#000 60%) }
   .seller-home .verification,.seller-home .identity .theme { background:#172018; backdrop-filter:none }
+}
+
+@media (max-width: 799px) and (min-height: 730px) {
+  .seller-home .topline .portal { padding-block: 0; }
+  .seller-home .topline .portal > a { min-height: 44px; }
+  .seller-home .business .verification { position: relative; }
+  .seller-home .business .verification::before {
+    content: "";
+    position: absolute;
+    inset: -10px 0 -12px;
+  }
+  .seller-home .deck-switch { height: 50px; }
+  .seller-home .deck-switch button { min-height: 44px; }
+  .seller-home .decision .product > button { min-height: 44px; min-width: 44px; }
+  .seller-home.pp .credential .heading .round { min-width: 44px; min-height: 44px; }
+  .seller-home.pp .credential .selector { min-height: 52px; }
+  .seller-home .rfq-footer button,
+  .seller-home.my-listings .tools :is(.minor, a.cta) { min-height: 44px; min-width: 44px; }
+  .seller-home.my-listings #tabs { min-height: 52px; }
+  .seller-home.my-listings #tabs button { min-height: 44px; }
+  .seller-home.quote-shell a:is(.ghost,.mini), .seller-home.negotiation .diff {
+    min-height: 44px; min-width: 44px;
+  }
+  .seller-home.term-home :is(.loi-tabs,.rv-tabs,.dc-tabs,.sh-tabs,.pr-tabs) {
+    min-height: 52px;
+  }
+  .seller-home.term-home :is(.loi-tabs,.rv-tabs,.dc-tabs,.sh-tabs,.pr-tabs) button,
+  .seller-home.term-home .terms.payments :is(.pay-note,.pay-bank),
+  .seller-home.term-home .ts-circle { min-height: 44px; }
+  .seller-home.term-home .terms .ts-circle { min-width: 44px; }
+}
+
+@media (max-width: 799px) and (min-height: 730px) {
+  .seller-home .attention .title-row button { min-height: 44px; }
+  .seller-home .business .verification {
+    min-height: 44px;
+    margin-block: -6px -8px;
+    padding-block: 11px;
+    box-shadow: none;
+    backdrop-filter: none;
+    background: transparent;
+    isolation: isolate;
+  }
+  .seller-home .business .verification::before {
+    inset: 11px 0;
+    border-radius: inherit;
+    background: #172018c9;
+    z-index: -1;
+  }
+  .seller-home .workspace .deck-switch { height: auto; min-height: 50px; }
+  .seller-home .workspace .deck-switch button { height: auto; padding-block: 5px; overflow-wrap: anywhere; }
+  .seller-home .business { grid-template-rows: auto auto; }
+  .seller-home .business .metrics { display: flex; flex-wrap: wrap; row-gap: 8px; }
+  .seller-home .business .metrics > * { flex: 1 1 20%; min-width: min-content; min-height: 44px; }
+  .seller-home .business .metrics strong { min-width: max-content; }
+  .seller-home .business-logo { min-width: 2.4em; }
+  .seller-home .workspace > .attention { align-content: start; }
+  .seller-home .workspace .shipments .title-row { min-height: 74px; }
+}
+
+/* Keep the dashboard at viewport height until the text needs more space. */
+@media (min-height: 650px) and (min-width: 901px) {
+  .seller-home:not(.buyer-home):has(> .business) {
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    & .topline { flex: 0 0 44px; }
+    & .workspace { flex: 1 0 58dvh; }
+    & .business {
+      display: flex;
+      flex-direction: column;
+      flex: none;
+      padding-top: 8px;
+      min-height: clamp(140px,23dvh,260px);
+    }
+    & .identity { flex: 1 0 auto; }
+    & .intro { grid-template-columns: minmax(0,1fr) auto; flex: 1; }
+    & .business .metrics { flex: none; display: flex; flex-wrap: wrap; row-gap: 8px; }
+    & .metrics > * { flex: 1 1 21%; min-width: min-content; }
+    & .metrics strong { min-width: max-content; }
+    & .metrics > * > span { white-space: normal; }
+    & .attention { grid-template-rows: auto repeat(6,minmax(min-content,1fr)); overflow-y: auto; }
+    & .task { padding-block: 4px; }
+    & .performance { grid-template-rows: minmax(55%,auto) auto; overflow-y: auto; }
+    & .performance .title-row { flex-wrap: wrap; }
+    & .performance .ranges > * { min-width: max-content; }
+    & .performance .ranges { width: max(134px,11em); }
+    & .trend { min-height: 126px; }
+    & .trend small { max-width: 100%; white-space: normal; line-height: 1.05; text-align: center; }
+    & .sales { padding-bottom: max(5.5dvh,3em); min-height: min-content; }
+    & .responses { min-height: min-content; }
+  }
+}
+@media (max-width: 900px) and (min-height: 730px) {
+  .seller-home:not(.buyer-home):has(> .business) {
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    & .topline { flex: 0 0 var(--top); }
+    & .business {
+      display: flex;
+      flex-direction: column;
+      flex: none;
+      min-height: clamp(132px,18.25dvh,210px);
+    }
+    & .identity { flex: 1 0 auto; }
+    & .metrics { flex: none; }
+    & .workspace {
+      flex: 1 0 calc(160px + var(--deck));
+      grid-template-rows: minmax(145px,1fr) var(--deck);
+    }
+    & .shipments .empty { overflow-y: auto; justify-content: safe center; }
+  }
 }

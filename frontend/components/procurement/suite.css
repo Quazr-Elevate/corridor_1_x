@@ -1427,3 +1427,16 @@
   .buyer-suite .bs-header :is(.crumb,.primary,.bs-save), .buyer-suite .bs-tabs button,
   .buyer-suite button.bs-kicker { min-height: 44px; }
 }
+
+@media (max-width: 799px) and (min-height: 730px) {
+  .buyer-suite .bs-tabs:has(> a) { min-height: 52px; }
+  .buyer-suite .bs-tabs > a { min-height: 44px; }
+}
+
+.buyer-suite.bs-recovery nav a { min-width: 44px; }
+@media (max-width: 799px) {
+  .buyer-suite .bs-lines .bs-item { flex-wrap: wrap; row-gap: 3px; min-height: min-content; max-height: none; padding-block: 4px; }
+  .buyer-suite .bs-lines .bs-item em { max-width: 100%; margin-left: auto; white-space: normal; overflow-wrap: anywhere; }
+  .buyer-suite .bs-lines:has(.bs-item) { overflow-y: auto; justify-content: safe center; }
+  .buyer-suite .bs-lines .bs-item div { min-width: 45%; }
+}

@@ -38,7 +38,7 @@ export default function TowerHomePage() {
   const [stuck, setStuck] = useState<StuckUser[] | null>(null);
   const [queues, setQueues] = useState<Queues>({ kyb: null, docs: null });
   const [err, setErr] = useState<string | null>(null);
-  const [refreshing, setRefreshing] = useState(false);
+  const [refreshing, setRefreshing] = useState(true);
 
   const load = useCallback(async () => {
     setRefreshing(true);
@@ -52,15 +52,21 @@ export default function TowerHomePage() {
           }),
         );
     try {
-      const [s, t, k] = await Promise.all([
+      const [s, t, k] = await Promise.allSettled([
         adminApi.stats(),
         adminApi.timeline(30),
         can("users.view") ? adminApi.stuck(10) : Promise.resolve([]),
       ]);
-      setStats(s);
-      setTimeline(t);
-      setStuck(k);
-      setErr(null);
+      // A chart outage must not hide the queues or present missing counts as zero.
+      setTimeline(t.status === "fulfilled" ? t.value : null);
+      setStuck(k.status === "fulfilled" ? k.value : null);
+      if (s.status === "fulfilled") {
+        setStats(s.value);
+        setErr(null);
+      } else {
+        setStats(null);
+        setErr(errorMessage(s.reason, "Totals unavailable. Refresh to retry."));
+      }
     } catch (e) {
       setErr(errorMessage(e, "Couldn't load the tower."));
     } finally {
@@ -210,7 +216,9 @@ export default function TowerHomePage() {
             <SignupChart key={days} data={trend} className="op-chart" />
           </>
         ) : (
-          <p className="op-baseline">Registration data unavailable</p>
+          <p className="op-baseline" role="status">
+            {refreshing ? "Loading registrations…" : "Registrations unavailable. Refresh to retry."}
+          </p>
         )}
       </section>
       <section className="op-paper op-stages">

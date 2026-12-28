@@ -10,7 +10,7 @@ function themeStore(key: string, defaultDark: boolean) {
     if (temporary !== undefined) return temporary;
     try {
       const saved = localStorage.getItem(key);
-      return saved === null ? defaultDark : saved === "dark";
+      return saved === "dark" || saved === "light" ? saved === "dark" : defaultDark;
     } catch {
       return defaultDark;
     }
