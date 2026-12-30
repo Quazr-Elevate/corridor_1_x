@@ -2,10 +2,10 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "re
 import Link from "next/link";
 import { api, type ProductRead as Lot, type ProductWrite } from "@/lib/api";
 import { Icon } from "@/components/ui/Icon";
-import { Input } from "@/components/ui/Field";
+import { Input, Select } from "@/components/ui/Field";
 import { HoldButton } from "@/components/ui/Controls";
 import { Details, Mini } from "./Details";
-import { Pages, Pager, QuickEdit, Revision } from "./Changes";
+import { Pages, QuickEdit, Revision } from "./Changes";
 import { actions, editable, filters, initial, message, pending, type Query, type View } from "./model";
 
 export type Sheet = { view: View; lot: Lot } | { view: "filters" | "search" };
@@ -59,7 +59,6 @@ function Dialog({
   );
 }
 
-// Page long category lists instead of putting a scrolling select inside a small sheet.
 export function Find({
   query,
   items,
@@ -74,99 +73,31 @@ export function Find({
   close: () => void;
 }) {
   const [q, set] = useState(query);
-  const [choice, choose] = useState<"tab" | "sort" | "category" | null>(null);
-  const [page, go] = useState(0);
   const sorts = { recent: "Most recent", price: "Lowest price", expiry: "Earliest expiry", name: "Product name" };
-  const options =
-    choice === "tab"
-      ? Object.entries(filters)
-      : choice === "sort"
-        ? Object.entries(sorts)
-        : [
-            ["", "All categories"],
-            ...Array.from(new Set(items.map((p) => p.category)))
-              .sort()
-              .map((c) => [c, c]),
-          ];
-  const back = () => (choice ? choose(null) : close());
-  const button = (key: NonNullable<typeof choice>, label: string, value: string) => (
-    <button
-      type="button"
-      className="option"
-      onClick={() => {
-        go(0);
-        choose(key);
-      }}
-    >
-      {label}
-      <span>{value}</span>
-      <Icon name="chevron-right" />
-    </button>
-  );
+  const categories = Array.from(new Set(items.map(p => p.category))).sort();
+  const options = (labels: Record<string, string>) => Object.entries(labels).map(([value, label]) => ({ value, label }));
   return (
-    <Dialog
-      title={
-        choice
-          ? "Select " + (choice === "tab" ? "status" : choice)
-          : search
-            ? "Search listings"
-            : "Filter and sort"
-      }
-      kind={choice ? "choice" : "findSheet"}
-      close={back}
-    >
-      {choice ? (
-        <>
-          <div className="choices">
-            {options.slice(page * 4, page * 4 + 4).map(([key, label]) => (
-              <button
-                className={"option " + (q[choice] === key ? "chosen" : "")}
-                key={key}
-                onClick={() => {
-                  set({ ...q, [choice]: key });
-                  choose(null);
-                }}
-              >
-                <span>{label}</span>
-                {q[choice] === key && <Icon name="check" />}
-              </button>
-            ))}
+    <Dialog title={search ? "Search listings" : "Filter and sort"} kind="findSheet" close={close}>
+      <form id="quick" onSubmit={e => { e.preventDefault(); apply(q); }}>
+        {search ? (
+          <Input label="Product, grade, origin or listing code" value={q.term} name="term"
+            autoComplete="off" onChange={e => set({ ...q, term: e.target.value })} />
+        ) : (
+          <div className="listing-filters">
+            <Select floating label="Status" value={q.tab} options={options(filters)}
+              onChange={e => set({ ...q, tab: e.target.value as Query["tab"] })} />
+            <Select floating label="Category" value={q.category}
+              options={[{ value: "", label: "All categories" }, ...categories]}
+              onChange={e => set({ ...q, category: e.target.value })} />
+            <Select floating label="Order" value={q.sort} options={options(sorts)}
+              onChange={e => set({ ...q, sort: e.target.value as Query["sort"] })} />
           </div>
-          {options.length > 4 && <Pager page={page} total={Math.ceil(options.length / 4)} go={go} />}
-        </>
-      ) : (
-        <form
-          id="quick"
-          onSubmit={(e) => {
-            e.preventDefault();
-            apply(q);
-          }}
-        >
-          {search ? (
-            <Input
-              label="Product, grade, origin or listing code"
-              value={q.term}
-              name="term"
-              autoComplete="off"
-              onChange={(e) => set({ ...q, term: e.target.value })}
-            />
-          ) : (
-            <div>
-              {button("tab", "Status", filters[q.tab])}
-              {button("category", "Category", q.category || "All categories")}
-              {button("sort", "Order", sorts[q.sort])}
-            </div>
-          )}
-          <div className="buttons">
-            <button type="submit" className="cta">
-              {search ? "Search" : "Apply filters"}
-            </button>
-            <button type="button" className="minor" onClick={() => apply(initial)}>
-              Reset all
-            </button>
-          </div>
-        </form>
-      )}
+        )}
+        <div className="buttons">
+          <button type="submit" className="cta">{search ? "Search" : "Apply filters"}</button>
+          <button type="button" className="minor" onClick={() => apply(initial)}>Reset all</button>
+        </div>
+      </form>
     </Dialog>
   );
 }

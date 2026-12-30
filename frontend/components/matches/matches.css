@@ -18,7 +18,6 @@
     display: none;
   }
   grid-template-rows: 44px minmax(0, 1fr);
-  background: radial-gradient(ellipse 55% 66% at 0 0, var(--wash), transparent 82%), var(--ground);
   font-size: clamp(14px, 1.05vw, 18px);
   .topline {
     font-size: 14px;

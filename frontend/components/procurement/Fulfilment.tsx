@@ -3,7 +3,7 @@ import { useState } from "react";
 import { money, trade } from "@/lib/trade";
 import { KIND, STATUS, dueLabel } from "@/components/trade/DealPayments";
 import { useTraderTheme } from "@/lib/useTraderTheme";
-import { Bar, Facts, Hero, Icon, Pager, Wait, useCapacity, useRead, type Pair } from "./Kit";
+import { Bar, Facts, Hero, Icon, Pager, Wait, useRead, type Pair } from "./Kit";
 import type { Context } from "./Workspace";
 
 export function Journey({ code }: Context) {
@@ -55,8 +55,6 @@ export function Journey({ code }: Context) {
 }
 export function Shipping({ code }: Context) {
   const files = useRead(code, () => trade.shippingDocuments(code));
-  const [i, I] = useState(0);
-  const { size, ref } = useCapacity(60);
   if (!files.data) return <Wait {...files} />;
   return (
     <>
@@ -64,9 +62,9 @@ export function Shipping({ code }: Context) {
         <h2>Shipping files</h2>
         <Icon name="file" size={25} />
       </div>
-      <div className="bs-lines" ref={ref}>
+      <div className="bs-lines bs-records">
         {files.data.length ? (
-          files.data.slice(i * size, (i + 1) * size).map((f) => (
+          files.data.map((f) => (
             <a
               className="bs-item"
               key={f.id}
@@ -91,7 +89,6 @@ export function Shipping({ code }: Context) {
           </div>
         )}
       </div>
-      <Pager page={i} count={Math.ceil(files.data.length / size)} set={I} />
       <a className="minor" href="#journey">
         Track shipment
       </a>

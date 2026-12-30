@@ -93,13 +93,13 @@
   & .seam path:nth-child(-n+2),& .portal[data-buying=true] .seam path:nth-child(n+3) { opacity:.32 }
   & .portal[data-buying=true] .seam path:nth-child(-n+2) { opacity:1 }
 
-  /* The photograph fades through progressively stronger frosted glass. */
+  /* The cover ends at the ledger of metrics. */
   & .business { clip-path:inset(0 round var(--radius)); isolation:isolate; position:relative; overflow:hidden; border-radius:var(--radius); display:grid; grid-template-rows:1fr 46%; padding:0 var(--pad); background:var(--ground) }
   & .cover,& .business::before,& .business::after { position:absolute; inset:0; z-index:-1 }
   & .cover { z-index:-3; background:url("/media/gen/port-day-1536.webp") center 48%/cover }
   &[data-mode=dark] .cover { background-image:url("/media/gen/port-night-1536.webp") }
   & .business::before { content:""; z-index:-2; background:linear-gradient(105deg,#0a1719bf,transparent 65%),linear-gradient(#0003,transparent) }
-  & .business::after { content:""; backdrop-filter:blur(23px); mask:linear-gradient(transparent 30%,#000 69%); background:linear-gradient(transparent 8%,var(--frost) 82%,var(--ground)) }
+  & .business::after { content:""; background:linear-gradient(transparent, #09120d75) }
   & .identity { gap:12px; color:white; min-width:0 }
   & .identity .theme,& .identity>.primary { padding:0 18px; border-radius:16px; font-weight:650 }
   & .identity .theme { background:#171b1880; backdrop-filter:blur(14px); box-shadow:inset 0 0 0 1px #fff3 }
@@ -112,7 +112,7 @@
   & .verification { background:#17201894; backdrop-filter:blur(16px); font:600 12px "DM Sans"; padding:3px 7px 3px 3px; box-shadow:inset 0 0 0 1px #fff4 }
   & .verification b,& .metrics em,& .cargo-info em { color:#253408; background:#e5f3ad; padding:4px 9px; font-style:normal }
   & .verification:not([data-status=verified]) b { background:#ffdfad; color:#633d0b }
-  & .metrics { display:grid; grid-template-columns:1.16fr 1fr 1fr .97fr; padding:1.6dvh 0; min-height:0 }
+  & .metrics { position:relative; margin-inline:calc(-1 * var(--pad)); background:var(--paper); box-shadow:inset 0 1px var(--rule); font-variant-numeric:tabular-nums; display:grid; grid-template-columns:1.16fr 1fr 1fr .97fr; padding:1.6dvh 0; min-height:0 }
   & .metrics>* { min-width:0; display:flex; flex-wrap:wrap; align-content:center; align-items:center; gap:4px 9px; text-align:left }
   & .metrics>*+* { padding-left:var(--pad); border-left:1px solid color-mix(in srgb,var(--ink) 16%,transparent) }
   & .metrics>*>span { width:100%; display:flex; align-items:center; gap:4px; font-size:clamp(13px,1vw,18px); white-space:nowrap; font-weight:600 }
@@ -521,7 +521,7 @@
   .seller-home[data-mode] header.topline :is(button.theme,button.profile,button.alerts,button.search,button.circle) {
     min-width:44px; min-height:44px; flex-shrink:0
   }
-  .seller-home:is(.term-home,.negotiation,.sample-home,.quote-shell) { grid-template-rows:44px minmax(0,1fr) }
+  .seller-home[data-mode]:is(.term-home,.negotiation,.sample-home,.quote-shell) { grid-template-rows:44px minmax(0,1fr) }
   .seller-home:is(.term-home,.negotiation,.sample-home,.quote-shell) header.topline { gap:6px }
   .seller-home:is(.term-home,.negotiation,.sample-home) .topline .seller-label { min-width:0 }
   .seller-home:is(.term-home,.negotiation,.sample-home) .topline .wordmark span { width:clamp(72px,25vw,118px) }
@@ -673,4 +673,39 @@
     }
     & .shipments .empty { overflow-y: auto; justify-content: safe center; }
   }
+}
+
+/* The segmented control shows the current view, the lime fill marks a commitment. */
+.seller-home:not(.credit-wallet, .pp) {
+  background: var(--material-grain) var(--ground);
+  --ground: var(--stock);
+  --paper: var(--sheet);
+  --muted: var(--subtext);
+  --rule: var(--divider);
+  --relief: var(--rim);
+  --inset: var(--recess);
+  --radius: 20px;
+  --highlight: var(--selection-edge);
+  --wash: var(--selection);
+
+  & .segment:not(.portal) :is([aria-current], [aria-pressed="true"]) {
+    color: var(--on-pressed);
+    background: var(--pressed);
+    box-shadow: none;
+    font-weight: 700;
+  }
+  & .segment .slider { background: var(--pressed); box-shadow: none }
+  & .segment:not(.portal) [aria-current] svg { color: inherit }
+  & .business { box-shadow: var(--rim) }
+
+  /* When the map is a shallow strip, center the labels on their ports. */
+  @container (height < 100px) {
+    & .cargo .atlas :is(.origin, .destination) { translate: -50% -50%; }
+    & .cargo .atlas :is(.origin, .destination)::after, & .cargo .map-caption { display: none; }
+  }
+  & .metrics { padding-inline: var(--pad) }
+  & .metrics > * + * { border-color: var(--divider) }
+  & .metrics > * > span { color: var(--subtext); font-weight: 650 }
+  & .metrics strong, & .price, & .count { font-variant-numeric: tabular-nums }
+  & :is(.cycle button, .round, .paging button):enabled { box-shadow: inset 0 0 0 1px var(--divider) }
 }

@@ -385,10 +385,9 @@ function Editor({ me, initial }: { me: Me; initial: ProductRead | null }) {
       </Note>,
     );
   let limit = [3, 4, 3, split ? 3 : 4, 4, 3, 2][step];
-  if (step === 1 && rows.length > 4) limit = 3;
   if ((flat && size.height < 406) || (phone && size.height < 645)) limit = Math.min(limit, 2);
   if (step === 2 && tab === 2 && ((phone && size.height < 620) || (flat && size.height < 380))) limit = 1;
-  if (step === 3 && split && !tab) limit = 1;
+  if (step === 1 || step === 3) limit = rows.length;
   const pages = Math.ceil(rows.length / limit);
   const index = step === 3 && !split && pos.tab === 1 ? pos.row + 1 : pos.row;
   const page = Math.min(pages - 1, Math.floor(index / limit));
@@ -476,6 +475,12 @@ function Editor({ me, initial }: { me: Me; initial: ProductRead | null }) {
     "Compare approved and proposed values.",
     "Check your next step.",
   ][step];
+  useLayoutEffect(() => {
+    if (step !== 1 && step !== 3) return;
+    const row = entry.current?.querySelectorAll<HTMLElement>(".rowSlot > *")[index];
+    row?.scrollIntoView({ block: index ? "nearest" : "start" });
+  }, [step, tab, index, template]);
+
   // Keep the controls fixed. Hide supplementary guidance if it would crowd the action bar.
   useLayoutEffect(() => {
     const node = entry.current!;

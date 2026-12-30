@@ -1,7 +1,7 @@
 /* Profile panels share the portal’s spacing, type, navigation and theme. */
 .seller-home.bp {
-  --line:#171b1717; --shade:#171b170a; --soft:#516500; --groove:#dcdad1; --meter:#a5bd0b; --title-ink:#141816; --black-ink:#131709; --ctrl:#fff; --field-border:rgba(35,46,36,.15); --low:#f4f3ef; --blue:#275ca8; --bluebg:#e7f0ff; --amberbg:#fff0d7; --violet:#7951ad; --violetbg:#efe9fa; --soft-danger:#fff2ef; --glow:0 4px 15px #76851218; --spring:cubic-bezier(.27,1.53,.41,1); --fs:clamp(14px,1.06vw,18px); --sub:clamp(13px,.97vw,16px); --h2:clamp(21px,1.68vw,30px); --button-h:clamp(44px,5.35dvh,55px); --field-h:clamp(46px,5.95dvh,62px); --thumb:#141615; --on-thumb:#fff; --focus-line:var(--focus-ring);
-  &[data-mode="dark"] { --line:#ffffff1a; --shade:#ffffff0c; --soft:#dae972; --groove:#3e4540; --meter:#c9dd3e; --title-ink:#f4f3ee; --ctrl:#161917; --field-border:rgba(203,213,206,.16); --low:#252825; --blue:#a1c8ff; --bluebg:#233143; --amberbg:#403323; --violet:#d8b7ff; --violetbg:#372d46; --soft-danger:#382724; --thumb:#edece6; --on-thumb:#0c0e0d; --focus-line:var(--green)
+  --line:var(--divider); --shade:#171b170a; --soft:#516500; --groove:#dcdad1; --meter:#a5bd0b; --title-ink:#141816; --black-ink:#131709; --ctrl:#fff; --field-border:var(--control-line); --low:#f4f3ef; --blue:#275ca8; --bluebg:#e7f0ff; --amberbg:#fff0d7; --violet:#7951ad; --violetbg:#efe9fa; --soft-danger:#fff2ef; --glow:0 4px 15px #76851218; --spring:cubic-bezier(.27,1.53,.41,1); --fs:clamp(14px,1.06vw,18px); --sub:clamp(13px,.97vw,16px); --h2:clamp(21px,1.68vw,30px); --button-h:clamp(44px,5.35dvh,55px); --field-h:clamp(46px,5.95dvh,62px); --thumb:#141615; --on-thumb:#fff; --focus-line:var(--selection-edge);
+  &[data-mode="dark"] { --line:var(--divider); --shade:#ffffff0c; --soft:#dae972; --groove:#3e4540; --meter:#c9dd3e; --title-ink:#f4f3ee; --ctrl:#161917; --field-border:var(--control-line); --low:#252825; --blue:#a1c8ff; --bluebg:#233143; --amberbg:#403323; --violet:#d8b7ff; --violetbg:#372d46; --soft-danger:#382724; --thumb:#edece6; --on-thumb:#0c0e0d; --focus-line:var(--green)
  }
   & :where(.bp-identity,.bp-body,.bp-sheet) h1,& :where(.bp-identity,.bp-body,.bp-sheet) h2,& :where(.bp-identity,.bp-body,.bp-sheet) h3,& :where(.bp-identity,.bp-body,.bp-sheet) p { margin:0 }
   & :where(.bp-identity,.bp-body,.bp-sheet) button:where(:not(.touch-none,.field,[role=option])),& input,& textarea.field { font:inherit; color:inherit; letter-spacing:inherit }
@@ -140,7 +140,8 @@
   & #correction .bp-field { margin-top:auto }
   & #correction .formHint { margin-top:-1.2dvh }
   & .reviewed { flex:1; display:flex; border-top:1px solid var(--line); margin-bottom:-1.5dvh }
-  & .docLine { width:100%; min-height:45px }
+  & .docList { overflow-y:auto; overscroll-behavior:contain; padding:3px }
+  & .docList .docLine { width:100%; flex:none; min-height:60px; padding-block:8px }
   & .docLine>span:nth-child(2) { display:grid; gap:3px }
   & .docLine b { font-size:1.06em }
   & .docLine>svg { margin-left:0 }

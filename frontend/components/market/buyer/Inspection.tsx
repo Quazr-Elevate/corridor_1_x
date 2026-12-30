@@ -27,32 +27,33 @@ function Gallery({ lot, detail, close }: { lot: Lot; detail?: Detail; close: () 
 
 function Documents({ detail }: { detail: Detail }) {
   const { me } = useMe();
-  const [index, set] = useState(0);
-  const cert = detail.certificates[index];
   const canOpen = me?.verification.status === "verified";
+  if (!detail.certificates.length) return <div className="empty">No public certificates for this lot.</div>;
   return <div className="facts cert">
-    {cert ? <>
-      {canOpen ? <a href={assetUrl(cert.url)} target="_blank" rel="noopener noreferrer">
-        <Icon name="doc-check" /><b>{cert.name}</b><Icon name="external" />
-      </a> : <span><Icon name="lock" />{cert.name}</span>}
-      <div className="between"><small>{canOpen ? "Downloads are logged." : "Verify to open documents."}</small>
-        <Pager offset={index} size={1} total={detail.certificates.length} go={set} /></div>
-    </> : <p>No public certificates for this lot.</p>}
+    <small>{canOpen ? "Downloads are logged." : "Verify to open documents."}</small>
+    <ul className="records" aria-label="Certificates" tabIndex={0}>
+      {detail.certificates.map(cert => <li key={cert.id}>
+        {canOpen ? <a href={assetUrl(cert.url)} target="_blank" rel="noopener noreferrer">
+          <Icon name="doc-check" /><b>{cert.name}</b><Icon name="external" />
+        </a> : <span><Icon name="lock" />{cert.name}</span>}
+      </li>)}
+    </ul>
   </div>;
 }
 
 function Specifications({ detail }: { detail: Detail }) {
-  const [index, set] = useState(0);
   const rows = [
     ...detail.specs.map(s => [s.name, [specValue(s.value, s.unit, s.operator), s.testMethod].filter(Boolean).join(" · ")]),
     ["Category", detail.category], ["Grade", detail.grade], ["Variety", detail.variety],
     ["Monthly capacity", formatQty(detail.capacityPerMonth, detail.capacityUnit || detail.unit)],
     ["Description", detail.description],
-  ].flatMap(([name, value]) => value ? (value.match(/[\s\S]{1,86}/gu) ?? []).map(text => ({ name, text })) : []);
+  ];
   return <div className="facts cert">
-    <div className="between"><b>{rows[index]?.name}</b>
-      <Pager offset={index} size={1} total={rows.length} go={set} /></div>
-    <p key={index}>{rows[index]?.text}</p>
+    <dl className="records" aria-label="Specifications" tabIndex={0}>
+      {rows.map(([name, value], i) => value && <div key={i}>
+        <dt>{name}</dt><dd>{value}</dd>
+      </div>)}
+    </dl>
   </div>;
 }
 

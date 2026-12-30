@@ -19,6 +19,25 @@ export const PRODUCT_CATEGORIES = [
   "Coffee",
   "Other",
 ] as const;
+const examples: Record<(typeof PRODUCT_CATEGORIES)[number], string> = {
+  Rice: "1121 Steam Basmati",
+  Sugar: "Refined white sugar",
+  Wheat: "Hard red milling wheat",
+  Pulses: "Split red lentils",
+  Spices: "Whole black pepper",
+  Oilseeds: "White sesame seeds",
+  Cotton: "Long staple cotton",
+  Millets: "Pearl millet",
+  Tea: "Assam black tea",
+  Coffee: "Arabica green beans",
+  Other: "Product name and variety",
+};
+
+export function productExample(category: string) {
+  const key = PRODUCT_CATEGORIES.find(c => c === category);
+  return examples[key ?? "Other"];
+}
+
 export const PRODUCT_UNITS = ["MT", "kg", "quintal"] as const;
 export const PRODUCT_PACKAGING = ["Jute", "PP woven", "HDPE", "Bulk", "Other"] as const;
 export const INCOTERMS = ["EXW", "FOB", "CIF", "CFR", "DAP", "DDP"] as const;

@@ -282,6 +282,7 @@ def journey(b, w, h, theme):
     expect(p.locator(".tile")).to_have_count(3)
     if w <= 900:
         click(p, "Documents")
+    expect(p.locator("#formRows .doc")).to_have_count(len(TEMPLATE["certificateTypes"]))
     click(p, "Manage Certificate of analysis")
     expect(p.locator("dialog")).to_contain_text("Include the lot reference.")
     with p.expect_file_chooser() as fc:

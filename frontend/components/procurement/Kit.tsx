@@ -198,28 +198,18 @@ function displayValue(value: string | undefined | null) {
 }
 export type Pair = [string, string | null | undefined];
 export function Facts({ items, edit }: { items: Pair[]; edit?: (i: number) => void }) {
-  const [at, set] = useState(0),
-    [read, show] = useState<Pair>();
-  const { ref, size } = useCapacity(44, 8);
-  const pages = Math.ceil(items.length / size),
-    page = Math.max(0, Math.min(pages - 1, at));
   return (
     <div className="bs-facts">
-      <div className="bs-lines" ref={ref}>
-        {items.slice(page * size, (page + 1) * size).map(([k, v], i) => (
-          <button className="bs-line" key={k + i} onClick={() => (edit ? edit(i + page * size) : show([k, v]))}>
-            <span>{k}</span>
-            <b>{displayValue(v)}</b>
-            <Icon name={edit ? "pen" : "chevron-right"} size={15} />
-          </button>
-        ))}
+      <div className="bs-lines bs-records" tabIndex={edit ? undefined : 0}>
+        {items.map(([k, v], i) => {
+          const content = <><span>{k}</span><b>{displayValue(v)}</b></>;
+          return edit ? (
+            <button className="bs-line" key={k + i} onClick={() => edit(i)}>
+              {content}<Icon name="pen" size={15} />
+            </button>
+          ) : <div className="bs-line" key={k + i}>{content}</div>;
+        })}
       </div>
-      <Pager page={page} count={pages} set={set} />
-      {read && (
-        <Sheet title={read[0]} close={() => show(undefined)}>
-          <PagedText text={read[1] || "—"} label={read[0]} />
-        </Sheet>
-      )}
     </div>
   );
 }
@@ -240,12 +230,8 @@ export function Picker({
   multiple?: boolean;
   search?: boolean;
 }) {
-  const [q, Q] = useState(""),
-    [n, N] = useState(0);
-  const { ref, size } = useCapacity(45, 9);
+  const [q, Q] = useState("");
   const list = values.filter((v) => v.toLowerCase().includes(q.toLowerCase()));
-  const count = Math.ceil(list.length / size),
-    page = Math.max(0, Math.min(n, count - 1));
   return (
     <Sheet title={title} close={close}>
       {search && (
@@ -255,12 +241,11 @@ export function Picker({
           value={q}
           onChange={(e) => {
             Q(e.target.value);
-            N(0);
           }}
         />
       )}
-      <div className="bs-lines" ref={ref}>
-        {list.slice(page * size, page * size + size).map((v) => (
+      <div className="bs-lines bs-records" key={q}>
+        {list.map((v) => (
           <button
             className="bs-line"
             key={v}
@@ -276,7 +261,6 @@ export function Picker({
         ))}
         {!list.length && <p>No results</p>}
       </div>
-      <Pager page={page} count={count} set={N} />
       {multiple && (
         <button className="primary" onClick={close}>
           Done

@@ -300,10 +300,23 @@ CHECK = """() => {
  if(!root)return ['missing frame'];
  if(document.documentElement.scrollHeight>innerHeight||document.documentElement.scrollWidth>innerWidth||scrollY||scrollX)bad.push('scroll');
  for(const el of [root,...root.querySelectorAll('.bs-card,.bs-main,.bs-content,.bs-pane,.bs-review,.bs-lines,.bs-fields,.bs-inset,.bs-grid,footer,.sheet,button,input,a,fieldset')]){
+   // Rows may be below the fold inside their dedicated reader. Verify
+   // reachability instead of assuming the complete record fits on one page.
+   const reader=el.closest('.bs-records,fieldset:has(.bs-quality)');
+   if(reader && reader!==el && el.matches('button,a,input')) {
+     el.scrollIntoView({block:'nearest'});
+     const box=el.getBoundingClientRect(), area=reader.getBoundingClientRect();
+     if(box.top<area.top-1||box.bottom>area.bottom+1)bad.push([el.className,'unreachable']);
+   }
    const b=el.getBoundingClientRect();
    if(!b.height||!b.width||getComputedStyle(el).visibility==='hidden')continue;
+   const scroll=reader===el && getComputedStyle(el).overflowY==='auto';
    const dy=el.scrollHeight-el.clientHeight, dx=el.scrollWidth-el.clientWidth;
-   if(b.y< -1||b.bottom>innerHeight+1||b.x< -1||b.right>innerWidth+1||(!el.matches('input,a,button')&&(dy>2||dx>2)))
+   if(reader && el.matches('.bs-quality') && getComputedStyle(reader).overflowY==='auto'){
+     if(dx>2||el.scrollHeight>reader.scrollHeight+2)bad.push(['quality fields clipped']);
+     continue;
+   }
+   if(b.y< -1||b.bottom>innerHeight+1||b.x< -1||b.right>innerWidth+1||(!el.matches('input,a,button')&&((dy>2&&!scroll)||dx>2)))
      bad.push([el.className||el.tagName,dx,dy,Math.round(b.bottom),el.innerText.slice(0,20)]);
  }
  return bad
@@ -432,9 +445,19 @@ def run(browser):
     assert not f.calls
     f.draft = DRAFT.copy()
     visit("/new")
-    p.get_by_label("Product", exact=True).fill("1121 Steam Basmati")
+    product = p.get_by_label("Product", exact=True)
+    p.locator(".bs-crops").get_by_text("Wheat").click()
+    assert "wheat" in product.get_attribute("placeholder").lower()
+    product.fill("My variety")
+    p.locator(".bs-crops").get_by_text("Rice").click()
+    assert product.input_value() == "My variety"
+    assert "Basmati" in product.get_attribute("placeholder")
+    product.fill("1121 Steam Basmati")
     click("Create draft")
     p.wait_for_selector(".bs-steps [aria-current=step]:nth-child(2)", state="attached")
+    p.locator(".bs-quality input").nth(2).wait_for()
+    assert p.locator(".bs-quality input").count() == 3
+    assert not p.locator(".bs-quality .q-pager").count()
     assert f.calls[-1][1:] == (
         "/rfqs",
         {"kind": "open", "category": "Rice", "productName": "1121 Steam Basmati"},

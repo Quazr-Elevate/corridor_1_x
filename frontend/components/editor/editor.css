@@ -3,9 +3,6 @@
   grid-template-rows: 44px minmax(0, 1fr);
   padding: clamp(12px, 2dvh, 26px) clamp(16px, 2.2vw, 44px);
   gap: clamp(12px, 1.15vw, 20px);
-  background:
-    radial-gradient(ellipse 55% 66% at 0 0, var(--wash), transparent 82%),
-    radial-gradient(ellipse 54% 56% at 88% 100%, #bb99580d, transparent), var(--ground);
   .primary-nav [aria-current] {
     color: var(--paper);
     background: var(--ink);
@@ -92,10 +89,10 @@
 
 .seller-home .editor-body {
   & {
-    --plate: #fcfbfa;
+    --plate: var(--sheet);
     --seg: #f3f0eb;
-    --quiet: #686d66;
-    --line: #171b1717;
+    --quiet: var(--subtext);
+    --line: var(--divider);
     --shade: #171b170a;
     --green: #155d45;
     --mint: #dff2e6;
@@ -105,11 +102,11 @@
     --title-ink: #141816;
     --black-ink: #131709;
     --wash: rgba(196, 216, 46, 0.125);
-    --paper-shadow: -5px -5px 18px #ffffffbb, 5px 7px 20px #6c573415, inset 0 0 0 1px #ffffffa8;
+    --paper-shadow: var(--rim);
     --rise: 0 4px 12px #38271121, inset 0 1px 1px #ffffff6b;
     --inset: inset 3px 3px 8px #51360e22, inset -2px -2px 5px #fffc;
     --ctrl: #fff;
-    --field-border: rgba(35, 46, 36, 0.15);
+    --field-border: var(--control-line);
     --low: #f4f3ef;
     --base-green: #eaf3bd;
     --blue: #275ca8;
@@ -129,14 +126,14 @@
     --h2: clamp(21px, 1.68vw, 30px);
     --thumb: #141615;
     --on-thumb: #fff;
-    --focus-line: #a4be04;
+    --focus-line: var(--selection-edge);
   }
   &[data-mode="dark"] {
-    --plate: #1b1e1c;
+    --plate: var(--sheet);
     --seg: #141514;
-    --line: #ffffff1a;
+    --line: var(--divider);
     --shade: #ffffff0c;
-    --quiet: #acb4ac;
+    --quiet: var(--subtext);
     --green: #95e4b8;
     --mint: #203f32;
     --soft: #dae972;
@@ -144,11 +141,11 @@
     --meter: #c9dd3e;
     --title-ink: #f4f3ee;
     --wash: rgba(196, 216, 46, 0.1);
-    --paper-shadow: 0 7px 20px #0003, inset 0 0 0 1px #ffffff12;
+    --paper-shadow: var(--rim);
     --inset: inset 2px 3px 7px #000c, inset -1px -1px 3px #fff1;
     --rise: 0 4px 12px #0006, inset 0 1px 1px #fff2;
     --ctrl: #161917;
-    --field-border: rgba(203, 213, 206, 0.16);
+    --field-border: var(--control-line);
     --low: #252825;
     --base-green: #343f1c;
     --blue: #a1c8ff;
@@ -157,7 +154,7 @@
     --amberbg: #403323;
     --thumb: #edece6;
     --on-thumb: #0c0e0d;
-    --focus-line: var(--lime);
+    --focus-line: var(--selection-edge);
   }
   h1,
   h2,
@@ -2736,8 +2733,10 @@
   }
 }
 
-@media (max-width:900px) and (min-height:700px) {
+@media (max-width:900px) and (min-height:650px) {
   .seller-home.editor-shell { grid-template-rows:44px minmax(0,1fr) }
+  .seller-home.editor-shell .editor-body { grid-template-rows:44px minmax(0,1fr) }
+  .seller-home.editor-shell .editor-body .spec { grid-template-columns:minmax(0,1fr) 23% 26% 44px }
   .seller-home.editor-shell .editor-body .tabs { min-height:52px }
   .seller-home.editor-shell .editor-body .circle { min-height:44px; min-width:44px }
 }
@@ -2745,3 +2744,14 @@
 @media (max-width: 799px) and (min-height: 730px) {
   .seller-home .editor-body #heading #saved button { min-height: 44px; }
 }
+
+.editor-body #entry:is(.state1, .state3) #formRows,
+.editor-body #sheet .choices {
+  min-height: 0;
+  max-height: 60dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 4px;
+}
+.editor-body #entry:is(.state1, .state3) #formRows { grid-auto-rows: max-content; }
+.editor-body #sheet .choices .option { flex-shrink: 0; }

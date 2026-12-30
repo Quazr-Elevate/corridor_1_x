@@ -180,13 +180,13 @@ def journeys(browser):
         expect(p.locator("button[type=submit]")).to_have_count(0)
 
     p.locator("#position").fill("Sales manager")
-    p.once("dialog",lambda d:d.dismiss())
     row(1)
+    p.get_by_role("button", name="Keep editing").click()
     expect(p.locator("#position")).to_have_value("Sales manager")
     a.reject=True
     p.get_by_role("button",name="Profile menu").click()
-    p.once("dialog",lambda d:d.dismiss())
     p.get_by_role("button",name="Sign out").click()
+    p.get_by_role("button", name="Keep editing").click()
     p.keyboard.press("Escape")
     expect(p.locator("#position")).to_have_value("Sales manager")
     p.locator("button[type=submit]").click()

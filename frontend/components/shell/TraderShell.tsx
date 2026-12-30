@@ -9,12 +9,10 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { api, ApiError, type Me } from "@/lib/api";
 import { cn } from "@/lib/cn";
 import { canSubmit } from "@/lib/verification";
-import { MEDIA } from "@/lib/media";
 import { press, PressLink } from "@/components/motion/Press";
 import { useTraderTheme } from "@/lib/useTraderTheme";
 import { MeContext } from "@/lib/useMe";
 import { UnsavedGuardProvider, useUnsavedGuard } from "@/lib/useUnsavedGuard";
-import { AmbientPhoto } from "@/components/art/AmbientPhoto";
 import { FxProvider } from "@/components/fx/FxContext";
 import { EASE, SPRING } from "@/components/motion/tokens";
 import { LinkButton } from "@/components/ui/Button";
@@ -26,7 +24,7 @@ import { ToastProvider } from "@/components/ui/Toast";
 import { CommandPalette } from "@/components/trader/CommandPalette";
 import { buildCommands, navigateTo } from "@/components/trader/commands";
 import { initials } from "@/components/trader/format";
-import { LensProvider, homePath, useLens } from "@/components/trader/lens";
+import { LensProvider, homePath, lensFor, useLens } from "@/components/trader/lens";
 
 /**
  * Trader surface (Daybreak or Night Passage) — matches the approved portal (/corridor):
@@ -106,7 +104,10 @@ function TraderShellInner({ children, requireAuth }: { children: ReactNode; requ
     return () => document.removeEventListener("visibilitychange", onVisible);
   }, [fetchMe]);
 
-  const page = traderPage(pathname);
+  // /dashboard is shared by buyer-only and seller accounts. Don't guess before /me.
+  const page = pathname === "/dashboard"
+    ? !me ? "Home" : lensFor(me) === "buying" ? "Buyer Home" : "Seller Home"
+    : traderPage(pathname);
   usePageTitle(page);
   const signedIn = !!me;
   const showDock = signedIn;
@@ -130,7 +131,7 @@ function TraderShellInner({ children, requireAuth }: { children: ReactNode; requ
           </main>
         ) : (
         <div data-surface="trader" data-night={dark} className="relative isolate min-h-dvh text-fg">
-          <AmbientPhoto media={dark ? MEDIA.portNight : MEDIA.portDay} blobs={!dark} position="fixed" className="-z-10" />
+          <div aria-hidden="true" className="fixed inset-0 -z-10 bg-ground" style={{ backgroundImage: "var(--material-grain)" }} />
           <TopCluster me={me} loading={loading} pathname={pathname} />
           <main className={cn(MEASURE, "pt-2", showDock ? "pb-40" : "pb-20")}>
             {requireAuth && loading && !me ? (
@@ -531,7 +532,6 @@ function ShellError({ message, onRetry }: { message: string; onRetry: () => void
 }
 
 const pages: Record<string, string> = {
-  "/dashboard": "Seller Home",
   "/dashboard/buying": "Buyer Home",
   "/dashboard/business": "Business Profile",
   "/dashboard/account": "Account & Passport",

@@ -1,6 +1,6 @@
 import { PASSPORT_PATH } from "@/lib/verification";
 import Link from "next/link";
-import { useState, type CSSProperties } from "react";
+import type { CSSProperties } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { Icon } from "@/components/ui/Icon";
 import { XMark } from "@/components/ui/Logo";
@@ -21,7 +21,6 @@ import {
   type Section,
   type SheetName,
 } from "./model";
-import { Pager } from "./Fields";
 
 type Common = {
   r: RfqSellerView;
@@ -388,25 +387,6 @@ export function Review({
   );
 }
 
-// Keep words together when paging notes. A single long token can still wrap.
-function lines(text: string) {
-  const result: string[] = [];
-  let line = "";
-  for (const word of text.split(/\s+/u)) {
-    if (line && line.length + 1 + word.length > 64) {
-      result.push(line);
-      line = "";
-    }
-    const parts = word.match(/.{1,64}/gu) ?? [];
-    const last = parts.pop() ?? "";
-    result.push(...parts);
-    line = line ? line + " " + last : last;
-  }
-  if (line) result.push(line);
-  return result;
-}
-
-// Show every value, including long notes and test methods, without a scrolling sheet.
 export function Readout({
   r,
   d,
@@ -420,7 +400,6 @@ export function Readout({
   kind: SheetName;
   quote: Quote | null;
 }) {
-  const [page, set] = useState(0);
   const request = kind === "Request";
   const facts = request
     ? [
@@ -467,17 +446,13 @@ export function Readout({
         .join(" · "),
     ]);
   }
-  const chunks = facts.filter(([, v]) => v).flatMap(([label, v]) => lines(label + " · " + v));
-  const pages = Math.ceil(chunks.length / 4);
+  const rows = facts.filter(([, value]) => value);
   return (
-    <>
-      <div className="readout">
-        {chunks.slice(page * 4, page * 4 + 4).map((s, i) => (
-          <p key={i}>{s}</p>
-        ))}
-        {!chunks.length && <p>No required specifications.</p>}
-      </div>
-      <Pager page={page} count={pages} set={set} />
-    </>
+    <div className="readout" tabIndex={0} role="region" aria-label={kind}>
+      {rows.map(([label, value], i) => (
+        <p key={i}><strong>{label}</strong> · {value}</p>
+      ))}
+      {!rows.length && <p>No required specifications.</p>}
+    </div>
   );
 }

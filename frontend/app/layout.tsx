@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
+import "./materials.css";
 import { BrowserAppearance } from "@/components/providers/BrowserAppearance";
 import { ServiceWorkerRegister } from "@/components/pwa/ServiceWorkerRegister";
 import { MotionProvider } from "@/components/providers/MotionProvider";

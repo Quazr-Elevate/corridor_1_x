@@ -208,11 +208,13 @@ function Workspace({
   >();
   const [selected, select] = useState<string>();
   const [sea, setSea] = useState(false);
-  const [filePage, setFilePage] = useState(0);
+  const fileList = useRef<HTMLDivElement>(null);
   const index = files?.findIndex((f) => f.id === selected) ?? -1;
   const file = files?.[index];
   const count = files?.length ?? 0;
-  const page = Math.max(0, Math.min(filePage, Math.ceil(count / 3) - 1));
+  useEffect(() => {
+    fileList.current?.querySelector("[aria-pressed=true]")?.scrollIntoView({ block: "nearest" });
+  }, [index]);
   const info = progress(t, deadline);
   const { date, sailing, late, stopped, note } = info;
   const ports = { origin: sheet?.portOfLoading ?? null, destination: sheet?.destinationPort ?? null };
@@ -231,7 +233,6 @@ function Workspace({
   };
   const open = (n: number) => {
     select(files?.[n].id);
-    setFilePage(Math.floor(n / 3));
   };
   const details = [
     code,
@@ -363,11 +364,7 @@ function Workspace({
         <section className="paper sh-side">
           <div className="ts-line">
             <h2>Documents</h2>
-            {count > 3 ? (
-              <Pager page={page} count={Math.ceil(count / 3)} set={setFilePage} />
-            ) : (
-              <small>{files && count}</small>
-            )}
+            <small>{files && count}</small>
           </div>
           {!files ? (
             <div className="empty">
@@ -383,11 +380,11 @@ function Workspace({
               <p>{stopped ? note : "Your seller copies will appear here."}</p>
             </div>
           ) : (
-            <div className="sh-files">
-              {files.slice(3 * page, 3 * page + 3).map((f, i) => {
+            <div className="sh-files" ref={fileList}>
+              {files.map((f, i) => {
                 const [title, tag] = fileKinds[f.kind] || ["Document", "DOC"];
                 return (
-                  <button key={f.id} aria-pressed={file?.id === f.id} onClick={() => open(3 * page + i)}>
+                  <button key={f.id} aria-pressed={file?.id === f.id} onClick={() => open(i)}>
                     <i data-type={f.kind}>{tag}</i>
                     <span>
                       <b>{title}</b>

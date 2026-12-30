@@ -38,7 +38,7 @@ function TextFile({ text }: { text: string }) {
     <>
       <div className="sh-text" ref={area} data-large={large}>
         <div className="sh-probe" ref={probe} aria-hidden />
-        <div key={page} aria-live="polite">
+        <div className="loi-copy" aria-live="polite">
           {current && text.slice(current.start, current.end)}
         </div>
       </div>

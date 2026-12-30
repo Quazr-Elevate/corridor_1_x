@@ -1,9 +1,6 @@
 /* The shared seller navigation owns the dock and safe-area insets. */
 .seller-home.my-listings {
   grid-template-rows: 44px minmax(0, 1fr);
-  background:
-    radial-gradient(ellipse 55% 66% at 0 0, var(--wash), transparent 82%),
-    radial-gradient(ellipse 54% 56% at 88% 100%, #bb99580d, transparent), var(--ground);
   .topline .alerts b {
     right: 0;
     top: 0;
@@ -12,7 +9,7 @@
     background: var(--ink);
     color: var(--paper);
   }
-  @media (max-width: 900px) and (min-height: 757px) {
+  @media (max-width: 900px) and (min-height: 650px) {
     --top: clamp(96px, 11.4dvh, 112px);
   }
   @media (max-width: 900px) {
@@ -28,10 +25,10 @@
 }
 .seller-home .listing-body {
   & {
-    --plate: #fcfbfa;
+    --plate: var(--sheet);
     --seg: #f3f0eb;
-    --quiet: #595e57;
-    --line: #171b1717;
+    --quiet: var(--subtext);
+    --line: var(--divider);
     --shade: #171b170a;
     --green: #155d45;
     --mint: #dff2e6;
@@ -43,7 +40,7 @@
     --rise: 0 4px 12px #38271121, inset 0 1px 1px #ffffff6b;
     --inset: inset 3px 3px 8px #51360e22, inset -2px -2px 5px #fffc;
     --ctrl: #fff;
-    --field-border: rgba(35, 46, 36, 0.15);
+    --field-border: var(--control-line);
     --low: #f4f3ef;
     --base-green: #eaf3bd;
     --blue: #275ca8;
@@ -63,14 +60,14 @@
     --field-h: clamp(46px, 5.95dvh, 62px);
     --thumb: #141615;
     --on-thumb: #fff;
-    --focus-line: #a4be04;
+    --focus-line: var(--selection-edge);
   }
   &[data-mode="dark"] {
-    --plate: #1b1e1c;
+    --plate: var(--sheet);
     --seg: #141514;
-    --line: #ffffff1a;
+    --line: var(--divider);
     --shade: #ffffff0c;
-    --quiet: #acb4ac;
+    --quiet: var(--subtext);
     --green: #95e4b8;
     --mint: #203f32;
     --soft: #dae972;
@@ -80,7 +77,7 @@
     --inset: inset 2px 3px 7px #000c, inset -1px -1px 3px #fff1;
     --rise: 0 4px 12px #0006, inset 0 1px 1px #fff2;
     --ctrl: #161917;
-    --field-border: rgba(203, 213, 206, 0.16);
+    --field-border: var(--control-line);
     --low: #252825;
     --base-green: #343f1c;
     --blue: #a1c8ff;
@@ -89,7 +86,7 @@
     --amberbg: #403323;
     --thumb: #edece6;
     --on-thumb: #0c0e0d;
-    --focus-line: var(--lime);
+    --focus-line: var(--selection-edge);
   }
   h1,
   h2,
@@ -2227,4 +2224,17 @@
     opacity: 0.6;
     transform: translateY(55%);
   }
+}
+
+.listing-body .listing-filters {
+  display: grid;
+  gap: 12px;
+  padding: 3px;
+  max-height: 57dvh;
+  overflow: auto;
+  & button.field {
+    height: 44px; background: var(--ctrl); border: 1px solid var(--field-border);
+    border-radius: 12px; padding-inline: 12px 40px; color: var(--ink); box-shadow: none;
+  }
+  & button.field:focus-visible { outline: 2px solid var(--selection-edge); }
 }

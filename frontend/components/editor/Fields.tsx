@@ -10,6 +10,7 @@ import {
   type FormState,
   type SpecDraft,
   PRODUCT_CATEGORIES,
+  productExample,
   PRODUCT_UNITS,
   PRODUCT_PACKAGING,
   INCOTERMS,
@@ -140,7 +141,7 @@ export function inputRows(
   );
   if (step === 0 && !tab)
     return [
-      input("name", "Product name", "e.g. 1121 Basmati rice", 200),
+      input("name", "Product name", productExample(f.category), 200),
       <div className="inputRow" key="category">
         <Pick
           show={show}

@@ -59,9 +59,7 @@ export function BuyerMarket({ initial }: { initial: Initial }) {
   }
   const [screen, show] = useState<View>(initial.id || params.has("lot") ? "detail" : "list");
   const [modal, open] = useState<Modal>(null);
-  const [comparison, setComparison] = useState<{ viewer: string; lot: Lot }>();
-  const other = comparison?.viewer === viewer ? comparison.lot : undefined;
-  function setOther(lot: Lot) { setComparison({ viewer, lot }); }
+  const [comparison, setComparison] = useState<{ viewer: string; first: string; lot: Lot }>();
   const [selected, select] = useState(initial.id ?? params.get("lot"));
   const [size, setSize] = useState(4);
   const list = useRef<HTMLDivElement>(null);
@@ -70,6 +68,11 @@ export function BuyerMarket({ initial }: { initial: Initial }) {
   const visible = rows.slice(0, size);
   const current = visible.find(x => x.id === selected) ?? visible[0];
   const id = selected ?? current?.id;
+  const other = comparison && comparison.viewer === viewer && comparison.first === id
+    ? comparison.lot : undefined;
+  function setOther(lot: Lot) {
+    if (id && lot.id !== id) setComparison({ viewer, first: id, lot });
+  }
   const detail = useDetail(initial, id, viewer, attempt);
   const lot = detail ?? (current?.id === id ? current : undefined);
   const offset = filters.offset ?? 0;
@@ -114,13 +117,18 @@ export function BuyerMarket({ initial }: { initial: Initial }) {
     if (replace) history.replaceState(null, "", path);
     else history.pushState(null, "", path);
     select(null);
+    setComparison(undefined);
     show("list");
     open(null);
   }
   function inspect(x: Lot) {
     const url = new URLSearchParams(pageKey);
     url.set("lot", x.id);
-    if (comparing && x.id !== id) { setOther(x); return; }
+    if (comparing) {
+      if (x.id === id) show("detail");
+      else setOther(x);
+      return;
+    }
     if (initial.id) { router.push("/products?" + url); return; }
     const update = () => {
       if (showList) history.pushState(null, "", "/products?" + url);
@@ -150,12 +158,21 @@ export function BuyerMarket({ initial }: { initial: Initial }) {
     return () => window.removeEventListener("keydown", keys);
   });
   function compare() {
+    if (other) { show("compare"); return; }
     const alternative = rows.find(x => x.id !== id && x.category === lot?.category);
     if (!alternative) return open("pick");
     setOther(alternative);
     show("compare");
   }
   const back = () => navigate(filters, true);
+  function closeComparison() {
+    // Closing the matrix is not a new search. Keep the lot, filters and chosen pair.
+    if (initial.id) { show("detail"); return; }
+    history.replaceState(null, "", "/products" + pageKey);
+    select(id ?? null);
+    show("list");
+    requestAnimationFrame(() => list.current?.querySelector<HTMLElement>("[aria-current]")?.focus());
+  }
   const create = () => router.push(me ? newRequest : "/login?next=" + encodeURIComponent(newRequest));
   const changePage = (n: number) => navigate({ ...filters, offset: n });
   const header = <MarketHeader key={viewer} returnTo={!showList && lot ? lotUrl(lot) : "/products"} dark={dark} toggle={() => setDark(!dark)} search={search} />;
@@ -170,7 +187,7 @@ export function BuyerMarket({ initial }: { initial: Initial }) {
           <button className="category" onClick={() => open("category")}>{filters.category || "All categories"}<Icon name="chevron-down" size={16} /></button>
           <Search value={filters.q ?? ""} apply={q => navigate({ ...filters, q, offset: undefined }, true)} />
         </div>
-        <button className="tool filters" aria-label="Filters" onClick={() => open("filters")}><Icon name="filter" />
+        <button className="tool filters" aria-label="Filters" aria-expanded={modal === "filters"} onClick={() => open("filters")}><Icon name="filter" />
           <span>Filters</span>{count > 0 && <b>{count}</b>}</button>
         <button className="primary new" aria-label="New RFQ" onClick={create} disabled={loading}><Icon name="plus" /><span>New RFQ</span></button>
       </div>
@@ -204,7 +221,7 @@ export function BuyerMarket({ initial }: { initial: Initial }) {
           {id && detail === null ? <><h2>Lot unavailable</h2><button onClick={reload}>Retry</button><button onClick={back}>Back to market</button></>
             : empty || error ? <><h2>Looking for a specific product?</h2><button className="primary" onClick={create}>New RFQ</button></>
               : "Loading details…"}
-        </section> : comparing && other ? <Comparison first={lot} second={other} back={() => show("detail")} leave={back} change={() => open("pick")} start={open} />
+        </section> : comparing && other ? <Comparison first={lot} second={other} back={() => show("detail")} leave={closeComparison} change={() => open("pick")} start={open} />
           : <Inspection key={lot.id} lot={lot} detail={detail} compare={compare} back={back} quantity={filters.orderQuantity}
             retry={reload} start={open} direct={!!initial.id} index={visible.findIndex(x => x.id === lot.id)} />}
       </div>

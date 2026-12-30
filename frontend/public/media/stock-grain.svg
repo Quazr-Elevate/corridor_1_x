@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="180" height="180" viewBox="0 0 180 180">
+  <filter id="tooth" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency=".61 .83" numOctaves="3" stitchTiles="stitch"/>
+    <feColorMatrix type="saturate" values="0"/>
+    <feComponentTransfer>
+      <feFuncR type="linear" slope="2.5" intercept="-.75"/>
+      <feFuncG type="linear" slope="2.5" intercept="-.75"/>
+      <feFuncB type="linear" slope="2.5" intercept="-.75"/>
+      <feFuncA type="linear" slope="0" intercept=".053"/>
+    </feComponentTransfer>
+  </filter>
+  <path d="M0 0h180v180H0z" filter="url(#tooth)"/>
+</svg>
