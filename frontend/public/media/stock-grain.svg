@@ -11,12 +11,12 @@
   </filter>
   <style>
     #day:target .grain { opacity: .64; }
-    #day:target circle { fill: #283820; fill-opacity: .11; }
+    #day:target circle { fill: #283820; fill-opacity: .24; }
   </style>
   <g id="day">
     <defs>
       <pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse">
-        <circle cx="12.5" cy="12.5" r=".9" fill="#e5efd8" fill-opacity=".105"/>
+        <circle cx="12.5" cy="12.5" r=".9" fill="#e5efd8" fill-opacity=".20"/>
       </pattern>
     </defs>
     <path class="grain" d="M0 0h192v192H0z" filter="url(#tooth)"/>
