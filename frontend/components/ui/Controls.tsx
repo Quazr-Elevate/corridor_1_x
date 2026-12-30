@@ -291,8 +291,13 @@ export function HoldButton({
       : tone === "danger"
         ? "bg-danger-soft text-danger"
         : "solid";
+  // Danger is a CSS variable, so Tailwind can't build an opacity modifier for it.
   const fillCls =
-    tone === "commit" ? "bg-ink/15" : tone === "danger" ? "bg-danger/20" : "bg-lime/30";
+    tone === "commit"
+      ? "bg-ink/15"
+      : tone === "danger"
+        ? "bg-[color-mix(in_srgb,var(--c-danger)_30%,transparent)]"
+        : "bg-lime/30";
 
   return (
     <button
