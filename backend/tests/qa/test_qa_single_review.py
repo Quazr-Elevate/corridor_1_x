@@ -107,3 +107,32 @@ async def test_rejected_doc_counts_as_missing_until_replaced(client, admin_clien
     uid = await user_id_for(admin_client, email)
     await admin_client.post(f"/admin/users/{uid}/reject", json={"reason": "cert illegible", "failedItems": [f"kyb:{ctx['code']}"]})
     assert f"kyb:{ctx['code']}" in (await client.get("/me")).json()["verification"]["missing"]
+
+
+async def test_a_required_document_counts_once_it_is_approved(client, admin_client):
+    """CX-220: the directory's total doesn't move with a document's status."""
+    me = await signup_and_login(client, f"{uniq('count')}@kaverifoods.in")
+    await fill_mandatory(client)
+    assert (await client.post("/me/submit-verification")).status_code == 200
+    path = f"/admin/users/{me['userId']}"
+
+    async def detail() -> dict:
+        return (await admin_client.post(f"{path}/open", json={"reason": "Checking the count"})).json()
+
+    async def count() -> tuple[int, int]:
+        body = await detail()
+        return body["mandatoryApproved"], body["mandatoryTotal"]
+
+    assert await count() == (3, 5)  # GSTIN and PAN wait for a decision
+    pan = next(d["id"] for d in (await detail())["docs"] if d["documentTypeCode"] == "pan")
+    assert (await admin_client.post(f"/admin/docs/{pan}/reveal", json={"reason": "Checking the PAN"})).status_code == 200
+    r = await admin_client.post(f"/admin/docs/{pan}/reject", json={"reason": "The number doesn't match."})
+    assert r.status_code == 200, r.text
+    assert await count() == (3, 5)
+    assert (await client.patch(f"/me/verification-docs/{pan}", data={"value": "AAAAA0001A"})).status_code == 200
+    assert await count() == (3, 5)
+    assert (await admin_client.post(f"/admin/docs/{pan}/reveal", json={"reason": "Checking the PAN"})).status_code == 200
+    assert (await admin_client.post(f"/admin/docs/{pan}/approve")).status_code == 200
+    assert await count() == (4, 5)
+    assert (await verify_business(admin_client, me["userId"])).status_code == 200
+    assert await count() == (5, 5)

@@ -305,6 +305,8 @@ def setup(browser):
                     businessProfile={"legalName": NAMES[0]},
                     profile={},
                     missingMandatoryFields=[],
+                    mandatoryTotal=5,
+                    mandatoryApproved=5,
                     unopenedDocIds=[],
                     verificationRejectedItems=[],
                     emailVerified=True,

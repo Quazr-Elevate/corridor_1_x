@@ -364,8 +364,6 @@ export default function AccountDetailPage() {
   if (!user) return <DetailSkeleton />;
 
   const missing = user.missingMandatoryFields;
-  const MANDATORY_TOTAL = MANDATORY_FIELDS.length + missing.filter((k) => k.startsWith("kyb:")).length;
-  const filled = MANDATORY_TOTAL - missing.length;
   const title = user.businessName || displayValue(user.businessProfile?.legalName) || user.email;
   const passportPlace = [displayValue(user.businessProfile?.state), displayValue(user.businessProfile?.country)]
     .filter(Boolean)
@@ -467,12 +465,12 @@ export default function AccountDetailPage() {
                     <dt className="t-label text-fg-3">Mandatory fields</dt>
                     <dd className="mt-1.5">
                       <span className="tabular text-[20px] font-medium tracking-[-0.025em] text-fg">
-                        {filled}
-                        <span className="text-fg-3"> / {MANDATORY_TOTAL}</span>
+                        {user.mandatoryApproved}
+                        <span className="text-fg-3"> / {user.mandatoryTotal}</span>
                       </span>
                       <Progress
-                        value={filled}
-                        max={MANDATORY_TOTAL}
+                        value={user.mandatoryApproved}
+                        max={user.mandatoryTotal}
                         label="Required items in"
                         className="mt-2 max-w-[180px]"
                       />
@@ -555,7 +553,7 @@ export default function AccountDetailPage() {
                 <Card as="section" aria-labelledby="mand-h" className="p-6 sm:p-7">
                   <SectionTitle
                     title={<span id="mand-h">Mandatory fields</span>}
-                    meta={`${filled}/${MANDATORY_TOTAL} filled`}
+                    meta={`${user.mandatoryApproved}/${user.mandatoryTotal} complete`}
                   />
                   <p className="t-sub mt-1 text-fg-3">Required for the Verified badge.</p>
                   <FieldGrid

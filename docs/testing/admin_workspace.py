@@ -60,7 +60,8 @@ def setup(browser):
                 assert r.method == "POST" and len(r.post_data_json["reason"]) >= 5
                 row = next(x for x in rows if x["userId"] == endpoint.split("/")[1])
                 return route.fulfill(json=dict(row, sameNameAs=[], relatedTo=[], businessProfile={"legalName": row["businessName"]},
-                                               profile={}, missingMandatoryFields=row["missingFields"], unopenedDocIds=[]))
+                                               profile={}, missingMandatoryFields=row["missingFields"],
+                                               mandatoryTotal=5, mandatoryApproved=3, unopenedDocIds=[]))
             errors.append(path)
             return route.abort()
         route.continue_()

@@ -516,6 +516,7 @@ async def user_detail(
         .where(BusinessDocument.business_id == b.id)
         .order_by(BusinessDocument.uploaded_at.desc())
     )
+    report = await requirements(db, b)
     return UserDetail(
         user_id=str(u.id),
         business_id=str(b.id),
@@ -538,7 +539,9 @@ async def user_detail(
         verified_at=b.verified_at,
         verification_rejected_reason=b.verification_rejected_reason,
         verification_rejected_items=list(b.verification_rejected_items or []),
-        missing_mandatory_fields=await missing_keys(db, b),
+        missing_mandatory_fields=[r.key for r in report.missing],
+        mandatory_total=report.total,
+        mandatory_approved=report.approved,
         security=await _account_security(db, u),
         review_history=await review_history(db, b),
     )

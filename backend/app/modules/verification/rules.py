@@ -57,6 +57,8 @@ class Requirement:
 class RequirementsReport:
     missing: list[Requirement]
     total: int
+    #: Filled profile fields plus required documents a reviewer approved.
+    approved: int
 
 
 def _is_filled(value) -> bool:
@@ -126,6 +128,7 @@ async def requirements(db: AsyncSession, business: Business) -> RequirementsRepo
         if not _is_filled(masking.company_field(business, identity, f.column))
     ]
     types = await mandatory_types(db, business.country)
+    approved = len(PROFILE_FIELDS) - len(missing)
     if types:
         entries = {
             e.document_type_id: e
@@ -141,7 +144,9 @@ async def requirements(db: AsyncSession, business: Business) -> RequirementsRepo
             for t in types
             if t.id not in entries or not satisfies(entries[t.id], t)
         ]
-    return RequirementsReport(missing=missing, total=len(PROFILE_FIELDS) + len(types))
+        approved += sum(e.status == DocStatus.approved and satisfies(e, t)
+                        for t in types if (e := entries.get(t.id)))
+    return RequirementsReport(missing=missing, total=len(PROFILE_FIELDS) + len(types), approved=approved)
 
 
 def reopen_review(business: Business) -> bool:
