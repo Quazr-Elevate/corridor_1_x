@@ -483,6 +483,10 @@
     color: var(--on-pressed);
     animation: bs-snap 0.3s;
   }
+  &[data-mode="light"] .bs-directory .bs-tabs [aria-pressed="true"] {
+    background: var(--card);
+    color: var(--ink);
+  }
   & .bs-crops {
     display: grid;
     grid-template-columns: repeat(5, 1fr);
