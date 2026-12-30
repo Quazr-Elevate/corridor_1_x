@@ -141,6 +141,10 @@ class Product(Base):
     price_max: Mapped[Decimal | None] = mapped_column(Numeric(precision=12, scale=2), nullable=True)
     # price_max in USD, kept in step with price_usd (the minimum).
     price_usd_max: Mapped[Decimal | None] = mapped_column(Numeric(precision=14, scale=2), nullable=True)
+    # The range a reviewer last approved (NULL until the first approval). Edits
+    # to a live price are measured against it, not against the previous edit.
+    approved_price_min: Mapped[Decimal | None] = mapped_column(Numeric(precision=12, scale=2), nullable=True)
+    approved_price_max: Mapped[Decimal | None] = mapped_column(Numeric(precision=12, scale=2), nullable=True)
     price_valid_until: Mapped[date | None] = mapped_column(Date, nullable=True)
     lead_time_days: Mapped[int | None] = mapped_column(Integer, nullable=True)
     capacity_per_month: Mapped[Decimal | None] = mapped_column(Numeric(precision=12, scale=2), nullable=True)

@@ -56,7 +56,7 @@ All of these are on `main`. Read the one you need; don't guess.
 
 Known stale spots:
 - `backend/README.md` still describes the "contact reveal" feature, which was retired (A-026 / A-030).
-- `docs/07_development_flow.md` mentions migrations "0001 … 0024"; the head is now `0058_retention`.
+- `docs/07_development_flow.md` mentions migrations "0001 … 0024"; the head is now `0059_approved_price`.
 
 If you find a disagreement, say so; don't silently pick a side.
 
@@ -229,7 +229,7 @@ framework-level code (routing, middleware, config), read the guide in
 
 ## 7. Current state and open items
 
-- **Migrations:** head is `0058_retention`.
+- **Migrations:** head is `0059_approved_price`.
 - **Tests:** 1,023 passing on SQLite. On Postgres, 1,019 pass; the 4 failures are the known CX-187 ones.
 - **Live:** `main` is deployed to Railway (backend and frontend services, managed Postgres).
 - **Before launch:**

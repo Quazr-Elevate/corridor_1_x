@@ -55,6 +55,8 @@ def transition(
         product.rejection_reason = None
     elif to == S.published and current == S.under_review:
         product.published_at = now
+        product.approved_price_min = product.price_per_unit
+        product.approved_price_max = product.price_max
         product.reviewed_at = now
         product.reviewed_by = admin_id
         product.rejection_reason = None
