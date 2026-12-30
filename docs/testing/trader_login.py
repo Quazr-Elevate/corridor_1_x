@@ -9,6 +9,8 @@ from urllib.parse import urlsplit
 
 from playwright.sync_api import expect, sync_playwright
 
+from trader_auth_help import check_help
+
 ORIGIN = "http://localhost:3000"
 
 
@@ -47,9 +49,7 @@ def check(browser, width, height, reduced):
     expect(page.get_by_text("Password reset.", exact=False)).to_be_visible()
     expect(submit).to_be_in_viewport()
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
-    page.get_by_role("button", name="Sign-in help").click()
-    expect(page.get_by_text("oldest active session", exact=False)).to_be_visible()
-    page.keyboard.press("Escape")
+    check_help(page, "Sign-in help", escape=True)
     submit.click()
     expect(email).to_be_focused()
     expect(page.locator("form [role=alert]")).to_have_count(2)
@@ -63,7 +63,10 @@ def check(browser, width, height, reduced):
     expect(password).to_have_attribute("type", "text")
     page.get_by_role("button", name="Hide password").click()
     page.get_by_role("button", name="Night Passage" if width < 900 else "Switch to Night Passage").click()
+    check_help(page, "Sign-in help")
     expect(password).to_have_value("example-only")
+    expect(email).to_have_value("Trader@example.com")
+    assert not attempts
 
     for status, message in [
         (401, "don’t match"),

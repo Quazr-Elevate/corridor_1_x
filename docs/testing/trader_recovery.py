@@ -7,6 +7,8 @@ from urllib.parse import urlsplit
 
 from playwright.sync_api import expect, sync_playwright
 
+from trader_auth_help import check_help
+
 ORIGIN = "http://localhost:3000"
 
 
@@ -64,8 +66,7 @@ def check(browser, width, height, reduced):
         return route
 
     fits()
-    button("Recovery help").click()
-    button("Close").click()
+    check_help(page, "Recovery help")
     if width == 390:
         button("Night Passage").click()
     submit.click()
@@ -99,6 +100,10 @@ def check(browser, width, height, reduced):
     expect(confirm).to_be_focused()
     expect(page.get_by_text("The passwords don’t match.")).to_be_visible()
     confirm.fill("Example-only-124")
+    check_help(page, "Recovery help", escape=True)
+    expect(code).to_have_value("012345")
+    expect(password).to_have_value("Example-only-124")
+    expect(confirm).to_have_value("Example-only-124")
     payload = {"email": sample, "code": "012345", "newPassword": "Example-only-124"}
     request("reset", submit, payload).fulfill(status=400, json={"detail": "That code is invalid."})
     expect(page.get_by_text("That code is invalid.")).to_be_visible()

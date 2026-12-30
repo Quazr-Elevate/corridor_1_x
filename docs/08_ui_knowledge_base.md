@@ -284,20 +284,20 @@ For local verification, set `ORIGIN` to the loopback production build and run `d
 ### 4.7 Trader sign-in (`/login`, CX-189)
 
 1. Laptop shows the brand, market link and theme button beside the port route. Below 900 px, the logo and appearance control sit on the form surface. Compact phones omit the photo when the screen is short.
-2. Welcome, reset or verification confirmation, labelled email and password fields, password visibility and recovery, then Sign in. The market link follows on mobile. Registration and help remain separate from submission.
+2. Welcome, reset or verification confirmation, labelled email and password fields, password visibility and recovery, then Sign in. The market link follows on mobile. Registration and help remain separate from submission. Sign-in help slides into the left pane from 900 px and uses a bottom sheet below that width (A-125). Escape or Close restores focus to the help button without clearing the form.
 3. A successful `api.login` starts navigation to a local return path or `/dashboard`. The root layout keeps the confirmation visible for two seconds while the destination fetches its own data. Slow navigation shows a loading state and a continuation link.
 4. Run `python docs/testing/trader_login.py` with a local production build on port 3000 for the browser checks.
 
 ### 4.8 Trader registration (`/signup`, CX-190)
 
-1. Collect name, company, country of registration and work email. Fetch the open countries from `publicApi.countries`, preselect a single option and allow retry if the list fails.
+1. Registration help follows the sign-in layout on all three steps (A-126). Collect name, company, country of registration and work email. Fetch the open countries from `publicApi.countries`, preselect a single option and allow retry if the list fails.
 2. Show the address with a Change action. Keep existing details in memory. A single input displays six positions, supports paste and verifies the sixth digit automatically. Resending and expiry use the server’s timing.
 3. Show the confirmed email and company, two password fields, a minimum-length indicator and consent. A successful `api.signupComplete` starts the confirmation and immediately navigates to `/dashboard/business?welcome=1`.
 4. Run `python docs/testing/trader_signup.py` against a local production build on port 3000. The browser check intercepts all API requests.
 
 ### 4.9 Trader password recovery (`/forgot-password`, CX-191)
 
-1. Request a code with `api.forgotPassword`. Use the same conditional wording for any address. Keep Change email separate from Resend code.
+1. Recovery help follows the sign-in layout on both steps (A-126). Request a code with `api.forgotPassword`. Use the same conditional wording for any address. Keep Change email separate from Resend code.
 2. Count from the server's expiry duration, with a one-minute resend cooldown. The last digit moves focus to New password. Submit the code and password together with `api.resetPassword`.
 3. On success, clear the fields and open the lock over the transition to `/login?reset=1`. Only the email passes to sign-in, in memory. The trader signs in again.
 4. Run `python docs/testing/trader_recovery.py` with a local production build on port 3000. The test intercepts API traffic and covers error recovery, expiry, resend, reduced motion and sign-in.

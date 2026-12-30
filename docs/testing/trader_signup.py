@@ -7,6 +7,8 @@ from urllib.parse import urlsplit
 
 from playwright.sync_api import expect, sync_playwright
 
+from trader_auth_help import check_help
+
 ORIGIN = "http://localhost:3000"
 
 
@@ -86,9 +88,7 @@ def check(browser, width, height, reduced, market=False):
         expect(person).to_have_value("Maya Patel")
     expect(submit).to_be_enabled()
     fits()
-    button("Registration help").click()
-    expect(page.get_by_role("dialog")).to_be_visible()
-    page.keyboard.press("Escape")
+    check_help(page, "Registration help", escape=True)
     submit.click()
     expect(page.locator("form [role=alert]").first).to_be_visible()
     assert not attempts
@@ -115,6 +115,9 @@ def check(browser, width, height, reduced, market=False):
     email.fill("mistake@example.com")
     request("code", submit.click).fulfill(json={**sent, "email": "mistake@example.com"})
     expect(code).to_be_focused()
+    code.fill("123")
+    check_help(page, "Registration help")
+    expect(code).to_have_value("123")
     button("Change email").click()
     expect(email).to_be_focused()
     expect(person).to_have_value("Maya Patel")
@@ -152,7 +155,10 @@ def check(browser, width, height, reduced, market=False):
     expect(terms).not_to_be_checked()
     confirm.fill("example-only")
     terms.press("Space")
+    check_help(page, "Registration help", escape=True)
     expect(terms).to_be_checked()
+    expect(password).to_have_value("example-only")
+    expect(confirm).to_have_value("example-only")
     complete = request("complete", submit.click)
     assert complete.request.post_data_json == {
         "fullName": "Maya Patel", "companyName": "Meridian Exports", "country": "IN",

@@ -2,7 +2,7 @@
 
 import { signupPolicies } from "@/lib/signupPolicies";
 import { motion } from "framer-motion";
-import { useRef, useState, type ReactNode } from "react";
+import { useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { press, PressButton, PressLink } from "@/components/motion/Press";
 import { Input, type InputProps } from "@/components/ui/Field";
 import { Icon } from "@/components/ui/Icon";
@@ -95,6 +95,14 @@ function Harbour() {
   );
 }
 
+const wideLayout = "(min-width: 900px)";
+
+function subscribeLayout(update: () => void) {
+  const media = window.matchMedia(wideLayout);
+  media.addEventListener("change", update);
+  return () => media.removeEventListener("change", update);
+}
+
 export function TraderAuth({
   children,
   helpContent,
@@ -107,11 +115,65 @@ export function TraderAuth({
   recovery?: boolean;
 }) {
   const [dark, setDark] = useTraderTheme();
-  const help = useRef<HTMLDialogElement>(null);
+  const drawer = useSyncExternalStore(
+    subscribeLayout,
+    () => window.matchMedia(wideLayout).matches,
+    () => false,
+  );
+  const [helpOpen, setHelpOpen] = useState(false);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const closeButton = useRef<HTMLButtonElement>(null);
+  const sheet = useRef<HTMLDialogElement>(null);
   const multiStep = step !== undefined;
   const helpTitle = recovery ? "Recovery help" : multiStep ? "Registration help" : "Sign-in help";
+
+  useLayoutEffect(() => {
+    if (!helpOpen) return;
+    const dialog = sheet.current;
+    if (dialog) {
+      dialog.showModal();
+      return () => dialog.close();
+    }
+    closeButton.current?.focus({ preventScroll: true });
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") closeHelp();
+    }
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [helpOpen, drawer]);
+
+  function closeHelp() {
+    sheet.current?.close();
+    setHelpOpen(false);
+    trigger.current?.focus({ preventScroll: true });
+  }
+
+  const helpBody = (
+    <section aria-labelledby="auth-help">
+      <div>
+        <h2 id="auth-help">{helpTitle}</h2>
+        <motion.button
+          {...press}
+          ref={closeButton}
+          type="button"
+          className={s.round}
+          onClick={closeHelp}
+          aria-label="Close"
+        >
+          <Icon name="close" />
+        </motion.button>
+      </div>
+      {helpContent}
+    </section>
+  );
+
   return (
-    <div className={s.auth} data-dark={dark} data-step={step} data-recovery={recovery || undefined}>
+    <div
+      className={s.auth}
+      data-dark={dark}
+      data-step={step}
+      data-recovery={recovery || undefined}
+    >
       <header>
         <Brand />
         {multiStep ? (
@@ -134,20 +196,28 @@ export function TraderAuth({
       </header>
       <Harbour />
       <main>
-        <div className={s.content}>
+        <div className={s.content} inert={drawer && helpOpen}>
           <div className={s.identity}>
             <Brand />
             <Appearance dark={dark} setDark={setDark} className={s.modes} />
           </div>
           {children}
         </div>
+        {drawer && (
+          <div id="auth-drawer" className={s.drawer} inert={!helpOpen}>
+            {helpBody}
+          </div>
+        )}
       </main>
       <footer>
         <motion.button
           {...press}
           type="button"
-          onClick={() => help.current?.showModal()}
-          aria-haspopup="dialog"
+          ref={trigger}
+          onClick={() => helpOpen ? closeHelp() : setHelpOpen(true)}
+          aria-haspopup={drawer ? undefined : "dialog"}
+          aria-controls={drawer ? "auth-drawer" : undefined}
+          aria-expanded={drawer ? helpOpen : undefined}
         >
           <Icon name="info" size={17} />
           {helpTitle}
@@ -160,29 +230,18 @@ export function TraderAuth({
           Terms
         </PressLink>
       </footer>
-      <dialog
-        ref={help}
-        aria-labelledby="auth-help"
-        onClick={(e) => {
-          if (e.target === help.current) help.current.close();
-        }}
-      >
-        <section>
-          <div>
-            <h2 id="auth-help">{helpTitle}</h2>
-            <motion.button
-              {...press}
-              type="button"
-              className={s.round}
-              onClick={() => help.current?.close()}
-              aria-label="Close"
-            >
-              <Icon name="close" />
-            </motion.button>
-          </div>
-          {helpContent}
-        </section>
-      </dialog>
+      {!drawer && (
+        <dialog
+          ref={sheet}
+          aria-labelledby="auth-help"
+          onCancel={closeHelp}
+          onClick={(e) => {
+            if (e.target === e.currentTarget) closeHelp();
+          }}
+        >
+          {helpBody}
+        </dialog>
+      )}
     </div>
   );
 }

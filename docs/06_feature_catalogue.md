@@ -20,6 +20,7 @@ Last updated: 27 December 2026 · Status key: ✅ built and tested · 🔜 plann
 - ✅ A **quick tour** after sign-up (can be skipped).
 
 ### 1.2 Signing in and account security
+- ✅ **Help during sign-in, registration and password recovery** opens in the left pane on laptops and in a bottom sheet on phones. Closing it keeps your place and what you typed.
 - ✅ Email + password sign-in with a generic error (it never reveals whether an email has an account).
 - ✅ Choose a light or dark appearance and show or hide the password. After sign-in, a brief confirmation appears while the requested page loads.
 - ✅ **Up to five active sessions.** Signing in on a sixth device ends the oldest active session.

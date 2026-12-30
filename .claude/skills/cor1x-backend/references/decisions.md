@@ -146,6 +146,8 @@ If it changes the build plan's scope, say so to the user.
 | A-122 | **Policy wording (CX-006, 27 Dec 2026).** Update Terms §§1, 4–7 and Privacy §§1, 4 for managed trading, masked identities, communications, credit usage and data sharing. Keep the reader unchanged. Legal review remains open. |
 | A-123 | **Shared signup consent (CX-006).** The original portal retains August 2026. Activate December 2026 on the redesigned portal. Validate the submitted edition, use August for omitted versions and leave prior consent records unchanged. |
 | A-124 | **Trade re-verification and submission (CX-090, CX-095, CX-097, CX-216).** Serialize writes to the same RFQ draft. Require the listing minimum at submission. Pause new paid match and offer access, quote writes and offer choice during re-verification. Keep paid views and existing aftercare available. | 27 Dec 2026 | Branching journey review and backend fix, PR #19 |
+| A-125 | **Trader sign-in help (CX-189).** From 900 CSS px, open help within the left form pane and keep the harbour and appearance control visible. Keep the mobile bottom sheet and preserve entered credentials on close. | 30 Dec 2026 | User request for a left-pane drawer on web |
+| A-126 | **Registration and recovery help (CX-190, CX-191).** Reuse the A-125 left pane from 900 CSS px and the bottom sheet below it. Share sign-in typography and preserve the current step and entered data while help is open. | 30 Dec 2026 | User request to extend the sign-in pattern |
 
 ## Proposed: awaiting approval
 
