@@ -461,10 +461,10 @@
     font-size: 12px;
   }
   & .bs-tabs {
-    box-shadow: inset 1px 2px 5px #3722001a;
+    box-shadow: var(--control-bed);
     padding: 4px;
     border-radius: 18px;
-    background: var(--well);
+    background: var(--control-track);
     gap: 3px;
   }
   & .bs-tabs > *,
@@ -479,13 +479,9 @@
   }
   & .bs-tabs [aria-pressed="true"] {
     background: var(--pressed);
-    box-shadow: 0 2px 7px #0002;
+    box-shadow: var(--control-raised);
     color: var(--on-pressed);
     animation: bs-snap 0.3s;
-  }
-  &[data-mode="light"] .bs-directory .bs-tabs [aria-pressed="true"] {
-    background: var(--card);
-    color: var(--ink);
   }
   & .bs-crops {
     display: grid;

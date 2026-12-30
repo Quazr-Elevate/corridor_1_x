@@ -1,0 +1,110 @@
+/* Light falls from the upper left. Keep shadows short on adjacent controls. */
+:root, [data-mode="light"], [data-night="false"], [data-dark="false"] {
+  --control-face: #fffefc;
+  --control-text: #191d18;
+  --control-track: #ebe9e2;
+  --control-muted: #414940;
+  --control-high: #ffffffd9;
+  --control-low: #463a2529;
+  --control-edge: #43341414;
+  --control-glint: #ffffff80;
+  --control-focus: #42621a;
+}
+[data-mode="dark"], [data-night="true"], [data-dark="true"], [data-surface="tower"] {
+  --control-face: #e6efbe;
+  --control-text: #10170e;
+  --control-track: #121714;
+  --control-muted: #c6d0c8;
+  --control-high: #d4eed610;
+  --control-low: #0009;
+  --control-edge: #e8ffdf1c;
+  --control-glint: #ffffff38;
+  --control-focus: #d4e953;
+}
+:root, [data-mode], [data-night], [data-dark], [data-surface] {
+  --control-raised: -2px -2px 5px var(--control-high), 3px 4px 8px -2px var(--control-low),
+    inset 0 1px 1px var(--control-glint), inset 0 -1px 1px var(--control-edge);
+  --control-bed: inset 2px 3px 6px var(--control-low), inset -2px -2px 5px var(--control-high);
+  --control-down: inset 2px 3px 5px #090f0a40, inset -1px -1px 3px var(--control-glint);
+}
+
+/* Action surfaces only. List rows, text links, maps and image hit areas
+   retain their own boundaries. Keep semantic fills (commit, danger, etc.). */
+:is(.seller-home, .buyer-suite, .ct-shell, .ct-sheet) :is(button, a):is(
+  .tool, .profile, .primary, .minor, .secondary, .cta, .commit, .reject, .send,
+  .circle, .round, .mini, .dismiss, .pill, .wide, .ghost, .mainAction, .soft,
+  .smallPill, .contrast, .quiet, .mild, .copy, .money-chip, .rfq-chip, .bs-save,
+  .ts-main, .ts-second, .ts-circle, .ts-pill, .ct-icon, .ct-primary, .ct-secondary,
+  .ct-avatar, .ct-search, .ct-nav[aria-current], .op-picker, .op-filter, .op-link,
+  .privacyBtn, .bs-kicker, .glass, .quote, .ts-hold, .rfq-hold
+),
+:is(.seller-home, .buyer-suite) :is(.cycle, .paging, .pager, .q-pager, .bs-pills, .sh-switch, .rfq-footer) button,
+:is(.seller-home, .buyer-suite) button.theme,
+.control-button {
+  box-shadow: var(--control-raised);
+  &:active:not(:disabled, [aria-disabled="true"]) {
+    box-shadow: var(--control-down);
+    transition-duration: 70ms;
+  }
+  &:is(:disabled, [aria-disabled="true"]) { box-shadow: none; }
+}
+
+/* The track stays fixed while the existing spring/slide moves the face. */
+.seller-home[data-mode] :is(.segment, .seg, .selector, .rv-tabs, .loi-tabs, .pr-tabs),
+.seller-home.editor-shell .editor-body .tabs, .seller-home #tabs,
+.ct-shell :is(.ct-theme, .ct-tabs, .op-links), .control-switch {
+  background: var(--control-track);
+  box-shadow: var(--control-bed);
+  color: var(--control-muted);
+}
+
+.seller-home[data-mode] :is(.seg, .selector)::before,
+.seller-home.editor-shell .editor-body .tabs::before, .seller-home #tabs button i,
+.seller-home .segment.portal .thumb,
+.ct-shell :is(.ct-tabs, .op-links) [aria-pressed="true"] {
+  box-shadow: var(--control-raised);
+}
+
+/* Preserve the contrasting ink thumb on the two-way role and privacy
+   switches. Use a porcelain face for local filters and view selection. */
+.seller-home[data-mode] :is(.rv-tabs, .loi-tabs, .pr-tabs)::before,
+.seller-home[data-mode] .seg.tabs button i,
+.seller-home[data-mode] .seg.units button[aria-pressed="true"],
+.ct-shell .ct-theme::before, .control-switch .control-thumb {
+  background: var(--control-face);
+  box-shadow: var(--control-raised);
+}
+.seller-home[data-mode] :is(.rv-tabs, .loi-tabs, .pr-tabs, .seg.tabs, .seg.units) button[aria-pressed="true"],
+.ct-shell .ct-theme [aria-pressed="true"], .control-switch [aria-checked="true"] {
+  color: var(--control-text);
+  font-weight: 700;
+}
+.control-switch [aria-checked="false"] { color: var(--control-muted); }
+.control-switch [aria-checked] .t-code { color: inherit; }
+.control-check { box-shadow: var(--control-bed); }
+input:checked + .control-check { box-shadow: var(--control-raised); }
+
+:is(.seller-home, .buyer-suite, .ct-shell, .ct-sheet, .control-switch) :is(button, a):focus-visible,
+.control-button:focus-visible {
+  outline: 2px solid var(--control-focus);
+  outline-offset: 2px;
+}
+/* Keep each animated thumb attached to its own track while pressing. */
+:is(.seller-home, .buyer-suite, .ct-shell, .control-switch)
+  :is(.segment, .bs-tabs, .ct-tabs, .op-links, .seg, .selector, .rv-tabs, .pr-tabs, .loi-tabs)
+  > :is(button, a):active:not(:disabled),
+.control-switch button:active {
+  box-shadow: var(--control-down);
+  transition-duration: 70ms;
+}
+:is(.seller-home, .buyer-suite) :is(.segment, .seg, .bs-tabs, .selector) > :is(button, a):focus-visible,
+.control-switch button:focus-visible {
+  outline-offset: -2px;
+}
+@media (forced-colors: active), (prefers-contrast: more) {
+  :is(button, a):is([aria-pressed="true"], [aria-checked="true"], [aria-current="page"]),
+  input:checked + .control-check {
+    border: 1px solid currentColor;
+    text-decoration: underline;
+  }
+}

@@ -2,13 +2,25 @@
 :root {
   --night-grain: url("/media/stock-grain.svg");
   --material-grain: var(--night-grain);
+  --ivory: #f8f6ef;
+  --charcoal: #0c110f;
   --day-grain: url("/media/stock-grain.svg#day");
 }
 @media (prefers-contrast: more), (forced-colors: active) {
   :root { --night-grain: none; --day-grain: none; }
 }
 
-/* Keep Wallet and Passport's own lighting and edge treatments. */
+/* Only the page stock extends behind Wallet and Passport. */
+.seller-home, [data-surface="trader"] {
+  --material-grain: var(--day-grain);
+  --stock: var(--ivory);
+}
+.seller-home[data-mode="dark"], [data-surface="trader"][data-night="true"] {
+  --material-grain: var(--night-grain);
+  --stock: var(--charcoal);
+}
+[data-surface="trader"][data-night] { --c-ground: var(--stock); }
+
 .seller-home:not(.credit-wallet, .pp), .buyer-suite, .ct-shell, .ct-sheet.glass {
   --material-grain: var(--day-grain);
   --subtext: #414c44;
@@ -20,18 +32,18 @@
 
   /* 2. Editable controls and the current selection. */
   --control-line: #858a84;
-  --pressed: #eef5d9;
-  --on-pressed: #17301a;
+  --pressed: var(--control-face);
+  --on-pressed: var(--control-text);
   --selection: #eff5df;
   --selection-edge: #537010;
   --recess: inset 0 1px 3px #2535200d, inset 0 0 0 1px #25352016;
 
   /* 3. The surface edge is independent of input and drop-zone borders. */
-  --stock: #f7f6f2;
+  --stock: var(--ivory);
   --sheet: #fffefc;
   --surface-edge: #24342117;
   --rim: inset 0 0 0 1px var(--surface-edge), 0 1px 2px #26302009, 0 6px 16px -6px #2630201c;
-  --tool-shadow: inset 0 0 0 1px var(--surface-edge), 0 2px 5px #2434210b;
+  --tool-shadow: var(--control-raised);
 
   /* 4. Decorative rules between rows. */
   --divider: #22312520;
@@ -39,7 +51,7 @@
 .seller-home[data-mode="dark"]:not(.credit-wallet, .pp), .buyer-suite[data-mode="dark"],
 .ct-shell[data-surface="tower"], [data-surface="tower"] .ct-sheet.glass {
   --material-grain: var(--night-grain);
-  --stock: #090e0c;
+  --stock: var(--charcoal);
   --sheet: #1e2421;
   --subtext: #c6d0c8;
   --divider: #e1efe43d;

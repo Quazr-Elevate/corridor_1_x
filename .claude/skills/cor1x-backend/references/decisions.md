@@ -151,6 +151,7 @@ If it changes the build plan's scope, say so to the user.
 | A-127 | **Portal UI trial (CX-193, CX-194, CX-198, CX-199, CX-201, CX-208, CX-212–214, CX-218).** Use Wallet and Passport as references for tactile surfaces, defined edges and stronger contrast in both themes. Simplify specification, document and filter navigation, retain Compare selections and use category and role-aware labels. Preserve trading rules. | 30 Dec 2026 | User request for the ruban-ui-testing branch only |
 | A-128 | **Daybreak hierarchy (CX-194 and shared workspaces).** Use four levels of contrast for attention, interaction, content and structure. Remove the lower frost from the Daybreak business cover. Keep Night Passage and the Wallet and Passport materials intact. | 30 Dec 2026 | User reference and approval for ruban-ui-testing |
 | A-129 | **Requests filters (CX-214).** Daybreak uses a raised white selected tab with dark text for All, Drafts, Open and Trades. Keep other selections and Night Passage unchanged. | 30 Dec 2026 | User screenshot reference on ruban-ui-testing |
+| A-130 | **Portal controls and background.** Extend raised selections to buttons and switches in both themes. Use recessed tracks, contrasting active faces and visible focus. Replace the corner glow with warm ivory, microdots and fine grain in Daybreak and a charcoal counterpart in Night Passage. Keep the Wallet and Passport artwork. | 30 Dec 2026 | User approval of option B on ruban-ui-testing |
 
 ## Proposed: awaiting approval
 

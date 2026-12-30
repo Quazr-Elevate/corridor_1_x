@@ -950,7 +950,7 @@
   }
   .choice[aria-pressed="true"] {
     border-color: var(--focus-line);
-    box-shadow: 0 0 0 1.5px var(--focus-line);
+    box-shadow: 0 0 0 1.5px var(--focus-line), var(--control-raised);
   }
   .scene {
     flex: 1;
@@ -1356,7 +1356,8 @@
       --h2: 21px;
       --go: clamp(43px, 5.55dvh, 54px);
       --dock: clamp(54px, 7.4dvh, 76px);
-      --head: clamp(84px, 11.3dvh, 101px);
+      /* Two 44px touch targets plus the 6px row gap. */
+      --head: clamp(94px, 11.3dvh, 101px);
       --headline: clamp(34px, 4.7dvh, 54px);
       --bottom: max(10px, env(safe-area-inset-bottom));
     }
@@ -1726,7 +1727,7 @@
   }
   @media (max-width: 900px) and (max-height: 739px), (max-height: 550px) and (orientation: landscape) {
     & {
-      --head: 40px;
+      --head: 44px;
       --pad: 15px;
       --headline: 32px;
       --go: 41px;

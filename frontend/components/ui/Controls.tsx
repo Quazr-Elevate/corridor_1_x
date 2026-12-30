@@ -42,7 +42,7 @@ export function Segmented<T extends string>({
   const id = useId();
   const reduce = useReducedMotion();
   return (
-    <div role="radiogroup" aria-label={label} className={cn("well no-scrollbar inline-flex max-w-full overflow-x-auto rounded-full p-1", className)}>
+    <div role="radiogroup" aria-label={label} className={cn("control-switch well no-scrollbar inline-flex max-w-full overflow-x-auto rounded-full p-1", className)}>
       {options.map((o) => {
         const active = o.value === value;
         return (
@@ -61,7 +61,7 @@ export function Segmented<T extends string>({
             {active ? (
               <motion.span
                 layoutId={`seg-${id}`}
-                className="relief-sm absolute inset-0 rounded-full"
+                className="control-thumb absolute inset-0 rounded-full"
                 transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 420, damping: 36 }}
               />
             ) : null}
@@ -323,7 +323,7 @@ export function HoldButton({
       onContextMenu={(e) => e.preventDefault()}
       aria-label={typeof children === "string" ? `${children} Hold to confirm` : undefined}
       className={cn(
-        "relative inline-flex select-none items-center justify-center overflow-hidden font-medium tracking-[-0.01em]",
+        "control-button relative inline-flex select-none items-center justify-center overflow-hidden font-medium tracking-[-0.01em]",
         "touch-none transition-[opacity,transform] duration-300 ease-expo disabled:pointer-events-none disabled:opacity-45",
         sz.cls,
         block && "w-full",
@@ -384,7 +384,7 @@ export function Checkbox({
         />
         <span
           className={cn(
-            "grid size-5 place-items-center rounded-[6px] transition-colors duration-200 peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[var(--focus)]",
+            "control-check grid size-5 place-items-center rounded-[6px] transition-colors duration-200 peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[var(--focus)]",
             checked ? "solid" : "well",
           )}
         >
@@ -434,7 +434,7 @@ export function ChoiceChips<T extends string>({
             aria-pressed={on}
             onClick={() => toggle(o.value)}
             className={cn(
-              "inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-[13px] font-medium transition-[box-shadow,background-color,color] duration-300 ease-expo",
+              "control-button inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-[13px] font-medium transition-[box-shadow,background-color,color] duration-300 ease-expo",
               on ? "solid" : "relief-sm text-fg-2 hover:text-fg",
             )}
           >

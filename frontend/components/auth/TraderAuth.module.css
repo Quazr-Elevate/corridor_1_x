@@ -1,7 +1,7 @@
 
 .auth {
   --material-grain: var(--day-grain);
-  --canvas: var(--c-ground);
+  --canvas: var(--ivory);
   --surface: var(--c-surface-3);
   --inset: #efede7;
   --fg: #171916;
@@ -38,7 +38,7 @@
 .auth[data-dark="true"] {
   --material-grain: var(--night-grain);
   color-scheme: dark;
-  --canvas: #101211;
+  --canvas: var(--charcoal);
   --surface: #1b1e1d;
   --inset: #121413;
   --fg: #fafbf7;
@@ -476,3 +476,7 @@
 
 .auth .content > p:first-of-type { line-height: 1.38; }
 .auth footer { flex-wrap: wrap; row-gap: 4px; }
+
+.auth :is(.round, .submit, .reveal) { box-shadow: var(--control-raised); }
+.auth :is(.round, .submit, .reveal):active:not(:disabled) { box-shadow: var(--control-down); }
+.auth :is(.round, .submit, .reveal):disabled { box-shadow: none; }

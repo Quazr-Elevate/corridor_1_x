@@ -645,7 +645,7 @@
   }
   & .coverTools :is(.glass, .theme):hover { background: #15271eef; }
   & .bp-identity button:focus-visible { outline-color: white; }
-  & .tabs::before { background: var(--selection); box-shadow: none; }
+  & .tabs::before { background: var(--pressed); box-shadow: var(--control-raised); }
   & .section-btn[aria-pressed=true] b { color: var(--on-pressed); }
   & .section-btn:not(.issue) .tile {
     background: #faf9f5;
@@ -654,7 +654,7 @@
   }
   & .section-btn:not(.issue)[aria-pressed=true] .tile {
     color: #21481c;
-    background: #f8fbe9;
+    background: var(--selection);
     box-shadow: var(--rim);
   }
   & .privacy .textlink { color: #22461e; }
@@ -698,7 +698,6 @@
   }
   @media (max-width: 900px) {
     & .photo::before { background: linear-gradient(105deg, #0e251ec9, #10231c80), linear-gradient(0deg, #0d221994, transparent 72%); }
-    & .tabs { background: var(--paper); box-shadow: var(--tool-shadow); }
-    & .tabs::before { background: #e6f1c8; }
+    & .tabs { background: var(--control-track); box-shadow: var(--control-bed); }
   }
 }
