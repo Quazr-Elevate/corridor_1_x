@@ -434,15 +434,21 @@ async def test_price_usd_and_display_currency_checks(client):
 # ── Background refresh ───────────────────────────────────────────────
 
 
-async def test_refresher_runs_on_start_when_missing_and_stops_cleanly():
+async def test_refresher_runs_on_start_when_missing_and_stops_cleanly(monkeypatch):
+    refreshed = asyncio.Event()
+
+    async def refresh(db):
+        await fx.refresh_rates(db)
+        refreshed.set()
+
+    monkeypatch.setattr("app.modules.fx.scheduler.refresh_rates", refresh)
     async with SessionLocal() as db:
         assert await fx.refresh_due(db)
     refresher = FxRefresher(interval_hours=24)
     refresher.start()
-    for _ in range(100):
-        if await _rate_rows("INR"):
-            break
-        await asyncio.sleep(0.02)
+    # A refresh commits the rates, then the listing prices. Stopping between
+    # the two cancels an open write and leaves SQLite locked.
+    await asyncio.wait_for(refreshed.wait(), timeout=10)
     await refresher.stop()
     [row] = await _rate_rows("INR")
     assert row.source == "static" and row.rate == Decimal("95")
