@@ -82,7 +82,7 @@ pydantic-core==2.50.4
     # via pydantic
 pydantic-settings==2.6.0
     # via -r requirements.in
-pypdf==7.1.1
+pypdf==7.2.0
     # via -r requirements.in
 python-dotenv==1.2.4
     # via
