@@ -619,3 +619,86 @@
 @media (max-width: 799px) and (min-height: 730px) {
   .seller-home.bp .identity-line button.badge { min-width: 44px; min-height: 44px; }
 }
+
+.seller-home.bp .bp-dial .day-progress { display: none; }
+
+/* Daybreak profile. The identity photo, editable sheet and supporting
+   panels each have a different job. Keep the photo sharp all the way down. */
+.seller-home.bp[data-mode=light] {
+  --title-ink: #142b1e;
+  --groove: #dee1d8;
+  --meter: #93c811;
+  --focus-line: var(--focus-edge);
+  --glow: 0 3px 7px #46640f20;
+  --ctrl: #fdfdfb;
+
+
+  & .photo::after { content: none; backdrop-filter: none; }
+  & .photo:not([style]) { background-position: center 60%; }
+  & .photo::before { background: linear-gradient(97deg, #142f26bd, #1b3027ac 25%, #23352b75 37%, transparent 57%); }
+  & .brandMark i { background: #17362c; }
+  & .nameBox { text-shadow: 0 1px 4px #09140e66; }
+  & .coverTools :is(.glass, .theme) {
+    background: #182820ba;
+    backdrop-filter: none;
+    box-shadow: inset 0 0 0 1px #ffffffbd, 0 2px 4px #12231326;
+  }
+  & .coverTools :is(.glass, .theme):hover { background: #15271eef; }
+  & .bp-identity button:focus-visible { outline-color: white; }
+  & .tabs::before { background: var(--selection); box-shadow: none; }
+  & .section-btn[aria-pressed=true] b { color: var(--on-pressed); }
+  & .section-btn:not(.issue) .tile {
+    background: #faf9f5;
+    color: var(--muted);
+    box-shadow: var(--tool-shadow);
+  }
+  & .section-btn:not(.issue)[aria-pressed=true] .tile {
+    color: #21481c;
+    background: #f8fbe9;
+    box-shadow: var(--rim);
+  }
+  & .privacy .textlink { color: #22461e; }
+  & .bp-body .detail { background: #fff; box-shadow: var(--rim), 0 9px 19px -9px #23291a26; }
+  & .bp-body .bp-field .field, & .numberLine { border-radius: 10px; }
+  & .bp-field:not(.flagged) .field:not(:focus, [aria-invalid=true]) {
+    box-shadow: inset 0 0 0 1px var(--field-border), inset 0 2px 4px #15291908;
+  }
+  & .bp-field .field:focus-visible {
+    outline: 2px solid var(--focus-line);
+    outline-offset: 1px;
+  }
+  & .mainAction { border-radius: 15px; }
+  & .bp-field .field:focus { box-shadow: inset 0 0 0 1px var(--focus-line), 0 0 0 3px var(--focus-halo); }
+  & .bp-field.flagged .field:focus, & .bp-field .field[aria-invalid=true]:focus { --focus-line: var(--danger); }
+  & .bp-dial { background: var(--paper); box-shadow: 0 3px 9px #28331a0e; }
+  & .bp-dial .day-progress { display: block; }
+  & .bp-dial .night-progress { display: none; }
+  & .innerDial { background: transparent; box-shadow: none; }
+  & .dialNotes b { color: var(--title-ink); }
+  & .checklist i:not(.success, .bp-attention) { background: transparent; }
+
+  @media (min-width: 901px) {
+    & .coverTools { position: static; flex: none; gap: 14px; }
+    & .privacy .folio { display: none; }
+    & .privacy { justify-content: center; }
+    & .profileMenu h2 { font-size: calc(var(--h2) * .9); }
+    & .dialNotes { border-left: 1px solid var(--divider); padding-left: clamp(10px, 1.25vw, 24px); }
+  }
+  @media (min-width: 1250px) and (min-height: 791px) {
+    & { --field-h: clamp(46px, 5.4dvh, 56px); --vertical: clamp(20px, 2.65dvh, 34px); }
+    & .bp-body .mainAction { padding-inline: 30px; font-size: 1em; }
+    & .bp-identity .coverTools button { font-size: 15px; padding-inline: 19px; }
+    & .profileMenu .privacy { justify-content: flex-start; padding-top: clamp(20px, 4.5dvh, 56px); }
+    & .bp-body { grid-template-columns: 21fr 52fr 28.5fr; }
+    & .bp-identity { padding-inline: calc(var(--pad) * 1.7) var(--pad); gap: 2vw; }
+    & .profileMenu .section-btn { padding-inline: 9px; gap: 15px; }
+    & .profileMenu .tile { width: clamp(42px, 3.2vw, 56px); height: auto; aspect-ratio: 1; }
+    & .bp-intro h2, & .progress h2 { font-size: clamp(24px, 1.75vw, 32px); }
+    & .checklist i { width: 26px; height: 26px; }
+  }
+  @media (max-width: 900px) {
+    & .photo::before { background: linear-gradient(105deg, #0e251ec9, #10231c80), linear-gradient(0deg, #0d221994, transparent 72%); }
+    & .tabs { background: var(--paper); box-shadow: var(--tool-shadow); }
+    & .tabs::before { background: #e6f1c8; }
+  }
+}

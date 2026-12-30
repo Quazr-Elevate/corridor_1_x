@@ -1,5 +1,6 @@
 .shell {
-  --paper: #f4f1ec;
+  --material-grain: var(--day-grain);
+  --paper: #f8f7f3;
   --panel: #fffefa;
   --text: #171c19;
   --mute: #454d46;
@@ -7,7 +8,7 @@
   --lime: #c4d82e;
   --edge: clamp(12px, 2.2vw, 42px);
   --gap: clamp(8px, 1.3vw, 20px);
-  --line: color-mix(in srgb, var(--text) 23%, transparent);
+  --line: color-mix(in srgb, var(--text) 13%, transparent);
   --air: 248 246 237;
   --photo: url("/media/gen/port-day-1536.webp");
   --lift: 0 3px 15px #33270a0b, inset 0 0 0 1px var(--line);
@@ -24,6 +25,8 @@
   transition: color .28s, background-color .28s;
 }
 .shell[data-surface="tower"] {
+  --material-grain: var(--night-grain);
+  --line: color-mix(in srgb, var(--text) 23%, transparent);
   color-scheme: dark;
   --paper: #101311;
   --panel: #1d211f;

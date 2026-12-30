@@ -16,10 +16,20 @@ text on cream. Use olive focus indicators in Daybreak and lime in Night Passage.
 Use the paper edges, inset controls and clear type hierarchy of Wallet and
 Passport as references. Keep their existing artwork and lighting. On the
 other desks, use the stationary grain only on the surrounding stock. Keep
-reading surfaces solid. Use a fine rule between records, an outline on
-controls, a tinted fill with a distinct edge for selected records and an
-inverted fill for the current navigation item. Reserve solid lime for the
-primary action. See `app/materials.css` for both themes.
+reading surfaces solid. Daybreak uses four levels of contrast (A-128).
+
+1. **Attention.** Reserve bright lime for primary actions. Use a distinct
+   focus outline and keep errors visible with their message.
+2. **Interaction.** Give fields a clear edge. Use pale green and heavier
+   text for the active section. Keep secondary text readable.
+3. **Content.** Separate warm paper panels with a faint edge and short
+   shadow. Give the main form more depth than its supporting panels.
+4. **Structure.** Keep separators fine and decorative. Use spacing to group
+   related values. Keep the grain on the surrounding background.
+
+The Daybreak profile banner uses directional shading behind the name and
+a sharp lower edge. Night Passage retains its inverted active states and
+original lighting. See `app/materials.css` for both themes.
 
 Keep full specification values together, put filters in one panel and let
 long lists scroll inside the available space. Keep the action bar visible.

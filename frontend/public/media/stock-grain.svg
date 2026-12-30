@@ -9,5 +9,6 @@
       <feFuncA type="linear" slope="0" intercept=".053"/>
     </feComponentTransfer>
   </filter>
-  <path d="M0 0h180v180H0z" filter="url(#tooth)"/>
+  <style>#day:target { opacity: .64; }</style>
+  <path id="day" d="M0 0h180v180H0z" filter="url(#tooth)"/>
 </svg>

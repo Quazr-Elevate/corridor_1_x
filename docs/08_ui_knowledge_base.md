@@ -323,6 +323,8 @@ For local verification, set `ORIGIN` to the loopback production build and run `d
 
 ### 4.12 Business profile and verification (`/dashboard/business`, CX-194)
 
+Daybreak uses a sharp cover with shading behind the business name. The active section has a pale green fill. The central form sits above quieter side panels. The Daybreak ring uses the same verification counts as the segmented Night Passage dial.
+
 1. New accounts can finish setup later. Verified businesses see their company code and review date. Rejected businesses see the review note and links to the flagged company fields or documents. For field-only rejections, saving each flagged field clears its pending correction. Case and whitespace changes alone do not count. Missing required documents take priority over optional corrections. Contact details and trade preferences live in Account & Passport at `/dashboard/account`.
 2. The laptop layout keeps sections, the active panel and a checklist alongside one another. Phones put the sections below the banner. Tapping the badge or progress opens the checklist. The shared navigation respects the current tab’s buying or selling mode.
 3. `me.verification` supplies the status, progress total, missing keys, labels and review feedback. The backend checks company name, registered address, country and active mandatory document types. Country selection previews the requirements from `kyb/document-types`. Save the country before changing its documents. The server can reject a country change if an existing document belongs to the old country.
@@ -511,7 +513,7 @@ Run `docs/testing/buyer_market.py` with Next configured for its loopback catalog
 
 Source: `frontend/tailwind.config.ts` (class names) and `frontend/app/globals.css` (values).
 
-A-127 adds `frontend/app/materials.css` for workspace stock, sheet, subtext, divider, control, selection and edge tokens. The tiled grain switches off for increased contrast and forced colours. Wallet and Passport keep their own materials.
+A-127 adds `frontend/app/materials.css` for workspace stock, sheet, subtext, divider, control, selection and edge tokens. A-128 defines [four levels of contrast](../frontend/DESIGN.md#work-surfaces-a-127) for Daybreak. Its surface edges are independent of field outlines. The tiled grain is lighter in Daybreak and switches off for increased contrast and forced colours. Wallet and Passport keep their own materials.
 
 ### 5.1 Colours (semantic classes, values per surface)
 

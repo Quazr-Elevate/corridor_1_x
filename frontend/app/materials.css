@@ -1,28 +1,44 @@
 /* Stationary, tiled paper grain. Keep photos, numbers and long reading surfaces clear. */
 :root {
-  --material-grain: url("/media/stock-grain.svg");
+  --night-grain: url("/media/stock-grain.svg");
+  --material-grain: var(--night-grain);
+  --day-grain: url("/media/stock-grain.svg#day");
 }
 @media (prefers-contrast: more), (forced-colors: active) {
-  :root { --material-grain: none; }
+  :root { --night-grain: none; --day-grain: none; }
 }
 
 /* Keep Wallet and Passport's own lighting and edge treatments. */
 .seller-home:not(.credit-wallet, .pp), .buyer-suite, .ct-shell, .ct-sheet.glass {
-  --stock: #e8e6df;
-  --sheet: #fffefa;
-  --subtext: #454d46;
-  --divider: #22291e38;
-  --outline: #22291e52;
-  --control-line: #747b70;
-  --pressed: #1b241e;
-  --on-pressed: #fffefa;
-  --selection: #e5efb4;
-  --selection-edge: #576916;
-  --rim: inset 0 0 0 1px var(--outline), inset 0 2px 0 #ffffff9c, 0 1px 2px #30281912, 0 4px 9px -5px #30281933;
-  --recess: inset 0 0 0 1px var(--divider), inset 0 2px 4px #241d1212;
+  --material-grain: var(--day-grain);
+  --subtext: #414c44;
+
+  /* 1. Actions and focus. Errors keep their own semantic colours. */
+  --action: #bee123;
+  --focus-edge: #466411;
+  --focus-halo: #c1df433d;
+
+  /* 2. Editable controls and the current selection. */
+  --control-line: #858a84;
+  --pressed: #eef5d9;
+  --on-pressed: #17301a;
+  --selection: #eff5df;
+  --selection-edge: #537010;
+  --recess: inset 0 1px 3px #2535200d, inset 0 0 0 1px #25352016;
+
+  /* 3. The surface edge is independent of input and drop-zone borders. */
+  --stock: #f7f6f2;
+  --sheet: #fffefc;
+  --surface-edge: #24342117;
+  --rim: inset 0 0 0 1px var(--surface-edge), 0 1px 2px #26302009, 0 6px 16px -6px #2630201c;
+  --tool-shadow: inset 0 0 0 1px var(--surface-edge), 0 2px 5px #2434210b;
+
+  /* 4. Decorative rules between rows. */
+  --divider: #22312520;
 }
 .seller-home[data-mode="dark"]:not(.credit-wallet, .pp), .buyer-suite[data-mode="dark"],
 .ct-shell[data-surface="tower"], [data-surface="tower"] .ct-sheet.glass {
+  --material-grain: var(--night-grain);
   --stock: #090e0c;
   --sheet: #1e2421;
   --subtext: #c6d0c8;

@@ -5,7 +5,7 @@
   --card: var(--sheet);
   --well: #f4f2ee;
   --rule: var(--divider);
-  --green: #c4d82e;
+  --green: var(--action);
   --active: var(--selection);
   --tint: #536105;
   --wash: #c4d82e20;
@@ -18,6 +18,7 @@
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
   &[data-mode="dark"] {
     color-scheme: dark;
+    --green: #c4d82e;
     --ink: #f4f5ef;
     --well: #151815;
     --tint: #d4ee6b;

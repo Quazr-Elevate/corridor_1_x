@@ -71,7 +71,7 @@
   & .profile { border-radius:50%; background:var(--ink); color:var(--paper); font-weight:700; box-shadow:var(--shadow) }
   & .segment { position:relative; padding:4px; border-radius:40px; background:var(--seg); box-shadow:var(--inset); color:var(--muted); gap:0 }
   & .segment>* { border-radius:inherit; height:100%; flex:1; white-space:nowrap }
-  & .segment :is([aria-current],[aria-pressed="true"]) { background:var(--seg); box-shadow:var(--shadow); color:var(--ink); font-weight:650 }
+  & .segment :is([aria-current=page],[aria-pressed="true"]) { background:var(--seg); box-shadow:var(--shadow); color:var(--ink); font-weight:650 }
   & .deck-switch { display:none }
   & :is(.deck-switch,.ranges) button { position:relative; isolation:isolate; background:none; box-shadow:none }
   & .slider { position:absolute; inset:0; border-radius:inherit; background:var(--seg); box-shadow:var(--shadow); z-index:-1 }
@@ -309,7 +309,7 @@
     & .portal { height:44px }
     & .primary-nav { position:fixed; inset:auto var(--edge) max(var(--vertical),env(safe-area-inset-bottom)); width:auto; margin:0; height:var(--dock); padding:6px; background:var(--paper); box-shadow:var(--relief),var(--shadow); border-radius:28px }
     & .primary-nav>* { flex-direction:column; gap:4px; font-size:11px; font-weight:600; border-radius:22px }
-    & .primary-nav [aria-current] { background:var(--ink); color:var(--ground); box-shadow:none }
+    & .primary-nav [aria-current=page] { background:var(--ink); color:var(--ground); box-shadow:none }
     & .primary-nav svg { width:21px; height:21px }
     &[data-mode=light] .primary-nav [aria-current] svg { color:var(--green) }
     & .business { grid-template-rows:58% 42% }
@@ -688,7 +688,7 @@
   --highlight: var(--selection-edge);
   --wash: var(--selection);
 
-  & .segment:not(.portal) :is([aria-current], [aria-pressed="true"]) {
+  & .segment:not(.portal) :is([aria-current=page], [aria-pressed="true"]) {
     color: var(--on-pressed);
     background: var(--pressed);
     box-shadow: none;
@@ -708,4 +708,40 @@
   & .metrics > * > span { color: var(--subtext); font-weight: 650 }
   & .metrics strong, & .price, & .count { font-variant-numeric: tabular-nums }
   & :is(.cycle button, .round, .paging button):enabled { box-shadow: inset 0 0 0 1px var(--divider) }
+}
+
+/* Daybreak keeps the tools quiet until a user selects or focuses one. */
+.seller-home[data-mode=light]:not(.credit-wallet, .pp) {
+  --green: var(--action);
+  --focus-ring: var(--focus-edge);
+  --seg: #f3f3ee;
+
+  & .topline .primary-nav {
+    background: var(--paper);
+    box-shadow: var(--tool-shadow);
+  }
+  & .topline .tool { box-shadow: var(--tool-shadow); }
+  & .topline .profile { background: #1b361f; box-shadow: var(--tool-shadow); }
+  & .topline .primary-nav [aria-current] {
+    background: var(--pressed);
+    color: var(--on-pressed);
+    font-weight: 700;
+  }
+  & .topline .primary-nav [aria-current] svg { color: inherit; }
+  & .topline :is(button,a):focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+
+  @media (min-width: 901px) {
+    & .topline .tool:not(.balance) { border-radius: 50%; }
+    & .topline .balance { border-radius: 18px; }
+  }
+  @media (min-width: 1280px) and (min-height: 560px) {
+    & .topline .primary-nav svg { width: 19px; height: 19px; }
+    & .topline .wordmark svg { width: 32px; height: 32px; }
+    & .topline .wordmark span { width: clamp(132px, 10.4vw, 178px); }
+    & .topline .primary-nav { width: clamp(450px, 32.5vw, 565px); font-size: 15px; }
+    & .topline .seller-label { padding-right: var(--gap); border-right: 1px solid var(--divider); }
+  }
+  @media (hover: hover) {
+    & .topline .tool:hover { background: var(--selection); box-shadow: var(--rim); }
+  }
 }
