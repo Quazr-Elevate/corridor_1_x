@@ -72,7 +72,7 @@ export function OnboardingTimeline({ user, className }: { user: UserDetail; clas
                 aria-hidden="true"
                 className={cn(
                   "absolute left-[13px] top-8 h-[calc(100%-2.25rem)] w-[3px] rounded-full",
-                  s.state === "done" ? "bg-[#edefea]" : "well",
+                  s.state === "done" ? "bg-chalk" : "well",
                 )}
               />
             ) : null}

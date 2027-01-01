@@ -8,27 +8,27 @@
   & {
     --plate: var(--sheet);
     --back: #f5f2ed;
-    --seg: #f3f0eb;
+    --seg: var(--color-track);
     --quiet: var(--subtext);
     --line: var(--divider);
-    --shade: #171b170a;
-    --positive: #155d45;
-    --mint: #dff2e6;
-    --black-ink: #131709;
-    --wash: rgba(196, 216, 46, 0.125);
+    --shade: var(--color-shade);
+    --positive: var(--color-positive);
+    --mint: var(--color-positive-soft);
+    --black-ink: var(--color-on-lime);
+    --wash: var(--color-lime-wash);
     --paper-shadow: var(--rim);
-    --rise: 0 4px 12px #38271121, inset 0 1px 1px #ffffff6b;
-    --inset: inset 3px 3px 8px #51360e22, inset -2px -2px 5px #fffc;
-    --ctrl: #fff;
+    --rise: var(--shadow-rise);
+    --inset: var(--shadow-inset);
+    --ctrl: var(--color-field);
     --field-border: var(--control-line);
-    --low: #f4f3ef;
-    --base-green: #eaf3bd;
-    --blue: #275ca8;
-    --bluebg: #e7f0ff;
-    --amber: #82520b;
-    --amberbg: #fff0d7;
-    --violet: #7951ad;
-    --violetbg: #efe9fa;
+    --low: var(--color-low);
+    --base-green: var(--color-lime-soft);
+    --blue: var(--color-blue);
+    --bluebg: var(--color-blue-soft);
+    --amber: var(--color-amber);
+    --amberbg: var(--color-amber-soft);
+    --violet: var(--color-violet);
+    --violetbg: var(--color-violet-soft);
     --glow: 0 4px 15px #76851218;
     --spring: cubic-bezier(0.27, 1.53, 0.41, 1);
     --outer: clamp(16px, 2.2vw, 30px);
@@ -39,35 +39,17 @@
     --fs: var(--text-body);
     --sub: var(--text-sub);
     --h2: var(--text-section);
-    --thumb: #141615;
-    --on-thumb: #fff;
+    --thumb: var(--color-thumb);
+    --on-thumb: var(--color-on-thumb);
     --focus-line: var(--selection-edge);
   }
   &[data-mode="dark"] {
     --plate: var(--sheet);
     --back: #101211;
-    --seg: #141514;
     --line: var(--divider);
-    --shade: #ffffff0c;
     --quiet: var(--subtext);
-    --positive: #95e4b8;
-    --mint: #203f32;
-    --wash: rgba(196, 216, 46, 0.1);
     --paper-shadow: var(--rim);
-    --inset: inset 2px 3px 7px #000c, inset -1px -1px 3px #fff1;
-    --rise: 0 4px 12px #0006, inset 0 1px 1px #fff2;
-    --ctrl: #161917;
     --field-border: var(--control-line);
-    --low: #252825;
-    --base-green: #343f1c;
-    --blue: #a1c8ff;
-    --bluebg: #233143;
-    --amber: #ffcd77;
-    --amberbg: #403323;
-    --violet: #d8b7ff;
-    --violetbg: #372d46;
-    --thumb: #edece6;
-    --on-thumb: #0c0e0d;
     --focus-line: var(--selection-edge);
   }
   & {
@@ -116,14 +98,14 @@
   }
 
   & {
-    --ui: "DM Sans", sans-serif;
+    --ui: var(--font-text);
     --fg: var(--ink);
     --lime: var(--brand);
     --danger: var(--red);
     --danger-bg: var(--red-bg);
   }
   & {
-    --brand: #c4d82e;
+    --brand: var(--color-lime);
     --edge: var(--outer);
     --vertical: var(--gy);
     gap: var(--gap);
@@ -619,7 +601,7 @@
     z-index: -1;
     filter: blur(9px);
     border-radius: 50%;
-    background: #3a2f201f;
+    background: #3a2f201f /* art */;
   }
   .heroCopy {
     align-items: flex-start;
@@ -1022,7 +1004,7 @@
   .radio svg {
     transition: transform 0.44s var(--spring);
     transform: scale(0) rotate(-50deg);
-    color: #111;
+    color: var(--color-on-lime);
     width: 16px;
   }
   [aria-pressed="true"] .radio {
@@ -1130,7 +1112,7 @@
     box-shadow: var(--rise);
   }
   .hold {
-    background: #ab3833;
+    background: var(--color-slip-danger);
     color: white;
     position: relative;
     isolation: isolate;
@@ -1157,7 +1139,7 @@
     animation: settings-showSheet 0.38s var(--ease) both;
   }
   dialog::backdrop {
-    background: #10181147;
+    background: var(--color-scrim);
     backdrop-filter: blur(6px);
     animation: settings-fade 0.3s ease both;
   }
@@ -2432,7 +2414,7 @@
     }
   }
   [aria-current="page"] .tile {
-    color: #161916;
+    color: var(--color-on-lime);
   }
   @media (max-height: 550px) and (min-width: 901px) {
     .accountNote .circle {
@@ -2510,7 +2492,7 @@
     text-align: center;
   }
   & .hold > span:first-child {
-    background: #701b19;
+    background: #701b19 /* art */;
   }
   & .hold > span:nth-child(2) > span:last-child {
     display: none;
@@ -2540,7 +2522,7 @@
     animation: settings-show 0.32s var(--ease);
   }
   & .pill.cta {
-    color: #151811;
+    color: var(--color-on-lime);
   }
   & .event .tag {
     white-space: nowrap;

@@ -62,7 +62,7 @@ function UploadedImage({
           )}
         />
       ) : (
-        <span aria-hidden="true" className="absolute inset-0 bg-[#e6dac2]" />
+        <span aria-hidden="true" className="absolute inset-0 bg-photo" />
       )}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
@@ -175,7 +175,7 @@ export function LotThumb({
   return (
     <span
       className={cn(
-        "relative block shrink-0 overflow-hidden bg-[#e6dac2] shadow-[0_8px_18px_-10px_rgb(90_70_30/0.5)]",
+        "relative block shrink-0 overflow-hidden bg-photo shadow-[0_8px_18px_-10px_rgb(90_70_30/0.5)]",
         className,
       )}
       style={{ width: size, height: size, borderRadius: radius, ...style }}

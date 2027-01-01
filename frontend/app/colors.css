@@ -1,0 +1,89 @@
+/* The shared palette. Page stylesheets point here instead of repeating values.
+   Page surfaces and text stay in globals.css, paper in materials.css and
+   controls in controls.css. Lime is a fill; use --color-olive for lime text. */
+:root {
+  /* The same by day and night. */
+  --color-lime: #c4d82e;
+  --color-lime-hover: #d6e85a;
+  --color-on-lime: #131709;
+  --color-ink: #0a0a0a;
+  --color-ink-hover: #1a1a1a;
+  --color-chalk: #edefea;
+  --color-cream: #f4f1ec;
+  --color-paper: #faf8f4;
+  --color-photo: #e6dac2;        /* shown until a photo loads */
+  --color-night: #141714;        /* dark controls, and labels on photos with transparency */
+  --color-star: #d89f14;
+  --color-scrim: #0b100e70;      /* behind dialogs */
+  /* Paper slips keep day colours inside the dark admin. */
+  --color-slip: #f6f3ec;
+  --color-slip-danger: #b3261e;
+  --color-slip-pending: #b8860b;
+  --color-slip-good: #8fa01f;
+  --color-slip-olive: #55620e;
+  --color-danger-night: #ff7a6b;
+}
+
+/* Status and category colours: text, then its tint. */
+:root, [data-mode="light"], [data-night="false"], [data-dark="false"] {
+  --color-positive: #155d45;
+  --color-positive-soft: #dff2e6;
+  --color-amber: #82520b;
+  --color-amber-soft: #fff0d7;
+  --color-blue: #275ca8;
+  --color-blue-soft: #e7f0ff;
+  --color-violet: #7951ad;
+  --color-violet-soft: #efe9fa;
+  --color-red: #b3261e;
+  --color-red-soft: #f9e2df;
+  --color-red-wash: #fff2ef;
+  --color-olive: #516500;
+  --color-lime-soft: #eaf3bd;
+  --color-lime-wash: #c4d82e20;
+  --color-lime-meter: #a5bd0b;
+
+  --color-plate: #fcfbfa;
+  --color-low: #f4f3ef;
+  --color-field: #fff;
+  --color-track: #f3f0eb;
+  --color-groove: #dcdad1;
+  --color-shade: #171b170a;
+  --color-title: #141816;
+  --color-thumb: #141615;
+  --color-on-thumb: #fff;
+
+  --shadow-rise: 0 4px 12px #38271121, inset 0 1px 1px #ffffff6b;
+  --shadow-inset: inset 3px 3px 8px #51360e22, inset -2px -2px 5px #fffc;
+  --shadow-plate: -5px -5px 18px #ffffffbb, 5px 7px 20px #6c573415, inset 0 0 0 1px #ffffffa8;
+}
+[data-mode="dark"], [data-night="true"], [data-dark="true"], [data-surface="tower"] {
+  --color-positive: #95e4b8;
+  --color-positive-soft: #203f32;
+  --color-amber: #ffcd77;
+  --color-amber-soft: #403323;
+  --color-blue: #a1c8ff;
+  --color-blue-soft: #233143;
+  --color-violet: #d8b7ff;
+  --color-violet-soft: #372d46;
+  --color-red: #ff9b93;
+  --color-red-soft: #412522;
+  --color-red-wash: #382724;
+  --color-olive: #dae972;
+  --color-lime-soft: #343f1c;
+  --color-lime-wash: #c4d82e1a;
+  --color-lime-meter: #c9dd3e;
+
+  --color-plate: #1b1e1c;
+  --color-low: #252825;
+  --color-field: #161917;
+  --color-track: #141514;
+  --color-groove: #3e4540;
+  --color-shade: #ffffff0c;
+  --color-title: #f4f3ee;
+  --color-thumb: #edece6;
+  --color-on-thumb: #0c0e0d;
+
+  --shadow-rise: 0 4px 12px #0006, inset 0 1px 1px #fff2;
+  --shadow-inset: inset 2px 3px 7px #000c, inset -1px -1px 3px #fff1;
+  --shadow-plate: 0 7px 20px #0003, inset 0 0 0 1px #ffffff12;
+}

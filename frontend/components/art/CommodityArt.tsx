@@ -71,7 +71,7 @@ export function CommodityArt({
       preserveAspectRatio="xMidYMid slice"
       title={title ?? (labelled ? TITLES[cat] : undefined)}
       titleId={gid("title")}
-      className={cn("bg-[#E6DAC2]", className)}
+      className={cn("bg-photo", className)}
       style={style}
     >
       <StillLife gid={gid}>

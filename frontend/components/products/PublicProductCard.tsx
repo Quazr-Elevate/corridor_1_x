@@ -28,7 +28,7 @@ export function PublicProductCard({ product: p, priority }: { product: CardData;
       className="relief relief-hover group flex h-full flex-col rounded-[30px] p-2.5 focus-visible:rounded-[30px]"
       aria-label={`${p.name} — ${p.category}${p.originState ? `, ${p.originState}` : ""}`}
     >
-      <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[22px] bg-[#e6dac2]">
+      <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[22px] bg-photo">
         <LotCover
           src={photo}
           category={p.category}

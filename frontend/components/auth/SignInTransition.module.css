@@ -3,14 +3,14 @@
   inset: 0;
   z-index: 9999;
   --paper: white;
-  --check: #c4d82e;
-  --check-ink: #1e2604;
-  color: #171916;
-  font-family: "DM Sans", sans-serif;
+  --check: var(--color-lime);
+  --check-ink: var(--color-on-lime);
+  color: var(--color-on-lime);
+  font-family: var(--font-text);
 }
 .arrival[data-dark="true"] {
   --paper: #0c100f;
-  color: #fafbf7;
+  color: var(--color-paper);
 }
 .cover,
 .waiting {
@@ -42,8 +42,7 @@
 }
 .message strong {
   font:
-    700 var(--text-title)/1.2 "Nunito Sans",
-    sans-serif;
+    700 var(--text-title)/1.2 var(--font-heading);
   letter-spacing: -0.035em;
 }
 .message svg {
@@ -51,7 +50,7 @@
   animation: bloom 670ms 130ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 .message circle {
-  fill: rgb(196 216 46 / 9%);
+  fill: color-mix(in srgb, var(--color-lime) 9%, transparent);
   stroke: var(--check);
   transform: rotate(-90deg);
   transform-origin: center;
@@ -59,12 +58,12 @@
   animation: trace 490ms 130ms ease-out both;
 }
 .message path {
-  stroke: #55620e;
+  stroke: var(--color-slip-olive);
   stroke-dasharray: 1;
   animation: trace 330ms 310ms ease-out both;
 }
 .arrival[data-dark="true"] path {
-  stroke: #d9ee65;
+  stroke: var(--color-lime-hover);
 }
 .message strong {
   animation: caption 370ms 340ms ease-out both;

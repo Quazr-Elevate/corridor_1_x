@@ -2,7 +2,7 @@
 .term-home .terms {
  --pad:min(1.85vw,3.45dvh);--space:clamp(10px,2.1dvh,26px);--tap:var(--control-h);
  --size:clamp(14px, 1.1vw, 15px);--small:var(--text-sub);
- --ok:#196446;--mint:#def2e6;--violet:#7041a5;--violet-bg:#efe9fa;
+ --ok:var(--color-positive);--mint:var(--color-positive-soft);--violet:var(--color-violet);--violet-bg:var(--color-violet-soft);
  display:grid;grid-template-rows:clamp(44px,7dvh,80px) minmax(0,1fr);gap:var(--gap);
  min-height:0;font-size:var(--size);line-height:1.4;
  & :is(div,section,button,span,b,strong){min-width:0}
@@ -24,7 +24,7 @@
  min-width:40px;height:40px;background:var(--paper);border-radius:99px;box-shadow:var(--shadow);font-size:var(--text-body)}
  & :is(.ts-main,.ts-second,.ts-actions .ts-pill){height:var(--tap);width:100%;font-size:var(--size)}
  & .ts-second{box-shadow:inset 0 0 0 1px var(--rule)}
- & .ts-main{background:var(--green);color:#151909;box-shadow:0 5px 18px #85960916}
+ & .ts-main{background:var(--green);color:var(--color-on-lime);box-shadow:0 5px 18px #85960916}
  & .ts-pill{font-size:var(--small);padding:0 13px;gap:6px;background:var(--well);box-shadow:none;height:36px}
  & .ts-pill svg{width:16px}
  & .ts-grid{display:grid;grid-template-columns:26fr 44fr 30fr;gap:var(--gap);min-height:0}
@@ -82,7 +82,7 @@
  & .ts-actions{flex-direction:column}
  & .ts-confirm{display:grid;gap:4px}
  & dialog{margin:auto;border:0;padding:0;width:min(460px,94vw);max-height:98dvh;border-radius:24px;color:var(--ink);background:var(--paper);box-shadow:var(--relief)}
- & dialog::backdrop{background:#0b100ca6;backdrop-filter:blur(6px)}
+ & dialog::backdrop{background:var(--color-scrim);backdrop-filter:blur(6px)}
  & .q-sheet{position:relative;display:grid;gap:min(2.4dvh,17px);padding:min(6vw,26px);animation:terms-in .33s var(--ease)}
  & .q-sheet h2{font-size:var(--text-heading);padding-right:38px}
  & .q-sheet .ts-step{min-height:min(68px,11dvh)}
@@ -102,9 +102,9 @@
  & .ts-timeline span{margin-right:auto}
  & .ts-timeline span small{display:block}
  & .ts-timeline button>small{font-weight:650}
- & .q-sheet .ts-success{margin:auto;width:64px;height:64px;border-radius:50%;background:var(--green);color:#161915;animation:terms-check .55s var(--ease)}
+ & .q-sheet .ts-success{margin:auto;width:64px;height:64px;border-radius:50%;background:var(--green);color:var(--color-on-lime);animation:terms-check .55s var(--ease)}
 }
-.term-home[data-mode=dark] .terms{--ok:#99e1b9;--mint:#203e31;--violet:#d2b9ff;--violet-bg:#3e2c4b}
+.term-home[data-mode=dark] .terms{}
 @keyframes terms-in{from{opacity:0;transform:translateY(8px)}}
 @keyframes terms-check{from{opacity:0;transform:scale(.7)} 65%{transform:scale(1.06)}}
 
@@ -244,10 +244,10 @@
 .term-home .terms {
  & .ts-summary .ts-pill{box-shadow:none;background:var(--well)}
  & .ts-line .ts-details{font-size:var(--small)}
- & .ts-actions .ts-main{background:var(--green);color:#151909}
+ & .ts-actions .ts-main{background:var(--green);color:var(--color-on-lime)}
  & .ts-pair strong{line-height:1.26}
  & dialog{box-shadow:0 16px 80px #0004}
- & .q-sheet .ts-hold{color:#151909}
+ & .q-sheet .ts-hold{color:var(--color-on-lime)}
 }
 @media(max-width:380px){
  .term-home .terms .ts-bar small{display:none}

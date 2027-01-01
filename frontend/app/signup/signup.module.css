@@ -36,8 +36,7 @@
   box-shadow: var(--field-shadow);
   color: var(--fg);
   font:
-    400 var(--text-card) "DM Sans",
-    sans-serif;
+    400 var(--text-card) var(--font-text);
   letter-spacing: inherit;
 }
 .country button[role="combobox"]:has(~ select option[value=""]:checked) {
@@ -146,12 +145,12 @@
 }
 .letter div {
   height: 2px;
-  background: #e2e2dc;
+  background: #e2e2dc /* art */;
   margin-bottom: 5px;
   width: 61%;
 }
 .letter div:first-child {
-  background: #a2ab8f;
+  background: #a2ab8f /* art */;
   width: 29%;
   margin-bottom: 7px;
 }
@@ -195,7 +194,7 @@
   left: 7px;
   width: 10px;
   height: 5px;
-  border: solid #465310;
+  border: solid #465310 /* art */;
   border-width: 0 0 1.5px 1.5px;
   transform: rotate(-43deg);
 }
@@ -234,8 +233,7 @@
 }
 .agreement > span:last-child > span {
   font:
-    400 var(--text-body)/1.4 "DM Sans",
-    sans-serif;
+    400 var(--text-body)/1.4 var(--font-text);
   letter-spacing: inherit;
   color: var(--fg);
 }
@@ -252,7 +250,7 @@
 .agreement input:checked + span {
   background: var(--lime);
   border-color: var(--lime);
-  color: #1a2407;
+  color: var(--color-on-lime);
 }
 @media (prefers-reduced-motion: no-preference) {
   .letter {

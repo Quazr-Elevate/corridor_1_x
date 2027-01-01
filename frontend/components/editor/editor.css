@@ -16,7 +16,7 @@
     inset: 0;
     display: grid;
     place-items: center;
-    background: #14171080;
+    background: color-mix(in srgb, var(--color-night) 50%, transparent);
     backdrop-filter: blur(7px);
     color: white;
     z-index: 10;
@@ -90,29 +90,29 @@
 .seller-home .editor-body {
   & {
     --plate: var(--sheet);
-    --seg: #f3f0eb;
+    --seg: var(--color-track);
     --quiet: var(--subtext);
     --line: var(--divider);
-    --shade: #171b170a;
-    --green: #155d45;
-    --mint: #dff2e6;
-    --soft: #516500;
-    --groove: #dcdad1;
-    --meter: #a5bd0b;
-    --title-ink: #141816;
-    --black-ink: #131709;
-    --wash: rgba(196, 216, 46, 0.125);
+    --shade: var(--color-shade);
+    --green: var(--color-positive);
+    --mint: var(--color-positive-soft);
+    --soft: var(--color-olive);
+    --groove: var(--color-groove);
+    --meter: var(--color-lime-meter);
+    --title-ink: var(--color-title);
+    --black-ink: var(--color-on-lime);
+    --wash: var(--color-lime-wash);
     --paper-shadow: var(--rim);
-    --rise: 0 4px 12px #38271121, inset 0 1px 1px #ffffff6b;
-    --inset: inset 3px 3px 8px #51360e22, inset -2px -2px 5px #fffc;
-    --ctrl: #fff;
+    --rise: var(--shadow-rise);
+    --inset: var(--shadow-inset);
+    --ctrl: var(--color-field);
     --field-border: var(--control-line);
-    --low: #f4f3ef;
-    --base-green: #eaf3bd;
-    --blue: #275ca8;
-    --bluebg: #e7f0ff;
-    --amber: #82520b;
-    --amberbg: #fff0d7;
+    --low: var(--color-low);
+    --base-green: var(--color-lime-soft);
+    --blue: var(--color-blue);
+    --bluebg: var(--color-blue-soft);
+    --amber: var(--color-amber);
+    --amberbg: var(--color-amber-soft);
     --glow: 0 4px 15px #76851218;
     --flow: cubic-bezier(0.2, 0.74, 0.17, 1);
     --spring: cubic-bezier(0.27, 1.53, 0.41, 1);
@@ -124,36 +124,16 @@
     --fs: var(--text-body);
     --sub: var(--text-sub);
     --h2: var(--text-section);
-    --thumb: #141615;
-    --on-thumb: #fff;
+    --thumb: var(--color-thumb);
+    --on-thumb: var(--color-on-thumb);
     --focus-line: var(--selection-edge);
   }
   &[data-mode="dark"] {
     --plate: var(--sheet);
-    --seg: #141514;
     --line: var(--divider);
-    --shade: #ffffff0c;
     --quiet: var(--subtext);
-    --green: #95e4b8;
-    --mint: #203f32;
-    --soft: #dae972;
-    --groove: #3e4540;
-    --meter: #c9dd3e;
-    --title-ink: #f4f3ee;
-    --wash: rgba(196, 216, 46, 0.1);
     --paper-shadow: var(--rim);
-    --inset: inset 2px 3px 7px #000c, inset -1px -1px 3px #fff1;
-    --rise: 0 4px 12px #0006, inset 0 1px 1px #fff2;
-    --ctrl: #161917;
     --field-border: var(--control-line);
-    --low: #252825;
-    --base-green: #343f1c;
-    --blue: #a1c8ff;
-    --bluebg: #233143;
-    --amber: #ffcd77;
-    --amberbg: #403323;
-    --thumb: #edece6;
-    --on-thumb: #0c0e0d;
     --focus-line: var(--selection-edge);
   }
   h1,
@@ -714,7 +694,7 @@
     color: #fff;
     padding: var(--pad);
     overflow: hidden;
-    background: #655740;
+    background: #655740 /* art */;
   }
   .hero:before,
   .hero > img {
@@ -735,7 +715,7 @@
   }
   .glass,
   .herotop span {
-    background: #14191255;
+    background: color-mix(in srgb, var(--color-night) 33%, transparent);
     backdrop-filter: blur(18px);
     box-shadow: 0 0 0 1px #ffffff24 inset;
   }
@@ -753,8 +733,8 @@
     font-weight: 640;
     padding: 9px 14px;
     border-radius: 22px;
-    color: #141914;
-    background: #fffef4e6;
+    color: var(--color-on-lime);
+    background: #fffef4e6 /* art */;
   }
   .herotop svg,
   .caption span svg {
@@ -921,7 +901,7 @@
     right: 6px;
     top: 6px;
     color: #fff;
-    background: #13170b77;
+    background: color-mix(in srgb, var(--color-night) 47%, transparent);
     backdrop-filter: blur(12px);
     border-radius: 19px;
     padding: 3px;
@@ -938,7 +918,7 @@
     top: auto;
     bottom: 7px;
     background: var(--lime);
-    color: #182000;
+    color: var(--color-on-lime);
   }
   .addTile {
     flex-direction: column;
@@ -1069,7 +1049,7 @@
     box-shadow: 0 20px 100px #090c0b50;
   }
   dialog::backdrop {
-    background: #090d0b69;
+    background: var(--color-scrim);
     backdrop-filter: blur(10px);
     animation: editor-appear 0.27s;
   }
@@ -1463,7 +1443,7 @@
     }
     #buyer {
       grid-row: 1;
-      background: #504632;
+      background: #504632 /* art */;
     }
     .strip {
       position: relative;
@@ -1505,7 +1485,7 @@
     }
     .strip em,
     .strip > svg {
-      background: #14171050;
+      background: color-mix(in srgb, var(--color-night) 31%, transparent);
       backdrop-filter: blur(16px);
       font-style: normal;
       font-size: var(--text-sub);
@@ -2259,16 +2239,15 @@
 
   & {
     --fg: var(--ink);
-    --lime: #c4d82e;
-    --hover-lime: #d6e85a;
+    --lime: var(--color-lime);
+    --hover-lime: var(--color-lime-hover);
     --danger: var(--red);
     display: grid;
     min-height: 0;
     gap: var(--gap);
     grid-template-rows: clamp(53px, 7.65dvh, 90px) minmax(0, 1fr);
     font:
-      500 var(--fs)/1.4 "DM Sans",
-      sans-serif;
+      500 var(--fs)/1.4 var(--font-text);
     letter-spacing: -0.017em;
     color: var(--fg);
   }
@@ -2307,8 +2286,7 @@
   }
   .editorField label {
     font:
-      600 var(--u)/1.4 "DM Sans",
-      sans-serif;
+      600 var(--u)/1.4 var(--font-text);
     letter-spacing: -0.01em;
     text-transform: none;
     color: var(--fg);
@@ -2327,8 +2305,7 @@
     padding: 0 13px;
     color: var(--fg);
     font:
-      480 var(--text-field)/1.35 "DM Sans",
-      sans-serif;
+      480 var(--text-field)/1.35 var(--font-text);
   }
   .editorField textarea {
     resize: none;
@@ -2401,7 +2378,7 @@
     max-width: var(--height);
   }
   .buttons button.bg-lime {
-    color: #101400;
+    color: var(--color-on-lime);
   }
   .pager {
     font-size: var(--text-caption);

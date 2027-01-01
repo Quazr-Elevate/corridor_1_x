@@ -193,13 +193,13 @@ export function ProductFilters({ facets }: { facets: CatalogFacets }) {
             aria-expanded={moreOpen}
             aria-controls="market-refine"
             onClick={() => setMoreOpen((o) => !o)}
-            className="hover:bg-[rgb(10_10_10/0.05)]"
+            className="hover:bg-ink/5"
           >
             Refine
             {refined ? <span className="t-code text-fg-3">· on</span> : null}
           </Button>
           {active > 0 ? (
-            <Button variant="quiet" size="sm" icon="close" onClick={clearAll} className="hover:bg-[rgb(10_10_10/0.05)]">
+            <Button variant="quiet" size="sm" icon="close" onClick={clearAll} className="hover:bg-ink/5">
               Clear {active}
             </Button>
           ) : null}

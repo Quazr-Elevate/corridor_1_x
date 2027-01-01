@@ -150,7 +150,7 @@ export function Rail({ steps, className }: { steps: ReadonlyArray<RailStep>; cla
                 <span
                   className={cn(
                     "mx-1.5 h-[3px] flex-1 rounded-full",
-                    s.state === "done" ? "bg-ink [[data-surface=tower]_&]:bg-[#edefea]" : "well",
+                    s.state === "done" ? "bg-ink [[data-surface=tower]_&]:bg-chalk" : "well",
                   )}
                 />
               ) : null}

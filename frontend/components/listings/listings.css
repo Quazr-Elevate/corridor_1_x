@@ -26,27 +26,27 @@
 .seller-home .listing-body {
   & {
     --plate: var(--sheet);
-    --seg: #f3f0eb;
+    --seg: var(--color-track);
     --quiet: var(--subtext);
     --line: var(--divider);
-    --shade: #171b170a;
-    --green: #155d45;
-    --mint: #dff2e6;
-    --soft: #516500;
-    --meter: #a5bd0b;
-    --title-ink: #141816;
-    --black-ink: #131709;
-    --wash: rgba(196, 216, 46, 0.125);
-    --rise: 0 4px 12px #38271121, inset 0 1px 1px #ffffff6b;
-    --inset: inset 3px 3px 8px #51360e22, inset -2px -2px 5px #fffc;
-    --ctrl: #fff;
+    --shade: var(--color-shade);
+    --green: var(--color-positive);
+    --mint: var(--color-positive-soft);
+    --soft: var(--color-olive);
+    --meter: var(--color-lime-meter);
+    --title-ink: var(--color-title);
+    --black-ink: var(--color-on-lime);
+    --wash: var(--color-lime-wash);
+    --rise: var(--shadow-rise);
+    --inset: var(--shadow-inset);
+    --ctrl: var(--color-field);
     --field-border: var(--control-line);
-    --low: #f4f3ef;
-    --base-green: #eaf3bd;
-    --blue: #275ca8;
-    --bluebg: #e7f0ff;
-    --amber: #82520b;
-    --amberbg: #fff0d7;
+    --low: var(--color-low);
+    --base-green: var(--color-lime-soft);
+    --blue: var(--color-blue);
+    --bluebg: var(--color-blue-soft);
+    --amber: var(--color-amber);
+    --amberbg: var(--color-amber-soft);
     --glow: 0 4px 15px #76851218;
     --flow: cubic-bezier(0.2, 0.74, 0.17, 1);
     --spring: cubic-bezier(0.27, 1.53, 0.41, 1);
@@ -58,34 +58,15 @@
     --h2: var(--text-section);
     --button-h: var(--control-h);
     --field-h: var(--control-h);
-    --thumb: #141615;
-    --on-thumb: #fff;
+    --thumb: var(--color-thumb);
+    --on-thumb: var(--color-on-thumb);
     --focus-line: var(--selection-edge);
   }
   &[data-mode="dark"] {
     --plate: var(--sheet);
-    --seg: #141514;
     --line: var(--divider);
-    --shade: #ffffff0c;
     --quiet: var(--subtext);
-    --green: #95e4b8;
-    --mint: #203f32;
-    --soft: #dae972;
-    --meter: #c9dd3e;
-    --title-ink: #f4f3ee;
-    --wash: rgba(196, 216, 46, 0.1);
-    --inset: inset 2px 3px 7px #000c, inset -1px -1px 3px #fff1;
-    --rise: 0 4px 12px #0006, inset 0 1px 1px #fff2;
-    --ctrl: #161917;
     --field-border: var(--control-line);
-    --low: #252825;
-    --base-green: #343f1c;
-    --blue: #a1c8ff;
-    --bluebg: #233143;
-    --amber: #ffcd77;
-    --amberbg: #403323;
-    --thumb: #edece6;
-    --on-thumb: #0c0e0d;
     --focus-line: var(--selection-edge);
   }
   h1,
@@ -304,7 +285,7 @@
     padding: 0;
     backdrop-filter: blur(12px);
     color: white;
-    background: #17171046;
+    background: color-mix(in srgb, var(--color-night) 27%, transparent);
     box-shadow: inset 0 0 0 1px #ffffff3b;
   }
   #surface {
@@ -611,9 +592,9 @@
     justify-content: space-between;
   }
   .hero .tag {
-    background: #f9fbefeb;
+    background: #f9fbefeb /* art */;
     backdrop-filter: blur(10px);
-    color: #183e2b;
+    color: #183e2b /* art */;
   }
   .caption {
     pointer-events: none;
@@ -805,7 +786,7 @@
     margin: auto;
   }
   dialog::backdrop {
-    background: #10130f66;
+    background: var(--color-scrim);
     backdrop-filter: blur(8px);
     animation: listings-fade 0.34s var(--flow);
   }
@@ -1874,8 +1855,8 @@
     }
   }
 
-  --lime: #c4d82e;
-  --hover-lime: #d6e85a;
+  --lime: var(--color-lime);
+  --hover-lime: var(--color-lime-hover);
   --fg: var(--ink);
   --danger: var(--red);
   --danger-bg: var(--red-bg);

@@ -71,7 +71,7 @@ export function FieldShell({
       ) : null}
       {children}
       {error ? (
-        <p role="alert" className={cn("t-sub mt-2 flex items-start gap-1.5", night ? "text-[#ff7a6b]" : "text-danger")}>
+        <p role="alert" className={cn("t-sub mt-2 flex items-start gap-1.5", night ? "text-danger-night" : "text-danger")}>
           <Icon name="alert" size={14} className="mt-[1px] shrink-0" />
           {error}
         </p>

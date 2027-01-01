@@ -142,7 +142,7 @@ export function NightBackdrop({
         <div className="absolute inset-x-0 top-0 h-[55%] bg-gradient-to-b from-ink/45 to-transparent lg:hidden" />
       ) : null}
       {tower ? (
-        <div className="absolute inset-0 bg-[#0b1420]/35 mix-blend-multiply" />
+        <div className={/* art */ "absolute inset-0 bg-[#0b1420]/35 mix-blend-multiply"} />
       ) : null}
 
       {/* out-of-focus light */}

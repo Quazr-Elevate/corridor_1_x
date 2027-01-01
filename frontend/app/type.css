@@ -1,5 +1,5 @@
-/* The type scale and control height for every page. Set sizes here and use
-   the variables elsewhere; scripts/check-type.mjs rejects other sizes.
+/* The fonts, type scale and control height for every page. Set them here and use
+   the variables elsewhere; scripts/check-design.mjs rejects other values.
    Nothing scales with the window on a desktop: a wider screen shows more,
    it doesn't enlarge the page. */
 :root {
@@ -16,6 +16,12 @@
   --text-hero: clamp(44px, 4.6vw, 64px); /* public landing headline only */
   --text-field: 14px;     /* inputs */
   --control-h: 38px;      /* buttons and inputs */
+
+  --font-text: "DM Sans", sans-serif;        /* reading text, labels, buttons */
+  --font-heading: "Nunito Sans", sans-serif; /* headings and large figures */
+  --font-code: var(--font-mono), "Fragment Mono", ui-monospace, monospace; /* codes and IDs */
+  --font-sans: Switzer, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; /* shared components */
+  --font-toggle: "Portal Switzer", sans-serif; /* the Selling and Buying switch */
 }
 
 /* Touch needs larger targets, and iOS zooms the page into any input under 16px. */

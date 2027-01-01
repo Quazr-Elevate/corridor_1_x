@@ -1,6 +1,6 @@
 .term-home .terms.payments {
-  --pay-blue: #275ca8;
-  --pay-sky: #e7f0ff;
+  --pay-blue: var(--color-blue);
+  --pay-sky: var(--color-blue-soft);
   --node: clamp(34px, 3vw, 41px);
   --inset-x: clamp(10px, 1.3vw, 18px);
   & [data-tone] { --tone:var(--pay-blue); --tint:var(--pay-sky) }
@@ -51,7 +51,7 @@
     background:var(--tint); color:var(--tone); width:var(--node); height:var(--node); flex:none;
     border-radius:50%; box-shadow:0 0 0 4px var(--paper); transition:background-color .25s,color .25s
   }
-  & .pay-list [aria-pressed=true] i { background:var(--green); color:#151909; box-shadow:0 0 0 4px var(--wash) }
+  & .pay-list [aria-pressed=true] i { background:var(--green); color:var(--color-on-lime); box-shadow:0 0 0 4px var(--wash) }
   & .pay-list button>span { display:grid; gap:5px; overflow:hidden }
   & .pay-list b,& .pay-value b { font:770 var(--text-section)/1.25 var(--title); letter-spacing:-.035em }
   & .pay-figure { margin-left:auto; justify-items:end; flex:none; max-width:56% }
@@ -83,7 +83,7 @@
   & .pageText { overflow-wrap:anywhere }
 }
 @keyframes pay-check { from { stroke-dashoffset:24 } }
-.term-home[data-mode=dark] .terms.payments { --pay-blue:#a1c8ff; --pay-sky:#233143 }
+.term-home[data-mode=dark] .terms.payments {}
 @media(max-width:1160px),(max-height:700px) {
   .term-home .terms.payments {
     --pad:14px; --space:11px; --node:31px; --inset-x:9px;

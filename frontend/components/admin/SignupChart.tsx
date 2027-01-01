@@ -130,13 +130,13 @@ export function SignupChart({ data, className }: { data: ReadonlyArray<TimelineP
               const x = PAD.left + i * slot + gap / 2;
               const today = i === n - 1;
               const h = (d.count / max) * plotH;
-              const fill = today ? "#C4D82E" : hover === i ? "var(--c-fg-2)" : "var(--c-fg-3)";
+              const fill = today ? "var(--color-lime)" : hover === i ? "var(--c-fg-2)" : "var(--c-fg-3)";
               return (
                 <g key={d.date}>
                   {d.count > 0 ? (
                     <path d={barPath(x, y(d.count), barW, h)} fill={fill} opacity={today || hover === i ? 1 : 0.55} />
                   ) : (
-                    <rect x={x} y={y(0) - 2} width={barW} height={2} rx={1} fill={today ? "#C4D82E" : "var(--c-line-2)"} />
+                    <rect x={x} y={y(0) - 2} width={barW} height={2} rx={1} fill={today ? "var(--color-lime)" : "var(--c-line-2)"} />
                   )}
                   {/* Hit target: the whole column, bigger than the mark. */}
                   <rect

@@ -38,7 +38,7 @@ const sizes: Record<ButtonSize, string> = {
 };
 
 const variants: Record<ButtonVariant, string> = {
-  primary: "solid hover:bg-[#1a1a1a] [[data-surface=tower]_&]:hover:bg-white",
+  primary: "solid hover:bg-ink-hover [[data-surface=tower]_&]:hover:bg-white",
   secondary: "relief-sm text-fg hover:shadow-[var(--relief)]",
   commit:
     "bg-lime text-ink shadow-[0_14px_30px_-14px_rgb(120_140_10/0.7),inset_0_1px_0_rgb(255_255_255/0.45)] hover:bg-lime-hover",

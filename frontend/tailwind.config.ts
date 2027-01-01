@@ -11,6 +11,11 @@ import type { Config } from "tailwindcss";
 // olive on cream and lime on ink.
 const v = (name: string) => `var(--c-${name})`;
 
+// Shared palette (app/colors.css). Written with color-mix so that opacity
+// modifiers such as `bg-ink/5` work on a CSS variable.
+const c = (name: string) =>
+  `color-mix(in srgb, var(--color-${name}) calc(<alpha-value> * 100%), transparent)`;
+
 const config: Config = {
   content: ["./app/**/*.{ts,tsx}", "./components/**/*.{ts,tsx}"],
   theme: {
@@ -40,10 +45,22 @@ const config: Config = {
         amber: { DEFAULT: v("amber"), soft: v("amber-soft") },
         danger: { DEFAULT: v("danger"), soft: v("danger-soft") },
         // Fixed brand values — identical on every surface.
-        lime: { DEFAULT: "#C4D82E", hover: "#D6E85A" },
-        ink: "#0A0A0A",
-        cream: "#F4F1EC",
-        paper: "#FAF8F4",
+        lime: { DEFAULT: c("lime"), hover: c("lime-hover") },
+        ink: { DEFAULT: c("ink"), hover: c("ink-hover") },
+        chalk: c("chalk"),
+        cream: c("cream"),
+        paper: c("paper"),
+        photo: c("photo"),
+        scrim: "var(--color-scrim)",
+        // Paper slips keep day colours inside the dark admin.
+        slip: {
+          DEFAULT: c("slip"),
+          danger: c("slip-danger"),
+          pending: c("slip-pending"),
+          good: c("slip-good"),
+          olive: c("slip-olive"),
+        },
+        "danger-night": c("danger-night"),
       },
       // The shared scale in app/type.css.
       fontSize: {
@@ -52,22 +69,8 @@ const config: Config = {
         base: "var(--text-body)",
       },
       fontFamily: {
-        sans: [
-          "Switzer",
-          "ui-sans-serif",
-          "system-ui",
-          "-apple-system",
-          "Segoe UI",
-          "sans-serif",
-        ],
-        mono: [
-          "var(--font-mono)",
-          "Fragment Mono",
-          "ui-monospace",
-          "SF Mono",
-          "Menlo",
-          "monospace",
-        ],
+        sans: ["var(--font-sans)"],
+        mono: ["var(--font-code)"],
       },
       borderRadius: {
         card: "28px",

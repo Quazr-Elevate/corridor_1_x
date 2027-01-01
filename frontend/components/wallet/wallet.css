@@ -1,25 +1,25 @@
 /* Soft Material B · Credit Wallet */
 .seller-home.credit-wallet {
-  --plate: #fcfbfa;
-  --seg: #f3f0eb;
+  --plate: var(--color-plate);
+  --seg: var(--color-track);
   --quiet: #686d66;
   --line: #171b1717;
-  --shade: #171b170a;
-  --positive: #155d45;
-  --mint: #dff2e6;
-  --soft: #516500;
-  --black-ink: #131709;
-  --paper-shadow: -5px -5px 18px #ffffffbb,5px 7px 20px #6c573415,inset 0 0 0 1px #ffffffa8;
-  --rise: 0 4px 12px #38271121,inset 0 1px 1px #ffffff6b;
-  --inset: inset 3px 3px 8px #51360e22,inset -2px -2px 5px #fffc;
-  --low: #f4f3ef;
-  --base-green: #eaf3bd;
-  --blue: #275ca8;
-  --bluebg: #e7f0ff;
-  --amber: #82520b;
-  --amberbg: #fff0d7;
-  --violet: #7951ad;
-  --violetbg: #efe9fa;
+  --shade: var(--color-shade);
+  --positive: var(--color-positive);
+  --mint: var(--color-positive-soft);
+  --soft: var(--color-olive);
+  --black-ink: var(--color-on-lime);
+  --paper-shadow: var(--shadow-plate);
+  --rise: var(--shadow-rise);
+  --inset: var(--shadow-inset);
+  --low: var(--color-low);
+  --base-green: var(--color-lime-soft);
+  --blue: var(--color-blue);
+  --bluebg: var(--color-blue-soft);
+  --amber: var(--color-amber);
+  --amberbg: var(--color-amber-soft);
+  --violet: var(--color-violet);
+  --violetbg: var(--color-violet-soft);
   --flow: cubic-bezier(.2,.74,.17,1);
   --spring: cubic-bezier(.27,1.53,.41,1);
   --outer: clamp(16px, 2.2vw, 30px);
@@ -27,25 +27,8 @@
   --gap: clamp(12px, 1.15vw, 16px);
   --h2: var(--text-section);
   &[data-mode=dark] {
-    --plate: #1b1e1c;
-    --seg: #141514;
     --line: #ffffff1a;
-    --shade: #ffffff0c;
     --quiet: #acb4ac;
-    --positive: #95e4b8;
-    --mint: #203f32;
-    --soft: #dae972;
-    --paper-shadow: 0 7px 20px #0003,inset 0 0 0 1px #ffffff12;
-    --inset: inset 2px 3px 7px #000c,inset -1px -1px 3px #fff1;
-    --rise: 0 4px 12px #0006,inset 0 1px 1px #fff2;
-    --low: #252825;
-    --base-green: #343f1c;
-    --blue: #a1c8ff;
-    --bluebg: #233143;
-    --amber: #ffcd77;
-    --amberbg: #403323;
-    --violet: #d8b7ff;
-    --violetbg: #372d46;
   }
   --pad: clamp(21px, 2.1vw, 29px);
   --tile-size: clamp(38px,4.8dvh,52px);
@@ -87,7 +70,7 @@
   grid-template-rows: var(--head) var(--headline) minmax(0,1fr);
   padding: var(--gy) var(--outer);
   row-gap: var(--gap);
-  --ui: "DM Sans",sans-serif;
+  --ui: var(--font-text);
   --divider: var(--rule);
   --outline: var(--quiet);
   --lime: var(--green);

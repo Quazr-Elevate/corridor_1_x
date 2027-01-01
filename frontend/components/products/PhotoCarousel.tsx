@@ -34,7 +34,7 @@ export function PhotoCarousel({
   const goto = useCallback((n: number) => setI(count ? (n + count) % count : 0), [count]);
 
   const frame =
-    "relative aspect-[4/3] w-full overflow-hidden rounded-[30px] bg-[#e6dac2] shadow-[0_40px_70px_-40px_rgb(70_55_25/0.55),inset_0_0_0_1px_rgb(10_10_10/0.06)]";
+    "relative aspect-[4/3] w-full overflow-hidden rounded-[30px] bg-photo shadow-[0_40px_70px_-40px_rgb(70_55_25/0.55),inset_0_0_0_1px_rgb(10_10_10/0.06)]";
 
   if (!count) {
     return (

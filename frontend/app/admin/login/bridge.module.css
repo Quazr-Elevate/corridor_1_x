@@ -2,9 +2,9 @@
 .shell {
  color-scheme:dark; --fg:#f5f7f6;--muted:#c0ccd0;--placeholder:#a3b0b6;--inset:#061015cc;--surface:#142124;
  --field-border:#52656d;--field-focus:var(--lime);--field-shadow:inset 0 2px 6px #0004;
- --lime:#c4d82e;--link:#d2e77d;--focus:#daef63;--danger:#ffb1a1;--danger-bg:#482623;--line:#c4deee25;
+ --lime:var(--color-lime);--link:#d2e77d;--focus:#daef63;--danger:#ffb1a1;--danger-bg:#482623;--line:#c4deee25;
  --metal:#45494b;--trim:#c6cecf93;--seal:18px;--pad:clamp(26px, 3.3vw, 45px);--control:44px;
- font:400 var(--text-card)/1.45 "DM Sans",sans-serif;color:var(--fg);background:#070b0e;
+ font:400 var(--text-card)/1.45 var(--font-text);color:var(--fg);background:var(--color-night);
  display:flex;flex-direction:column;justify-content:flex-end;position:relative;isolation:isolate;min-height:100svh;align-items:center;overflow:clip;
  padding:clamp(48px,9svh,92px) 0 clamp(15px,2.6svh,32px)
 }
@@ -23,7 +23,7 @@
 .screws b{position:absolute;width:8px;height:8px;background:linear-gradient(35deg,transparent 39%,#101314 42% 53%,transparent 57%),radial-gradient(#111,#313537 40%,#191c1d 50%);border-radius:50%;box-shadow:0 1px 1px #fff5,0 -1px 2px #000a}
 .screws b:nth-child(odd){left:10px}.screws b:nth-child(even){right:10px;rotate:45deg}.screws b:nth-child(-n+2){top:10px}.screws b:nth-child(n+3){bottom:12px}
 .edge{position:absolute;bottom:9px;left:12%;right:12%;display:flex;justify-content:space-between;align-items:center}
-.edge b{width:5px;height:5px;border-radius:50%;background:#bcf870;box-shadow:0 0 6px #b0ff72aa}
+.edge b{width:5px;height:5px;border-radius:50%;background:#bcf870 /* art */;box-shadow:0 0 6px #b0ff72aa}
 .edge span{width:60px;height:4px;background:repeating-linear-gradient(to right,#0a0b0c 0 3px,#3a3d3f 3px 4px,transparent 4px 7px);opacity:.78}
 .glass{position:relative;overflow:hidden;border-radius:12px;background:linear-gradient(121deg,#18293278,transparent 54%),linear-gradient(15deg,#0a1216,#101c22);box-shadow:0 0 0 3px #090b0c,0 0 1px 4px #ffffff30,0 3px 1px 4px #ffffff0d,inset 0 0 24px #010406b0,inset -1px 1px #a8c2ce63}
 .glass:after{position:absolute;inset:0;pointer-events:none;content:"";background:linear-gradient(135deg,#f8fffe09,transparent 30%),linear-gradient(114deg,#ffedd706,transparent 16%);opacity:1}
@@ -37,39 +37,39 @@
 .sweep{background:conic-gradient(from 40deg,transparent 0 280deg,#b6f14210 315deg,#b6f14242 354deg,#cefc6590 359deg,#e6ff98 359.7deg);mix-blend-mode:screen}
 .vessel{position:absolute;inset:46.4%;filter:drop-shadow(0 0 4px #bef64585)}
 .vessel{width:7.2%}
-.echoes b{position:absolute;display:block;width:1.55%;aspect-ratio:1;border-radius:100%;background:#e1fe8c;box-shadow:0 0 6px #b5fa3080;translate:-50% -50%}
-.echoes b:after{content:"";position:absolute;inset:-110%;border:1px solid #ceff74a0;border-radius:100%}
-.voyage{display:flex;align-items:center;gap:12px;width:min(94%,42svh);font-size:var(--text-body);font-weight:500;color:#cddad9}
+.echoes b{position:absolute;display:block;width:1.55%;aspect-ratio:1;border-radius:100%;background:#e1fe8c /* art */;box-shadow:0 0 6px #b5fa3080;translate:-50% -50%}
+.echoes b:after{content:"";position:absolute;inset:-110%;border:1px solid #ceff74a0 /* art */;border-radius:100%}
+.voyage{display:flex;align-items:center;gap:12px;width:min(94%,42svh);font-size:var(--text-body);font-weight:500;color:#cddad9 /* art */}
 .voyage i{flex:1;height:1px;position:relative;background:repeating-linear-gradient(90deg,#c9e1b97a 0 4px, transparent 4px 8px)}
 .voyage i:before,.voyage i:after{content:"";position:absolute;top:-2px;width:5px;height:5px;border-radius:50%;background:var(--lime);box-shadow:0 0 0 4px #b2d43318}
 .voyage i:after{right:0}
-.shell :is(button,a){display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:var(--control-h);font:550 var(--text-card) "DM Sans",sans-serif;border-radius:13px;cursor:pointer}
+.shell :is(button,a){display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:var(--control-h);font:550 var(--text-card) var(--font-text);border-radius:13px;cursor:pointer}
 .shell :disabled{cursor:wait}
 .shell :is(button,a):focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .row,.glass footer{display:flex;align-items:center;margin:0 var(--pad);gap:22px}
 .row{height:clamp(64px,8.4svh,88px);border-bottom:1px solid var(--line)}
 .row [role=img]{--size:clamp(24px, 2vw, 27px)}
-.modes{display:flex;gap:2px;padding:3px;border-radius:30px;background:#081115;box-shadow:inset 0 2px 5px #030406ca,0 1px #ffffff12;isolation:isolate;position:relative}
+.modes{display:flex;gap:2px;padding:3px;border-radius:30px;background:var(--color-night);box-shadow:inset 0 2px 5px #030406ca,0 1px #ffffff12;isolation:isolate;position:relative}
 .modes:before{content:"";position:absolute;inset:3px auto 3px 3px;width:44px;border-radius:50%;background:var(--lime);z-index:-1}
 .shell[data-dark=true] .modes:before{transform:translateX(46px)}
 .modes button{width:44px;border-radius:50%;color:var(--muted)}
-.modes button[aria-pressed=true]{color:#171e02}
+.modes button[aria-pressed=true]{color:var(--color-on-lime)}
 .glass footer{border-top:1px solid var(--line);min-height:clamp(49px,6.35svh,66px);color:var(--muted)}
 .glass footer button{margin-right:auto}
 .console{display:grid;grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr);gap:clamp(32px, 4vw, 55px);align-items:center;padding:clamp(20px,3svh,38px) var(--pad)}
 .console main{width:100%;max-width:550px;margin-left:auto}
 .caption{display:flex;align-items:center;gap:8px;font-weight:680;font-size:var(--text-sub);text-transform:uppercase;letter-spacing:.13em;color:var(--link);margin-bottom:10px}
 .caption:after{content:"";height:1px;width:35px;background:currentColor;opacity:.48;margin-left:4px}
-.shell :is(h1,h2){font:750 var(--text-display)/1.08 "Nunito Sans",sans-serif;letter-spacing:-.055em}
+.shell :is(h1,h2){font:750 var(--text-display)/1.08 var(--font-heading);letter-spacing:-.055em}
 .lead{color:var(--muted);font-size:var(--text-card);margin:6px 0 clamp(16px,2.65svh,28px)}
 /* Shared authentication fields, sized to the console. */
 .console form>div:has(input)+div:has(input){margin-top:clamp(14px,2.15svh,22px)}
 .console form label{font-size:var(--text-card);font-weight:550;line-height:1.3}
 .console form div:has(> label){margin-bottom:6px}
-.console form input{height:var(--control);border-radius:14px;font:400 var(--text-field) "DM Sans",sans-serif;padding-left:50px;caret-color:var(--lime)}
+.console form input{height:var(--control);border-radius:14px;font:400 var(--text-field) var(--font-text);padding-left:50px;caret-color:var(--lime)}
 .console input:-webkit-autofill{-webkit-text-fill-color:var(--fg);box-shadow:inset 0 0 0 80px var(--surface)}
 .console input+span button{border-radius:50%}
-.console form button[type=submit]{margin-top:clamp(20px,3svh,32px);height:calc(var(--control) + 2px);font-size:var(--text-section);font-weight:680;color:#141c04;background:var(--lime);border:0;box-shadow:0 8px 18px #0003;opacity:1;transform:none}
+.console form button[type=submit]{margin-top:clamp(20px,3svh,32px);height:calc(var(--control) + 2px);font-size:var(--text-section);font-weight:680;color:var(--color-on-lime);background:var(--lime);border:0;box-shadow:0 8px 18px #0003;opacity:1;transform:none}
 .device{display:flex;align-items:center;justify-content:center;gap:8px;color:var(--muted);font-size:var(--text-body);margin-top:clamp(12px,2svh,22px)}
 .console .trader{display:none}
 .shell[data-setup=true] .console{padding-block:clamp(16px,2.4svh,32px)}
@@ -82,7 +82,7 @@
 .rules b[data-met=true]{background:var(--lime)}
 .console .switch,.shell dialog a{display:flex;margin:4px auto -10px;color:var(--link);font-weight:650}
 .shell dialog{width:min(92vw,440px);border-radius:22px;background:var(--surface);color:var(--fg);margin:auto;padding:0;border:1px solid var(--line)}
-.shell dialog::backdrop{background:#020608ab}
+.shell dialog::backdrop{background:var(--color-scrim)}
 .shell section{padding:22px}
 .shell section>div{display:flex;align-items:center;justify-content:space-between}
 .shell h2{font-size:var(--text-heading)}
@@ -91,7 +91,7 @@
 
 @media(hover:hover){
 .shell :is(a,footer button):hover{color:var(--focus)}
-.console form button[type=submit]:enabled:hover{background:#d7e95b}
+.console form button[type=submit]:enabled:hover{background:var(--color-lime-hover)}
 }
 @media(prefers-reduced-motion:no-preference){
  .shell :is(input,button,a,.rules b){transition:color .24s,background-color .24s,border-color .18s,box-shadow .18s}

@@ -59,7 +59,7 @@ export function CategoryTiles({ facets, filters }: { facets: CatalogFacets; filt
                 href={href(selected ? undefined : c)}
                 aria-current={selected ? "true" : undefined}
                 aria-label={`${c} — ${n ? `${n} ${n === 1 ? "lot" : "lots"}` : "no lots yet"}${selected ? " (selected, press to clear)" : ""}`}
-                className={cn(tileFrame, "bg-[#e6dac2]", selected && selectedRing)}
+                className={cn(tileFrame, "bg-photo", selected && selectedRing)}
               >
                 {media ? (
                   <Photo

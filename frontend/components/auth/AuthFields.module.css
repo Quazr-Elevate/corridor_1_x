@@ -51,8 +51,7 @@
   display: grid;
   place-items: center;
   font:
-    550 var(--text-heading) "DM Sans",
-    sans-serif;
+    550 var(--text-heading) var(--font-text);
 }
 .digits span:nth-child(4) {
   margin-right: 2%;

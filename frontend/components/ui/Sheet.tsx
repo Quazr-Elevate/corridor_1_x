@@ -134,7 +134,7 @@ export function Sheet({
           data-night={traderNight}
         >
           <motion.div
-            className="absolute inset-0 bg-[rgb(40_32_18/0.28)] backdrop-blur-[2px] [[data-surface=tower]_&]:bg-black/60"
+            className="absolute inset-0 bg-scrim backdrop-blur-[2px]"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}

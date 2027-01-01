@@ -139,7 +139,7 @@ export function StationChart({ bars, label }: { bars: ReadonlyArray<StationBar>;
             <span
               className={cn(
                 "relative w-4 shrink-0 rounded-t-[4px] transition-[height] duration-700 ease-expo sm:w-5",
-                b.count === 0 ? "h-[2px] bg-line-2" : b.muted ? "bg-[rgb(237_239_234/0.35)]" : "bg-lime",
+                b.count === 0 ? "h-[2px] bg-line-2" : b.muted ? "bg-chalk/35" : "bg-lime",
               )}
               style={b.count === 0 ? undefined : { height: `${Math.max(pct, 3)}%` }}
             >

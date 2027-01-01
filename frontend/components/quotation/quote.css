@@ -1,25 +1,25 @@
 /* Shared material, controls and layout. */
 .quote-body {
   --plate: var(--sheet);
-  --seg: #f3f0eb;
+  --seg: var(--color-track);
   --quiet: var(--subtext);
   --line: var(--divider);
-  --green: #155d45;
-  --mint: #dff2e6;
-  --soft: #516500;
-  --groove: #dcdad1;
-  --title-ink: #141816;
-  --black-ink: #131709;
-  --wash: rgba(196, 216, 46, 0.125);
+  --green: var(--color-positive);
+  --mint: var(--color-positive-soft);
+  --soft: var(--color-olive);
+  --groove: var(--color-groove);
+  --title-ink: var(--color-title);
+  --black-ink: var(--color-on-lime);
+  --wash: var(--color-lime-wash);
   --paper-shadow: var(--rim);
-  --rise: 0 4px 12px #38271121, inset 0 1px 1px #ffffff6b;
-  --inset: inset 3px 3px 8px #51360e22, inset -2px -2px 5px #fffc;
-  --ctrl: #fff;
+  --rise: var(--shadow-rise);
+  --inset: var(--shadow-inset);
+  --ctrl: var(--color-field);
   --field-border: var(--control-line);
-  --low: #f4f3ef;
-  --base-green: #eaf3bd;
-  --amber: #82520b;
-  --amberbg: #fff0d7;
+  --low: var(--color-low);
+  --base-green: var(--color-lime-soft);
+  --amber: var(--color-amber);
+  --amberbg: var(--color-amber-soft);
   --glow: 0 4px 15px #76851218;
   --flow: cubic-bezier(0.2, 0.74, 0.17, 1);
   --spring: cubic-bezier(0.27, 1.53, 0.41, 1);
@@ -32,24 +32,10 @@
   --focus-line: var(--selection-edge);
   &[data-mode="dark"] {
     --plate: var(--sheet);
-    --seg: #141514;
     --line: var(--divider);
     --quiet: var(--subtext);
-    --green: #95e4b8;
-    --mint: #203f32;
-    --soft: #dae972;
-    --groove: #3e4540;
-    --title-ink: #f4f3ee;
-    --wash: rgba(196, 216, 46, 0.1);
     --paper-shadow: var(--rim);
-    --inset: inset 2px 3px 7px #000c, inset -1px -1px 3px #fff1;
-    --rise: 0 4px 12px #0006, inset 0 1px 1px #fff2;
-    --ctrl: #161917;
     --field-border: var(--control-line);
-    --low: #252825;
-    --base-green: #343f1c;
-    --amber: #ffcd77;
-    --amberbg: #403323;
     --focus-line: var(--selection-edge);
   }
   h1,
@@ -278,8 +264,8 @@
     position: absolute;
     top: var(--py);
     left: var(--pad);
-    background: #fff5e4ed;
-    color: #734600;
+    background: #fff5e4ed /* art */;
+    color: #734600 /* art */;
     backdrop-filter: blur(10px);
     padding: 7px 12px;
   }
@@ -566,7 +552,7 @@
     font-size: var(--sub);
   }
   .supply b {
-    color: #e3f580;
+    color: #e3f580 /* art */;
   }
   .ticks {
     height: clamp(16px, 2.7dvh, 32px);
@@ -816,7 +802,7 @@
     overflow: hidden;
   }
   dialog::backdrop {
-    background: #03090475;
+    background: var(--color-scrim);
     backdrop-filter: blur(9px);
   }
   dialog[open] {
@@ -837,7 +823,7 @@
   }
   @media (hover: hover) {
     .cta:hover {
-      background: #d0e538;
+      background: var(--color-lime-hover);
       transform: translateY(-1px);
     }
     .docLine:hover {
@@ -1753,9 +1739,9 @@
   gap: clamp(8px, 1.4dvh, 16px);
 }
 .seller-home .quote-body {
-  --lime: #c4d82e;
+  --lime: var(--color-lime);
   --fg: var(--ink);
-  --ui: "DM Sans", sans-serif;
+  --ui: var(--font-text);
   display: grid;
   min-height: 0;
   min-width: 0;

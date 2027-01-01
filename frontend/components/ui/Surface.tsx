@@ -258,7 +258,7 @@ export function CommodityTile({
   return (
     <div
       className={cn(
-        "grain grid place-items-center overflow-hidden rounded-[14px] text-[#8a7a55]",
+        "grain grid place-items-center overflow-hidden rounded-[14px] text-[#8a7a55]", /* art */
         "bg-[radial-gradient(120%_120%_at_20%_10%,#efe6d2,#d9ccb0_60%,#cbbd9e)]",
         className,
       )}

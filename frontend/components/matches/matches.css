@@ -1,7 +1,7 @@
 /* The seller shell owns the dock, safe areas, theme and portal controls. */
 .seller-home.rfq {
   --compact: 0;
-  --rfq-action-ink: rgb(16 20 0);
+  --rfq-action-ink: var(--color-on-lime);
   .rfq-content .rfq-hold {
     background: var(--green);
     color: var(--rfq-action-ink);
@@ -421,7 +421,7 @@
     animation: rfq-in 0.32s var(--ease);
   }
   .rfq-sheet::backdrop {
-    background: rgb(4 9 6/0.44);
+    background: var(--color-scrim);
     backdrop-filter: blur(8px);
   }
   .sheet-inner {

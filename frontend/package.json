@@ -6,7 +6,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint . && node scripts/check-type.mjs",
+    "lint": "eslint . && node scripts/check-design.mjs",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

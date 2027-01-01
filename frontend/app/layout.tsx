@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./type.css";
+import "./colors.css";
 import "./globals.css";
 import "./materials.css";
 import "./controls.css";

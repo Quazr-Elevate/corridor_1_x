@@ -41,7 +41,7 @@
 }
 .ct-heading h1,
 .ct-identity h2 {
-  font-family: "Nunito Sans", sans-serif;
+  font-family: var(--font-heading);
   font-size: var(--text-title);
   font-weight: 750;
   line-height: 1.15;
@@ -58,7 +58,7 @@
   gap: 2px;
   padding: 4px;
   border-radius: 16px;
-  background: #2423110a;
+  background: var(--color-shade);
   box-shadow: inset 1px 2px 6px #271e0c10;
 }
 [data-surface="tower"] .ct-tabs {
@@ -88,7 +88,7 @@
 }
 .ct-tabs button:nth-child(3):not([aria-pressed="true"]) em {
   color: var(--ct-red);
-  background: #bf362016;
+  background: color-mix(in srgb, var(--color-red) 9%, transparent);
 }
 .ct-buttons {
   gap: 10px;
@@ -97,7 +97,7 @@
   position: relative;
 }
 .ct-buttons em {
-  background: #171b1917;
+  background: color-mix(in srgb, var(--color-night) 9%, transparent);
 }
 .ct-filters {
   margin-top: -6px;
@@ -222,7 +222,7 @@
   display: block;
   color: var(--ct-muted);
   margin-top: 4px;
-  font: var(--text-micro) var(--font-mono);
+  font: var(--text-micro) var(--font-code);
 }
 .ct-company small span {
   display: none;
@@ -241,10 +241,10 @@
   color: var(--ct-gold);
 }
 .ct-emblem[data-role="Seller"] {
-  color: #226645;
+  color: var(--color-positive);
 }
 [data-surface="tower"] .ct-emblem[data-role="Seller"] {
-  color: #95c6ad;
+  color: var(--color-positive);
 }
 .ct-country {
   gap: 7px;
@@ -269,7 +269,7 @@
   position: absolute;
   top: 5px;
   left: 8px;
-  border: 1px solid #4b5b95;
+  border: 1px solid #4b5b95 /* art */;
   width: 3px;
   height: 3px;
   border-radius: 50%;
@@ -377,7 +377,7 @@
     font-size: var(--text-sub);
   }
   .ct-company small {
-    font: var(--text-micro) "DM Sans";
+    font: var(--text-micro) var(--font-text);
   }
   .ct-emblem {
     width: 34px;
@@ -487,7 +487,7 @@
 .ct-fields [role="combobox"] {
   border-radius: 13px;
   height: var(--control-h);
-  font: 500 var(--text-body) "DM Sans";
+  font: 500 var(--text-body) var(--font-text);
 }
 .ct-apply {
   gap: 10px;
@@ -659,7 +659,7 @@
     display: inline;
   }
   .ct-company small {
-    font: var(--text-micro) "DM Sans";
+    font: var(--text-micro) var(--font-text);
   }
   .ct-list .ct-row > span:nth-child(4) {
     align-self: end;

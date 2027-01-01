@@ -30,7 +30,7 @@
  & .paper.decision,& .paper.travel{padding:0}
  & .product{flex:0 0 34%;background-size:cover;background-position:center;display:flex;align-items:flex-end;padding:var(--p);color:white;justify-content:space-between;min-height:0}
  & .product h2{font-size:var(--text-title);margin:10px 0 3px}
- & .time,& .product button,& .film{backdrop-filter:blur(15px);border-radius:30px;background:#231f1755;box-shadow:inset 0 0 0 1px #fff5;padding:7px 12px}
+ & .time,& .product button,& .film{backdrop-filter:blur(15px);border-radius:30px;background:color-mix(in srgb, var(--color-night) 33%, transparent);box-shadow:inset 0 0 0 1px #fff5;padding:7px 12px}
  & .product button{width:40px;height:40px;padding:0;display:grid;place-items:center}
  & .choices{padding:var(--p)}
  & .choices .buyer-heading{margin-bottom:8px}

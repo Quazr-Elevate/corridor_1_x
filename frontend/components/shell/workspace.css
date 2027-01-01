@@ -11,14 +11,14 @@
   --ct-text: #171b19;
   --ct-glass: #fffefae8;
   --ct-well: #f3f3ef;
-  --ct-lime: #c4d82e;
-  --ct-red: #9d2f27;
-  --ct-gold: #915715;
-  --ct-blue: #32649b;
+  --ct-lime: var(--color-lime);
+  --ct-red: var(--color-red);
+  --ct-gold: var(--color-amber);
+  --ct-blue: var(--color-blue);
   --ct-pop: 0 3px 9px #49402216, inset 0 0 0 1px #29251808;
   --ct-spring: cubic-bezier(0.2, 1.32, 0.28, 1);
   color: var(--ct-text);
-  font-family: "DM Sans", sans-serif;
+  font-family: var(--font-text);
   line-height: 1.35;
 }
 .ct-shell[data-surface="tower"],
@@ -27,9 +27,6 @@
   --ct-text: #f1f4ed;
   --ct-glass: #222724f5;
   --ct-well: #ffffff0e;
-  --ct-red: #ff9387;
-  --ct-gold: #efc075;
-  --ct-blue: #90bcf5;
   --ct-pop: 0 3px 10px #0003, inset 0 0 0 1px #fff1;
 }
 .ct-shell {
@@ -224,7 +221,7 @@
   color: var(--ct-muted);
 }
 .ct-cap span {
-  font: var(--text-caption) var(--font-mono);
+  font: var(--text-caption) var(--font-code);
   text-transform: uppercase;
   letter-spacing: 0.1em;
 }
@@ -243,7 +240,7 @@
 }
 .ct-nav[aria-current] {
   color: white;
-  background: #1b211c;
+  background: var(--color-night);
   box-shadow: 0 4px 10px #17221814;
 }
 .ct-nav[aria-current] svg {
@@ -255,23 +252,23 @@
   min-width: 21px;
   padding: 2px 5px;
   border-radius: 7px;
-  font: 600 var(--text-micro) "DM Sans";
+  font: 600 var(--text-micro) var(--font-text);
   text-align: center;
 }
 .ct-nav em {
   margin-left: auto;
   background: var(--ct-lime);
-  color: #21251a;
+  color: var(--color-on-lime);
 }
 [data-surface="tower"] .ct-nav[aria-current] {
   background: var(--ct-lime);
-  color: #1b211c;
+  color: var(--color-on-lime);
 }
 [data-surface="tower"] .ct-nav[aria-current] svg {
   color: inherit;
 }
 [data-surface="tower"] .ct-nav em {
-  background: #1b211c;
+  background: var(--color-night);
   color: var(--ct-lime);
 }
 .ct-port {
@@ -292,11 +289,11 @@
   background-image: linear-gradient(transparent 38%, #09130dc7), url("/media/gen/port-night-640.webp");
 }
 .ct-port b {
-  font: 700 var(--text-card) "Nunito Sans";
+  font: 700 var(--text-card) var(--font-heading);
 }
 .ct-port span {
   white-space: nowrap;
-  font: var(--text-caption) var(--font-mono);
+  font: var(--text-caption) var(--font-code);
   margin-top: 6px;
 }
 .ct-dock {
@@ -314,7 +311,7 @@
 }
 .ct-primary {
   background: var(--ct-lime);
-  color: #1d210e;
+  color: var(--color-on-lime);
   height: var(--control-h);
   box-shadow: 0 3px 8px #85970e1a;
 }
@@ -357,7 +354,7 @@
   margin-bottom: max(8px, env(safe-area-inset-bottom));
 }
 .ct-sheet.glass h2 {
-  font: 740 var(--text-section)/1.15 "Nunito Sans";
+  font: 740 var(--text-section)/1.15 var(--font-heading);
   letter-spacing: -0.035em;
 }
 .ct-sheet.glass > div:nth-child(2) {
@@ -384,7 +381,7 @@
     background: var(--ct-well);
   }
   .ct-primary:hover {
-    background: #d3e549;
+    background: var(--color-lime-hover);
   }
 }
 @media (max-width: 1130px) {

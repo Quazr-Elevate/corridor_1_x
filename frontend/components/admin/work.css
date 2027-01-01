@@ -61,15 +61,14 @@
 .op-head h1,
 .op-head .t-large {
   font:
-    750 var(--text-title) / 1.16 "Nunito Sans",
-    sans-serif;
+    750 var(--text-title) / 1.16 var(--font-heading);
   letter-spacing: -0.047em;
   margin: 0;
 }
 .op-work h2,
 .op-work .t-title2,
 .op-work .t-title3 {
-  font-family: "Nunito Sans", sans-serif;
+  font-family: var(--font-heading);
   font-weight: 740;
   letter-spacing: -0.03em;
 }
@@ -331,7 +330,7 @@
   height: 40px;
 }
 .op-body li:nth-child(3n + 1) .op-glyph {
-  background: color-mix(in srgb, #55a77e 14%, transparent);
+  background: color-mix(in srgb, #55a77e 14%, transparent) /* art */;
   color: var(--tone-verified, var(--ct-text));
 }
 .op-floor {
@@ -579,7 +578,7 @@
   background: var(--ct-rule);
 }
 .op-queues .op-line strong {
-  font: 730 var(--text-heading) "Nunito Sans";
+  font: 730 var(--text-heading) var(--font-heading);
 }
 .op-queues .op-glyph {
   width: 46px;
@@ -612,7 +611,7 @@
   align-items: baseline;
 }
 .op-sum strong {
-  font: 750 var(--text-title) / 1 "Nunito Sans";
+  font: 750 var(--text-title) / 1 var(--font-heading);
   letter-spacing: -0.04em;
 }
 .op-sum small,
@@ -1021,7 +1020,7 @@
   font-size: var(--text-sub);
 }
 .op-totals dd {
-  font: 750 var(--text-heading)/1.2 "Nunito Sans", sans-serif;
+  font: 750 var(--text-heading)/1.2 var(--font-heading);
   color: var(--ct-text);
   font-variant-numeric: tabular-nums;
   margin-top: 4px;

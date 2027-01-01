@@ -165,7 +165,7 @@ export function QueueList({
                   <span
                     className={cn(
                       "t-foot tabular shrink-0 font-semibold",
-                      it.due.over ? (sel ? "text-[#b3261e]" : "text-danger") : sel ? "text-ink/60" : "text-fg-3",
+                      it.due.over ? (sel ? "text-slip-danger" : "text-danger") : sel ? "text-ink/60" : "text-fg-3",
                     )}
                   >
                     {it.due.label}
@@ -272,9 +272,9 @@ export function PillTabs<T extends string>({
                   t.dot === "verified" && "bg-lime",
                   t.dot === "move" && "bg-amber",
                   t.dot === "frozen" && "bg-danger",
-                  on && t.dot === "move" && "bg-[#b8860b]",
-                  on && t.dot === "frozen" && "bg-[#b3261e]",
-                  on && t.dot === "verified" && "bg-[#8fa01f]",
+                  on && t.dot === "move" && "bg-slip-pending",
+                  on && t.dot === "frozen" && "bg-slip-danger",
+                  on && t.dot === "verified" && "bg-slip-good",
                 )}
               />
             ) : null}
@@ -314,7 +314,7 @@ export function Paper({
   return (
     <article
       className={cn(
-        "relative overflow-hidden rounded-[22px] bg-[#f6f3ec] p-5 text-ink shadow-[0_30px_60px_-30px_rgb(0_0_0/0.9)] sm:p-6",
+        "relative overflow-hidden rounded-[22px] bg-slip p-5 text-ink shadow-[0_30px_60px_-30px_rgb(0_0_0/0.9)] sm:p-6",
         className,
       )}
       {...rest}
@@ -330,8 +330,8 @@ export function Paper({
             className={cn(
               "grid size-14 shrink-0 place-items-center rounded-full border-2 border-dashed",
               stamp === "pending" && "border-ink/25 text-ink/45",
-              stamp === "approved" && "-rotate-12 border-[#55620e] text-[#55620e]",
-              stamp === "rejected" && "-rotate-6 border-[#b3261e] text-[#b3261e]",
+              stamp === "approved" && "-rotate-12 border-slip-olive text-slip-olive",
+              stamp === "rejected" && "-rotate-6 border-slip-danger text-slip-danger",
             )}
           >
             <Icon name={stampIcon} size={20} />
@@ -373,14 +373,14 @@ export function PaperOpenLink({ doc, label = "Open original" }: { doc: VerifyDoc
   if (!doc.url) return null;
   return (
     <span className="inline-flex shrink-0 flex-wrap items-center justify-end gap-2">
-      {error ? <span className="text-[length:var(--text-caption)] text-[#b3261e]">{error}</span> : null}
+      {error ? <span className="text-[length:var(--text-caption)] text-slip-danger">{error}</span> : null}
       <button
         type="button"
         onClick={open}
         disabled={busy}
         aria-label={`Open ${doc.filename} in a new tab`}
         title="Opening the file is logged"
-        className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full bg-ink px-3 text-[length:var(--text-caption)] font-medium text-cream transition-colors hover:bg-[#1f1f1f] disabled:opacity-60"
+        className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full bg-ink px-3 text-[length:var(--text-caption)] font-medium text-cream transition-colors hover:bg-ink-hover disabled:opacity-60"
       >
         <Icon name="external" size={14} />
         {busy ? "Opening…" : label}
@@ -562,7 +562,7 @@ export function DocPaper({
                 aria-hidden="true"
                 className={cn(
                   "size-1.5 rounded-full",
-                  doc.status === "approved" ? "bg-[#8fa01f]" : doc.status === "rejected" ? "bg-[#b3261e]" : "bg-[#b8860b]",
+                  doc.status === "approved" ? "bg-slip-good" : doc.status === "rejected" ? "bg-slip-danger" : "bg-slip-pending",
                 )}
               />
               {DOC_LABEL[doc.status] ?? doc.status}
@@ -571,7 +571,7 @@ export function DocPaper({
         />
         {doc.reviewedAt ? <PaperRow label="Reviewed" value={fmtDateTime(doc.reviewedAt)} /> : null}
         {doc.status === "rejected" && doc.rejectionReason ? (
-          <PaperRow label="Reason" value={<span className="text-[#b3261e]">{doc.rejectionReason}</span>} />
+          <PaperRow label="Reason" value={<span className="text-slip-danger">{doc.rejectionReason}</span>} />
         ) : null}
       </PaperRows>
       {canPreview && !src ? (
@@ -690,7 +690,7 @@ export function RevealValue({ doc, onDark }: { doc: Pick<VerifyDoc, "id" | "valu
         <Icon name={value ? "eye-off" : "eye"} size={13} />
         {busy ? "…" : value ? "Hide" : "Show"}
       </button>
-      {error ? <span className="text-[length:var(--text-caption)] text-[#b3261e]">{error}</span> : null}
+      {error ? <span className="text-[length:var(--text-caption)] text-slip-danger">{error}</span> : null}
     </span>
   );
 }

@@ -8,7 +8,7 @@
   --green: var(--action);
   --active: var(--selection);
   --tint: #536105;
-  --wash: #c4d82e20;
+  --wash: var(--color-lime-wash);
   --highlight: #a1b80b;
   --relief: var(--rim);
   --pad: clamp(20px, 2.1vw, 29px);
@@ -18,11 +18,10 @@
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
   &[data-mode="dark"] {
     color-scheme: dark;
-    --green: #c4d82e;
+    --green: var(--color-lime);
     --ink: #f4f5ef;
     --well: #151815;
     --tint: #d4ee6b;
-    --wash: #aebf301f;
     --highlight: #bfd42d;
   }
   height: 100dvh;
@@ -33,8 +32,7 @@
   background: var(--material-grain), var(--canvas);
   color: var(--ink);
   font:
-    500 var(--text-body)/1.35 "DM Sans",
-    sans-serif;
+    500 var(--text-body)/1.35 var(--font-text);
   letter-spacing: -0.017em;
   transition:
     background 0.35s,
@@ -66,7 +64,7 @@
     outline-offset: 2px;
   }
   & :is(h1, h2, h3) {
-    font-family: "Nunito Sans", sans-serif;
+    font-family: var(--font-heading);
     line-height: 1.12;
     font-weight: 770;
     letter-spacing: -0.042em;
@@ -183,7 +181,7 @@
     white-space: nowrap;
   }
   & .primary {
-    color: #171b10;
+    color: var(--color-on-lime);
     background: var(--green);
     box-shadow:
       0 4px 12px #79841120,
@@ -337,15 +335,14 @@
   }
   & .bs-steps [aria-current] i {
     animation: bs-snap 0.34s;
-    color: #171b10;
+    color: var(--color-on-lime);
     background: var(--green);
   }
   & .bs-kicker {
     width: fit-content;
     color: var(--quiet);
     font:
-      500 var(--text-micro)/1.3 "Fragment Mono",
-      monospace;
+      500 var(--text-micro)/1.3 var(--font-code);
     text-transform: uppercase;
     letter-spacing: 0.045em;
   }
@@ -409,7 +406,7 @@
     height: 100%;
   }
   & .bs-hero span {
-    background: #17180577;
+    background: color-mix(in srgb, var(--color-night) 47%, transparent);
     border-radius: 50px;
     font-size: var(--text-caption);
     padding: 6px 12px;
@@ -417,8 +414,7 @@
   }
   & .bs-hero strong {
     font:
-      750 var(--text-title)/1.23 "Nunito Sans",
-      sans-serif;
+      750 var(--text-title)/1.23 var(--font-heading);
     letter-spacing: -0.04em;
     margin-top: auto;
     max-width: 100%;
@@ -507,7 +503,7 @@
   }
   & .bs-crops svg {
     background: var(--green);
-    color: #171b10;
+    color: var(--color-on-lime);
     padding: 2px;
     border-radius: 100%;
     position: absolute;
@@ -685,7 +681,7 @@
   }
   & .bs-bill {
     background: linear-gradient(132deg, #e4dfcc, #f8f4ea 38%, #e0decd 80%, #f3f2df);
-    color: #1a2018;
+    color: var(--color-on-lime);
   }
   &[data-mode="dark"] .bs-bill {
     background: linear-gradient(132deg, #383e3e, #202623 43%, #41473e);
@@ -749,7 +745,7 @@
   }
   & .bs-stars [data-lit="true"] {
     animation: bs-snap 0.36s;
-    color: #d89f14;
+    color: var(--color-star);
     opacity: 1;
   }
   & .bs-legal {
@@ -800,7 +796,7 @@
   }
   & .bs-tick path {
     fill: none;
-    stroke: #191d18;
+    stroke: var(--color-night);
     stroke-width: 5px;
     stroke-linecap: round;
     stroke-linejoin: round;
@@ -824,7 +820,7 @@
     animation: bs-in 0.28s both;
   }
   & dialog::backdrop {
-    background: #1015106e;
+    background: var(--color-scrim);
     backdrop-filter: blur(7px);
   }
   & .sheet {
@@ -864,8 +860,7 @@
     width: calc(100% - 24px);
     height: calc(100% - 24px);
     font:
-      470 var(--text-card)/1.45 "DM Sans",
-      sans-serif;
+      470 var(--text-card)/1.45 var(--font-text);
     color: var(--ink);
     white-space: pre-wrap;
     overflow-wrap: anywhere;

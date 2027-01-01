@@ -186,7 +186,7 @@ function CardAction({ children, onClick, disabled }: { children: ReactNode; onCl
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className="t-sub inline-flex h-9 items-center rounded-full px-3 font-medium text-fg-2 transition-colors hover:bg-[rgb(10_10_10/0.05)] hover:text-fg disabled:opacity-40"
+      className="t-sub inline-flex h-9 items-center rounded-full px-3 font-medium text-fg-2 transition-colors hover:bg-ink/5 hover:text-fg disabled:opacity-40"
     >
       {children}
     </button>

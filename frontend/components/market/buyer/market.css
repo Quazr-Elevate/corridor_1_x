@@ -18,12 +18,12 @@
  & .find .category{border-right:1px solid var(--rule);padding-right:18px}
  & .new,& .actions button,& .finder .filters{justify-content:center;white-space:nowrap;font-weight:650}
  & .filters{position:relative}
- & .filters b{font-size:var(--text-caption);position:absolute;top:-4px;right:-4px;padding:2px 6px;border-radius:30px;background:var(--green);color:#181b14}
+ & .filters b{font-size:var(--text-caption);position:absolute;top:-4px;right:-4px;padding:2px 6px;border-radius:30px;background:var(--green);color:var(--color-on-lime)}
  & .stage{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,6fr);gap:var(--gap);min-height:0;font-size:var(--s)}
  & .between{justify-content:space-between}
  & .catalog,& .cmp{padding:var(--p);gap:calc(var(--p)*.68)}
  & .catalog h2,& .cmp h2{font-size:var(--text-section);display:flex;align-items:center;gap:10px}
- & .catalog em{font:700 var(--text-caption) 'DM Sans';background:var(--hint);color:var(--hint-ink);border-radius:24px;padding:3px 9px}
+ & .catalog em{font:700 var(--text-caption) var(--font-text);background:var(--hint);color:var(--hint-ink);border-radius:24px;padding:3px 9px}
  & .paging{font-size:var(--text-caption);color:var(--muted);font-variant-numeric:tabular-nums}
  & .paging button,& .round{display:grid;place-items:center;background:var(--well);width:clamp(32px, 2.7vw, 37px);aspect-ratio:1;border-radius:50%;color:var(--ink)}
  & button:disabled{opacity:.4;cursor:default}
@@ -41,10 +41,10 @@
  & .lot[data-second=true]{box-shadow:inset 0 0 0 1px var(--muted)}
  & .lot:not([aria-current]):not([data-second=true])+.lot:not([aria-current]):before{content:'';position:absolute;inset:-2px 4% auto;height:1px;background:var(--rule)}
  & .inspect{padding:0;overflow:hidden;animation:market-arrive .34s var(--ease)}
- & .hero{flex:0 1 46%;min-height:0;position:relative;isolation:isolate;overflow:hidden;padding:var(--p);display:flex;flex-direction:column;justify-content:space-between;color:#fff;background:#635340}
+ & .hero{flex:0 1 46%;min-height:0;position:relative;isolation:isolate;overflow:hidden;padding:var(--p);display:flex;flex-direction:column;justify-content:space-between;color:#fff;background:#635340 /* art */}
  & .hero>img,& .hero:before{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;animation:market-picture .65s var(--ease)}
  & .hero:before{content:'';z-index:-1;background:linear-gradient(10deg,rgba(20,14,3,.83),rgba(36,23,11,.13) 67%),linear-gradient(90deg,#1e190f24,transparent);animation:none}
- & .glass{background:#19191070;backdrop-filter:blur(16px);border-radius:24px;box-shadow:inset 0 0 0 1px #fff4;padding:0 14px;gap:6px;height:38px;font-size:var(--text-micro);color:white}
+ & .glass{background:color-mix(in srgb, var(--color-night) 44%, transparent);backdrop-filter:blur(16px);border-radius:24px;box-shadow:inset 0 0 0 1px #fff4;padding:0 14px;gap:6px;height:38px;font-size:var(--text-micro);color:white}
  & button.glass{padding:0;justify-content:center;width:38px}
  & .glass.back{display:none}
  & .hero .lot-name{font-size:var(--text-title);letter-spacing:-.05em;line-height:1.08}
@@ -73,9 +73,9 @@
  & .matrix>button:first-child b{font-size:var(--text-section);letter-spacing:-.04em}
  & .matrix .same b{font-weight:500;color:var(--muted)}
  & .cmp .actions button{flex:1;background:var(--hint);color:var(--hint-ink)}
- & .cmp .actions button:hover{background:var(--green);color:#15170f}
+ & .cmp .actions button:hover{background:var(--green);color:var(--color-on-lime)}
  & .market-sheet{border:none;background:none;color:var(--ink);padding:0;width:min(92vw,475px);margin:auto;max-height:98dvh;border-radius:var(--radius);box-shadow:0 16px 70px #0003}
- & .market-sheet::backdrop{background:#13170d57;backdrop-filter:blur(9px)}
+ & .market-sheet::backdrop{background:var(--color-scrim);backdrop-filter:blur(9px)}
  & .sheet{padding:clamp(16px,3.2dvh,28px);background:var(--paper);gap:clamp(10px,2.4dvh,24px);animation:market-arrive .34s var(--ease)}
  & .sheet p,.empty p{color:var(--muted);line-height:1.55}
  & .sheet .actions button{flex:auto;font-size:var(--text-body)}
@@ -264,7 +264,7 @@ html:has(.market) ::view-transition-old(root),html:has(.market) ::view-transitio
  & .lot-name { font:760 var(--text-title)/1.12 var(--title) }
  & .meta { white-space:nowrap;display:block;overflow:hidden;text-overflow:ellipsis }
  & .meta svg { display:inline-block;margin-right:5px }
- & .glass>svg { color:#e3f985 }
+ & .glass>svg { color:#e3f985 /* art */ }
  & .facts { grid-template-columns:repeat(2,minmax(0,1fr)) }
  & .facts>button { min-width:0;text-align:left }
  & .facts>button div,& .quote,& .actions button { min-width:0 }
@@ -419,7 +419,7 @@ html:has(.market) ::view-transition-old(root),html:has(.market) ::view-transitio
   & .sheet .actions { flex-shrink: 0; }
   & .find input::placeholder { opacity: 1; }
   & .stage .lot[aria-current] { background: var(--selection); box-shadow: inset 0 0 0 2px var(--selection-edge); }
-  & .lot-code { font-family: var(--font-mono), monospace; }
+  & .lot-code { font-family: var(--font-code); }
   @media (max-height: 520px) and (orientation: landscape) {
     & .inspect:has(.records) .hero { flex-basis: 36%; }
     & .fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }

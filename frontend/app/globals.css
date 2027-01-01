@@ -131,8 +131,7 @@
   body {
     background: var(--c-ground);
     color: var(--c-fg);
-    font-family: Switzer, ui-sans-serif, system-ui, -apple-system, "Segoe UI",
-      sans-serif;
+    font-family: var(--font-sans);
     font-size: var(--text-body);
     line-height: 1.55;
     overflow-x: clip;
@@ -159,8 +158,8 @@
   }
 
   ::selection {
-    color: #0a0a0a;
-    background: #c4d82e;
+    color: var(--color-on-lime);
+    background: var(--color-lime);
   }
 
   :focus-visible {
@@ -224,20 +223,20 @@
     box-shadow: var(--well);
   }
   .solid {
-    color: #f4f1ec;
-    background-color: #0a0a0a;
+    color: var(--color-chalk);
+    background-color: var(--color-ink);
     box-shadow: 0 16px 34px -16px rgb(0 0 0 / 0.5),
       inset 0 1px 0 rgb(255 255 255 / 0.07);
   }
   [data-surface="tower"] .solid {
-    color: #0a0a0a;
-    background-color: #edefea;
+    color: var(--color-on-lime);
+    background-color: var(--color-chalk);
     box-shadow: 0 16px 34px -18px rgb(0 0 0 / 0.9);
   }
   /* A solid panel always carries its own ink surface — content inside it
      reads the tower tokens regardless of the page surface. */
   .solid-panel {
-    color: #edefea;
+    color: var(--color-chalk);
     background: radial-gradient(
         120% 120% at 0% 0%,
         rgb(196 216 46 / 0.07),
@@ -321,16 +320,16 @@
     color: var(--c-fg);
   }
   .select-list-night {
-    background-color: #151515;
+    background-color: var(--color-night);
     border-color: rgb(255 255 255 / 0.12);
-    color: #f4f1ec;
+    color: var(--color-chalk);
     box-shadow: 0 24px 60px -24px rgb(0 0 0 / 0.9);
   }
   .select-list-night .select-option-active {
     background-color: rgb(255 255 255 / 0.08);
   }
   .select-list-night .select-option-check {
-    color: #c4d82e;
+    color: var(--color-lime);
   }
 
   .field::placeholder {
@@ -348,7 +347,7 @@
   }
   .field-night {
     width: 100%;
-    color: #f4f1ec;
+    color: var(--color-chalk);
     border-radius: 16px;
     outline: none;
     background-color: rgb(255 255 255 / 0.055);
@@ -358,7 +357,7 @@
       background-color 0.3s cubic-bezier(0.16, 1, 0.3, 1);
   }
   .field-night::placeholder {
-    color: rgb(237 239 234 / 0.45);
+    color: color-mix(in srgb, var(--color-chalk) 45%, transparent);
   }
   .field-night:focus {
     background-color: rgb(255 255 255 / 0.08);
@@ -423,14 +422,14 @@
     line-height: 1.35;
   }
   .t-label {
-    font-family: var(--font-mono), "Fragment Mono", ui-monospace, monospace;
+    font-family: var(--font-code);
     font-size: var(--text-micro);
     line-height: 1.3;
     letter-spacing: 0.06em;
     text-transform: uppercase;
   }
   .t-code {
-    font-family: var(--font-mono), "Fragment Mono", ui-monospace, monospace;
+    font-family: var(--font-code);
     font-size: var(--text-caption);
     letter-spacing: 0.01em;
   }
@@ -546,7 +545,7 @@
     -webkit-backdrop-filter: none !important;
   }
   .glass-night {
-    background: #151515 !important;
+    background: var(--color-night) !important;
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
   }
@@ -594,13 +593,13 @@
     [aria-label="Lens"] [role="radio"][aria-checked="true"],
     nav[aria-label="Primary"] a[aria-current="page"]
   ) {
-    color: #151e10;
+    color: var(--color-on-lime);
   }
   [data-surface="trader"] :is(
     [aria-label="Lens"] [role="radio"][aria-checked="true"],
     nav[aria-label="Primary"] a[aria-current="page"]
   ) > .solid {
-    background: #c4d82e;
+    background: var(--color-lime);
     box-shadow: none;
   }
 }
@@ -653,13 +652,13 @@
 }
 
 .discard-changes, .sheet-layer[data-surface="trader"] {
-  font-family: "DM Sans", sans-serif;
+  font-family: var(--font-text);
 }
 .discard-changes h2, .sheet-layer[data-surface="trader"] h2 {
-  font: 760 var(--text-section)/1.2 "Nunito Sans", sans-serif;
+  font: 760 var(--text-section)/1.2 var(--font-heading);
   letter-spacing: -.035em;
 }
 .discard-changes::backdrop {
-  background: #08130f66;
+  background: var(--color-scrim);
   backdrop-filter: blur(7px);
 }

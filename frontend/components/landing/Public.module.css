@@ -5,17 +5,17 @@
   --text: #171c19;
   --mute: #454d46;
   --olive: #495815;
-  --lime: #c4d82e;
+  --lime: var(--color-lime);
   --edge: clamp(12px, 2.2vw, 30px);
   --gap: clamp(8px, 1.3vw, 18px);
   --line: color-mix(in srgb, var(--text) 13%, transparent);
   --air: 248 246 237;
   --photo: url("/media/gen/port-day-1536.webp");
   --lift: 0 3px 15px #33270a0b, inset 0 0 0 1px var(--line);
-  --heading: "Nunito Sans", sans-serif;
+  --heading: var(--font-heading);
   color: var(--text);
   background: var(--material-grain), var(--paper);
-  font: 450 var(--text-card)/1.45 "DM Sans", sans-serif;
+  font: 450 var(--text-card)/1.45 var(--font-text);
   letter-spacing: -.015em;
   display: grid;
   grid-template: auto minmax(0,1fr) auto / minmax(0,1fr);
@@ -58,10 +58,10 @@
   transition: box-shadow .25s, background .25s;
 }
 .signin { min-height: var(--control-h); background: var(--text); color: var(--paper); }
-.primary { background: var(--lime); color: #171916; }
+.primary { background: var(--lime); color: var(--color-on-lime); }
 .secondary { background: var(--panel); box-shadow: var(--lift); }
 .shell :is(.primary,.secondary,.signin,.route,.crops a):hover { box-shadow: 0 6px 20px #16191120, var(--lift); }
-.primary:hover { background: #d4e64a; }
+.primary:hover { background: var(--color-lime-hover); }
 
 .home { display: grid; grid-template-rows: 1fr auto; gap: var(--gap); }
 .hero {
@@ -77,11 +77,11 @@
 .copy > p:not(.kicker) { font-size: var(--text-section); max-width: 39ch; text-wrap: pretty; }
 .actions { gap: 12px; margin-top: clamp(18px, 4dvh, 40px); }
 .route {
-  position: absolute; right: 3%; bottom: 6%; background: #0c191bcc; color: white;
+  position: absolute; right: 3%; bottom: 6%; background: color-mix(in srgb, var(--color-night) 80%, transparent); color: white;
   backdrop-filter: blur(18px); padding: 12px 20px; font-size: var(--text-body); font-weight: 600;
   border: 1px solid #ffffff3b; border-radius: 50px; gap: 12px;
 }
-.route i { display: grid; place-items: center; width: clamp(50px, 7vw, 96px); position: relative; color: #dfed80; }
+.route i { display: grid; place-items: center; width: clamp(50px, 7vw, 96px); position: relative; color: #dfed80 /* art */; }
 .route i::before { content: ""; position: absolute; inset: 50% 0 auto; border-top: 1px dashed #fff6; }
 .route svg { animation: sail 5s ease-in-out infinite alternate; }
 .route b { gap: 10px; border-left: 1px solid #ffffff57; padding-left: 16px; margin-left: 4px; }
@@ -89,7 +89,7 @@
 .crops { display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: var(--gap); }
 .crops a { background: var(--panel); box-shadow: var(--lift); border-radius: 22px; font: 770 var(--text-section)/1.25 var(--heading); padding: clamp(8px, 1vw, 14px); gap: 1vw; transition: box-shadow .25s; }
 .crops i { width: min(6.1vw,10dvh); aspect-ratio: 1; background: center/cover; border-radius: 15px; transition: transform .4s; }
-.crops small { display: block; font: 500 var(--text-sub)/1.4 "DM Sans", sans-serif; color: var(--mute); padding-top: .25em; }
+.crops small { display: block; font: 500 var(--text-sub)/1.4 var(--font-text); color: var(--mute); padding-top: .25em; }
 .crops svg { margin-left: auto; color: var(--mute); }
 .crops a:hover i { transform: scale(1.055); }
 
@@ -98,7 +98,7 @@
   max-height: 94dvh; background: var(--panel); color: var(--text); border-radius: 26px;
 }
 .dialog[open] { animation: rise .3s ease-out; }
-.dialog::backdrop { background: #020c1180; backdrop-filter: blur(8px); }
+.dialog::backdrop { background: var(--color-scrim); backdrop-filter: blur(8px); }
 .dialog > button { position: absolute; top: 12px; right: 12px; background: var(--line); }
 .guide { display: grid; grid-template-columns: 1fr 1.2fr; align-items: center; gap: 3vw; }
 .guide h2 { font: 780 var(--text-display)/1.1 var(--heading); letter-spacing: -.04em; }

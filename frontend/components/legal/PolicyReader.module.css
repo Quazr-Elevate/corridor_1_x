@@ -20,7 +20,7 @@
 .reader nav { display: grid; grid-auto-rows: minmax(36px,1fr); overflow: auto; }
 .reader nav a { font-size: var(--text-card); border-radius: 14px; display: flex; align-items: center; padding: 0 16px; }
 .reader nav a:hover { background: var(--line); }
-.reader nav a[aria-current] { font-weight: 700; color: #171916; background: var(--lime); }
+.reader nav a[aria-current] { font-weight: 700; color: var(--color-on-lime); background: var(--lime); }
 .reader select { display: none; }
 .body { grid-template-rows: minmax(0,1fr) auto; }
 .body article {
@@ -44,7 +44,7 @@
   height: var(--control-h); min-width: 110px; font-weight: 700; background: var(--paper); color: var(--text);
   transition: transform .3s cubic-bezier(.2,.9,.3,1.5);
 }
-.controls button:last-child { background: var(--lime); color: #171916; }
+.controls button:last-child { background: var(--lime); color: var(--color-on-lime); }
 .controls button:disabled { opacity: .46; }
 .controls button:enabled:active { transform: scale(.965); }
 @media (prefers-reduced-motion: no-preference) {

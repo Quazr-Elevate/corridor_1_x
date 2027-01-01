@@ -38,6 +38,26 @@ desktop: that makes a page look zoomed in on a larger screen. Text drawn
 inside artwork (gauges, maps, the passport card) uses container units so it
 scales with the picture.
 
+## Colours and fonts
+
+`app/colors.css` holds the shared palette with its day and night values. Point
+a page's own variable at it (`--mint: var(--color-positive-soft)`) instead of
+writing the colour again; the value changes with the theme by itself. Page
+surfaces and text are in `globals.css`, paper in `materials.css` and controls
+in `controls.css`. In Tailwind, use `bg-lime`, `text-ink/60` and so on.
+
+| Font variable | Use |
+|---|---|
+| `--font-text` | Reading text, labels and buttons (DM Sans) |
+| `--font-heading` | Headings and large figures (Nunito Sans) |
+| `--font-code` | Codes and IDs (Fragment Mono) |
+| `--font-sans` | Shared components and admin pages that don't set a font (Switzer) |
+| `--font-toggle` | The Selling and Buying switch (self-hosted Switzer) |
+
+`npm run lint` (`scripts/check-design.mjs`) rejects a font or colour written by
+hand. Gradients, shadows, pure white and pure black are allowed. Mark a colour
+that belongs to one drawing with `/* art */`.
+
 ## Work surfaces (A-127)
 
 Use the paper edges, inset controls and clear type hierarchy of Wallet and

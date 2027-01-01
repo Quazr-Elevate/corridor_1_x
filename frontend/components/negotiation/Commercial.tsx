@@ -147,7 +147,7 @@ function Chart({ items, current, unit }: { items: Entry[]; current: Entry; unit:
           <path d={path + " L93 100H7Z"} fill="url(#ng-fade)" />
           <path
             d={path}
-            stroke="#d5e94e"
+            stroke="var(--color-lime-hover)"
             vectorEffect="non-scaling-stroke"
             strokeWidth="2.5"
             strokeLinejoin="round"

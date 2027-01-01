@@ -158,7 +158,7 @@ export function IsoRiceSack(props: ArtProps) {
                 y={26}
                 textAnchor="middle"
                 fontSize={4.2}
-                style={{ fontFamily: "var(--font-mono), 'Fragment Mono', ui-monospace, monospace" }}
+                style={{ fontFamily: "var(--font-code)" }}
               >
                 1121 BASMATI
               </text>
@@ -168,7 +168,7 @@ export function IsoRiceSack(props: ArtProps) {
                 textAnchor="middle"
                 fontSize={3.1}
                 fillOpacity={0.8}
-                style={{ fontFamily: "var(--font-mono), 'Fragment Mono', ui-monospace, monospace" }}
+                style={{ fontFamily: "var(--font-code)" }}
               >
                 50 KG · INDIA
               </text>
