@@ -38,7 +38,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -8 }}
               transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-              className="glass pointer-events-auto flex items-center gap-2.5 rounded-full py-2.5 pl-3 pr-4 text-[14px] font-medium text-fg"
+              className="glass pointer-events-auto flex items-center gap-2.5 rounded-full py-2.5 pl-3 pr-4 text-[length:var(--text-body)] font-medium text-fg"
             >
               <span
                 className={cn(

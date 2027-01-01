@@ -26,7 +26,7 @@
   animation: enter 150ms 240ms both;
 }
 .waiting a {
-  min-height: 44px;
+  min-height: var(--control-h);
   text-decoration: underline;
 }
 .cover {
@@ -42,7 +42,7 @@
 }
 .message strong {
   font:
-    700 clamp(28px, 3vw, 38px)/1.2 "Nunito Sans",
+    700 var(--text-title)/1.2 "Nunito Sans",
     sans-serif;
   letter-spacing: -0.035em;
 }

@@ -33,7 +33,7 @@
   --ct-pop: 0 3px 10px #0003, inset 0 0 0 1px #fff1;
 }
 .ct-shell {
-  --ct-pad: clamp(18px, 2.4vw, 44px);
+  --ct-pad: clamp(18px, 2.4vw, 33px);
   --ct-top: clamp(72px, 10.5dvh, 96px);
   --ct-bottom: clamp(16px, 3.5dvh, 38px);
   --ct-height: calc(100dvh - var(--ct-top) - var(--ct-bottom));
@@ -46,7 +46,7 @@
   transition:
     background-color 0.32s,
     color 0.3s;
-  font-size: 14px;
+  font-size: var(--text-body);
 }
 .ct-shell:has(.ct-queue) {
   height: 100dvh;
@@ -54,7 +54,7 @@
 .ct-work {
   display: flex;
   align-items: flex-start;
-  gap: clamp(18px, 2.2vw, 38px);
+  gap: clamp(18px, 2.2vw, 30px);
   min-height: 0;
   flex: 1;
 }
@@ -94,7 +94,7 @@
   color: var(--ct-muted);
   padding-left: 24px;
   gap: 10px;
-  font-size: 13px;
+  font-size: var(--text-sub);
 }
 .ct-path strong {
   font-weight: 550;
@@ -119,7 +119,7 @@
 .ct-search {
   width: clamp(154px, 17vw, 248px);
   padding: 0 12px;
-  font-size: 13px;
+  font-size: var(--text-sub);
   color: var(--ct-muted);
   gap: 10px;
 }
@@ -128,7 +128,7 @@
   border-radius: 6px;
   border: 1px solid var(--ct-rule);
   font: inherit;
-  font-size: 11px;
+  font-size: var(--text-micro);
   padding: 2px 5px;
 }
 .ct-theme {
@@ -178,7 +178,7 @@
   background: var(--ct-text);
   color: var(--ct-bg);
   font-weight: 640;
-  font-size: 13px;
+  font-size: var(--text-sub);
   box-shadow: var(--ct-pop);
   order: 3;
 }
@@ -224,7 +224,7 @@
   color: var(--ct-muted);
 }
 .ct-cap span {
-  font: 12px var(--font-mono);
+  font: var(--text-caption) var(--font-mono);
   text-transform: uppercase;
   letter-spacing: 0.1em;
 }
@@ -255,7 +255,7 @@
   min-width: 21px;
   padding: 2px 5px;
   border-radius: 7px;
-  font: 600 11px "DM Sans";
+  font: 600 var(--text-micro) "DM Sans";
   text-align: center;
 }
 .ct-nav em {
@@ -292,11 +292,11 @@
   background-image: linear-gradient(transparent 38%, #09130dc7), url("/media/gen/port-night-640.webp");
 }
 .ct-port b {
-  font: 700 16px "Nunito Sans";
+  font: 700 var(--text-card) "Nunito Sans";
 }
 .ct-port span {
   white-space: nowrap;
-  font: 12px var(--font-mono);
+  font: var(--text-caption) var(--font-mono);
   margin-top: 6px;
 }
 .ct-dock {
@@ -307,7 +307,7 @@
 .ct-choice {
   gap: 9px;
   justify-content: center;
-  font-size: 13px;
+  font-size: var(--text-sub);
   font-weight: 600;
   border-radius: 14px;
   padding: 0 15px;
@@ -315,15 +315,15 @@
 .ct-primary {
   background: var(--ct-lime);
   color: #1d210e;
-  height: 42px;
+  height: var(--control-h);
   box-shadow: 0 3px 8px #85970e1a;
 }
 .ct-choice {
   width: 100%;
-  min-height: 48px;
+  min-height: var(--control-h);
   text-align: left;
   justify-content: space-between;
-  font-size: 14px;
+  font-size: var(--text-body);
 }
 .ct-choice span {
   white-space: nowrap;
@@ -357,7 +357,7 @@
   margin-bottom: max(8px, env(safe-area-inset-bottom));
 }
 .ct-sheet.glass h2 {
-  font: 740 21px/1.15 "Nunito Sans";
+  font: 740 var(--text-section)/1.15 "Nunito Sans";
   letter-spacing: -0.035em;
 }
 .ct-sheet.glass > div:nth-child(2) {
@@ -397,7 +397,7 @@
     padding-left: 12px;
   }
   .ct-port span {
-    font-size: 11px;
+    font-size: var(--text-micro);
   }
   .ct-nav {
     gap: 8px;
@@ -500,7 +500,7 @@
     justify-content: center;
     gap: 4px;
     height: 51px;
-    font-size: 12px;
+    font-size: var(--text-caption);
     padding: 0;
     min-width: 0;
   }
@@ -520,7 +520,7 @@
     gap: 3px;
   }
   .ct-dock .ct-nav {
-    font-size: 11px;
+    font-size: var(--text-micro);
   }
 }
 @media (max-height: 610px) {
@@ -586,7 +586,7 @@
   }
   .ct-reason.glass .mt-5 button {
     padding: 6px 8px;
-    font-size: 12px;
+    font-size: var(--text-caption);
   }
   .ct-reason.glass textarea {
     min-height: 58px;
@@ -594,7 +594,7 @@
     padding: 6px 10px;
   }
   .ct-reason.glass p {
-    font-size: 12px;
+    font-size: var(--text-caption);
     line-height: 1.35;
   }
 }
@@ -621,7 +621,7 @@
   top: 0;
   right: 2px;
   min-width: 16px;
-  font-size: 11px;
+  font-size: var(--text-micro);
   line-height: 14px;
   padding: 1px 3px;
   box-shadow: 0 0 0 1px var(--ct-paper);

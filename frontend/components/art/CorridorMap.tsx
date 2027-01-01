@@ -302,7 +302,7 @@ export function CorridorMap({
           aria-hidden
           className={cn(
             "t-label pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 whitespace-nowrap tracking-[0.22em] text-fg-3",
-            compact ? "text-[9px]" : "text-[10px]",
+            compact ? "text-[length:var(--text-micro)]" : "text-[length:var(--text-micro)]",
             c.kind === "sea" && "opacity-70",
           )}
           style={{ left: pct(c.x, size.w), top: pct(c.y, size.h) }}
@@ -341,7 +341,7 @@ export function CorridorMap({
             aria-hidden
             className={cn(
               "glass t-label absolute flex items-center whitespace-nowrap rounded-full text-fg",
-              compact ? "gap-1 px-1.5 py-0.5 text-[9px]" : "gap-1.5 px-2 py-1 text-[10px]",
+              compact ? "gap-1 px-1.5 py-0.5 text-[length:var(--text-micro)]" : "gap-1.5 px-2 py-1 text-[length:var(--text-micro)]",
               animated && "animate-fade",
             )}
             style={{

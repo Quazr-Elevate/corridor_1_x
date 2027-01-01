@@ -1,10 +1,10 @@
 .term-home .terms.review {
- --space:clamp(10px,1.8dvh,22px); --star:clamp(48px,min(5.2vw,9dvh),86px);
+ --space:clamp(10px,1.8dvh,22px); --star:clamp(48px, min(5.2vw,9dvh), 69px);
  --port:url(/media/gen/port-day-1024.webp);
  & .rv-grid{display:grid;grid-template-columns:27fr 45fr 28fr;grid-template-rows:minmax(0,1fr);min-height:0;gap:var(--gap)}
  & .rv-tools{padding:0 14px;min-width:max-content}
  & .rv-links{display:grid;grid-template-columns:1fr 1fr;gap:10px}
- & .rv-links a{font-size:14px}
+ & .rv-links a{font-size:var(--text-body)}
  & .rv-links a:last-child{grid-column:1/-1}
  & .rv-tabs{display:flex;position:relative;isolation:isolate;flex:none;height:clamp(40px,5.4dvh,54px);background:var(--well);padding:4px;border-radius:50px;box-shadow:inset 0 2px 7px #16180b17}
  & .rv-tabs:before{content:"";position:absolute;left:4px;inset-block:4px;width:calc((100% - 8px)/3);border-radius:50px;background:var(--paper);box-shadow:var(--shadow);z-index:-1;transform:translateX(calc(var(--index)*100%));transition:transform .4s cubic-bezier(.22,1.22,.4,1)}
@@ -12,7 +12,7 @@
  & .rv-tabs button[aria-pressed=true]{color:var(--ink)}
  & .rv-flow{display:flex;flex:1;min-height:0;flex-direction:column;gap:var(--space);justify-content:space-between;animation:terms-in .32s var(--ease)}
  & .rv-flow>*{flex:none}
- & .rv-flow h2{font-size:clamp(24px,min(2.5vw,4.7dvh),44px)}
+ & .rv-flow h2{font-size:var(--text-title)}
  & .rv-flow p,.rv-side p{margin-top:5px;text-wrap:pretty}
  & .rv-port,& .rv-ticket{position:relative;border-radius:18px;min-height:0;flex:1;padding:var(--pad)}
  & .rv-port{color:white;background:linear-gradient(transparent 24%,#071513d1),var(--port) center 54%/cover;align-items:end;justify-content:start;overflow:clip}
@@ -33,17 +33,17 @@
  & .rv-deadline>div{position:relative;display:grid;place-items:center;width:min(33%,12dvh);aspect-ratio:1;flex:none}
  & .rv-deadline svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);stroke:var(--rule);stroke-width:10;fill:none}
  & .rv-deadline circle+circle{stroke:var(--highlight);stroke-linecap:round;animation:rv-draw .9s var(--ease)}
- & .rv-deadline strong{font:780 clamp(18px,1.9vw,34px) var(--title)}
+ & .rv-deadline strong{font:780 var(--text-heading) var(--title)}
  & .rv-deadline small{display:block}
  & .rv-ticket{display:flex;flex-direction:column;justify-content:space-between;background:radial-gradient(ellipse 100% 160% at 0 0,var(--wash),transparent),var(--well);border:1px solid var(--rule);font-size:var(--small)}
- & .rv-route{justify-content:space-between;font:770 clamp(18px,1.8vw,34px) var(--title);letter-spacing:-.04em}
+ & .rv-route{justify-content:space-between;font:770 var(--text-heading) var(--title);letter-spacing:-.04em}
  & .rv-route b{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
  & .rv-route svg{color:var(--soft);animation:rv-sail .82s var(--ease)}
  & .rv-ticket .ts-line:last-child{border-top:1px dashed var(--muted);padding-top:var(--space)}
- & .rv-ticket strong{font-size:1.45em;display:block;overflow-wrap:anywhere}
+ & .rv-ticket strong{font-size:var(--text-section);display:block;overflow-wrap:anywhere}
  & .rv-ticket i{width:28%;height:32px;background:repeating-linear-gradient(90deg,currentColor 0 2px,transparent 2px 4px,currentColor 4px 5px,transparent 5px 7px,currentColor 7px 11px,transparent 11px 13px,currentColor 13px 14px,transparent 14px 16px,currentColor 16px 19px,transparent 19px 22px);opacity:.75}
  & .rv-score{flex-direction:column;color:var(--muted);font-size:var(--small)}
- & .rv-stars{justify-content:center;gap:clamp(1px,.55vw,14px)}
+ & .rv-stars{justify-content:center;gap:clamp(1px, .55vw, 8px)}
  & .rv-stars label{position:relative;width:var(--star);height:var(--star);display:grid;place-items:center;color:var(--rule);border-radius:12px}
  & .rv-stars input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer;z-index:1}
  & .rv-stars label:has(:focus-visible){outline:2px solid var(--highlight)}
@@ -67,12 +67,12 @@
  & .q-sheet .rv-copy{height:45dvh}
  & .rv-page{position:relative;min-height:0;flex:1;background:var(--well);border-radius:16px;margin:0;border:1px solid var(--rule)}
  & .rv-page:focus-within{border-color:var(--highlight);box-shadow:0 0 0 3px var(--wash)}
- & .rv-page>*{position:absolute;inset:12px;background:none;padding:0;resize:none;overflow:hidden;width:calc(100% - 24px);height:calc(100% - 24px);font:470 16px/1.45 "DM Sans",sans-serif;color:var(--ink);text-align:left;letter-spacing:normal;white-space:pre-wrap;overflow-wrap:anywhere;outline:none;border:none}
+ & .rv-page>*{position:absolute;inset:12px;background:none;padding:0;resize:none;overflow:hidden;width:calc(100% - 24px);height:calc(100% - 24px);font:470 var(--text-card)/1.45 "DM Sans",sans-serif;color:var(--ink);text-align:left;letter-spacing:normal;white-space:pre-wrap;overflow-wrap:anywhere;outline:none;border:none}
  & .rv-page .rv-probe{visibility:hidden;bottom:auto;height:auto;pointer-events:none}
  & .rv-pagefoot{height:36px;justify-content:end;flex:none}
  & .rv-pagefoot:empty{display:none}
  & .rv-pagefoot small{margin-right:auto}
- & .rv-pagefoot .q-pager{font-size:12px;gap:6px}
+ & .rv-pagefoot .q-pager{font-size:var(--text-caption);gap:6px}
  & .rv-pagefoot button{height:32px;min-width:34px}
 }
 .term-home[data-mode=dark] .review{--port:url(/media/gen/port-night-1024.webp)}
@@ -88,11 +88,11 @@
  .term-home .terms.review{
  --space:10px;
  & .rv-side .rv-note i{display:none}
- & .rv-side p,& .rv-flow p{font-size:12px;line-height:1.35}
- & .rv-history b{font-size:11px}
+ & .rv-side p,& .rv-flow p{font-size:var(--text-caption);line-height:1.35}
+ & .rv-history b{font-size:var(--text-micro)}
  & .rv-deadline{gap:8px}
  & .rv-side .ts-line{gap:4px}
- & .rv-badge{font-size:11px}
+ & .rv-badge{font-size:var(--text-micro)}
  & .rv-ticket{padding:12px}
  }
 }
@@ -104,10 +104,10 @@
  & .rv-tools{padding:0;min-width:38px;margin-left:auto}
  & .ts-bar .ts-circle:last-child{margin-left:0}
  & .rv-expiry{display:block;text-align:center}
- & .rv-flow h2{font-size:clamp(23px,6.3vw,32px)}
+ & .rv-flow h2{font-size:var(--text-heading)}
  & .rv-ticket{justify-content:space-evenly}
- & .rv-route{font-size:22px}
- & .pay-cover b{font-size:12px}
+ & .rv-route{font-size:var(--text-section)}
+ & .pay-cover b{font-size:var(--text-caption)}
 }
 }
 @media(max-height:690px) and (max-width:900px),(max-height:590px){
@@ -115,9 +115,9 @@
  --space:7px;--tap:38px;--pad:10px;--star:44px;
  & .rv-tabs{height:36px}
  & .rv-tools{margin-left:0}
- & .rv-private p{font-size:12px}
+ & .rv-private p{font-size:var(--text-caption)}
  & .rv-shield{width:40px;height:40px}
- & .rv-flow h2{font-size:21px}
+ & .rv-flow h2{font-size:var(--text-section)}
  & .rv-history i{margin:0;width:27px;height:27px}
  & .rv-score{gap:3px}
  & .rv-deadline>div{width:48px}
@@ -125,14 +125,14 @@
  & .rv-side p{margin-top:2px}
  & .rv-side .rv-note{gap:5px}
  & .rv-ticket .ts-line:first-child{display:none}
- & .rv-ticket strong,& .rv-route{font-size:16px}
+ & .rv-ticket strong,& .rv-route{font-size:var(--text-card)}
  & .rv-result{width:50px}
  & .rv-page>*{inset:6px;width:calc(100% - 12px);height:calc(100% - 12px)}
  & .rv-pagefoot{height:31px}
  & .rv-pagefoot button{height:30px}
  & .rv-pagefoot .q-pager{gap:3px}
  & .rv-links{gap:6px}
- & .rv-links a{font-size:13px}
+ & .rv-links a{font-size:var(--text-sub)}
  & .rv-copy{gap:3px}
  }
 }
@@ -154,23 +154,23 @@
  & .rv-port,& .rv-ticket{grid-row:1/-1;height:100%}
  & .rv-history,& .rv-score{align-self:center}
  & .rv-saved .rv-copy{max-height:none}
- & .rv-saved h2{font-size:18px}
- & .rv-saved p{font-size:12px;margin:0}
+ & .rv-saved h2{font-size:var(--text-section)}
+ & .rv-saved p{font-size:var(--text-caption);margin:0}
  & .rv-saved .rv-stars{--star:30px}
  & .rv-score{--star:38px}
  & [data-writing=true] .rv-heading{height:36px;display:grid;align-items:center}
  & [data-writing=true] .rv-score{position:absolute;right:0;top:0;--star:36px}
- & .rv-flow h2{font-size:19px}
+ & .rv-flow h2{font-size:var(--text-section)}
  & .rv-links{grid-template-columns:repeat(3,1fr)}
  & .rv-links a:last-child{grid-column:auto}
- & .ts-actions button{font-size:13px}
+ & .ts-actions button{font-size:var(--text-sub)}
  }
 }
 @media(max-width:380px){
  .term-home .terms.review{
- & .ts-bar h1{font-size:20px}
+ & .ts-bar h1{font-size:var(--text-section)}
  & .rv-ticket i{display:none}
- & .ts-actions button{font-size:13px}
+ & .ts-actions button{font-size:var(--text-sub)}
  & [data-writing=true] .rv-score{--star:40px}
  & [data-writing=true] .rv-score b{display:none}
  }

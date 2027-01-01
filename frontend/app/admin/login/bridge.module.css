@@ -3,8 +3,8 @@
  color-scheme:dark; --fg:#f5f7f6;--muted:#c0ccd0;--placeholder:#a3b0b6;--inset:#061015cc;--surface:#142124;
  --field-border:#52656d;--field-focus:var(--lime);--field-shadow:inset 0 2px 6px #0004;
  --lime:#c4d82e;--link:#d2e77d;--focus:#daef63;--danger:#ffb1a1;--danger-bg:#482623;--line:#c4deee25;
- --metal:#45494b;--trim:#c6cecf93;--seal:18px;--pad:clamp(26px,3.3vw,57px);--control:clamp(49px,6.38svh,60px);
- font:400 16px/1.45 "DM Sans",sans-serif;color:var(--fg);background:#070b0e;
+ --metal:#45494b;--trim:#c6cecf93;--seal:18px;--pad:clamp(26px, 3.3vw, 45px);--control:44px;
+ font:400 var(--text-card)/1.45 "DM Sans",sans-serif;color:var(--fg);background:#070b0e;
  display:flex;flex-direction:column;justify-content:flex-end;position:relative;isolation:isolate;min-height:100svh;align-items:center;overflow:clip;
  padding:clamp(48px,9svh,92px) 0 clamp(15px,2.6svh,32px)
 }
@@ -39,16 +39,16 @@
 .vessel{width:7.2%}
 .echoes b{position:absolute;display:block;width:1.55%;aspect-ratio:1;border-radius:100%;background:#e1fe8c;box-shadow:0 0 6px #b5fa3080;translate:-50% -50%}
 .echoes b:after{content:"";position:absolute;inset:-110%;border:1px solid #ceff74a0;border-radius:100%}
-.voyage{display:flex;align-items:center;gap:12px;width:min(94%,42svh);font-size:14px;font-weight:500;color:#cddad9}
+.voyage{display:flex;align-items:center;gap:12px;width:min(94%,42svh);font-size:var(--text-body);font-weight:500;color:#cddad9}
 .voyage i{flex:1;height:1px;position:relative;background:repeating-linear-gradient(90deg,#c9e1b97a 0 4px, transparent 4px 8px)}
 .voyage i:before,.voyage i:after{content:"";position:absolute;top:-2px;width:5px;height:5px;border-radius:50%;background:var(--lime);box-shadow:0 0 0 4px #b2d43318}
 .voyage i:after{right:0}
-.shell :is(button,a){display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;font:550 15px "DM Sans",sans-serif;border-radius:13px;cursor:pointer}
+.shell :is(button,a){display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:var(--control-h);font:550 var(--text-card) "DM Sans",sans-serif;border-radius:13px;cursor:pointer}
 .shell :disabled{cursor:wait}
 .shell :is(button,a):focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .row,.glass footer{display:flex;align-items:center;margin:0 var(--pad);gap:22px}
 .row{height:clamp(64px,8.4svh,88px);border-bottom:1px solid var(--line)}
-.row [role=img]{--size:clamp(24px,2vw,30px)}
+.row [role=img]{--size:clamp(24px, 2vw, 27px)}
 .modes{display:flex;gap:2px;padding:3px;border-radius:30px;background:#081115;box-shadow:inset 0 2px 5px #030406ca,0 1px #ffffff12;isolation:isolate;position:relative}
 .modes:before{content:"";position:absolute;inset:3px auto 3px 3px;width:44px;border-radius:50%;background:var(--lime);z-index:-1}
 .shell[data-dark=true] .modes:before{transform:translateX(46px)}
@@ -56,27 +56,27 @@
 .modes button[aria-pressed=true]{color:#171e02}
 .glass footer{border-top:1px solid var(--line);min-height:clamp(49px,6.35svh,66px);color:var(--muted)}
 .glass footer button{margin-right:auto}
-.console{display:grid;grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr);gap:clamp(32px,4vw,74px);align-items:center;padding:clamp(20px,3svh,38px) var(--pad)}
+.console{display:grid;grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr);gap:clamp(32px, 4vw, 55px);align-items:center;padding:clamp(20px,3svh,38px) var(--pad)}
 .console main{width:100%;max-width:550px;margin-left:auto}
-.caption{display:flex;align-items:center;gap:8px;font-weight:680;font-size:13px;text-transform:uppercase;letter-spacing:.13em;color:var(--link);margin-bottom:10px}
+.caption{display:flex;align-items:center;gap:8px;font-weight:680;font-size:var(--text-sub);text-transform:uppercase;letter-spacing:.13em;color:var(--link);margin-bottom:10px}
 .caption:after{content:"";height:1px;width:35px;background:currentColor;opacity:.48;margin-left:4px}
-.shell :is(h1,h2){font:750 clamp(42px,3.8vw,60px)/1.08 "Nunito Sans",sans-serif;letter-spacing:-.055em}
-.lead{color:var(--muted);font-size:clamp(16px,1.28vw,19px);margin:6px 0 clamp(16px,2.65svh,28px)}
+.shell :is(h1,h2){font:750 var(--text-display)/1.08 "Nunito Sans",sans-serif;letter-spacing:-.055em}
+.lead{color:var(--muted);font-size:var(--text-card);margin:6px 0 clamp(16px,2.65svh,28px)}
 /* Shared authentication fields, sized to the console. */
 .console form>div:has(input)+div:has(input){margin-top:clamp(14px,2.15svh,22px)}
-.console form label{font-size:clamp(16px,1.25vw,18px);font-weight:550;line-height:1.3}
+.console form label{font-size:var(--text-card);font-weight:550;line-height:1.3}
 .console form div:has(> label){margin-bottom:6px}
-.console form input{height:var(--control);border-radius:14px;font:400 clamp(17px,1.29vw,19px) "DM Sans",sans-serif;padding-left:50px;caret-color:var(--lime)}
+.console form input{height:var(--control);border-radius:14px;font:400 var(--text-field) "DM Sans",sans-serif;padding-left:50px;caret-color:var(--lime)}
 .console input:-webkit-autofill{-webkit-text-fill-color:var(--fg);box-shadow:inset 0 0 0 80px var(--surface)}
 .console input+span button{border-radius:50%}
-.console form button[type=submit]{margin-top:clamp(20px,3svh,32px);height:calc(var(--control) + 2px);font-size:clamp(17px,1.36vw,20px);font-weight:680;color:#141c04;background:var(--lime);border:0;box-shadow:0 8px 18px #0003;opacity:1;transform:none}
-.device{display:flex;align-items:center;justify-content:center;gap:8px;color:var(--muted);font-size:clamp(14px,1.08vw,16px);margin-top:clamp(12px,2svh,22px)}
+.console form button[type=submit]{margin-top:clamp(20px,3svh,32px);height:calc(var(--control) + 2px);font-size:var(--text-section);font-weight:680;color:#141c04;background:var(--lime);border:0;box-shadow:0 8px 18px #0003;opacity:1;transform:none}
+.device{display:flex;align-items:center;justify-content:center;gap:8px;color:var(--muted);font-size:var(--text-body);margin-top:clamp(12px,2svh,22px)}
 .console .trader{display:none}
 .shell[data-setup=true] .console{padding-block:clamp(16px,2.4svh,32px)}
-.shell[data-setup=true] h1{font-size:clamp(34px,3.15vw,51px)}
+.shell[data-setup=true] h1{font-size:var(--text-display)}
 .shell[data-setup=true] form>div:has(input):not(:first-of-type){margin-top:12px}
 .shell[data-setup=true] form button[type=submit]{margin-top:18px}
-.rules{display:flex;align-items:center;gap:12px;margin-top:7px;font-size:14px;color:var(--muted)}
+.rules{display:flex;align-items:center;gap:12px;margin-top:7px;font-size:var(--text-body);color:var(--muted)}
 .rules div{display:flex;gap:4px;flex:1}
 .rules b{height:4px;flex:1;background:var(--line);border-radius:4px}
 .rules b[data-met=true]{background:var(--lime)}
@@ -85,7 +85,7 @@
 .shell dialog::backdrop{background:#020608ab}
 .shell section{padding:22px}
 .shell section>div{display:flex;align-items:center;justify-content:space-between}
-.shell h2{font-size:26px}
+.shell h2{font-size:var(--text-heading)}
 .shell section button{width:44px}
 .shell section p{color:var(--muted);margin:12px 0}
 
@@ -111,9 +111,9 @@
  .console{padding-block:20px}
  .row{height:64px}
  .glass footer{min-height:50px}
- .shell h1{font-size:clamp(40px,3.65vw,50px)}
+ .shell h1{font-size:var(--text-display)}
  .shell[data-setup=true]{--control:48px}
- .shell[data-setup=true] h1{font-size:clamp(34px,3vw,40px)}
+ .shell[data-setup=true] h1{font-size:var(--text-display)}
  .shell[data-setup=true] .lead{margin-bottom:15px}
  .shell[data-setup=true] form button[type=submit]{margin-top:14px}
  .shell[data-setup=true] form div:has(>label){margin-bottom:4px}
@@ -137,11 +137,11 @@
  .shell,.shell[data-setup=true]{--control:46px;padding-block:28px 10px}
  .console,.shell[data-setup=true] .console{padding-block:10px}
  .shell[data-setup=true] .caption{display:none}
- .shell[data-setup=true] form label{font-size:16px}
+ .shell[data-setup=true] form label{font-size:var(--text-card)}
  .shell[data-setup=true] form button[type=submit]{margin-top:10px}
  .lead{margin-bottom:13px}
- .shell h1{font-size:40px}
- .shell[data-setup=true] h1{font-size:34px;margin-bottom:7px}
+ .shell h1{font-size:var(--text-display)}
+ .shell[data-setup=true] h1{font-size:var(--text-display);margin-bottom:7px}
 }
 @media(max-width:899px){
  .shell{--seal:12px;--pad:clamp(18px,5vw,32px);--control:48px;padding:max(11svh,54px) 0 max(2.1svh,14px,env(safe-area-inset-bottom));--placeholder:#91a3a9;--field-border:#425159}
@@ -160,19 +160,19 @@
  .navscreen{position:absolute;pointer-events:none;inset:0;overflow:hidden;display:block;mask-image:linear-gradient(90deg,transparent 56%,#000 79%)}
  .scope{width:190px;position:absolute;right:-48px;top:-32px;opacity:.86;mask-image:linear-gradient(black 49%,transparent 81%)}
  .voyage{display:none}
- .caption{font-size:11px}
- .shell h1{font-size:clamp(30px,8.3vw,37px)}
- .lead{font-size:14px;margin:8px 0 24px}
- .shell[data-setup=true] h1{font-size:clamp(24px,6.8vw,31px)}
+ .caption{font-size:var(--text-micro)}
+ .shell h1{font-size:var(--text-title)}
+ .lead{font-size:var(--text-body);margin:8px 0 24px}
+ .shell[data-setup=true] h1{font-size:var(--text-heading)}
  .shell[data-setup=true] .lead{max-width:72%;margin-bottom:17px}
- .console form label{font-size:15px}
- .console form input{font-size:16px;padding-left:44px}
- .console form button[type=submit]{margin-top:21px;font-size:16px;height:var(--control)}
- .device{font-size:12px;gap:5px;margin-top:14px;text-align:center}
- .console .trader,.console .switch{display:flex;margin:6px auto 0;color:var(--link);font-size:13px;font-weight:650}
- .rules{font-size:12px}
+ .console form label{font-size:var(--text-card)}
+ .console form input{font-size:var(--text-field);padding-left:44px}
+ .console form button[type=submit]{margin-top:21px;font-size:var(--text-card);height:var(--control)}
+ .device{font-size:var(--text-caption);gap:5px;margin-top:14px;text-align:center}
+ .console .trader,.console .switch{display:flex;margin:6px auto 0;color:var(--link);font-size:var(--text-sub);font-weight:650}
+ .rules{font-size:var(--text-caption)}
  .glass footer{min-height:52px;gap:16px}
- .glass footer :is(a,button){font-size:13px}
+ .glass footer :is(a,button){font-size:var(--text-sub)}
 }
 @media(max-width:899px) and (max-height:780px),(max-width:365px){
  .shell{--seal:10px;--pad:16px;--control:45px;padding-top:40px;padding-bottom:14px}
@@ -194,19 +194,19 @@
  .row{height:55px}
  .row [role=img]{--size:20px}
  .lead{display:none}
- .caption{font-size:10px;margin-bottom:6px}
+ .caption{font-size:var(--text-micro);margin-bottom:6px}
  .console,.shell[data-setup=true] .console{padding-block:13px 1px}
- .shell h1{font-size:27px;margin-bottom:13px}
- .shell[data-setup=true] h1{font-size:23px;margin-bottom:9px}
+ .shell h1{font-size:var(--text-title);margin-bottom:13px}
+ .shell[data-setup=true] h1{font-size:var(--text-heading);margin-bottom:9px}
  .rules{margin-top:4px}
  .console form div:has(>label){margin-bottom:3px}
- .console form label{font-size:14px}
- .device{margin-top:10px;font-size:11px}
+ .console form label{font-size:var(--text-body)}
+ .device{margin-top:10px;font-size:var(--text-micro)}
  .console form>div:has(input)+div:has(input){margin-top:11px}
  .shell[data-setup=true] form>div:has(input):not(:first-of-type){margin-top:4px}
  .console .switch,.console .trader{margin-top:0}
  .shell[data-setup=true] form button[type=submit]{margin-top:9px}
- .glass footer :is(a,button){font-size:12px}
+ .glass footer :is(a,button){font-size:var(--text-caption)}
  .scope{width:139px;right:-40px;top:-30px}
 }
 @media(max-width:899px) and (max-height:600px){

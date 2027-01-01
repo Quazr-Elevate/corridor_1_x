@@ -23,12 +23,12 @@
   --glow: 0 4px 15px #76851218;
   --flow: cubic-bezier(0.2, 0.74, 0.17, 1);
   --spring: cubic-bezier(0.27, 1.53, 0.41, 1);
-  --pad: clamp(20px, 1.9vw, 32px);
-  --gap: clamp(12px, 1.15vw, 20px);
+  --pad: clamp(20px, 1.9vw, 26px);
+  --gap: clamp(12px, 1.15vw, 16px);
   --radius: 24px;
-  --fs: clamp(14px, 1.06vw, 18px);
-  --sub: clamp(13px, 0.97vw, 16px);
-  --h2: clamp(21px, 1.68vw, 30px);
+  --fs: var(--text-body);
+  --sub: var(--text-sub);
+  --h2: var(--text-section);
   --focus-line: var(--selection-edge);
   &[data-mode="dark"] {
     --plate: var(--sheet);
@@ -77,7 +77,7 @@
     background: var(--seg);
     box-shadow: var(--inset);
     color: var(--muted);
-    height: 44px;
+    height: var(--control-h);
     padding: 4px;
     display: flex;
     justify-content: center;
@@ -139,10 +139,10 @@
     justify-content: space-between;
   }
   h1 {
-    font-size: clamp(30px, 2.72vw, 50px);
+    font-size: var(--text-title);
   }
   h3 {
-    font-size: clamp(18px, 1.4vw, 26px);
+    font-size: var(--text-section);
     letter-spacing: -0.035em;
   }
   .pname {
@@ -157,7 +157,7 @@
     box-shadow: var(--rise);
     border-radius: 40px;
     padding: 0 17px;
-    height: 43px;
+    height: var(--control-h);
     font-size: var(--sub);
     justify-content: center;
   }
@@ -244,7 +244,7 @@
     color: white;
   }
   .heroTitle h2 {
-    font-size: clamp(25px, 2.12vw, 40px);
+    font-size: var(--text-title);
     color: inherit;
     letter-spacing: -0.04em;
     margin: 4px 0;
@@ -257,7 +257,7 @@
   .badge,
   .tag {
     width: fit-content;
-    font-size: clamp(12px, 0.9vw, 15px);
+    font-size: var(--text-caption);
     font-weight: 650;
     padding: 5px 11px;
     gap: 5px;
@@ -349,7 +349,7 @@
     width: 30px;
     height: 30px;
     background: var(--low);
-    font: 650 13px var(--ui);
+    font: 650 var(--text-sub) var(--ui);
     border-radius: 50%;
     box-shadow: inset 0 0 0 1px var(--line);
   }
@@ -370,7 +370,7 @@
     gap: clamp(10px, 2dvh, 30px);
   }
   .sect-title h2 {
-    font-size: clamp(25px, 2.2vw, 38px);
+    font-size: var(--text-title);
   }
   .sect-title p {
     margin-top: 5px;
@@ -386,7 +386,7 @@
   textarea {
     width: 100%;
     border-radius: 16px;
-    height: clamp(46px, 6.45dvh, 70px);
+    height: var(--control-h);
     border: 1px solid var(--field-border);
     background: var(--ctrl);
     padding: 0 16px;
@@ -409,7 +409,7 @@
     outline: none;
     width: 100%;
     min-width: 0;
-    font-size: clamp(16px, 1.28vw, 24px);
+    font-size: var(--text-field);
     font-weight: 560;
     padding: 0;
     line-height: 1.25;
@@ -418,16 +418,16 @@
     font-size: var(--fs);
   }
   .priceControl {
-    height: clamp(60px, 8.55dvh, 90px);
+    height: clamp(52px, 8.55dvh, 60px);
   }
   .priceControl input,
   .quantity .input input {
-    font: 720 clamp(26px, 2.2vw, 40px) var(--title);
+    font: 720 var(--text-title) var(--title);
     letter-spacing: -0.035em;
   }
   .units {
     width: clamp(170px, 15vw, 264px);
-    height: 42px;
+    height: var(--control-h);
     font-size: var(--sub);
     flex: none;
   }
@@ -438,7 +438,7 @@
   .quantity .input input {
     text-align: right;
     width: 44%;
-    font-size: clamp(20px, 1.65vw, 32px);
+    font-size: var(--text-section);
   }
   .quantity .input b {
     margin-right: auto;
@@ -465,8 +465,8 @@
   .ghost {
     font-size: var(--fs);
     font-weight: 675;
-    height: clamp(45px, 6.1dvh, 65px);
-    padding: 0 clamp(19px, 2vw, 34px);
+    height: var(--control-h);
+    padding: 0 clamp(19px, 2vw, 27px);
     gap: 12px;
     border-radius: 90px;
   }
@@ -485,7 +485,7 @@
   .amount h2,
   .sum h2,
   .docTotal h2 {
-    font-size: clamp(30px, 2.85vw, 53px);
+    font-size: var(--text-title);
     line-height: 1.23;
     gap: 8px;
     letter-spacing: -0.05em;
@@ -622,7 +622,7 @@
     gap: 6px;
   }
   .pricing .input:not(.priceControl) {
-    height: clamp(44px, 5.7dvh, 61px);
+    height: var(--control-h);
   }
   .spec {
     display: grid;
@@ -639,7 +639,7 @@
   .spec .input {
     padding-inline: 10px;
     gap: 4px;
-    height: 42px;
+    height: var(--control-h);
     font-size: var(--sub);
     color: var(--muted);
   }
@@ -697,7 +697,7 @@
     gap: var(--gap);
   }
   .quote-paper {
-    --px: clamp(26px, 3vw, 65px);
+    --px: clamp(26px, 3vw, 41px);
     padding: clamp(18px, 3.8dvh, 56px) var(--px);
     background: linear-gradient(125deg, var(--wash), transparent 30%), var(--plate);
     position: relative;
@@ -715,14 +715,14 @@
     opacity: 0.86;
   }
   .letter h2 {
-    font-size: clamp(29px, 2.85vw, 52px);
+    font-size: var(--text-title);
     letter-spacing: -0.05em;
   }
   .letter .kicker {
     color: var(--soft);
     text-transform: uppercase;
     letter-spacing: 0.125em;
-    font-size: clamp(10px, 0.82vw, 14px);
+    font-size: var(--text-micro);
     font-weight: 730;
   }
   .letter > div,
@@ -737,7 +737,7 @@
   }
   .letter > div:last-child b {
     font-variant-numeric: tabular-nums;
-    font-size: 1.1em;
+    font-size: var(--text-card);
   }
   .addressee {
     padding: clamp(11px, 2.1dvh, 30px) 0;
@@ -749,7 +749,7 @@
     padding: clamp(12px, 2dvh, 24px) var(--pad);
   }
   .productline b {
-    font-size: clamp(16px, 1.32vw, 24px);
+    font-size: var(--text-section);
   }
   .productline span:nth-child(3) {
     text-align: right;
@@ -859,7 +859,7 @@
     }
     .roles {
       width: 135px;
-      font-size: 13px;
+      font-size: var(--text-sub);
     }
     .wallet {
       padding: 0 10px;
@@ -883,7 +883,7 @@
       padding-inline: 11px;
     }
     .requirements .pair b {
-      font-size: 13px;
+      font-size: var(--text-sub);
     }
   }
   @media (min-width: 901px) and (max-height: 765px) {
@@ -910,7 +910,7 @@
       height: 58px;
     }
     .sect-title h2 {
-      font-size: 24px;
+      font-size: var(--text-heading);
     }
     .sect-title p {
       margin-top: 2px;
@@ -937,7 +937,7 @@
     --gap: 10px;
     --radius: 18px;
     .pagehead h1 {
-      font-size: 27px;
+      font-size: var(--text-title);
     }
     .editor,
     .readiness,
@@ -988,13 +988,13 @@
       padding-block: 16px;
     }
     .letter h2 {
-      font-size: 26px;
+      font-size: var(--text-heading);
     }
     .productline {
       padding: 10px 13px;
     }
     .sum h2 {
-      font-size: 29px;
+      font-size: var(--text-title);
     }
     .checkRow {
       gap: 7px;
@@ -1013,7 +1013,7 @@
       display: none;
     }
     .pagehead h1 {
-      font-size: clamp(21px, 5.8vw, 31px);
+      font-size: var(--text-section);
       white-space: nowrap;
     }
     .q-desk {
@@ -1043,18 +1043,18 @@
       gap: 3px;
     }
     .strip b {
-      font: 750 clamp(16px, 4.35vw, 21px) var(--title);
+      font: 750 var(--text-card) var(--title);
       letter-spacing: -0.035em;
     }
     .strip small {
-      font-size: 12px;
+      font-size: var(--text-caption);
     }
     .strip > svg {
       width: 14px;
     }
     .clock {
       padding: 5px 8px;
-      font-size: 11px;
+      font-size: var(--text-micro);
     }
     .workspace {
       grid-template-columns: 1fr;
@@ -1067,11 +1067,11 @@
     }
     .tabs {
       height: 38px;
-      font-size: 13px;
+      font-size: var(--text-sub);
     }
     .control {
       gap: 7px;
-      font-size: 14px;
+      font-size: var(--text-body);
     }
     .input {
       height: clamp(43px, 6dvh, 59px);
@@ -1081,15 +1081,15 @@
       height: clamp(51px, 7.5dvh, 75px);
     }
     .priceControl input {
-      font-size: 25px;
+      font-size: var(--text-heading);
     }
     .units {
       height: 36px;
       width: 146px;
-      font-size: 12px;
+      font-size: var(--text-caption);
     }
     .quantity .input input {
-      font-size: 20px;
+      font-size: var(--text-section);
       width: 42%;
     }
     .quantity .mini {
@@ -1097,13 +1097,13 @@
       width: 30px;
     }
     .tag {
-      font-size: 11px;
+      font-size: var(--text-micro);
     }
     .sect-title h2 {
-      font-size: 23px;
+      font-size: var(--text-heading);
     }
     .sect-title p {
-      font-size: 13px;
+      font-size: var(--text-sub);
       margin-top: 3px;
     }
     .content {
@@ -1113,7 +1113,7 @@
       gap: 10px;
     }
     .input input:not(.priceControl input, .quantity input) {
-      font-size: 16px;
+      font-size: var(--text-field);
     }
     .actions {
       gap: 11px;
@@ -1135,13 +1135,13 @@
       padding: 0 8px;
     }
     .minisum .amount h2 {
-      font-size: clamp(23px, 6vw, 32px);
+      font-size: var(--text-heading);
     }
     .minisum .amount > small {
       display: none;
     }
     .minisum .amount > span {
-      font-size: 12px;
+      font-size: var(--text-caption);
     }
     .minisum {
       background: radial-gradient(ellipse at 70% 2%, #414c2b, transparent 88%), #171b15;
@@ -1160,10 +1160,10 @@
       grid-template-columns: 1.35fr 0.8fr 1fr 0.8fr;
       gap: 6px;
       min-height: clamp(49px, 7.6dvh, 78px);
-      font-size: 13px;
+      font-size: var(--text-sub);
     }
     .spec b {
-      font-size: 13px;
+      font-size: var(--text-sub);
     }
     .spec .input {
       padding: 0 7px;
@@ -1173,11 +1173,11 @@
     }
     .spec.headings {
       min-height: 29px;
-      font-size: 12px;
+      font-size: var(--text-caption);
     }
     .spec .ok,
     .spec .warn {
-      font-size: 12px;
+      font-size: var(--text-caption);
       gap: 2px;
       padding: 5px 6px;
     }
@@ -1186,10 +1186,10 @@
       width: 13px;
     }
     .terms .inline {
-      font-size: 12px;
+      font-size: var(--text-caption);
     }
     .terms textarea {
-      font-size: 16px;
+      font-size: var(--text-field);
     }
     .doclayout {
       display: block;
@@ -1205,26 +1205,26 @@
       width: 4px;
     }
     .letter h2 {
-      font-size: 25px;
+      font-size: var(--text-heading);
     }
     .letter .kicker {
-      font-size: 11px;
+      font-size: var(--text-micro);
     }
     .letter small,
     .productline small,
     .addressee small,
     .docTotal small {
-      font-size: 12px;
+      font-size: var(--text-caption);
     }
     .productline {
       padding: 12px;
       gap: 5px;
     }
     .productline b {
-      font-size: 14px;
+      font-size: var(--text-body);
     }
     .productline small {
-      font-size: 11px;
+      font-size: var(--text-micro);
     }
     .productline > span:first-child small {
       display: none;
@@ -1236,10 +1236,10 @@
       padding: 10px 0;
     }
     .addressee b {
-      font-size: 14px;
+      font-size: var(--text-body);
     }
     .docLine {
-      font-size: 13px;
+      font-size: var(--text-sub);
       gap: 6px;
     }
     .docLine i {
@@ -1259,14 +1259,14 @@
       display: none;
     }
     .docTotal h2 {
-      font-size: 24px;
+      font-size: var(--text-heading);
       gap: 5px;
     }
     .docTotal .kicker {
-      font-size: 12px;
+      font-size: var(--text-caption);
     }
     .docTotal h2 small {
-      font-size: 12px;
+      font-size: var(--text-caption);
     }
     dialog {
       margin: auto auto 0;
@@ -1283,14 +1283,14 @@
     --pad: 12px;
     --radius: 17px;
     .pagehead h1 {
-      font-size: 19px;
+      font-size: var(--text-section);
     }
     .strip {
       padding: 7px 9px;
       gap: 7px;
     }
     .strip small {
-      font-size: 11px;
+      font-size: var(--text-micro);
     }
     .strip > svg,
     .clock svg {
@@ -1308,33 +1308,33 @@
     .cta,
     .ghost {
       padding-inline: 13px;
-      font-size: 13px;
+      font-size: var(--text-sub);
     }
     .control {
-      font-size: 13px;
+      font-size: var(--text-sub);
     }
     .control > span:first-child {
       gap: 5px;
     }
     .control small {
-      font-size: 12px;
+      font-size: var(--text-caption);
     }
     .docTotal h2 {
-      font-size: 21px;
+      font-size: var(--text-section);
     }
     .docLine {
-      font-size: 12px;
+      font-size: var(--text-caption);
     }
     .docTotal .kicker svg {
       width: 14px;
     }
     .spec.headings,
     .spec b {
-      font-size: 11px;
+      font-size: var(--text-micro);
     }
     .spec .ok,
     .spec .warn {
-      font-size: 11px;
+      font-size: var(--text-micro);
       padding-inline: 4px;
     }
     .spec .input {
@@ -1347,10 +1347,10 @@
       display: none;
     }
     .productline b {
-      font-size: 13px;
+      font-size: var(--text-sub);
     }
     .productline small {
-      font-size: 11px;
+      font-size: var(--text-micro);
     }
   }
   @media (max-height: 746px) and (max-width: 900px) {
@@ -1376,16 +1376,16 @@
       display: none;
     }
     .sect-title h2 {
-      font-size: 21px;
+      font-size: var(--text-section);
     }
     .priceControl {
       height: 49px;
     }
     .minisum .amount h2 {
-      font-size: 21px;
+      font-size: var(--text-section);
     }
     .minisum .amount > span {
-      font-size: 11px;
+      font-size: var(--text-micro);
     }
     .spec .input {
       height: 35px;
@@ -1397,7 +1397,7 @@
       padding: 9px;
     }
     .letter h2 {
-      font-size: 22px;
+      font-size: var(--text-section);
     }
     .docTotal,
     .addressee {
@@ -1418,7 +1418,7 @@
     }
     .control,
     .control span {
-      font-size: 12px;
+      font-size: var(--text-caption);
     }
     .units {
       height: 33px;
@@ -1469,7 +1469,7 @@
     --py: 9px;
     --gap: 6px;
     .pagehead h1 {
-      font-size: 17px;
+      font-size: var(--text-card);
     }
     .q-desk {
       grid-template-rows: 42px minmax(0, 1fr);
@@ -1487,11 +1487,11 @@
       grid-template-rows: minmax(0, 1fr) 44px;
     }
     .strip .clock {
-      font-size: 11px;
+      font-size: var(--text-micro);
     }
     .editor .control span,
     .editor .control label {
-      font-size: 12px;
+      font-size: var(--text-caption);
     }
     .terms textarea {
       height: 42px;
@@ -1534,10 +1534,10 @@
       display: none;
     }
     .strip small {
-      font-size: 11px;
+      font-size: var(--text-micro);
     }
     .pagehead h1 {
-      font-size: 21px;
+      font-size: var(--text-section);
     }
     .workspace {
       grid-template-rows: minmax(0, 1fr) 40px;
@@ -1561,19 +1561,19 @@
       height: 36px;
     }
     .priceControl input {
-      font-size: 17px;
+      font-size: var(--text-field);
     }
     .priceControl {
       padding: 0 5px;
     }
     .units {
       width: 101px;
-      font-size: 11px;
+      font-size: var(--text-micro);
       height: 27px;
       padding: 2px;
     }
     .quantity .input input {
-      font-size: 16px;
+      font-size: var(--text-field);
     }
     .quantity .input {
       padding: 0 6px;
@@ -1591,7 +1591,7 @@
     }
     .control,
     .tag {
-      font-size: 11px;
+      font-size: var(--text-micro);
     }
     .tag {
       padding: 2px 5px;
@@ -1625,7 +1625,7 @@
       gap: 5px;
     }
     .letter h2 {
-      font-size: 20px;
+      font-size: var(--text-section);
     }
     .productline {
       padding: 5px 9px;
@@ -1665,7 +1665,7 @@
       display: none;
     }
     .minisum .supply b {
-      font-size: 12px;
+      font-size: var(--text-caption);
     }
     .minisum .ticks {
       height: 15px;
@@ -1673,7 +1673,7 @@
     }
     .minisum .cta {
       padding: 0 14px;
-      font-size: 13px;
+      font-size: var(--text-sub);
       gap: 5px;
     }
     .editor .sect-title p {
@@ -1724,7 +1724,7 @@
       padding-top: 4px;
     }
     .editor .terms input[type="date"] {
-      font-size: 13px;
+      font-size: var(--text-field);
     }
   }
 }
@@ -2001,7 +2001,7 @@
   }
   .docTotal h2.long-value,
   .sum h2.long-value {
-    font-size: clamp(18px, 1.6vw, 30px);
+    font-size: var(--text-section);
   }
 }
 @media (max-height: 705px) {
@@ -2055,11 +2055,11 @@
       grid-template-columns: 1.25fr 0.86fr 1fr 0.8fr;
     }
     .spec .input input {
-      font-size: 16px;
+      font-size: var(--text-field);
     }
     .minisum .amount h2.long-value,
     .docTotal h2.long-value {
-      font-size: 16px;
+      font-size: var(--text-card);
     }
     .supply {
       margin: 0 8px;
@@ -2071,10 +2071,10 @@
 }
 @media (max-width: 390px) {
   .quote-body .pagehead:has(.ghost) h1 {
-    font-size: 16px;
+    font-size: var(--text-card);
   }
   .seller-home .quote-body .docActions :is(.ghost, .submit) {
-    font-size: 13px;
+    font-size: var(--text-sub);
     padding-inline: 8px;
   }
 }
@@ -2083,7 +2083,7 @@
     grid-template-columns: 1fr 1fr;
   }
   .quote-body .options button {
-    font-size: 12px;
+    font-size: var(--text-caption);
     padding: 4px 8px;
   }
 }
@@ -2105,13 +2105,13 @@
     gap: 6px;
   }
   .quote-body .q-sheet h2 {
-    font-size: 18px;
+    font-size: var(--text-section);
   }
   .quote-body .q-sheet button.cta {
     height: 31px;
   }
   .quote-body .readout p {
-    font-size: 12px;
+    font-size: var(--text-caption);
     line-height: 1.25;
   }
   .quote-body .options button {
@@ -2209,10 +2209,10 @@
     width: 33px;
   }
   .seller-home .quote-body .pagehead:has(.ghost) h1 {
-    font-size: clamp(15px, 4.7vw, 22px);
+    font-size: var(--text-section);
   }
   .seller-home .quote-body .pagehead .ghost {
-    font-size: 12px;
+    font-size: var(--text-caption);
     padding: 0 9px;
   }
   .quote-body .pagehead .ghost svg {
@@ -2239,7 +2239,7 @@
     padding-block: 4px;
   }
   .seller-home .quote-body .strip b {
-    font-size: 16px;
+    font-size: var(--text-card);
   }
 }
 @media (max-height: 535px) and (min-width: 541px) {
@@ -2250,13 +2250,13 @@
     gap: 3px;
   }
   .seller-home .quote-body .priceControl input {
-    font-size: 15px;
+    font-size: var(--text-field);
   }
   .seller-home .quote-body .pricing {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
   .seller-home .quote-body .terms .control > span {
-    font-size: 12px;
+    font-size: var(--text-caption);
   }
 }
 
@@ -2276,7 +2276,7 @@
     display: none;
   }
   .seller-home .quote-body .pagehead:has(.ghost) h1 {
-    font-size: 15px;
+    font-size: var(--text-card);
   }
 }
 @media (max-width: 360px) {
@@ -2284,7 +2284,7 @@
     gap: 4px;
   }
   .seller-home .quote-body .pagehead:has(.ghost) h1 {
-    font-size: 14px;
+    font-size: var(--text-body);
   }
   .seller-home .quote-body .pagehead:has(.ghost) .ghost {
     padding: 0 6px;
@@ -2297,7 +2297,7 @@
     margin-inline: 4px;
   }
   .seller-home .quote-body .minisum .amount h2 {
-    font-size: 19px;
+    font-size: var(--text-section);
   }
   .seller-home .quote-body .minisum .cta {
     padding-inline: 10px;

@@ -45,6 +45,12 @@ const config: Config = {
         cream: "#F4F1EC",
         paper: "#FAF8F4",
       },
+      // The shared scale in app/type.css.
+      fontSize: {
+        xs: "var(--text-caption)",
+        sm: "var(--text-sub)",
+        base: "var(--text-body)",
+      },
       fontFamily: {
         sans: [
           "Switzer",

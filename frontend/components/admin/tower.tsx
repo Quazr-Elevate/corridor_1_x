@@ -54,7 +54,7 @@ export function QueueTile({
           className="text-fg-3 transition-[transform,color] duration-300 ease-expo group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-fg"
         />
       </span>
-      <span className="tabular mt-6 block text-[40px] font-medium leading-none tracking-[-0.045em] text-fg">
+      <span className="tabular mt-6 block text-[length:var(--text-display)] font-medium leading-none tracking-[-0.045em] text-fg">
         {count === undefined ? <span className="text-fg-3">—</span> : count.toLocaleString("en-GB")}
       </span>
       <span className="t-callout mt-2 block font-medium text-fg">{title}</span>
@@ -168,7 +168,7 @@ export function StationChart({ bars, label }: { bars: ReadonlyArray<StationBar>;
       <div className="mt-3 grid" style={cols} aria-hidden="true">
         {bars.map((b, i) => (
           <div key={b.key} className="px-0.5 text-center">
-            <span className="t-code block text-[10px] text-fg-3">{String(i + 1).padStart(2, "0")}</span>
+            <span className="t-code block text-[length:var(--text-micro)] text-fg-3">{String(i + 1).padStart(2, "0")}</span>
             <span className="t-foot mt-0.5 block leading-tight text-fg-2">{b.label}</span>
           </div>
         ))}

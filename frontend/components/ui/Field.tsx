@@ -113,7 +113,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
 ) {
   const auto = useId();
   const fid = id ?? auto;
-  const h = size === "lg" ? "h-[52px]" : "h-12";
+  const h = size === "lg" ? "h-11" : "h-[var(--control-h)]";
   return (
     <FieldShell
       label={label}
@@ -140,7 +140,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
           className={cn(
             night ? "field-night" : "field",
             h,
-            "px-4 text-[15px]",
+            "px-4 text-[length:var(--text-card)]",
             leading ? "pl-11" : undefined,
             trailing ? "pr-12" : undefined,
             inputClassName,
@@ -192,7 +192,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function 
         maxLength={maxLength}
         value={value}
         aria-invalid={error ? true : undefined}
-        className={cn(night ? "field-night" : "field", "min-h-[112px] resize-y px-4 py-3 text-[15px] leading-relaxed", inputClassName)}
+        className={cn(night ? "field-night" : "field", "min-h-[112px] resize-y px-4 py-3 text-[length:var(--text-card)] leading-relaxed", inputClassName)}
         {...rest}
       />
     </FieldShell>
@@ -233,7 +233,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
   const auto = useId();
   const fid = id ?? auto;
   const listId = `${fid}-list`;
-  const h = size === "lg" ? "h-[52px]" : "h-12";
+  const h = size === "lg" ? "h-11" : "h-[var(--control-h)]";
   const items: Opt[] = useMemo(
     () => [
       ...(placeholder !== undefined ? [{ value: "", label: placeholder, disabled: !!required }] : []),
@@ -372,7 +372,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
           className={cn(
             night ? "field-night" : "field",
             h,
-            "flex items-center px-4 pr-11 text-left text-[15px] disabled:cursor-not-allowed",
+            "flex items-center px-4 pr-11 text-left text-[length:var(--text-card)] disabled:cursor-not-allowed",
             !current && (night ? "text-cream/45" : "text-fg-3"),
             inputClassName,
           )}
@@ -440,7 +440,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
                   onMouseMove={() => !o.disabled && i !== active && setActive(i)}
                   onClick={() => pick(o)}
                   className={cn(
-                    "flex min-h-10 cursor-pointer items-center gap-3 rounded-[12px] px-3 py-2 text-[14px] transition-colors duration-150",
+                    "flex min-h-10 cursor-pointer items-center gap-3 rounded-[12px] px-3 py-2 text-[length:var(--text-body)] transition-colors duration-150",
                     o.disabled && "cursor-default opacity-55",
                     isActive && !o.disabled && "select-option-active",
                     isChosen && "font-medium",
@@ -463,7 +463,7 @@ export function ReadField({ label, value, mono }: { label: ReactNode; value: Rea
   return (
     <div className="min-w-0">
       <p className="t-label text-fg-3">{label}</p>
-      <p className={cn("mt-1.5 truncate text-[15px] text-fg", mono && "t-code text-[14px]")}>
+      <p className={cn("mt-1.5 truncate text-[length:var(--text-card)] text-fg", mono && "t-code text-[length:var(--text-body)]")}>
         {value || <span className="text-fg-3">—</span>}
       </p>
     </div>

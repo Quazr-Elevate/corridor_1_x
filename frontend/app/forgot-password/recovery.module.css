@@ -55,7 +55,7 @@
 }
 .devices {
   color: var(--muted);
-  font-size: 14px;
+  font-size: var(--text-body);
   display: flex;
   justify-content: center;
   align-items: center;
@@ -67,7 +67,7 @@
 .status {
   margin: 0 0 11px;
   color: var(--muted);
-  font-size: 14px;
+  font-size: var(--text-body);
 }
 .reset[aria-busy] button[type="submit"] {
   margin-top: 14px;
@@ -87,7 +87,7 @@
     margin-top: 9px;
   }
   .reset .lead {
-    font-size: 15px;
+    font-size: var(--text-card);
   }
   .address {
     margin-bottom: 9px;
@@ -115,18 +115,18 @@
   }
   .request .lead {
     margin-bottom: 21px;
-    font-size: 15px;
+    font-size: var(--text-card);
   }
   .reset .lead,
   .address {
-    font-size: 14px;
+    font-size: var(--text-body);
   }
   .address {
     margin-block: -5px 3px;
   }
   .devices {
     margin-top: 12px;
-    font-size: 13px;
+    font-size: var(--text-sub);
   }
   .reset[aria-busy] button[type="submit"] {
     margin-top: 10px;
@@ -141,16 +141,16 @@
     --resend-gap: -2px;
   }
   .reset label {
-    font-size: 13px;
+    font-size: var(--text-sub);
     line-height: 17px;
   }
   .devices {
     margin-top: 9px;
-    font-size: 12px;
+    font-size: var(--text-caption);
   }
   .request .lead {
     margin: 7px auto 17px;
-    font-size: 14px;
+    font-size: var(--text-body);
   }
   .lock {
     width: 105px;

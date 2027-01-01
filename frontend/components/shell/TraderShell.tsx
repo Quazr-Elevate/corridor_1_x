@@ -238,7 +238,7 @@ function TopCluster({ me, loading, pathname }: { me: Me | null; loading: boolean
             <span className="solid grid size-10 place-items-center rounded-full text-lime">
               <XMark size={17} />
             </span>
-            <span className="hidden text-[15px] font-medium tracking-[-0.02em] lg:block">Corridor One X</span>
+            <span className="hidden text-[length:var(--text-card)] font-medium tracking-[-0.02em] lg:block">Corridor One X</span>
           </Link>
           {me?.business.tradePosition === "both" && pathname === "/dashboard/buying" ? (
             <Link href="/dashboard" target="_blank" rel="noopener noreferrer" className="relief-sm rounded-full px-4 py-2 text-sm">Selling ↗</Link>
@@ -387,7 +387,7 @@ function AccountMenu({ me, onSignOut }: { me: Me; onSignOut: () => void }) {
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
-        className="solid t-code grid size-10 place-items-center rounded-full text-[12px]"
+        className="solid t-code grid size-10 place-items-center rounded-full text-[length:var(--text-caption)]"
         aria-label="Account menu"
       >
         {initials(me)}
@@ -403,7 +403,7 @@ function AccountMenu({ me, onSignOut }: { me: Me; onSignOut: () => void }) {
             className="glass absolute right-0 top-[calc(100%+12px)] w-64 rounded-[22px] p-2"
           >
             <div className="flex items-center gap-3 px-3 pb-3 pt-2">
-              <span className="solid t-code grid size-9 shrink-0 place-items-center rounded-full text-[11px]">
+              <span className="solid t-code grid size-9 shrink-0 place-items-center rounded-full text-[length:var(--text-micro)]">
                 {initials(me)}
               </span>
               <div className="min-w-0">
@@ -446,7 +446,7 @@ function MenuItem({ icon, onClick, children }: { icon: IconName; onClick: () => 
       type="button"
       role="menuitem"
       onClick={onClick}
-      className="flex w-full items-center gap-3 rounded-[14px] px-3 py-2.5 text-left text-[14px] text-fg-2 transition-colors hover:bg-fg/5 hover:text-fg"
+      className="flex w-full items-center gap-3 rounded-[14px] px-3 py-2.5 text-left text-[length:var(--text-body)] text-fg-2 transition-colors hover:bg-fg/5 hover:text-fg"
     >
       <Icon name={icon} size={17} />
       {children}
@@ -492,7 +492,7 @@ function Dock({ pathname, me }: { pathname: string; me: Me | null }) {
               />
             ) : null}
             <Icon name={d.icon} size={19} className="relative" />
-            <span className="relative text-[11px] font-medium tracking-[-0.005em]">{d.label}</span>
+            <span className="relative text-[length:var(--text-micro)] font-medium tracking-[-0.005em]">{d.label}</span>
           </PressLink>
         );
       })}

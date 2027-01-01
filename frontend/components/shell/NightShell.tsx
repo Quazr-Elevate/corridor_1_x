@@ -88,7 +88,7 @@ export function NightWordmark({ className }: { className?: string }) {
       className={cn("inline-flex items-center gap-3 rounded-full text-cream", className)}
     >
       <XMark size={22} className="shrink-0 text-lime" />
-      <span className="text-[16px] font-medium tracking-[-0.02em]">Corridor One X</span>
+      <span className="text-[length:var(--text-card)] font-medium tracking-[-0.02em]">Corridor One X</span>
     </Link>
   );
 }

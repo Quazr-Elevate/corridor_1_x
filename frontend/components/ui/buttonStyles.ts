@@ -32,9 +32,9 @@ const base =
   "disabled:pointer-events-none disabled:opacity-45 aria-disabled:pointer-events-none aria-disabled:opacity-45";
 
 const sizes: Record<ButtonSize, string> = {
-  sm: "h-9 rounded-[12px] px-3.5 text-[13px]",
-  md: "h-11 rounded-control px-5 text-[14px]",
-  lg: "h-[52px] rounded-field px-6 text-[15px]",
+  sm: "h-9 rounded-[12px] px-3.5 text-[length:var(--text-sub)]",
+  md: "h-[var(--control-h)] rounded-control px-5 text-[length:var(--text-body)]",
+  lg: "h-11 rounded-field px-6 text-[length:var(--text-card)]",
 };
 
 const variants: Record<ButtonVariant, string> = {

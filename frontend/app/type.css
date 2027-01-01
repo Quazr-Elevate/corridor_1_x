@@ -1,0 +1,38 @@
+/* The type scale and control height for every page. Set sizes here and use
+   the variables elsewhere; scripts/check-type.mjs rejects other sizes.
+   Nothing scales with the window on a desktop: a wider screen shows more,
+   it doesn't enlarge the page. */
+:root {
+  --text-micro: 11px;     /* badges, map labels, codes */
+  --text-caption: 12px;   /* hints, timestamps, table headings */
+  --text-sub: 13px;       /* secondary text, buttons, chips */
+  --text-body: 14px;      /* normal text, table cells */
+  --text-card: 15px;      /* card and row titles */
+  --text-section: 18px;   /* panel headings */
+  --text-heading: 22px;   /* the product, lot or person a page is about */
+  --text-title: 26px;     /* page titles */
+  --text-figure: 30px;    /* balances and totals */
+  --text-display: 40px;   /* sign-in and policy headlines, wallet balance */
+  --text-hero: clamp(44px, 4.6vw, 64px); /* public landing headline only */
+  --text-field: 14px;     /* inputs */
+  --control-h: 38px;      /* buttons and inputs */
+}
+
+/* Touch needs larger targets, and iOS zooms the page into any input under 16px. */
+@media (max-width: 900px), (pointer: coarse) {
+  :root {
+    --text-title: 24px;
+    --text-figure: 28px;
+    --text-display: 32px;
+    --text-hero: clamp(36px, 11vw, 48px);
+    --text-field: 16px;
+    --control-h: 44px;
+  }
+}
+
+/* Outranks page styles: one missed input is enough to zoom the whole page. */
+@media (max-width: 900px), (pointer: coarse) {
+  input:not([type="checkbox"], [type="radio"], [type="range"]), textarea, select {
+    font-size: var(--text-field) !important;
+  }
+}

@@ -11,6 +11,33 @@ Use surface tokens for Daybreak and Night Passage. Daybreak pairs warm ivory `#F
 with ink `#0A0A0A`. Use lime `#C4D82E` for fills and olive `#55620E` for accent
 text on cream. Use olive focus indicators in Daybreak and lime in Night Passage.
 
+## Type and control sizes
+
+`app/type.css` holds the one type scale and the control height. Use a
+`--text-*` variable for every font size and `--control-h` for buttons and
+inputs. `npm run lint` rejects any other font size.
+
+| Variable | Desktop | Phone and touch | Use |
+|---|---|---|---|
+| `--text-micro` | 11px | 11px | Badges, map labels, codes |
+| `--text-caption` | 12px | 12px | Hints, timestamps, table headings |
+| `--text-sub` | 13px | 13px | Secondary text, buttons, chips |
+| `--text-body` | 14px | 14px | Normal text, table cells |
+| `--text-card` | 15px | 15px | Card and row titles |
+| `--text-section` | 18px | 18px | Panel headings |
+| `--text-heading` | 22px | 22px | The product, lot or person a page is about |
+| `--text-title` | 26px | 24px | Page titles |
+| `--text-figure` | 30px | 28px | Balances and totals |
+| `--text-display` | 40px | 32px | Sign-in and policy headlines, wallet balance |
+| `--text-hero` | 44 to 64px | 36 to 48px | Landing headline only |
+| `--text-field` | 14px | 16px | Inputs; iOS zooms in below 16px |
+| `--control-h` | 38px | 44px | Buttons and inputs |
+
+Don't size text, padding or controls from the window (`vw`, `vh`, `dvh`) on a
+desktop: that makes a page look zoomed in on a larger screen. Text drawn
+inside artwork (gauges, maps, the passport card) uses container units so it
+scales with the picture.
+
 ## Work surfaces (A-127)
 
 Use the paper edges, inset controls and clear type hierarchy of Wallet and

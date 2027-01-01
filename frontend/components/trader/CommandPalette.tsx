@@ -180,7 +180,7 @@ function Panel({ onClose, commands }: { onClose: () => void; commands: ReadonlyA
               aria-activedescendant={activeId}
               autoComplete="off"
               spellCheck={false}
-              className="h-14 min-w-0 flex-1 bg-transparent text-[16px] outline-none placeholder:text-fg-3 focus-visible:outline-none"
+              className="h-14 min-w-0 flex-1 bg-transparent text-[length:var(--text-card)] outline-none placeholder:text-fg-3 focus-visible:outline-none"
             />
             <button type="button" onClick={onClose} className="shrink-0 rounded-[8px]" aria-label="Close">
               <Kbd>esc</Kbd>

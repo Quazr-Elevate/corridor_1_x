@@ -78,7 +78,7 @@ export function OnboardingTimeline({ user, className }: { user: UserDetail; clas
             ) : null}
             <span
               className={cn(
-                "t-code relative z-10 grid size-7 shrink-0 place-items-center rounded-full text-[11px]",
+                "t-code relative z-10 grid size-7 shrink-0 place-items-center rounded-full text-[length:var(--text-micro)]",
                 s.state === "done" && "solid",
                 s.state === "current" && "bg-lime text-ink shadow-[0_0_0_5px_rgb(196_216_46/0.22)]",
                 s.state === "todo" && "well text-fg-3",

@@ -11,10 +11,10 @@
   --wash: #c4d82e20;
   --highlight: #a1b80b;
   --relief: var(--rim);
-  --pad: clamp(20px, 2.1vw, 40px);
-  --gap: clamp(12px, 1.25vw, 22px);
+  --pad: clamp(20px, 2.1vw, 29px);
+  --gap: clamp(12px, 1.25vw, 17px);
   --space: clamp(14px, 2.5dvh, 30px);
-  --tap: clamp(44px, 6.1dvh, 54px);
+  --tap: var(--control-h);
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
   &[data-mode="dark"] {
     color-scheme: dark;
@@ -29,11 +29,11 @@
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
   gap: var(--space);
-  padding: clamp(12px, 2.5dvh, 28px) clamp(20px, 2.8vw, 60px);
+  padding: clamp(12px, 2.5dvh, 28px) clamp(20px, 2.8vw, 38px);
   background: var(--material-grain), var(--canvas);
   color: var(--ink);
   font:
-    500 14px/1.35 "DM Sans",
+    500 var(--text-body)/1.35 "DM Sans",
     sans-serif;
   letter-spacing: -0.017em;
   transition:
@@ -72,13 +72,13 @@
     letter-spacing: -0.042em;
   }
   & h1 {
-    font-size: clamp(28px, 2.7vw, 44px);
+    font-size: var(--text-title);
   }
   & h2 {
-    font-size: clamp(23px, 2.12vw, 36px);
+    font-size: var(--text-title);
   }
   & h3, & .section-caption {
-    font-size: clamp(18px, 1.5vw, 25px);
+    font-size: var(--text-section);
   }
   & p,
   & small,
@@ -87,10 +87,10 @@
   }
   & small {
     display: block;
-    font-size: 13px;
+    font-size: var(--text-sub);
   }
   & p {
-    font-size: 15px;
+    font-size: var(--text-card);
     overflow-wrap: anywhere;
   }
   &
@@ -172,7 +172,7 @@
   }
   & .theme {
     padding: 0 14px;
-    font-size: 13px;
+    font-size: var(--text-sub);
   }
   & :is(.primary, .minor) {
     justify-content: center;
@@ -220,7 +220,7 @@
   & .bs-save {
     color: var(--quiet);
     height: 38px;
-    font-size: 13px;
+    font-size: var(--text-sub);
   }
   & .bs-save svg {
     color: var(--tint);
@@ -316,7 +316,7 @@
     border-radius: 15px;
     padding: 10px;
     gap: 12px;
-    height: clamp(43px, 6.5dvh, 66px);
+    height: clamp(43px, 6.5dvh, 50px);
     font-weight: 590;
     color: var(--quiet);
   }
@@ -328,7 +328,7 @@
     border-radius: 100%;
     background: var(--well);
     border: 1px solid var(--rule);
-    font-size: 13px;
+    font-size: var(--text-sub);
     font-style: normal;
   }
   & .bs-steps [aria-current] {
@@ -344,7 +344,7 @@
     width: fit-content;
     color: var(--quiet);
     font:
-      500 11px/1.3 "Fragment Mono",
+      500 var(--text-micro)/1.3 "Fragment Mono",
       monospace;
     text-transform: uppercase;
     letter-spacing: 0.045em;
@@ -411,13 +411,13 @@
   & .bs-hero span {
     background: #17180577;
     border-radius: 50px;
-    font-size: 12px;
+    font-size: var(--text-caption);
     padding: 6px 12px;
     backdrop-filter: blur(14px);
   }
   & .bs-hero strong {
     font:
-      750 clamp(21px, 2vw, 31px)/1.23 "Nunito Sans",
+      750 var(--text-title)/1.23 "Nunito Sans",
       sans-serif;
     letter-spacing: -0.04em;
     margin-top: auto;
@@ -442,7 +442,7 @@
     display: none;
   }
   & .bs-note {
-    font-size: 13px;
+    font-size: var(--text-sub);
   }
   & footer {
     padding-top: var(--gap);
@@ -458,7 +458,7 @@
     justify-content: end;
   }
   & .bs-spend small {
-    font-size: 12px;
+    font-size: var(--text-caption);
   }
   & .bs-tabs {
     box-shadow: var(--control-bed);
@@ -473,7 +473,7 @@
     justify-content: center;
     border-radius: 13px;
     height: 38px;
-    font-size: 14px;
+    font-size: var(--text-body);
     font-weight: 600;
     color: var(--quiet);
   }
@@ -490,7 +490,7 @@
   }
   & .bs-crops button {
     overflow: hidden;
-    font-size: 13px;
+    font-size: var(--text-sub);
     font-weight: 600;
     position: relative;
     text-align: center;
@@ -517,7 +517,7 @@
   }
   & .bs-pills button {
     border: 1px solid var(--rule);
-    font-size: 13px;
+    font-size: var(--text-sub);
   }
   & :is(.bs-crops, .bs-pills) [aria-pressed="true"] {
     background: var(--active);
@@ -537,7 +537,7 @@
     display: flex;
     flex-direction: column;
     gap: 7px;
-    font-size: 13px;
+    font-size: var(--text-sub);
     font-weight: 630;
   }
   & footer textarea.field,
@@ -549,7 +549,7 @@
     height: var(--tap);
     padding: 0 13px;
     width: 100%;
-    font-size: 16px;
+    font-size: var(--text-card);
     line-height: 1.2;
     font-weight: 500;
     text-align: left;
@@ -607,7 +607,7 @@
   & .bs-line span {
     flex: none;
     color: var(--quiet);
-    font-size: 13px;
+    font-size: var(--text-sub);
     max-width: 42%;
   }
   & .bs-line b {
@@ -632,7 +632,7 @@
   }
   & .q-pager {
     justify-content: flex-end;
-    font-size: 12px;
+    font-size: var(--text-caption);
     white-space: nowrap;
     color: var(--quiet);
   }
@@ -664,7 +664,7 @@
   }
   & .bs-item em {
     font-style: normal;
-    font-size: 13px;
+    font-size: var(--text-sub);
     color: var(--tint);
   }
   & .bs-deal {
@@ -719,7 +719,7 @@
     margin-block: 3px;
     max-width: 88%;
     text-align: left;
-    font-size: 15px;
+    font-size: var(--text-card);
     border-radius: 16px 16px 16px 4px;
     padding: 11px 16px;
     background: var(--well);
@@ -729,7 +729,7 @@
     font-weight: 520;
   }
   & .bs-bubble small {
-    font-size: 11px;
+    font-size: var(--text-micro);
     margin-bottom: 5px;
   }
   & .bs-bubble[data-mine="true"] {
@@ -742,7 +742,7 @@
     justify-content: center;
   }
   & .bs-stars button {
-    font-size: 34px;
+    font-size: var(--text-title);
     color: var(--quiet);
     opacity: 0.6;
     width: 44px;
@@ -764,7 +764,7 @@
   & .bs-legal > div {
     position: relative;
     flex: 1;
-    font-size: 16px;
+    font-size: var(--text-card);
     line-height: 1.55;
     overflow-wrap: anywhere;
     white-space: pre-wrap;
@@ -864,7 +864,7 @@
     width: calc(100% - 24px);
     height: calc(100% - 24px);
     font:
-      470 16px/1.45 "DM Sans",
+      470 var(--text-card)/1.45 "DM Sans",
       sans-serif;
     color: var(--ink);
     white-space: pre-wrap;
@@ -891,7 +891,7 @@
     flex-wrap: wrap;
     justify-content: center;
     column-gap: 14px;
-    font-size: 13px;
+    font-size: var(--text-sub);
     color: var(--tint);
   }
   & .recovery-links a {
@@ -952,20 +952,20 @@
     & .bs-steps button {
       gap: 6px;
       padding: 6px;
-      font-size: 13px;
+      font-size: var(--text-sub);
     }
     & .bs-line {
       gap: 6px;
-      font-size: 13px;
+      font-size: var(--text-sub);
     }
     & .bs-line span {
-      font-size: 12px;
+      font-size: var(--text-caption);
     }
     & .bs-pills {
       gap: 5px;
     }
     & .bs-pills button {
-      font-size: 12px;
+      font-size: var(--text-caption);
     }
     & .bs-item {
       gap: 10px;
@@ -988,7 +988,7 @@
     --pad: clamp(16px, 4.5vw, 24px);
     --gap: 13px;
     --space: clamp(13px, 2.1dvh, 23px);
-    --tap: clamp(42px, 6dvh, 54px);
+    --tap: clamp(42px, 6dvh, 44px);
     & .bs-grid,
     & .bs-grid:not(.bs-directory, .bs-deal) {
       max-width: 670px;
@@ -1029,13 +1029,13 @@
     }
     & .bs-crops button {
       border-radius: 11px;
-      font-size: 12px;
+      font-size: var(--text-caption);
     }
     & .bs-crops i {
       height: clamp(45px, 7dvh, 76px);
     }
     & .bs-tabs > * {
-      font-size: 13px;
+      font-size: var(--text-sub);
       gap: 4px;
     }
     & :is(.primary, .minor) {
@@ -1059,27 +1059,27 @@
       height: 38px;
     }
     & .bs-item em {
-      font-size: 12px;
+      font-size: var(--text-caption);
       max-width: 31%;
     }
     & .bs-item svg {
       display: none;
     }
     & .bs-item small {
-      font-size: 11px;
+      font-size: var(--text-micro);
     }
     & .bs-spend {
       align-items: flex-end;
     }
     & .bs-hero strong {
-      font-size: 23px;
+      font-size: var(--text-heading);
     }
     & input:not(.sr-only),
     & .bs-choice {
       padding-inline: 9px;
     }
     & input[type="date"] {
-      font-size: 13px;
+      font-size: var(--text-field);
       padding: 0 3px;
     }
     & .bs-directory .bs-main {
@@ -1100,7 +1100,7 @@
       margin: 0;
       border: 0;
       gap: 3px;
-      font-size: 13px;
+      font-size: var(--text-sub);
     }
     & .bs-header .tools {
       gap: 6px;
@@ -1115,19 +1115,19 @@
     }
     & .bs-save {
       gap: 4px;
-      font-size: 12px;
+      font-size: var(--text-caption);
     }
     & .bs-note {
-      font-size: 12px;
+      font-size: var(--text-caption);
     }
     & .bs-pills button {
-      font-size: 11px;
+      font-size: var(--text-micro);
     }
     & h1 {
-      font-size: 26px;
+      font-size: var(--text-heading);
     }
     & .bs-tabs > * {
-      font-size: 12px;
+      font-size: var(--text-caption);
     }
     & .bs-line span {
       max-width: 39%;
@@ -1136,20 +1136,20 @@
       gap: 7px;
     }
     & footer .minor {
-      font-size: 13px;
+      font-size: var(--text-sub);
     }
     & .bs-kicker {
-      font-size: 12px;
+      font-size: var(--text-caption);
       gap: 5px;
     }
     & .bs-kicker b {
       padding: 5px;
     }
     & .bs-price h2 {
-      font-size: 21px;
+      font-size: var(--text-section);
     }
     & .bs-price > span {
-      font-size: 11px;
+      font-size: var(--text-micro);
     }
     & .bs-inset {
       padding: 0;
@@ -1161,7 +1161,7 @@
       gap: 8px;
     }
     & .bs-crops button {
-      font-size: 11px;
+      font-size: var(--text-micro);
     }
     & .bs-kicker span {
       white-space: nowrap;
@@ -1183,7 +1183,7 @@
       padding: 10px;
     }
     & .bs-hero strong {
-      font-size: 19px;
+      font-size: var(--text-section);
     }
     & .bs-hero span {
       padding: 2px 5px;
@@ -1192,7 +1192,7 @@
       border-radius: 18px;
     }
     & :is(h1, h2) {
-      font-size: 22px;
+      font-size: var(--text-section);
     }
     & .bs-steps > div {
       gap: 4px;
@@ -1224,7 +1224,7 @@
       padding: 10px;
     }
     & .bs-stars button {
-      font-size: 27px;
+      font-size: var(--text-title);
     }
     & .bs-bubble {
       padding: 7px;
@@ -1240,18 +1240,18 @@
       padding: 12px;
     }
     & .sheet .between h2 {
-      font-size: 18px;
+      font-size: var(--text-section);
     }
     & .bs-legal > div {
-      font-size: 14px;
+      font-size: var(--text-body);
     }
     & .bs-note {
-      font-size: 12px;
+      font-size: var(--text-caption);
     }
     & label:not(.minor, .flex),
     & .bs-field {
       gap: 4px;
-      font-size: 12px;
+      font-size: var(--text-caption);
     }
     & .bs-changer > div {
       gap: 5px;
@@ -1295,7 +1295,7 @@
     }
     & :is(h1, h2, h3),
     & .bs-price h2 {
-      font-size: 18px;
+      font-size: var(--text-section);
     }
     & .bs-directory .bs-main {
       gap: 6px;
@@ -1389,18 +1389,18 @@
       height: 34px;
     }
     & .bs-item div {
-      font-size: 13px;
+      font-size: var(--text-sub);
     }
     & footer > button,
     & footer > .minor {
       padding-inline: 8px;
-      font-size: 12px;
+      font-size: var(--text-caption);
     }
     & .bs-crops button {
-      font-size: 10px;
+      font-size: var(--text-micro);
     }
     & .bs-spend small {
-      font-size: 11px;
+      font-size: var(--text-micro);
     }
     & .bs-hero {
       min-height: 90px;
@@ -1448,7 +1448,7 @@
     padding: 3px;
   }
   & .bs-records :is(.bs-line, .bs-item) {
-    flex: none; min-height: 44px; max-height: none; padding-block: 8px;
+    flex: none; min-height: var(--control-h); max-height: none; padding-block: 8px;
   }
   & .bs-records .bs-line :is(span, b), & .bs-records .bs-item :is(b, small) {
     white-space: pre-wrap; overflow-wrap: anywhere; font-variant-numeric: tabular-nums;

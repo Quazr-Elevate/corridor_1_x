@@ -65,7 +65,7 @@ export default function PhotoGalleryPage() {
                   Landscape on wide screens; the portrait crop on upright phones. Gradients from the left
                   and the bottom keep text above 4.5:1.
                 </p>
-                <div className="field-night mt-8 flex h-[52px] items-center px-4 text-[15px] text-fg-3">
+                <div className="field-night mt-8 flex h-[52px] items-center px-4 text-[length:var(--text-card)] text-fg-3">
                   field-night · 52px · 16px corners
                 </div>
               </div>

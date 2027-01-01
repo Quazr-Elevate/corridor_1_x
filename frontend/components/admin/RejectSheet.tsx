@@ -175,14 +175,14 @@ export function RejectSheet({
                     setError(null);
                   }}
                   className={cn(
-                    "flex items-start gap-2.5 rounded-[14px] px-3 py-2.5 text-left text-[13.5px] transition-[box-shadow,color] duration-300 ease-expo",
+                    "flex items-start gap-2.5 rounded-[14px] px-3 py-2.5 text-left text-[length:var(--text-sub)] transition-[box-shadow,color] duration-300 ease-expo",
                     on ? "bg-danger-soft text-danger" : "relief-sm text-fg-2 hover:text-fg",
                   )}
                 >
                   <span
                     aria-hidden="true"
                     className={cn(
-                      "mt-0.5 grid size-4 shrink-0 place-items-center rounded-[5px] text-[10px] font-bold",
+                      "mt-0.5 grid size-4 shrink-0 place-items-center rounded-[5px] text-[length:var(--text-micro)] font-bold",
                       on ? "bg-danger text-cream" : "well",
                     )}
                   >
@@ -190,7 +190,7 @@ export function RejectSheet({
                   </span>
                   <span className="min-w-0">
                     <span className="block font-medium">{it.label}</span>
-                    {it.sub ? <span className="block text-[12px] opacity-70">{it.sub}</span> : null}
+                    {it.sub ? <span className="block text-[length:var(--text-caption)] opacity-70">{it.sub}</span> : null}
                   </span>
                 </button>
               );
@@ -228,7 +228,7 @@ export function RejectSheet({
                     setError(null);
                   }}
                   className={cn(
-                    "rounded-[14px] px-3 py-2 text-left text-[13px] leading-snug transition-[box-shadow,color] duration-300 ease-expo",
+                    "rounded-[14px] px-3 py-2 text-left text-[length:var(--text-sub)] leading-snug transition-[box-shadow,color] duration-300 ease-expo",
                     on ? "solid" : "relief-sm text-fg-2 hover:text-fg",
                   )}
                 >

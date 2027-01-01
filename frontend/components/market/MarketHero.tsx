@@ -54,7 +54,7 @@ export function MarketHero({
             {stats.map((s) => (
               <div key={s.label} className="min-w-0">
                 <dt className="t-label text-cream/70">{s.label}</dt>
-                <dd className="tabular mt-1.5 text-[24px] font-medium leading-none tracking-[-0.03em] text-cream sm:text-[28px]">
+                <dd className="tabular mt-1.5 text-[length:var(--text-heading)] font-medium leading-none tracking-[-0.03em] text-cream sm:text-[length:var(--text-title)]">
                   {s.value}
                 </dd>
               </div>

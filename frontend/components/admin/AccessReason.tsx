@@ -144,7 +144,7 @@ export function AccessReasonProvider({ children }: { children: ReactNode }) {
                     setError(null);
                   }}
                   className={cn(
-                    "rounded-[14px] px-3 py-2 text-left text-[13px] leading-snug transition-[box-shadow,color] duration-300 ease-expo",
+                    "rounded-[14px] px-3 py-2 text-left text-[length:var(--text-sub)] leading-snug transition-[box-shadow,color] duration-300 ease-expo",
                     on ? "solid" : "relief-sm text-fg-2 hover:text-fg",
                   )}
                 >

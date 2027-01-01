@@ -199,7 +199,7 @@ function Figure({ label, value, muted, sub }: { label: string; value: string; mu
       <dt className="t-label text-fg-3">{label}</dt>
       <dd
         className={cn(
-          "tabular mt-1 truncate text-[20px] font-medium leading-tight tracking-[-0.025em]",
+          "tabular mt-1 truncate text-[length:var(--text-section)] font-medium leading-tight tracking-[-0.025em]",
           muted ? "text-fg-3" : "text-fg",
         )}
         title={value}

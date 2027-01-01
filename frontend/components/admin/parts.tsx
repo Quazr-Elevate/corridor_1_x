@@ -50,7 +50,7 @@ export function DocStatusChip({ status }: { status: DocStatus }) {
 
 export function Kbd({ children }: { children: ReactNode }) {
   return (
-    <kbd className="t-code inline-grid h-5 min-w-5 place-items-center rounded-[6px] px-1 text-[11px] text-fg-2 shadow-[inset_0_0_0_1px_var(--c-line-2)]">
+    <kbd className="t-code inline-grid h-5 min-w-5 place-items-center rounded-[6px] px-1 text-[length:var(--text-micro)] text-fg-2 shadow-[inset_0_0_0_1px_var(--c-line-2)]">
       {children}
     </kbd>
   );
@@ -322,7 +322,7 @@ export function Paper({
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
           <p className="t-label text-ink/60">{eyebrow}</p>
-          <h3 className="mt-1 break-words text-[18px] font-semibold leading-snug tracking-[-0.02em]">{title}</h3>
+          <h3 className="mt-1 break-words text-[length:var(--text-section)] font-semibold leading-snug tracking-[-0.02em]">{title}</h3>
         </div>
         {stamp !== "none" ? (
           <span
@@ -373,14 +373,14 @@ export function PaperOpenLink({ doc, label = "Open original" }: { doc: VerifyDoc
   if (!doc.url) return null;
   return (
     <span className="inline-flex shrink-0 flex-wrap items-center justify-end gap-2">
-      {error ? <span className="text-[12px] text-[#b3261e]">{error}</span> : null}
+      {error ? <span className="text-[length:var(--text-caption)] text-[#b3261e]">{error}</span> : null}
       <button
         type="button"
         onClick={open}
         disabled={busy}
         aria-label={`Open ${doc.filename} in a new tab`}
         title="Opening the file is logged"
-        className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full bg-ink px-3 text-[12.5px] font-medium text-cream transition-colors hover:bg-[#1f1f1f] disabled:opacity-60"
+        className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full bg-ink px-3 text-[length:var(--text-caption)] font-medium text-cream transition-colors hover:bg-[#1f1f1f] disabled:opacity-60"
       >
         <Icon name="external" size={14} />
         {busy ? "Opening…" : label}
@@ -583,7 +583,7 @@ export function DocPaper({
             type="button"
             onClick={() => void loadPreview()}
             disabled={file.busy}
-            className="inline-flex h-8 items-center gap-1.5 rounded-full bg-ink/[0.08] px-3 text-[12.5px] font-medium text-ink hover:bg-ink/[0.12] disabled:opacity-60"
+            className="inline-flex h-8 items-center gap-1.5 rounded-full bg-ink/[0.08] px-3 text-[length:var(--text-caption)] font-medium text-ink hover:bg-ink/[0.12] disabled:opacity-60"
           >
             <Icon name="eye" size={14} />
             Show preview
@@ -631,7 +631,7 @@ export function KeyValue({
   return (
     <div className={cn("min-w-0", wide && "sm:col-span-2")}>
       <dt className="t-label text-fg-3">{label}</dt>
-      <dd className={cn("mt-1.5 break-words text-[14.5px] leading-snug text-fg", mono && "t-code text-[13px]")}>
+      <dd className={cn("mt-1.5 break-words text-[length:var(--text-body)] leading-snug text-fg", mono && "t-code text-[length:var(--text-sub)]")}>
         {empty ? <span className="text-fg-3">—</span> : value}
       </dd>
     </div>
@@ -676,21 +676,21 @@ export function RevealValue({ doc, onDark }: { doc: Pick<VerifyDoc, "id" | "valu
   }
   return (
     <span className="inline-flex flex-wrap items-center gap-2">
-      <span className="t-code select-all text-[13px]">{value ?? doc.valueMasked}</span>
+      <span className="t-code select-all text-[length:var(--text-sub)]">{value ?? doc.valueMasked}</span>
       <button
         type="button"
         onClick={toggle}
         disabled={busy}
         title="Viewing the full number is logged"
         className={cn(
-          "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[12px] font-medium",
+          "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[length:var(--text-caption)] font-medium",
           onDark ? "bg-cream/10 text-cream hover:bg-cream/20" : "bg-ink/[0.06] text-ink/75 hover:bg-ink/10",
         )}
       >
         <Icon name={value ? "eye-off" : "eye"} size={13} />
         {busy ? "…" : value ? "Hide" : "Show"}
       </button>
-      {error ? <span className="text-[12px] text-[#b3261e]">{error}</span> : null}
+      {error ? <span className="text-[length:var(--text-caption)] text-[#b3261e]">{error}</span> : null}
     </span>
   );
 }
