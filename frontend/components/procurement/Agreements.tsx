@@ -167,7 +167,7 @@ function Document({
       <article className="bs-legal">
         <div ref={area}>
           <div ref={probe} aria-hidden className="bs-probe" />
-          <div key={page}>{current && doc.body.slice(current.start, current.end)}</div>
+          <div className="loi-copy" aria-live="polite">{current && doc.body.slice(current.start, current.end)}</div>
         </div>
         <Seal />
       </article>

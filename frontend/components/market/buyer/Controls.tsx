@@ -45,18 +45,16 @@ export function Ask({ lot, start }: { lot: Lot; start: (lot: Lot) => void }) {
   </button>;
 }
 
-// Page arbitrary-length lists, including reference data from the server.
+// The category shortcut uses the same scrollable list at every viewport size.
 export function Choices({ options, select, value }: {
   options: { label: string; id: string }[]; select: (id: string) => void; value?: string;
 }) {
-  const [offset, setOffset] = useState(0);
-  return <>
-    {options.slice(offset, offset + 4).map(o => <button className="option" key={o.id}
+  return <div className="category-options">
+    {options.map(o => <button className="option" key={o.id}
       aria-pressed={value === o.id} onClick={() => select(o.id)}>
       {o.label}{value === o.id && <Icon name="check" />}
     </button>)}
-    {options.length > 4 && <Pager offset={offset} size={4} total={options.length} go={setOffset} />}
-  </>;
+  </div>;
 }
 
 // Uploaded photos are served through the authenticated media proxy. Bypass

@@ -1,14 +1,15 @@
 
 .auth {
-  --canvas: var(--c-ground);
+  --material-grain: var(--day-grain);
+  --canvas: var(--ivory);
   --surface: var(--c-surface-3);
   --inset: #efede7;
   --fg: #171916;
   --muted: #565b54;
-  --field-border: #78857d47;
+  --field-border: #858b84;
   --field-shadow: inset 0 1px 3px #6754360d;
   --field-focus: #71810e;
-  --placeholder: #686c66;
+  --placeholder: #4d554d;
   --primary: #161916;
   --on-primary: white;
   --hover: #30342e;
@@ -19,7 +20,7 @@
   --danger: #a82820;
   --danger-bg: #ffe6e2;
   --lime: #c4d82e;
-  --line: color-mix(in srgb, var(--fg) 12%, transparent);
+  --line: color-mix(in srgb, var(--fg) 22%, transparent);
   --inner: inset 3px 3px 7px #67543624, inset -3px -3px 7px white;
   --lift: 0 2px 8px #39302412, inset 0 1px #fff9;
   --room: clamp(32px, 4.1vw, 88px);
@@ -29,19 +30,20 @@
   grid-template-columns: 49fr 51fr;
   grid-template-rows: auto 1fr auto;
   min-height: 100svh;
-  background: var(--canvas);
+  background: var(--material-grain) var(--canvas);
   color: var(--fg);
   font: 400 16px/1.45 "DM Sans", sans-serif;
   letter-spacing: -.015em;
 }
 .auth[data-dark="true"] {
+  --material-grain: var(--night-grain);
   color-scheme: dark;
-  --canvas: #101211;
+  --canvas: var(--charcoal);
   --surface: #1b1e1d;
   --inset: #121413;
   --fg: #fafbf7;
   --muted: #bbc7c1;
-  --field-border: #788b834f;
+  --field-border: #87938a;
   --field-shadow: inset 0 1px 3px #0003;
   --field-focus: var(--lime);
   --placeholder: #88928e;
@@ -199,7 +201,7 @@
     padding: 12px var(--room);
     overflow-y: auto;
     overscroll-behavior: contain;
-    background: var(--canvas);
+    background: var(--material-grain) var(--canvas);
   }
   .drawer[inert] { visibility: hidden; transform: translateX(-100%); }
   .auth .drawer section { width: min(100%, 420px); margin: auto; padding: 0; }
@@ -242,7 +244,7 @@
   .harbour::after { background: linear-gradient(0deg,#04151433,transparent 45%); }
   .day { background-image: url("/media/gen/port-day-1024.webp"); background-position: 60% 53%; }
   .night { background-image: url("/media/gen/port-night-1024.webp"); background-position: 62% 59%; }
-  .auth main { position: relative; margin-top: var(--mast); background: var(--canvas); padding-block: 20px 0; border-radius: 30px 30px 0 0; }
+  .auth main { position: relative; margin-top: var(--mast); background: var(--material-grain) var(--canvas); padding-block: 20px 0; border-radius: 30px 30px 0 0; }
   .content { width: min(100%,calc(500px - 2 * var(--room))); }
   .identity { display: flex; align-items: center; margin-bottom: 20px; }
   .brand { --size: 24px; }
@@ -474,3 +476,7 @@
 
 .auth .content > p:first-of-type { line-height: 1.38; }
 .auth footer { flex-wrap: wrap; row-gap: 4px; }
+
+.auth :is(.round, .submit, .reveal) { box-shadow: var(--control-raised); }
+.auth :is(.round, .submit, .reveal):active:not(:disabled) { box-shadow: var(--control-down); }
+.auth :is(.round, .submit, .reveal):disabled { box-shadow: none; }

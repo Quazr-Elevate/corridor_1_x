@@ -152,8 +152,16 @@ def check(browser):
             if root.get_attribute("data-mode") != mode:
                 root.locator(".theme:visible").click()
             expect(root).to_have_attribute("data-mode", mode)
-            for size in [(1440,900), (1280,720), (1024,768), (390,844), (375,667), (320,568), (844,390)]:
+            for size in [(1660,947), (1440,900), (1280,720), (1024,768), (390,844), (375,667), (320,568), (844,390)]:
                 issues = capture(state, mode, *size)
+                if mode == "light":
+                    assert root.locator(".bp-identity .photo").evaluate("""photo => {
+                        const fade = getComputedStyle(photo, '::after');
+                        return fade.content === 'none' && fade.backdropFilter === 'none';
+                    }"""), (state, size, "Daybreak banner obscured")
+                if size[0] > 900:
+                    expect(root.locator(f".progress .{'day' if mode == 'light' else 'night'}-progress")).to_be_visible()
+                    expect(root.locator(".progress .bp-dial > svg:visible")).to_have_count(1)
                 if issues:
                     failures.append((state, mode, size, issues))
         assert not account.calls

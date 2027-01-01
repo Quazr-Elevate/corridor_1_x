@@ -9,7 +9,6 @@ import { Icon } from "@/components/ui/Icon";
 import { useToast } from "@/components/ui/Toast";
 import { useReviewConfirm } from "./ReviewConfirm";
 import { ProfileDialog } from "./ProfileDialog";
-import { Pager } from "./ProfileOverview";
 import type { Entry, Profile } from "./useProfile";
 const MAX_MB = 10;
 const ACCEPT = "application/pdf,image/jpeg,image/png,image/webp,.pdf,.jpg,.jpeg,.png,.webp";
@@ -87,7 +86,6 @@ export function KybSection({
   action: ReactNode;
   save: () => Promise<void>;
 }) {
-  const [position, setPosition] = useState(0);
   const [showAll, setShowAll] = useState(false);
   const [error, setError] = useState("");
   const { report, entries, missing, preview } = profile;
@@ -101,8 +99,6 @@ export function KybSection({
     (a, b) => Number(flagged(b)) - Number(flagged(a)) || Number(!!b.type?.isMandatory) - Number(!!a.type?.isMandatory),
   );
   const list = [...ordered, other];
-  const pages = Math.ceil(list.length / 3);
-  const index = Math.min(position, pages - 1);
   const toast = useToast();
   const confirm = useReviewConfirm();
   const [busy, setBusy] = useState(false);
@@ -210,17 +206,13 @@ export function KybSection({
         </p>
       </div>
       <div className="docList">
-        {list.slice(index * 3, index * 3 + 3).map((entry) => (
+        {list.map((entry) => (
           <Row key={entry.key} entry={entry} flagged={flagged(entry)} open={jump} />
         ))}
       </div>
-      {pages > 1 ? (
-        <Pager {...{ index, pages, setPage: setPosition }} />
-      ) : (
-        <span className="formHint">
-          <Icon name="lock" /> Numbers stay masked until you reveal them.
-        </span>
-      )}
+      <span className="formHint">
+        <Icon name="lock" /> Numbers stay masked until you reveal them.
+      </span>
       <div className="actions">
         <button className="quiet" onClick={company}>
           <Icon name="arrow-left" />

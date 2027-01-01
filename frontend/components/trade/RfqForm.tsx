@@ -31,7 +31,6 @@ import {
   Sheet,
   Spend,
   Switcher,
-  Pager,
   HoldButton,
   Facts,
   PagedText,
@@ -112,7 +111,6 @@ export function RfqForm({
   }, []);
   const [step, S] = useState(quality ? 1 : 0),
     [modal, M] = useState(""),
-    [index, I] = useState(0),
     [revision, bump] = useState(0);
   const router = useRouter();
   const { busy, run } = useAction();
@@ -189,7 +187,6 @@ export function RfqForm({
       if (next === undefined) toast("Draft saved", "verified");
       else {
         S(next);
-        I(0);
       }
     });
   }
@@ -201,7 +198,6 @@ export function RfqForm({
       return;
     }
     S(n);
-    I(0);
   }
   const text = (
     k: keyof Omit<FormState, "specs" | "certificateTypeIds" | "incoterms">,
@@ -240,6 +236,14 @@ export function RfqForm({
       : missing?.includes("limit")
         ? 1
         : 4;
+  function fixRequest() {
+    go(problem);
+    if (problem !== 1) return;
+    const index = parameters.findIndex(p => missing.includes('"' + p.name + '"'));
+    if (index >= 0) requestAnimationFrame(() => {
+      document.querySelectorAll<HTMLInputElement>(".bs-quality input")[index]?.focus();
+    });
+  }
   const titles = [
     "What do you need?",
     "Set your quality limits",
@@ -259,12 +263,12 @@ export function RfqForm({
         {rfq.category} · {rfq.kind === "listing" ? "From a listing" : "Open request"}
       </Notice>
     </div>,
-    <div key="quality" className="bs-fields">
+    <div key="quality" className="bs-fields bs-quality">
       {!template ? (
         <Wait {...spec} />
       ) : parameters.length ? (
         <>
-          {parameters.slice(index * 2, index * 2 + 2).map((p) => (
+          {parameters.map((p) => (
             <Field
               key={p.id}
               limit={200}
@@ -280,7 +284,6 @@ export function RfqForm({
               change={(v) => set("specs", { ...form.specs, [p.id]: v })}
             />
           ))}
-          <Pager page={index} count={Math.ceil(parameters.length / 2)} set={I} />
           <Notice icon="shield">Starred limits are required for matching.</Notice>
         </>
       ) : (
@@ -380,13 +383,7 @@ export function RfqForm({
       {missing ? (
         <button
           className="minor"
-          onClick={() => {
-            go(problem);
-            if (problem === 1) {
-              const index = parameters.findIndex((p) => missing.includes('"' + p.name + '"'));
-              if (index >= 0) I(Math.floor(index / 2));
-            }
-          }}
+          onClick={fixRequest}
         >
           <span>{minimum || `Missing · ${missing}`}</span>
           <Icon name="pen" />
@@ -446,13 +443,7 @@ export function RfqForm({
             ) : missing ? (
               <button
                 className="primary"
-                onClick={() => {
-                  go(problem);
-                  if (problem === 1) {
-                    const index = parameters.findIndex((p) => missing.includes('"' + p.name + '"'));
-                    if (index >= 0) I(Math.floor(index / 2));
-                  }
-                }}
+                onClick={fixRequest}
               >
                 Fix request
               </button>

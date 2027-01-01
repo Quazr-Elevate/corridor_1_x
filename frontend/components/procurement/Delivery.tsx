@@ -11,10 +11,8 @@ import {
   PagedText,
   Field,
   Pick,
-  Pager,
   useAction,
   useRead,
-  useCapacity,
 } from "./Kit";
 import type { Context } from "./Workspace";
 
@@ -245,15 +243,11 @@ export function Claims({ code, refresh, chat }: Context) {
   );
 }
 function Files({ files, code }: { files: Awaited<ReturnType<typeof trade.claim>>["evidence"]; code: string }) {
-  const { size, ref } = useCapacity(46),
-    [i, I] = useState(0);
-  const count = Math.ceil(files.length / size),
-    page = Math.max(0, Math.min(i, count - 1));
   return (
     <>
-      <div className="bs-lines" ref={ref}>
+      <div className="bs-lines bs-records">
         {files.length ? (
-          files.slice(page * size, (page + 1) * size).map((f) => (
+          files.map((f) => (
             <a
               key={f.id}
               className="bs-line"
@@ -270,7 +264,6 @@ function Files({ files, code }: { files: Awaited<ReturnType<typeof trade.claim>>
           <p>No evidence uploaded.</p>
         )}
       </div>
-      <Pager count={count} page={page} set={I} />
     </>
   );
 }

@@ -221,13 +221,17 @@ CHECK = """()=>{
  const sel='button,a,input,.summary,.hero,.msg,.caption,.facts,.cost,.mini,.tag,.hint,.compare,.buttons,.interior,.feature,.topline,.primary-nav,.listing-body,#heading,#surface,#detail,.catalog,#tabs,#rows,#foot,.warehousePanel,.welcome,.verify,.two';
  if(document.documentElement.scrollHeight>innerHeight||document.documentElement.scrollWidth>innerWidth||scrollY||scrollX)bad.push('page scroll');
  for(const el of [current,...current.querySelectorAll(sel)]){
+  // Check the hit target of each control, including rows below the fold.
+  const list=el.closest('#entry:is(.state1,.state3) #formRows,.sh-files,.quote-body .specList');
+  if(list && list!==el)el.scrollIntoView({block:'nearest'});
   const r=el.getBoundingClientRect();
   if(!r.height||!r.width||getComputedStyle(el).visibility==='hidden')continue;
   const id=el.className||el.tagName;
   const dx=el.scrollWidth-el.clientWidth,dy=el.scrollHeight-el.clientHeight;
   if(r.left< -1||r.top< -1||r.right>innerWidth+1||r.bottom>innerHeight+1)bad.push([id,'outside']);
 
-  if((dx>2||dy>2)&&!el.matches('.alerts,input,.portal,.wordmark'))bad.push([id,dx,dy]);
+  const scroll=list===el && getComputedStyle(el).overflowY==='auto';
+  if((dx>2||(dy>2&&!scroll))&&!el.matches('.alerts,input,.portal,.wordmark'))bad.push([id,dx,dy]);
   if(el.matches('button,a,input')&&!el.disabled){
     const target=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);
     if(target&&!el.contains(target))bad.push([id,'covered',target.className]);
@@ -317,9 +321,9 @@ def journey(b, w, h):
     expect(p.locator(".row")).to_have_count(1)
     click(p, "Clear filters")
     p.get_by_role("button", name=re.compile(r", filter and sort listings$")).click()
-    p.locator(".option").nth(1).click()
-    click(p, "Next page")
-    p.get_by_text("Wheat", exact=True).last.click()
+    p.get_by_role("combobox", name="Category").click()
+    p.get_by_role("option", name="Wheat", exact=True).click()
+    expect(p.locator("dialog[open]")).to_have_count(1)
     click(p, "Apply filters")
     expect(p.locator(".row").first).to_contain_text("Milling wheat")
     pick()

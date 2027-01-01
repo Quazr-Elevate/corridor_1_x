@@ -96,7 +96,7 @@ export function LensSwitch({ className }: { className?: string }) {
     <div
       role="radiogroup"
       aria-label="Lens"
-      className={cn("relief-sm relative inline-flex shrink-0 items-center rounded-full p-1", className)}
+      className={cn("control-switch relative inline-flex shrink-0 items-center rounded-full p-1", className)}
     >
       {OPTIONS.map((value, i) => {
         const on = lens === value;
@@ -129,7 +129,7 @@ export function LensSwitch({ className }: { className?: string }) {
             {on ? (
               <motion.span
                 layoutId="trader-lens-thumb"
-                className="solid absolute inset-0 -z-10 rounded-full"
+                className="control-thumb absolute inset-0 -z-10 rounded-full"
                 transition={reduce ? { duration: 0 } : SPRING}
               />
             ) : null}

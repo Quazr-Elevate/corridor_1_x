@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { trade, paymentLabel, money, type Rfq, type RfqSellerView } from "@/lib/trade";
 import { requests, quantity } from "@/components/buyer/model";
 import { publicApi } from "@/lib/publicApi";
-import { PRODUCT_CATEGORIES } from "@/components/editor/model";
+import { PRODUCT_CATEGORIES, productExample } from "@/components/editor/model";
 import { COUNTRIES } from "@/components/account/countries";
 import { Field, Frame, Hero, Icon, Notice, Pick, Facts, photo, useAction, useRead, Wait, type Pair } from "./Kit";
 
@@ -121,7 +121,7 @@ export function Start({ listing }: { listing: string | null }) {
                 </div>
                 <div className="two start">
                   <Pick label="Category" values={PRODUCT_CATEGORIES} value={category} change={select} />
-                  <Field label="Product" value={name} limit={200} change={N} placeholder="1121 Steam Basmati" />
+                  <Field label="Product" value={name} limit={200} change={N} placeholder={productExample(category)} />
                 </div>
               </>
             )}

@@ -27,7 +27,7 @@ export type ButtonVariant =
 export type ButtonSize = "sm" | "md" | "lg";
 
 const base =
-  "relative inline-flex select-none items-center justify-center gap-2 whitespace-nowrap font-medium tracking-[-0.01em] " +
+  "control-button relative inline-flex select-none items-center justify-center gap-2 whitespace-nowrap font-medium tracking-[-0.01em] " +
   "transition-[transform,box-shadow,background-color,color,opacity] duration-300 ease-expo active:scale-[0.98] " +
   "disabled:pointer-events-none disabled:opacity-45 aria-disabled:pointer-events-none aria-disabled:opacity-45";
 
@@ -89,7 +89,7 @@ export function iconButtonClass(
   className?: string,
 ) {
   return cn(
-    "inline-grid shrink-0 place-items-center rounded-full transition-[background-color,box-shadow,color,opacity] duration-300 ease-expo",
+    "control-button inline-grid shrink-0 place-items-center rounded-full transition-[background-color,box-shadow,color,opacity] duration-300 ease-expo",
     "disabled:pointer-events-none disabled:opacity-45",
     iconSizes[size],
     iconVariants[variant],

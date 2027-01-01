@@ -75,17 +75,18 @@
   white-space: nowrap;
 }
 .ct-tabs [aria-pressed="true"] {
-  background: var(--ct-paper);
+  background: var(--pressed);
   box-shadow: var(--ct-pop);
-  color: var(--ct-text);
+  color: var(--on-pressed);
 }
 .ct-tabs em {
   background: var(--ct-well);
 }
 .ct-tabs [aria-pressed="true"] em {
+  color: var(--ct-text);
   background: var(--ct-selected);
 }
-.ct-tabs button:nth-child(3) em {
+.ct-tabs button:nth-child(3):not([aria-pressed="true"]) em {
   color: var(--ct-red);
   background: #bf362016;
 }
@@ -395,7 +396,7 @@
   padding: 16px 20px 20px;
   container-type: size;
   flex: none;
-  background: radial-gradient(ellipse at 0 0, var(--ct-glow), transparent 58%), var(--ct-paper);
+  background: var(--ct-paper);
 }
 .ct-casebar {
   gap: 6px;

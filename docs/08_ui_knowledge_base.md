@@ -182,7 +182,7 @@ The directory shows the USR reference alongside the company code when one exists
 
 If verification lapses, the buyer keeps access to unlocked offers. The action area links to Business Profile until the company can unlock or choose offers again.
 
-1. The new request screen creates a draft only on confirmation. `RfqForm` restores saved values and loads the category template. Continue saves changed fields. The six stages are product, quality, quantity, delivery, terms and review. Review uses `trade.sellerPreview`. A private target sits outside that preview. Submission requires verification, no missing fields and a fresh wallet check. The seventh state confirms a successful submission.
+1. Category examples are placeholders only. The new request screen creates a draft only on confirmation. Quality fields and read-only details scroll as complete rows. `RfqForm` restores saved values and loads the category template. Continue saves changed fields. The six stages are product, quality, quantity, delivery, terms and review. Review uses `trade.sellerPreview`. A private target sits outside that preview. Submission requires verification, no missing fields and a fresh wallet check. The seventh state confirms a successful submission.
 2. `Workspace` loads the buyer’s request and offers. A chat 404 before selection leaves offers and the request accessible. Other errors provide retry. The chosen deal must return the buyer side and matching deal code. Direct links support `#offer-<id>` and the sections below. The page uses the deal stage when a section is unspecified.
 3. Each section in `components/procurement/` reads its own data. Desktop uses a paged menu beside the task. Phone uses a section picker. Both show previous and next controls. The shared kit sizes pages to the available space and exposes long values through the paged reader.
 
@@ -323,10 +323,12 @@ For local verification, set `ORIGIN` to the loopback production build and run `d
 
 ### 4.12 Business profile and verification (`/dashboard/business`, CX-194)
 
+Daybreak uses a sharp cover with shading behind the business name. The active section has a pale green fill. The central form sits above quieter side panels. The Daybreak ring uses the same verification counts as the segmented Night Passage dial.
+
 1. New accounts can finish setup later. Verified businesses see their company code and review date. Rejected businesses see the review note and links to the flagged company fields or documents. For field-only rejections, saving each flagged field clears its pending correction. Case and whitespace changes alone do not count. Missing required documents take priority over optional corrections. Contact details and trade preferences live in Account & Passport at `/dashboard/account`.
 2. The laptop layout keeps sections, the active panel and a checklist alongside one another. Phones put the sections below the banner. Tapping the badge or progress opens the checklist. The shared navigation respects the current tab’s buying or selling mode.
 3. `me.verification` supplies the status, progress total, missing keys, labels and review feedback. The backend checks company name, registered address, country and active mandatory document types. Country selection previews the requirements from `kyb/document-types`. Save the country before changing its documents. The server can reject a country change if an existing document belongs to the old country.
-4. Document type flags specify number, file, both or either. The server validates formats and cross-document rules. Values remain masked until an explicit reveal. Changing a verified company field or required document requires confirmation. Branding is independent of verification.
+4. Verification documents share one scrollable list. Document type flags specify number, file, both or either. The server validates formats and cross-document rules. Values remain masked until an explicit reveal. Changing a verified company field or required document requires confirmation. Branding is independent of verification.
 5. Run `PROFILE_TEST_ORIGIN=http://127.0.0.1:3194 python docs/testing/business_profile.py` against a local production build. The browser intercepts all API calls and uses synthetic accounts. Set `PROFILE_SCREENSHOTS` to an existing output directory to capture screenshots.
 
 ### 4.13 Account & Passport (`/dashboard/account`, CX-195)
@@ -358,7 +360,7 @@ Existing links to `#password`, `#session`, `#bank-accounts`, `#currency` and `#d
 ### 4.16 My Listings (`/dashboard/products`, CX-198)
 
 1. **Empty warehouse** appears only after a successful empty response. New listing opens the existing draft editor. The business verification link stays visible until verification succeeds.
-2. **All listings** uses `api.listProducts` for the signed-in business. Search name, grade, location or listing code. Filter by category or status. Page products according to measured row space. Selecting a product keeps it visible across resizes.
+2. **All listings** uses `api.listProducts` for the signed-in business. Search name, grade, location or listing code. Use one filter sheet for category and status. Page products according to measured row space. Selecting a product keeps it visible across resizes.
 3. **Needs attention** groups drafts, paused listings, rejections, rejected edits and published listings whose price date has passed. The expiry indicator leaves the server status unchanged.
 4. **Details** appear beside the laptop catalogue. Expand them or tap a phone row for the complete summary. Use `api.pauseProduct`, `resumeProduct`, `withdrawProduct` or `deleteProduct` after confirmation. Hold to delete. Full edits use the existing product route.
 5. **Price & stock** uses `api.updateProduct` with changed fields. Preserve both bounds of a range and the original currency. The catalogue API accepts decimal amounts. The interface checks the review threshold in integer minor units and displays the server result.
@@ -368,7 +370,7 @@ Run `docs/testing/listings.py` with `LISTINGS_TEST_ORIGIN` set to the local prod
 
 ### 4.17 Create & Edit Listing (`/dashboard/products/new` and `/dashboard/products/[id]`, CX-199)
 
-Both pages use `ListingForm` and `components/editor`. The desktop rail and phone step buttons share the same position. The buyer preview uses local form values and uploaded photos. Sample imagery never counts as a cover. Steps and long lists page within the available height.
+Both pages use `ListingForm` and `components/editor`. The desktop rail and phone step buttons share the same position. The buyer preview uses local form values and uploaded photos. Sample imagery never counts as a cover. Quality and attachment lists scroll inside their steps. Jumping to a validation issue reveals its row.
 
 1. **Product** collects the name, category, variety, grade and packaging. Origin and details include the country list from `api.kybCountries`, region, HS code and description. Confirm a category switch before clearing specifications.
 2. **Quality** loads `publicApi.categoryTemplate` for the selected category. Each parameter has an operator, value and optional test method. A failed load offers a retry and blocks submission.
@@ -394,7 +396,7 @@ Check the free match list before reopening a request. An unopened match returns 
 
 Approach B keeps the buyer brief, current input and computed total visible together. Pricing uses the requested unit, caps partial supply at the requested amount and offers the buyer’s Incoterms. Quality asks for the intersection of the buyer limits and required template parameters. Show deviations and let the server judge the submitted values. Terms accepts one to five payment methods. Empty validity uses the platform setting.
 
-Approach C shows the document with editable lines and a paged detail sheet. Drafts live in memory. Only the shared hold control sends a PUT. Show the returned document, including the actual validity date and quality results. Use the server’s editable flag for revisions. A concurrent lock refreshes the saved document.
+Approach C shows the document with editable lines and a scrollable detail sheet. All quality inputs share one scrollable list. Drafts live in memory. Only the shared hold control sends a PUT. Show the returned document, including the actual validity date and quality results. Use the server’s editable flag for revisions. A concurrent lock refreshes the saved document.
 
 Run `docs/testing/quotations.py` with `LISTINGS_TEST_ORIGIN` pointing to a local Next build. The fixture intercepts API traffic, including all submissions.
 
@@ -464,7 +466,7 @@ Open from the shipment on Seller Home, seller trade tools, negotiation or shipme
 
 The timeline controls progress, actual dates and the next step. The vessel view is available during SHIPPED. A passed ETA leaves arrival unconfirmed. Hide the estimated marker when the estimate has passed or timing is unavailable. Preserve the last recorded step on cancelled and disputed deals. The payment sheet pages through the seller’s contract schedule. Scheduled amounts may differ from payouts after claim offsets.
 
-Fetch a file only on selection. Display the server’s original generated text in measured pages, images at fit size and uploaded PDFs one page at a time using a locally bundled PDF.js worker. Download the same bytes and release the object URL and worker on exit. Distinguish an empty file list from a failed request. The seller’s bill of lading may be absent. Logistics retains control of issuance, shipping and arrival.
+Show every issued file in a scrollable list. Fetch a file only on selection. Display the server’s original generated text in measured pages, images at fit size and uploaded PDFs one page at a time using a locally bundled PDF.js worker. Download the same bytes and release the object URL and worker on exit. Distinguish an empty file list from a failed request. The seller’s bill of lading may be absent. Logistics retains control of issuance, shipping and arrival.
 
 Run `docs/testing/seller_shipping.py` against a local Next build with `LISTINGS_TEST_ORIGIN` set. Browser fixtures intercept all APIs.
 
@@ -488,6 +490,8 @@ Run `docs/testing/seller_disputes.py` with `LISTINGS_TEST_ORIGIN` set to the loc
 
 ### 4.29 Buyer Home (CX-212)
 
+The shared dashboard loads as Home until the account is known. The buying route and buyer-only dashboard use Buyer Home.
+
 1. Buyers land at `/dashboard`. Dual-role accounts open `/dashboard/buying` in a new tab. The buyer navigation contains Home, Market, Requests and Trades. New RFQ links to the editor. The company banner links to verification and the account’s next open milestone.
 2. The queue, selected decision and insights share one viewport. Mobile and short windows switch panels. Page through five requests, three offers or one shipment at a time. Open an offer by its fragment on the existing request page. Only that page offers the buyer the option to spend credits or commit to a seller.
 3. Page through the buyer’s own RFQs. A quoted RFQ can be at any later trade stage. The timeline is unavailable before selection, so a timeline 404 leads to the RFQ’s offers. Use live published offers only. Compare prices only when visible and in matching currencies, units and Incoterms. Use the offered quantity for order totals.
@@ -499,8 +503,8 @@ Run `docs/testing/buyer_home.py` with `LISTINGS_TEST_ORIGIN` set to a local prod
 ### 4.30 Buyer Market and product details (CX-213)
 
 1. Both public routes server-render with the viewer’s cookie. The market has its own fitted header for guests and buyer navigation for signed-in traders. Seller identities stay masked. Pricing follows the public API. Only verified viewers can open approved certificates.
-2. A laptop shows results and inspection together. Phones replace the results with the selected lot above the dock. Search, filters and offset stay in the URL. The quantity filter checks the minimum in each lot’s unit. It does not reserve stock.
-3. Compare two lots by price in the original currency and unit, origin, listed quantity, minimum, packaging, trade terms and grade. Change the second lot by searching the catalogue. Comparing creates no saved shortlist or trade record.
+2. A laptop shows results and inspection together. Phones replace the results with the selected lot above the dock. Search, filters and offset stay in the URL. One filter panel contains the facet choices. Specifications and certificates have separate scrollable lists with complete values. The quantity filter checks the minimum in each lot’s unit. It does not reserve stock.
+3. Compare two lots by price in the original currency and unit, origin, listed quantity, minimum, packaging, trade terms and grade. Change the second lot by searching the catalogue. Closing Compare retains the current lot and its chosen comparison partner for this viewer in memory. Applying a new search clears the pair. Comparing creates no saved shortlist or trade record.
 4. Start RFQ opens a quantity review. Only Create draft posts a listing request and opens the existing editor. A seller’s own listing is excluded. New RFQ opens the existing open-request form.
 
 Run `docs/testing/buyer_market.py` with Next configured for its loopback catalogue fixture. The test intercepts the browser API calls.
@@ -508,6 +512,8 @@ Run `docs/testing/buyer_market.py` with Next configured for its loopback catalog
 ## 5. Design tokens (exact values)
 
 Source: `frontend/tailwind.config.ts` (class names) and `frontend/app/globals.css` (values).
+
+A-127 adds `frontend/app/materials.css` for workspace stock, sheet, subtext, divider, control, selection and edge tokens. A-128 defines [four levels of contrast](../frontend/DESIGN.md#work-surfaces-a-127) for Daybreak. Its surface edges are independent of field outlines. A-130 uses a stationary 24px microdot pattern and paper grain on warm ivory or charcoal across the workspace, including the backdrop behind Wallet and Passport. Both retain their card artwork. Increased contrast and forced colours disable the texture. `frontend/app/controls.css` defines shared raised buttons, inset tracks, pressed feedback and contrasting active states.
 
 ### 5.1 Colours (semantic classes, values per surface)
 

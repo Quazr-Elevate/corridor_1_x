@@ -107,8 +107,8 @@
   display: block;
 }
 .op-links [aria-pressed="true"] {
-  background: var(--ct-paper);
-  color: var(--ct-text);
+  background: var(--pressed);
+  color: var(--on-pressed);
   box-shadow: var(--ct-pop);
 }
 .op-picker,

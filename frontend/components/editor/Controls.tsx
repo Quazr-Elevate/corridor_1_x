@@ -1,7 +1,6 @@
-import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { Icon, type IconName } from "@/components/ui/Icon";
 import { HoldButton } from "@/components/ui/Controls";
-import { Pager } from "@/components/listings/Changes";
 import { LotCover } from "@/components/market/LotPhoto";
 import { assetUrl } from "@/lib/api";
 import { priceLabel, type FormState } from "./model";
@@ -100,12 +99,10 @@ type Picker = { value: string; options: readonly Choice[]; onPick: (key: string)
 const label = (c: Choice) => (typeof c === "string" ? c || "None" : c.label);
 const id = (c: Choice) => (typeof c === "string" ? c : c.value);
 function Options({ options, value, onPick }: Picker) {
-  const [page, setPage] = useState(0);
-  const count = 6;
   return (
     <>
       <div className="choices">
-        {options.slice(page * count, page * count + count).map((c) => (
+        {options.map((c) => (
           <button
             className={"option " + (id(c) === value ? "selected" : "")}
             key={id(c)}
@@ -116,7 +113,6 @@ function Options({ options, value, onPick }: Picker) {
           </button>
         ))}
       </div>
-      {options.length > count && <Pager page={page} total={Math.ceil(options.length / count)} go={setPage} />}
     </>
   );
 }

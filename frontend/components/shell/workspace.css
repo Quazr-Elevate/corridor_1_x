@@ -2,20 +2,19 @@
 /* Soft Material B. Shared tokens also reach sheets portalled into body. */
 .ct-shell,
 .ct-sheet.glass {
-  --ct-bg: #f5f3ee;
+  --ct-bg: var(--stock);
+  --ct-paper: var(--sheet);
+  --ct-muted: var(--subtext);
+  --ct-rule: var(--divider);
+  --ct-shadow: var(--rim);
+  --ct-selected: var(--selection);
   --ct-text: #171b19;
-  --ct-muted: #59615e;
-  --ct-paper: #fffefa;
-  --ct-glass: #ffffffad;
+  --ct-glass: #fffefae8;
   --ct-well: #f3f3ef;
-  --ct-rule: #25231616;
   --ct-lime: #c4d82e;
-  --ct-glow: #dce99c59;
-  --ct-selected: #edf2cb;
   --ct-red: #9d2f27;
   --ct-gold: #915715;
   --ct-blue: #32649b;
-  --ct-shadow: 0 10px 28px #493c2409, 0 2px 5px #493c2406, inset 0 0 0 1px #fff6;
   --ct-pop: 0 3px 9px #49402216, inset 0 0 0 1px #29251808;
   --ct-spring: cubic-bezier(0.2, 1.32, 0.28, 1);
   color: var(--ct-text);
@@ -25,19 +24,12 @@
 .ct-shell[data-surface="tower"],
 [data-surface="tower"] .ct-sheet.glass {
   color-scheme: dark;
-  --ct-bg: #101311;
   --ct-text: #f1f4ed;
-  --ct-muted: #bdc6c0;
-  --ct-paper: #1c201e;
-  --ct-glass: #222724db;
+  --ct-glass: #222724f5;
   --ct-well: #ffffff0e;
-  --ct-rule: #ecfff117;
-  --ct-glow: #a5bf1821;
-  --ct-selected: #364022;
   --ct-red: #ff9387;
   --ct-gold: #efc075;
   --ct-blue: #90bcf5;
-  --ct-shadow: inset 0 0 0 1px #ffffff09, 0 9px 25px #0002;
   --ct-pop: 0 3px 10px #0003, inset 0 0 0 1px #fff1;
 }
 .ct-shell {
@@ -49,9 +41,7 @@
   flex-direction: column;
   padding: 0 var(--ct-pad) var(--ct-bottom);
   min-height: 100dvh;
-  background:
-    radial-gradient(ellipse 49% 58% at 0 0, var(--ct-glow), transparent 80%),
-    radial-gradient(ellipse 42% 46% at 100% 100%, #b4b19a14, transparent), var(--ct-bg);
+  background: var(--material-grain) var(--ct-bg);
   background-attachment: fixed;
   transition:
     background-color 0.32s,

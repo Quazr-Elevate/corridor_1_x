@@ -1,4 +1,4 @@
-import { useState, useLayoutEffect, useRef, type ReactNode } from "react";
+import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { Icon } from "@/components/ui/Icon";
 import { Input, Textarea } from "@/components/ui/Field";
@@ -194,20 +194,6 @@ export function Pager({ page, count, set }: { page: number; count: number; set: 
 }
 
 export function Quality({ d, limits, change, show }: EditorProps) {
-  const [index, select] = useState(0);
-  const [cap, resize] = useState(4);
-  const list = useRef<HTMLDivElement>(null);
-  useLayoutEffect(() => {
-    const el = list.current!;
-    function measure() {
-      resize(Math.max(1, Math.min(6, Math.floor(el.clientHeight / (el.clientHeight < 175 ? 38 : 54)))));
-    }
-    const observer = new ResizeObserver(measure);
-    observer.observe(el);
-    measure();
-    return () => observer.disconnect();
-  }, []);
-  const start = Math.floor(index / cap) * cap;
   const flags = limits.filter((s) => meets(s, d.answers[s.parameterId]) === false).length;
   const missing = limits.filter((s) => !d.answers[s.parameterId]?.trim()).length;
   return (
@@ -220,9 +206,9 @@ export function Quality({ d, limits, change, show }: EditorProps) {
           <span>Yours</span>
           <span>Result</span>
         </div>
-        <div ref={list} className="specList">
+        <div className="specList">
           {limits.length === 0 && <p>No required limits for this request.</p>}
-          {limits.slice(start, start + cap).map((s) => {
+          {limits.map((s) => {
             const value = d.answers[s.parameterId] ?? "",
               ok = meets(s, value);
             return (
@@ -263,7 +249,6 @@ export function Quality({ d, limits, change, show }: EditorProps) {
           <Icon name={flags ? "alert" : "info"} />
           {flags ? flags + " flagged" : missing ? missing + " required" : "View limits"}
         </button>
-        <Pager page={start / cap} count={Math.ceil(limits.length / cap)} set={(p) => select(p * cap)} />
       </div>
     </div>
   );

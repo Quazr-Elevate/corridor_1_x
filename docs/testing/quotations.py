@@ -134,8 +134,6 @@ def quality(p):
     for name, answer in zip(
         ["Moisture", "Broken grains", "Foreign matter"], ["13", "4", "0.7"]
     ):
-        if not p.get_by_label(name, exact=True).count():
-            click(p, "Next page")
         p.get_by_label(name, exact=True).fill(answer)
 
 
@@ -200,8 +198,12 @@ def many_limits(b):
     click(p, "Quality")
     expect(p.locator(".specList input").nth(2)).to_be_visible()
     p.get_by_label("Moisture", exact=True).fill("12")
-    click(p, "Next page")
-    click(p, "Previous page")
+    inputs = p.locator(".specList input")
+    assert inputs.count() > 6
+    inputs.last.fill("11")
+    expect(inputs.last).to_be_in_viewport()
+    p.get_by_label("Moisture", exact=True).scroll_into_view_if_needed()
+    expect(inputs.last).to_have_value("11")
     expect(p.get_by_label("Moisture", exact=True)).to_have_value("12")
     assert not errors and not f.writes
     ctx.close()
@@ -246,7 +248,10 @@ def journey(b, w, h, theme):
     expect(p.locator(".quote-paper")).to_contain_text("1 of 3 flagged")
     click(p, "Details")
     bounds("Quote readout")
-    click(p, "Next page")
+    expect(p.locator(".readout")).to_contain_text("Foreign matter")
+    last = p.locator(".readout p").last
+    last.scroll_into_view_if_needed()
+    expect(last).to_be_in_viewport()
     click(p, "Close")
     p.locator(".submit").click()
     assert not f.writes

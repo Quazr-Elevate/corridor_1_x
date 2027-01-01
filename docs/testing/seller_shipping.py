@@ -125,6 +125,11 @@ def flow(browser, theme):
     expect(p.locator(".sh-all")).to_contain_text("Settled")
     click(p, "Files · 3")
     fits("files")
+    f.files.extend(dict(f.files[1], id=str(i), number=f"PL-{i}") for i in range(3, 10))
+    f.count = len(f.files)
+    refresh(p)
+    expect(p.locator(".sh-files button")).to_have_count(f.count)
+    fits("extended file list")
     assert not f.reads
     p.locator(".sh-files button").first.click()
     p.locator(".sh-text").wait_for()

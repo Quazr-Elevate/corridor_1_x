@@ -94,7 +94,7 @@ export function Navigation({ me, dark, toggle, credits, setPanel, alerts, masked
           <Link href="/products" aria-current={market ? "page" : undefined}><Icon name="grain" />Market</Link>
           <Link href="/dashboard/requests"><Glyph name="receipt" />Requests</Link>
           {buyerHome || market ? <button onClick={() => setPanel("trades")}><Glyph name="trades" />Trades</button> :
-            <Link href={DETAILS_PATH} aria-current={account ? "page" : undefined}><Icon name="passport" />Passport</Link>}
+            <Link href={DETAILS_PATH} aria-current={account ? "page" : profile ? "location" : undefined}><Icon name="passport" />Passport</Link>}
         </> : <>
           <Link href={listingsPath} aria-current={listings ? "page" : undefined}><Glyph name="box" />Listings</Link>
           <Link href={matchedPath} aria-current={matches && !negotiating ? "page" : undefined}><Glyph name="receipt" />Requests</Link>

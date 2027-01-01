@@ -12,7 +12,7 @@
 
 /* Soft Material B. Each row owns part of the dynamic viewport. */
 .seller-home {
-  --ink:#161a16; --muted:#545b54; --paper:#fcfbfa; --ground:#f5f2ed; --seg:#f3f0eb;
+  --ink:#161a16; --muted:#545b54; --paper:#fcfbfa; --ground:var(--stock); --seg:#f3f0eb;
   --rule:#171b1714; --well:#171b170b; --green:#c4d82e; --highlight:#a3bc00; --focus-ring:#647406;
   --amber:#915400; --red:#b3261e; --amber-bg:#fbebc7; --red-bg:#f9e2df;
   --hint:#e9f1c3; --hint-ink:#344909; --wash:#c4d82e20; --frost:#f5f2edea;
@@ -25,7 +25,7 @@
   --title:"Nunito Sans",sans-serif; --ease:cubic-bezier(.2,.78,.23,1);
   &[data-mode="dark"] {
     color-scheme:dark;
-    --ink:#f4f3ef; --muted:#bac4bd; --paper:#1b1e1c; --ground:#101211; --seg:#141514;
+    --ink:#f4f3ef; --muted:#bac4bd; --paper:#1b1e1c; --ground:var(--stock); --seg:#141514;
     --rule:#ffffff17; --well:#ffffff0e; --highlight:#cce438; --focus-ring:#cce438; --wash:#c4d82e18; --frost:#151715ee;
     --amber:#ffcb74; --red:#ff9b93; --amber-bg:#403323; --red-bg:#412522;
     --hint:#323e1b; --hint-ink:#dcf884; --route:#9af4fa; --route-halo:#07374699;
@@ -37,7 +37,7 @@
   position:relative; isolation:isolate; overflow:clip; height:100dvh;
   display:grid; gap:var(--gap); grid-template-rows:44px clamp(154px,23dvh,260px) minmax(0,1fr);
   padding:var(--vertical) var(--edge);
-  color:var(--ink); background:radial-gradient(ellipse 40% 54% at 4% 0%,var(--wash),transparent),var(--ground);
+  color:var(--ink); background:var(--material-grain) var(--ground);
   font:500 14px/1.25 "DM Sans",sans-serif; letter-spacing:-.018em;
   transition:background-color .36s,color .32s;
   & :is(a,button,select) { color:inherit; touch-action:manipulation; -webkit-tap-highlight-color:transparent }
@@ -60,6 +60,13 @@
   & .title-row,& .title-row button,& .cycle,& .line { display:flex; align-items:center; gap:6px; justify-content:center }
   & .topline { gap:var(--gap); position:relative; z-index:3 }
   & .topline>.theme { display:none }
+  & header.topline > :is(button.theme, button.alerts) {
+    border-radius: 50%;
+    background: var(--paper);
+    color: var(--ink);
+    box-shadow: var(--control-raised);
+  }
+  & header.topline > :is(button.theme, button.alerts):active { box-shadow: var(--control-down); }
   & .topline :is(a.wordmark,a.seller-label) { height:min(100%,44px) }
   & .wordmark { margin-right:auto; gap:7px }
   & .wordmark svg { color:var(--green); width:24px; height:24px }
@@ -71,7 +78,7 @@
   & .profile { border-radius:50%; background:var(--ink); color:var(--paper); font-weight:700; box-shadow:var(--shadow) }
   & .segment { position:relative; padding:4px; border-radius:40px; background:var(--seg); box-shadow:var(--inset); color:var(--muted); gap:0 }
   & .segment>* { border-radius:inherit; height:100%; flex:1; white-space:nowrap }
-  & .segment :is([aria-current],[aria-pressed="true"]) { background:var(--seg); box-shadow:var(--shadow); color:var(--ink); font-weight:650 }
+  & .segment :is([aria-current=page],[aria-pressed="true"]) { background:var(--seg); box-shadow:var(--shadow); color:var(--ink); font-weight:650 }
   & .deck-switch { display:none }
   & :is(.deck-switch,.ranges) button { position:relative; isolation:isolate; background:none; box-shadow:none }
   & .slider { position:absolute; inset:0; border-radius:inherit; background:var(--seg); box-shadow:var(--shadow); z-index:-1 }
@@ -93,13 +100,13 @@
   & .seam path:nth-child(-n+2),& .portal[data-buying=true] .seam path:nth-child(n+3) { opacity:.32 }
   & .portal[data-buying=true] .seam path:nth-child(-n+2) { opacity:1 }
 
-  /* The photograph fades through progressively stronger frosted glass. */
+  /* The cover ends at the ledger of metrics. */
   & .business { clip-path:inset(0 round var(--radius)); isolation:isolate; position:relative; overflow:hidden; border-radius:var(--radius); display:grid; grid-template-rows:1fr 46%; padding:0 var(--pad); background:var(--ground) }
   & .cover,& .business::before,& .business::after { position:absolute; inset:0; z-index:-1 }
   & .cover { z-index:-3; background:url("/media/gen/port-day-1536.webp") center 48%/cover }
   &[data-mode=dark] .cover { background-image:url("/media/gen/port-night-1536.webp") }
   & .business::before { content:""; z-index:-2; background:linear-gradient(105deg,#0a1719bf,transparent 65%),linear-gradient(#0003,transparent) }
-  & .business::after { content:""; backdrop-filter:blur(23px); mask:linear-gradient(transparent 30%,#000 69%); background:linear-gradient(transparent 8%,var(--frost) 82%,var(--ground)) }
+  & .business::after { content:""; background:linear-gradient(transparent, #09120d75) }
   & .identity { gap:12px; color:white; min-width:0 }
   & .identity .theme,& .identity>.primary { padding:0 18px; border-radius:16px; font-weight:650 }
   & .identity .theme { background:#171b1880; backdrop-filter:blur(14px); box-shadow:inset 0 0 0 1px #fff3 }
@@ -112,7 +119,7 @@
   & .verification { background:#17201894; backdrop-filter:blur(16px); font:600 12px "DM Sans"; padding:3px 7px 3px 3px; box-shadow:inset 0 0 0 1px #fff4 }
   & .verification b,& .metrics em,& .cargo-info em { color:#253408; background:#e5f3ad; padding:4px 9px; font-style:normal }
   & .verification:not([data-status=verified]) b { background:#ffdfad; color:#633d0b }
-  & .metrics { display:grid; grid-template-columns:1.16fr 1fr 1fr .97fr; padding:1.6dvh 0; min-height:0 }
+  & .metrics { position:relative; margin-inline:calc(-1 * var(--pad)); background:var(--paper); box-shadow:inset 0 1px var(--rule); font-variant-numeric:tabular-nums; display:grid; grid-template-columns:1.16fr 1fr 1fr .97fr; padding:1.6dvh 0; min-height:0 }
   & .metrics>* { min-width:0; display:flex; flex-wrap:wrap; align-content:center; align-items:center; gap:4px 9px; text-align:left }
   & .metrics>*+* { padding-left:var(--pad); border-left:1px solid color-mix(in srgb,var(--ink) 16%,transparent) }
   & .metrics>*>span { width:100%; display:flex; align-items:center; gap:4px; font-size:clamp(13px,1vw,18px); white-space:nowrap; font-weight:600 }
@@ -300,7 +307,7 @@
     & .wordmark svg { width:23px; height:23px }
     & .topline>.theme { display:grid; grid-area:theme; width:44px; height:44px; justify-self:center; place-items:center; color:var(--muted) }
     & .theme span { display:none }
-    & .topline .alerts { grid-area:alerts; box-shadow:none; background:none }
+    & .topline .alerts { grid-area:alerts }
     & .topline .search { grid-area:search }
     & .topline .balance { grid-area:balance; max-width:22vw; font-size:14px }
     & .balance svg { width:20px; height:20px }
@@ -309,7 +316,7 @@
     & .portal { height:44px }
     & .primary-nav { position:fixed; inset:auto var(--edge) max(var(--vertical),env(safe-area-inset-bottom)); width:auto; margin:0; height:var(--dock); padding:6px; background:var(--paper); box-shadow:var(--relief),var(--shadow); border-radius:28px }
     & .primary-nav>* { flex-direction:column; gap:4px; font-size:11px; font-weight:600; border-radius:22px }
-    & .primary-nav [aria-current] { background:var(--ink); color:var(--ground); box-shadow:none }
+    & .primary-nav [aria-current=page] { background:var(--ink); color:var(--ground); box-shadow:none }
     & .primary-nav svg { width:21px; height:21px }
     &[data-mode=light] .primary-nav [aria-current] svg { color:var(--green) }
     & .business { grid-template-rows:58% 42% }
@@ -521,7 +528,7 @@
   .seller-home[data-mode] header.topline :is(button.theme,button.profile,button.alerts,button.search,button.circle) {
     min-width:44px; min-height:44px; flex-shrink:0
   }
-  .seller-home:is(.term-home,.negotiation,.sample-home,.quote-shell) { grid-template-rows:44px minmax(0,1fr) }
+  .seller-home[data-mode]:is(.term-home,.negotiation,.sample-home,.quote-shell) { grid-template-rows:44px minmax(0,1fr) }
   .seller-home:is(.term-home,.negotiation,.sample-home,.quote-shell) header.topline { gap:6px }
   .seller-home:is(.term-home,.negotiation,.sample-home) .topline .seller-label { min-width:0 }
   .seller-home:is(.term-home,.negotiation,.sample-home) .topline .wordmark span { width:clamp(72px,25vw,118px) }
@@ -672,5 +679,70 @@
       grid-template-rows: minmax(145px,1fr) var(--deck);
     }
     & .shipments .empty { overflow-y: auto; justify-content: safe center; }
+  }
+}
+
+/* The segmented control shows the current view, the lime fill marks a commitment. */
+.seller-home:not(.credit-wallet, .pp) {
+  --paper: var(--sheet);
+  --muted: var(--subtext);
+  --rule: var(--divider);
+  --relief: var(--rim);
+  --inset: var(--recess);
+  --radius: 20px;
+  --highlight: var(--selection-edge);
+  --wash: var(--selection);
+
+  & .segment:not(.portal) :is([aria-current], [aria-pressed="true"]) {
+    color: var(--on-pressed);
+    background: var(--pressed);
+    box-shadow: var(--control-raised);
+    font-weight: 700;
+  }
+  & .segment button:has(> .slider, > i) { background: transparent; box-shadow: none; }
+  & .segment :is(.slider, button > i) { background: var(--pressed); box-shadow: var(--control-raised) }
+  & .segment:not(.portal) [aria-current] svg { color: inherit }
+  & .business { box-shadow: var(--rim) }
+
+  /* When the map is a shallow strip, center the labels on their ports. */
+  @container (height < 100px) {
+    & .cargo .atlas :is(.origin, .destination) { translate: -50% -50%; }
+    & .cargo .atlas :is(.origin, .destination)::after, & .cargo .map-caption { display: none; }
+  }
+  & .metrics { padding-inline: var(--pad) }
+  & .metrics > * + * { border-color: var(--divider) }
+  & .metrics > * > span { color: var(--subtext); font-weight: 650 }
+  & .metrics strong, & .price, & .count { font-variant-numeric: tabular-nums }
+}
+
+/* Daybreak keeps the tools quiet until a user selects or focuses one. */
+.seller-home[data-mode=light]:not(.credit-wallet, .pp) {
+  --green: var(--action);
+  --focus-ring: var(--focus-edge);
+  --seg: #f3f3ee;
+
+  & .topline .tool { box-shadow: var(--tool-shadow); }
+  & .topline .profile { background: #1b361f; box-shadow: var(--tool-shadow); }
+  & .topline .primary-nav [aria-current] {
+    background: var(--pressed);
+    color: var(--on-pressed);
+    font-weight: 700;
+  }
+  & .topline .primary-nav [aria-current] svg { color: inherit; }
+  & .topline :is(button,a):focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+
+  @media (min-width: 901px) {
+    & .topline .tool:not(.balance) { border-radius: 50%; }
+    & .topline .balance { border-radius: 18px; }
+  }
+  @media (min-width: 1280px) and (min-height: 560px) {
+    & .topline .primary-nav svg { width: 19px; height: 19px; }
+    & .topline .wordmark svg { width: 32px; height: 32px; }
+    & .topline .wordmark span { width: clamp(132px, 10.4vw, 178px); }
+    & .topline .primary-nav { width: clamp(450px, 32.5vw, 565px); font-size: 15px; }
+    & .topline .seller-label { padding-right: var(--gap); border-right: 1px solid var(--divider); }
+  }
+  @media (hover: hover) {
+    & .topline .tool:hover { background: var(--selection); box-shadow: var(--rim); }
   }
 }

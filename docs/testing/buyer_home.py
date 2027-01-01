@@ -176,9 +176,17 @@ def run():
         p.locator(".empty button").click()
         p.wait_for_selector(".quote")
         f.mode = "single"
+        p.add_init_script("""window.homeLabels = [];
+            new MutationObserver(() => {
+                for (const el of document.querySelectorAll('[role=status]'))
+                    if (el.textContent.includes('Loading')) window.homeLabels.push(el.textContent);
+            }).observe(document, {childList:true, subtree:true, characterData:true})""")
         p.goto(ORIGIN + "/dashboard")
         p.wait_for_selector(".quote")
         expect(p.locator(".seller-label")).to_contain_text("Buying")
+        expect(p).to_have_title("Buyer Home — Corridor One X")
+        labels = p.evaluate("window.homeLabels")
+        assert "Loading Home…" in labels and not any("Seller Home" in s for s in labels), labels
         expect(p.locator(".portal a")).to_have_count(0)
         p.set_viewport_size({"width": 320, "height": 480})
         p.get_by_label("Next offer page").click()

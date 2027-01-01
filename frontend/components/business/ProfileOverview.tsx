@@ -187,7 +187,14 @@ function Dial({
   const angle = 300 / total;
   return (
     <div className="bp-dial" role="img" aria-label={`${filled} of ${total} items complete`}>
-      <svg viewBox="0 0 140 140" fill="none" strokeWidth="6.4" strokeLinecap="round" aria-hidden="true">
+      <svg className="day-progress" viewBox="0 0 140 140" fill="none" strokeWidth="7" strokeLinecap="round" aria-hidden="true">
+        <circle cx="70" cy="70" r="62" stroke={rejected ? "var(--danger)" : "var(--groove)"} />
+        {filled > 0 && (
+          <circle cx="70" cy="70" r="62" pathLength={total} transform="rotate(135 70 70)"
+            stroke="var(--meter)" strokeDasharray={`${filled} ${total}`} />
+        )}
+      </svg>
+      <svg className="night-progress" viewBox="0 0 140 140" fill="none" strokeWidth="6.4" strokeLinecap="round" aria-hidden="true">
         {Array.from({ length: total }, (_, i) => (
           <circle
             key={i}

@@ -18,7 +18,6 @@
     display: none;
   }
   grid-template-rows: 44px minmax(0, 1fr);
-  background: radial-gradient(ellipse 55% 66% at 0 0, var(--wash), transparent 82%), var(--ground);
   font-size: clamp(14px, 1.05vw, 18px);
   .topline {
     font-size: 14px;
@@ -105,9 +104,9 @@
   .rfq-tabs i {
     position: absolute;
     inset: 0;
-    background: var(--ink);
+    background: var(--control-face);
     border-radius: inherit;
-    box-shadow: var(--shadow);
+    box-shadow: var(--control-raised);
     z-index: -1;
   }
   .rfq-tabs b {
@@ -539,7 +538,7 @@
       grid-template-columns: minmax(0, 1fr);
     }
     .rfq-body {
-      grid-template-rows: 42px 40px minmax(0, 1fr) 36px;
+      grid-template-rows: 42px minmax(40px, max-content) minmax(0, 1fr) minmax(36px, max-content);
       gap: clamp(8px, 1.4dvh, 16px);
     }
     .rfq-heading h1 {
@@ -663,7 +662,7 @@
   }
   @media (max-width: 365px) {
     .topline .wordmark span {
-      width: 84px;
+      width: clamp(66px, 100vw - 254px, 84px);
     }
     .topline {
       gap: 5px;
@@ -809,8 +808,14 @@
   }
 }
 
+/* Keep the grid in step with the shared 44px mobile touch targets. */
+@media (min-width: 541px) and (max-width: 900px) and (min-height: 650px) {
+  .seller-home.rfq { grid-template-rows: max(96px, var(--top)) minmax(0, 1fr); }
+}
+@media (max-width: 540px) and (min-height: 650px) {
+  .seller-home.rfq { grid-template-rows: 44px minmax(0, 1fr); }
+}
 @media (max-width:540px) and (min-height:700px) {
-  .seller-home.rfq { grid-template-rows:44px minmax(0,1fr) }
   .seller-home.rfq .rfq-tools .rfq-tabs { min-height:52px }
   .seller-home.rfq .rfq-tabs button { min-height:44px }
   .seller-home.rfq .rfq-tools .sort { width:44px; height:44px }

@@ -6,21 +6,21 @@
     min-width: 0;
   }
   & {
-    --plate: #fcfbfa;
+    --plate: var(--sheet);
     --back: #f5f2ed;
     --seg: #f3f0eb;
-    --quiet: #686d66;
-    --line: #171b1717;
+    --quiet: var(--subtext);
+    --line: var(--divider);
     --shade: #171b170a;
     --positive: #155d45;
     --mint: #dff2e6;
     --black-ink: #131709;
     --wash: rgba(196, 216, 46, 0.125);
-    --paper-shadow: -5px -5px 18px #ffffffbb, 5px 7px 20px #6c573415, inset 0 0 0 1px #ffffffa8;
+    --paper-shadow: var(--rim);
     --rise: 0 4px 12px #38271121, inset 0 1px 1px #ffffff6b;
     --inset: inset 3px 3px 8px #51360e22, inset -2px -2px 5px #fffc;
     --ctrl: #fff;
-    --field-border: rgba(35, 46, 36, 0.15);
+    --field-border: var(--control-line);
     --low: #f4f3ef;
     --base-green: #eaf3bd;
     --blue: #275ca8;
@@ -41,23 +41,23 @@
     --h2: clamp(21px, 1.68vw, 30px);
     --thumb: #141615;
     --on-thumb: #fff;
-    --focus-line: #a4be04;
+    --focus-line: var(--selection-edge);
   }
   &[data-mode="dark"] {
-    --plate: #1b1e1c;
+    --plate: var(--sheet);
     --back: #101211;
     --seg: #141514;
-    --line: #ffffff1a;
+    --line: var(--divider);
     --shade: #ffffff0c;
-    --quiet: #acb4ac;
+    --quiet: var(--subtext);
     --positive: #95e4b8;
     --mint: #203f32;
     --wash: rgba(196, 216, 46, 0.1);
-    --paper-shadow: 0 7px 20px #0003, inset 0 0 0 1px #ffffff12;
+    --paper-shadow: var(--rim);
     --inset: inset 2px 3px 7px #000c, inset -1px -1px 3px #fff1;
     --rise: 0 4px 12px #0006, inset 0 1px 1px #fff2;
     --ctrl: #161917;
-    --field-border: rgba(203, 213, 206, 0.16);
+    --field-border: var(--control-line);
     --low: #252825;
     --base-green: #343f1c;
     --blue: #a1c8ff;
@@ -68,7 +68,7 @@
     --violetbg: #372d46;
     --thumb: #edece6;
     --on-thumb: #0c0e0d;
-    --focus-line: var(--lime);
+    --focus-line: var(--selection-edge);
   }
   & {
     --pad: clamp(21px, 2.1vw, 40px);
@@ -950,7 +950,7 @@
   }
   .choice[aria-pressed="true"] {
     border-color: var(--focus-line);
-    box-shadow: 0 0 0 1.5px var(--focus-line);
+    box-shadow: 0 0 0 1.5px var(--focus-line), var(--control-raised);
   }
   .scene {
     flex: 1;
@@ -1356,7 +1356,8 @@
       --h2: 21px;
       --go: clamp(43px, 5.55dvh, 54px);
       --dock: clamp(54px, 7.4dvh, 76px);
-      --head: clamp(84px, 11.3dvh, 101px);
+      /* Two 44px touch targets plus the 6px row gap. */
+      --head: clamp(94px, 11.3dvh, 101px);
       --headline: clamp(34px, 4.7dvh, 54px);
       --bottom: max(10px, env(safe-area-inset-bottom));
     }
@@ -1726,7 +1727,7 @@
   }
   @media (max-width: 900px) and (max-height: 739px), (max-height: 550px) and (orientation: landscape) {
     & {
-      --head: 40px;
+      --head: 44px;
       --pad: 15px;
       --headline: 32px;
       --go: 41px;
