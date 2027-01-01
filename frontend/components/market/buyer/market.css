@@ -1,16 +1,16 @@
 .market{
- --sz:clamp(13px,1.1vw,18px);--p:clamp(14px,min(1.55vw,2.55dvh),28px);
+ --sz:var(--text-card);--p:clamp(14px, min(1.55vw,2.55dvh), 20px);
  & .wordmark{display:flex;align-items:center}
 }
 .market {
- grid-template-rows:44px auto minmax(0,1fr);--s:clamp(13px,min(1.23vw,2dvh),19px);--p:clamp(14px,min(1.8vw,2.8dvh),32px);
+ grid-template-rows:44px auto minmax(0,1fr);--s:var(--text-card);--p:clamp(14px, min(1.8vw,2.8dvh), 22px);
  & .topline>.theme{display:flex;color:var(--muted);justify-content:center;width:38px;height:38px}
  & .topline .theme span,& .topline .search{display:none}
  & .finder,& .between,& .actions,& .paging,& .finder button,& .find,& .find .category,& .actions button,& .lot,& .mini,& .meta,& .glass,& .facts>*,& .chips,& .chips button,& .pair .pair-name,& .round{display:flex;align-items:center;gap:10px}
  & .finder{gap:var(--gap);padding-block:clamp(2px,1.2dvh,18px)}
  & .inspection-title{display:none}
- & .finder h1{font-size:clamp(30px,2.9vw,54px);margin-right:auto;letter-spacing:-.055em}
- & .finder :is(.find,.tool,.new){height:clamp(44px,5.9dvh,58px);border-radius:17px;padding:0 20px;font-size:clamp(14px,1.04vw,17px)}
+ & .finder h1{font-size:var(--text-title);margin-right:auto;letter-spacing:-.055em}
+ & .finder :is(.find,.tool,.new){height:clamp(44px,5.9dvh,58px);border-radius:17px;padding:0 20px;font-size:var(--text-body)}
  & .finder .find{width:53%;min-width:0;box-shadow:var(--relief);gap:14px;border:1px solid transparent;color:var(--muted)}
  & .find input{background:transparent;flex:1;width:0;outline:none;color:var(--ink)}
  & input::placeholder{color:var(--muted);opacity:.78}
@@ -18,25 +18,25 @@
  & .find .category{border-right:1px solid var(--rule);padding-right:18px}
  & .new,& .actions button,& .finder .filters{justify-content:center;white-space:nowrap;font-weight:650}
  & .filters{position:relative}
- & .filters b{font-size:12px;position:absolute;top:-4px;right:-4px;padding:2px 6px;border-radius:30px;background:var(--green);color:#181b14}
+ & .filters b{font-size:var(--text-caption);position:absolute;top:-4px;right:-4px;padding:2px 6px;border-radius:30px;background:var(--green);color:#181b14}
  & .stage{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,6fr);gap:var(--gap);min-height:0;font-size:var(--s)}
  & .between{justify-content:space-between}
  & .catalog,& .cmp{padding:var(--p);gap:calc(var(--p)*.68)}
- & .catalog h2,& .cmp h2{font-size:1.36em;display:flex;align-items:center;gap:10px}
- & .catalog em{font:700 .64em 'DM Sans';background:var(--hint);color:var(--hint-ink);border-radius:24px;padding:3px 9px}
- & .paging{font-size:.86em;color:var(--muted);font-variant-numeric:tabular-nums}
- & .paging button,& .round{display:grid;place-items:center;background:var(--well);width:clamp(32px,2.7vw,44px);aspect-ratio:1;border-radius:50%;color:var(--ink)}
+ & .catalog h2,& .cmp h2{font-size:var(--text-section);display:flex;align-items:center;gap:10px}
+ & .catalog em{font:700 var(--text-caption) 'DM Sans';background:var(--hint);color:var(--hint-ink);border-radius:24px;padding:3px 9px}
+ & .paging{font-size:var(--text-caption);color:var(--muted);font-variant-numeric:tabular-nums}
+ & .paging button,& .round{display:grid;place-items:center;background:var(--well);width:clamp(32px, 2.7vw, 37px);aspect-ratio:1;border-radius:50%;color:var(--ink)}
  & button:disabled{opacity:.4;cursor:default}
  & .chips{flex-wrap:wrap;gap:5px}
- & .chips button{background:var(--hint);color:var(--hint-ink);padding:6px 10px;border-radius:16px;font-size:.84em;gap:5px;animation:market-arrive .23s var(--ease)}
+ & .chips button{background:var(--hint);color:var(--hint-ink);padding:6px 10px;border-radius:16px;font-size:var(--text-micro);gap:5px;animation:market-arrive .23s var(--ease)}
  & .lots{display:flex;flex-direction:column;flex:1;min-height:0;gap:4px;margin-inline:calc(-.45 * var(--p))}
  & .lot{position:relative;min-height:0;height:calc((100% + 4px)/var(--cap) - 4px);padding:calc(.46 * var(--p));gap:calc(var(--p)*.58);text-align:left;border-radius:18px;animation:market-arrive .32s var(--ease);container-type:size}
  & .lot img{width:min(94cqh,20cqw);aspect-ratio:1;border-radius:16%;object-fit:cover}
  & .lot div{display:flex;flex-direction:column;gap:clamp(2px,5cqh,7px);min-width:0}
  & .lot div:last-child{margin-left:auto;flex:none;text-align:right}
- & .lot b{font:760 1.07em/1.18 var(--title);letter-spacing:-.035em}
- & .lot div>span:not(.price),& .lot small,& .pair small{color:var(--muted);font-size:.82em}
- & .price{font-size:.98em;display:block;font-weight:740;white-space:nowrap;letter-spacing:-.038em}
+ & .lot b{font:760 var(--text-card)/1.18 var(--title);letter-spacing:-.035em}
+ & .lot div>span:not(.price),& .lot small,& .pair small{color:var(--muted);font-size:var(--text-caption)}
+ & .price{font-size:var(--text-sub);display:block;font-weight:740;white-space:nowrap;letter-spacing:-.038em}
  & .lot[aria-current],& .lot[data-second=true]{background:var(--wash);box-shadow:inset 0 0 0 1.3px var(--highlight)}
  & .lot[data-second=true]{box-shadow:inset 0 0 0 1px var(--muted)}
  & .lot:not([aria-current]):not([data-second=true])+.lot:not([aria-current]):before{content:'';position:absolute;inset:-2px 4% auto;height:1px;background:var(--rule)}
@@ -44,33 +44,33 @@
  & .hero{flex:0 1 46%;min-height:0;position:relative;isolation:isolate;overflow:hidden;padding:var(--p);display:flex;flex-direction:column;justify-content:space-between;color:#fff;background:#635340}
  & .hero>img,& .hero:before{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;animation:market-picture .65s var(--ease)}
  & .hero:before{content:'';z-index:-1;background:linear-gradient(10deg,rgba(20,14,3,.83),rgba(36,23,11,.13) 67%),linear-gradient(90deg,#1e190f24,transparent);animation:none}
- & .glass{background:#19191070;backdrop-filter:blur(16px);border-radius:24px;box-shadow:inset 0 0 0 1px #fff4;padding:0 14px;gap:6px;height:38px;font-size:.81em;color:white}
+ & .glass{background:#19191070;backdrop-filter:blur(16px);border-radius:24px;box-shadow:inset 0 0 0 1px #fff4;padding:0 14px;gap:6px;height:38px;font-size:var(--text-micro);color:white}
  & button.glass{padding:0;justify-content:center;width:38px}
  & .glass.back{display:none}
- & .hero .lot-name{font-size:clamp(27px,min(3.2vw,5.6dvh),64px);letter-spacing:-.05em;line-height:1.08}
- & .meta{margin-top:.5em;font-size:.96em;gap:7px}
+ & .hero .lot-name{font-size:var(--text-title);letter-spacing:-.05em;line-height:1.08}
+ & .meta{margin-top:.5em;font-size:var(--text-sub);gap:7px}
  & .lower{flex:1;padding:var(--p);gap:calc(.45 * var(--p))}
- & .spec{height:clamp(40px,5.2dvh,54px);font-size:.92em}
+ & .spec{height:clamp(40px,5.2dvh,54px);font-size:var(--text-sub)}
  & .spec button{position:relative;isolation:isolate;background:none;box-shadow:none}
  & .facts{display:grid;grid-template-columns:1fr 1fr;flex:1;row-gap:6px;padding:1% 0;animation:market-arrive .32s var(--ease)}
- & .facts>*{padding-left:3%;gap:clamp(10px,1vw,20px)}
+ & .facts>*{padding-left:3%;gap:clamp(10px, 1vw, 14px)}
  & .facts>*:nth-child(even){padding-left:9%;border-left:1px solid var(--rule)}
  & .facts span{width:2.45em;height:2.45em;display:grid;place-items:center;background:var(--well);border-radius:36%}
  & .facts b,& .mini small{display:block;margin-top:3px}
- & .facts b{font-size:1.05em;letter-spacing:-.03em}
- & .facts small,& .purchase>.quote>small{font-size:.86em}
+ & .facts b{font-size:var(--text-body);letter-spacing:-.03em}
+ & .facts small,& .purchase>.quote>small{font-size:var(--text-caption)}
  & .purchase{border-top:1px solid var(--rule);padding-top:calc(.8 * var(--p));display:flex;align-items:center;justify-content:space-between;gap:8px}
- & .purchase .price{font-size:1.75em;letter-spacing:-.055em}
- & .actions button{padding:0 1.24em;height:clamp(44px,5.8dvh,58px);border-radius:16px;font-size:.96em}
+ & .purchase .price{font-size:var(--text-heading);letter-spacing:-.055em}
+ & .actions button{padding:0 1.24em;height:var(--control-h);border-radius:16px;font-size:var(--text-sub)}
  & .actions button:not(.primary){background:var(--well)}
  & .cmp{animation:market-arrive .38s var(--ease)}
  & .pair,& .matrix>button{display:grid;grid-template-columns:1fr 1fr;gap:12px;text-align:center}
  & .pair img{width:100%;height:clamp(65px,15dvh,200px);object-fit:cover;border-radius:16px;animation:market-picture .4s var(--ease)}
- & .pair .pair-name{margin:8px 0 3px;justify-content:center;font-size:1.12em;letter-spacing:-.036em}
+ & .pair .pair-name{margin:8px 0 3px;justify-content:center;font-size:var(--text-card);letter-spacing:-.036em}
  & .matrix{display:grid;grid-template-rows:repeat(7,1fr);flex:1}
- & .matrix>button{border-top:1px solid var(--rule);align-items:center;position:relative;font-size:.94em}
+ & .matrix>button{border-top:1px solid var(--rule);align-items:center;position:relative;font-size:var(--text-sub)}
  & .matrix small{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap}
- & .matrix>button:first-child b{font-size:1.32em;letter-spacing:-.04em}
+ & .matrix>button:first-child b{font-size:var(--text-section);letter-spacing:-.04em}
  & .matrix .same b{font-weight:500;color:var(--muted)}
  & .cmp .actions button{flex:1;background:var(--hint);color:var(--hint-ink)}
  & .cmp .actions button:hover{background:var(--green);color:#15170f}
@@ -78,12 +78,12 @@
  & .market-sheet::backdrop{background:#13170d57;backdrop-filter:blur(9px)}
  & .sheet{padding:clamp(16px,3.2dvh,28px);background:var(--paper);gap:clamp(10px,2.4dvh,24px);animation:market-arrive .34s var(--ease)}
  & .sheet p,.empty p{color:var(--muted);line-height:1.55}
- & .sheet .actions button{flex:auto;font-size:14px}
+ & .sheet .actions button{flex:auto;font-size:var(--text-body)}
  & .sheet .actions .primary{flex-grow:3}
  & .zoom{overflow:hidden;border-radius:14px}
  & .zoom img{width:100%;max-height:55dvh;object-fit:cover;transition:scale .55s var(--ease)}
  & .mini img{width:60px;height:60px;border-radius:14px;object-fit:cover}
- & .warning,& .lot .warning{color:var(--amber);font-size:.8em}
+ & .warning,& .lot .warning{color:var(--amber);font-size:var(--text-micro)}
  @media(hover:hover){
  & .actions button:hover,& .new:hover{box-shadow:var(--shadow);scale:1.018}
  }
@@ -94,13 +94,13 @@
 .market{
  & .lot{gap:8px}
  & .lot img{width:min(17cqw,88cqh)}
- & .lot div>span:not(.price),& .lot small{font-size:11px}
+ & .lot div>span:not(.price),& .lot small{font-size:var(--text-caption)}
  & .actions button{padding-inline:1em}
  & .finder .find{width:49%}
 }}
 @media(max-width:900px),(max-height:520px) and (orientation:landscape){
 .market{
- grid-template-rows:var(--top) auto minmax(0,1fr);--s:clamp(14px,3.9vw,18px);--p:clamp(13px,4vw,23px);
+ grid-template-rows:var(--top) auto minmax(0,1fr);--s:var(--text-card);--p:clamp(13px,4vw,23px);
  & .topline .search{display:grid;place-items:center}
  & .topline>.theme{width:44px;min-width:38px}
  & .finder{padding-block:0;gap:8px}
@@ -108,51 +108,51 @@
  & .finder h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
  & .find .category,& .finder button span,& .nothing{display:none}
  & .finder .find{width:0;flex:1;gap:8px;padding-inline:12px}
- & .finder .find input{font-size:16px}
- & .finder .find input::placeholder{font-size:13px}
+ & .finder .find input{font-size:var(--text-field)}
+ & .finder .find input::placeholder{font-size:var(--text-sub)}
  & .finder :is(.find,.tool,.new){height:44px;border-radius:15px}
  & .finder :is(.tool,.new){min-width:44px;padding:0}
  & .stage{display:flex}
  & .stage>section{flex:1}
  &[data-screen=list] .stage>.inspect,&:not([data-screen=list]) :is(.catalog,.finder){display:none}
  &:not([data-screen=list]){grid-template-rows:var(--top) minmax(0,1fr)}
- & .catalog h2{font-size:1.26em;gap:6px}
+ & .catalog h2{font-size:var(--text-card);gap:6px}
  & .catalog em{padding:3px 7px}
  & .paging{gap:7px}
  & .lot[aria-current]{background:none;box-shadow:none}
  & .lot+.lot:before{content:'';position:absolute;inset:-2px 4% auto;height:1px;background:var(--rule)}
  & .lot img{width:min(21cqw,88cqh)}
- & .lot b{font-size:1.02em}
- & .lot div>span:not(.price),& .lot small{font-size:clamp(11px,3.07vw,15px)}
+ & .lot b{font-size:var(--text-body)}
+ & .lot div>span:not(.price),& .lot small{font-size:var(--text-micro)}
  & .lot div:last-child{max-width:25%}
- & .lot .price{white-space:normal;font-size:.95em}
+ & .lot .price{white-space:normal;font-size:var(--text-sub)}
  & .lot small{gap:4px}
  & .hero{flex-basis:40%}
- & .hero .lot-name{font-size:clamp(24px,7.1vw,39px)}
+ & .hero .lot-name{font-size:var(--text-title)}
  & .glass.back{display:flex}
- & .glass{padding:0 8px;gap:4px;height:34px;font-size:max(11px,.72em)}
+ & .glass{padding:0 8px;gap:4px;height:34px;font-size:var(--text-micro)}
  & .glass>span{font-size:0}
- & .glass>span:after{content:'Verified';font-size:11px}
+ & .glass>span:after{content:'Verified';font-size:var(--text-micro)}
  & .hero .between{gap:4px}
- & .spec{font-size:.79em;height:39px}
+ & .spec{font-size:var(--text-micro);height:39px}
  & .facts>*:nth-child(n){gap:8px;padding:0}
  & .facts>*:nth-child(even){padding-left:7%}
  & .facts span{width:2em;height:2em}
  & .facts span svg{width:17px}
- & .facts b{font-size:.95em}
- & .facts small{font-size:.76em}
+ & .facts b{font-size:var(--text-sub)}
+ & .facts small{font-size:var(--text-micro)}
  & .purchase{display:block}
  & .purchase>.quote{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
- & .purchase .price{font-size:1.36em}
- & .actions button{flex:1;gap:6px;height:45px;padding:0 8px;font-size:.9em}
+ & .purchase .price{font-size:var(--text-section)}
+ & .actions button{flex:1;gap:6px;height:45px;padding:0 8px;font-size:var(--text-caption)}
  & .pair img{height:clamp(55px,11dvh,115px)}
- & .pair .pair-name{font-size:.89em;gap:2px;line-height:1.15;min-height:2.25em;margin:4px 0 0}
- & .pair small{font-size:.72em}
- & .matrix>button{grid-template-rows:auto auto;gap:0;align-content:center;font-size:.88em}
- & .matrix small{grid-column:1/-1;position:static;transform:none;font-size:.84em}
- & .matrix>button:first-child b{font-size:1.15em}
+ & .pair .pair-name{font-size:var(--text-caption);gap:2px;line-height:1.15;min-height:2.25em;margin:4px 0 0}
+ & .pair small{font-size:var(--text-micro)}
+ & .matrix>button{grid-template-rows:auto auto;gap:0;align-content:center;font-size:var(--text-caption)}
+ & .matrix small{grid-column:1/-1;position:static;transform:none;font-size:var(--text-micro)}
+ & .matrix>button:first-child b{font-size:var(--text-card)}
  & .cmp{gap:8px}
- & .cmp h2{font-size:1.23em}
+ & .cmp h2{font-size:var(--text-card)}
  & .market-sheet{width:calc(100% - 16px);max-width:510px;margin:auto auto max(8px,env(safe-area-inset-bottom))}
 }}
 @media(max-height:695px),(max-width:360px){
@@ -174,22 +174,23 @@
 }}
 @media(max-width:360px){
 .market{
- --s:13px;
+ --s:var(--text-sub);
  & .lot{gap:6px}
  & .lot img{width:min(17cqw,80cqh)}
- & .spec{font-size:10.5px}
+ & .spec{font-size:var(--text-micro)}
  & .paging button{width:28px}
- & .finder .find input::placeholder{font-size:12px}
+ & .finder .find input::placeholder{font-size:var(--text-caption)}
 }}
 @media(max-height:570px){
 .market{
  & .pair img{display:none}
- & .hero .lot-name{font-size:21px}
+ & .hero .lot-name{font-size:var(--text-section)}
  @media (orientation:portrait){ & .hero{flex-basis:30%} }
- & .cmp .pair .pair-name{font-size:12px}
+ & .cmp .pair .pair-name,& .cmp .matrix>button{font-size:var(--text-micro);line-height:1.15}
+ & .cmp .matrix>button:first-child b{font-size:var(--text-sub)}
  & .sheet{gap:8px;padding:12px}
- & .sheet p{font-size:12px}
- & .chips button{font-size:10px;padding:4px}
+ & .sheet p{font-size:var(--text-caption)}
+ & .chips button{font-size:var(--text-micro);padding:4px}
  & .facts{row-gap:3px}
  & .facts b{margin-top:0}
  & .lot img{width:min(15cqw,86cqh)}
@@ -197,7 +198,7 @@
 }}
 @media(max-height:520px) and (orientation:landscape){
 .market{
- --top:36px;--p:9px;--s:13px;grid-template-rows:36px 34px minmax(0,1fr);
+ --top:36px;--p:9px;--s:var(--text-sub);grid-template-rows:36px 34px minmax(0,1fr);
  & .finder :is(.find,.tool,.new){height:34px;border-radius:12px}
  & .pair img,& .facts span,& .topline .search{display:none}
  & .stage>.inspect{flex-direction:row}
@@ -210,13 +211,13 @@
  & .actions button{height:34px}
  & .purchase{display:flex}
  & .purchase>.quote{display:block}
- & .purchase .price{font-size:1.15em}
+ & .purchase .price{font-size:var(--text-card)}
  & .pair .pair-name{min-height:0}
  & .cmp .pair small{display:none}
  & .market-sheet{margin:auto}
  & .sheet{gap:6px}
  & .pair{gap:0}
- & .hero .glass{font-size:10px}
+ & .hero .glass{font-size:var(--text-micro)}
 }}
 @media(prefers-reduced-motion:reduce){.market *,.market *:before,.market *:after{animation:none!important;transition:none!important}}
 .market .comparePhoto{overflow:hidden;border-radius:14px}
@@ -229,11 +230,11 @@
 .market[data-screen=list] .topline .search{display:none}
 .market[data-screen=list] .topline .portal{width:min(100%,186px);grid-column:1/3}
 .market[data-screen=list] .topline .balance{max-width:24vw;padding-inline:10px}
-.market .purchase>.quote>small{font-size:.8em}
+.market .purchase>.quote>small{font-size:var(--text-micro)}
 }
 @media(max-width:900px) and (min-height:626px) and (max-height:756px){.market{--top:83px}}
 @media(min-width:901px) and (max-width:1000px){.market .finder .find{gap:8px;padding-inline:13px}.market .finder .find .category{padding-right:8px}}
-@media(max-height:570px) and (orientation:portrait){.market .matrix>button{font-size:11px}.market .pair .comparePhoto{display:none}.market .pair .pair-name{min-height:auto}.market .matrix small{font-size:10px}}
+@media(max-height:570px) and (orientation:portrait){.market .matrix>button{font-size:var(--text-micro)}.market .pair .comparePhoto{display:none}.market .pair .pair-name{min-height:auto}.market .matrix small{font-size:var(--text-micro)}}
 @media(prefers-reduced-motion:no-preference){
 html:has(.market) ::view-transition-group(*){animation-duration:.28s;animation-timing-function:cubic-bezier(.21,.75,.25,1)}
 html:has(.market) ::view-transition-old(root),html:has(.market) ::view-transition-new(root){animation-duration:.2s}
@@ -241,7 +242,7 @@ html:has(.market) ::view-transition-old(root),html:has(.market) ::view-transitio
 
 @media(max-height:520px) and (orientation:landscape){
  .market .sheet .round{width:27px}
- .market .sheet h2{font-size:17px}
+ .market .sheet h2{font-size:var(--text-card)}
  .market .sheet{padding:9px}
 }
 .market {
@@ -256,11 +257,11 @@ html:has(.market) ::view-transition-old(root),html:has(.market) ::view-transitio
  & .lot :is(b,small,span),& .facts button b,& .identity-text .lot-name,& .quote>*,& .matrix b,& .pair b,& .chips button {
    overflow:hidden;white-space:nowrap;text-overflow:ellipsis;display:block;min-width:0
  }
- & .lot .price { white-space:normal;overflow-wrap:anywhere;font-size:.9em }
+ & .lot .price { white-space:normal;overflow-wrap:anywhere;font-size:var(--text-caption) }
  & .chips button { max-width:40%; text-align:left }
  & .chips svg { display:inline-block }
  & .identity-text { text-align:left;min-width:0 }
- & .lot-name { font:760 2em/1.12 var(--title) }
+ & .lot-name { font:760 var(--text-title)/1.12 var(--title) }
  & .meta { white-space:nowrap;display:block;overflow:hidden;text-overflow:ellipsis }
  & .meta svg { display:inline-block;margin-right:5px }
  & .glass>svg { color:#e3f985 }
@@ -274,23 +275,23 @@ html:has(.market) ::view-transition-old(root),html:has(.market) ::view-transitio
  & .cert p,& .sheet p,& .mini b,& .option { overflow-wrap:anywhere }
  & .cert>:is(a,span):nth-child(n) { width:100%;height:auto;min-height:32px;background:var(--well);border-radius:12px;padding:6px 10px }
  & .cert a svg:last-child { margin-left:auto }
- & .cert small { font-size:.78em }
+ & .cert small { font-size:var(--text-micro) }
  & .cert .paging { margin-left:auto }
  & .purchase .quote { text-align:left }
- & .purchase .price { font-size:clamp(16px,1.7vw,30px) }
+ & .purchase .price { font-size:var(--text-heading) }
  & .pair,& .matrix>button { grid-template-columns:repeat(2,minmax(0,1fr)) }
  & .pair>button { min-width:0 }
  & .matrix b { max-width:64%;justify-self:center }
- & .matrix>button:first-child b { font-size:1.08em }
+ & .matrix>button:first-child b { font-size:var(--text-card) }
  & .market-sheet { max-width:min(92vw,465px);overflow:auto }
  & .sheet h2 { overflow:hidden;text-overflow:ellipsis;white-space:nowrap }
  & .sheet .round { flex:none }
- & .sheet .option { text-align:left;display:flex;justify-content:space-between;align-items:center;gap:6px;min-width:0;padding:10px 12px;min-height:42px;border-radius:12px;background:var(--well) }
+ & .sheet .option { text-align:left;display:flex;justify-content:space-between;align-items:center;gap:6px;min-width:0;padding:10px 12px;min-height:var(--control-h);border-radius:12px;background:var(--well) }
  & .sheet .option[aria-pressed=true] { background:var(--hint);color:var(--hint-ink) }
  & .sheet .option small { flex:none }
  & .fields { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px }
  & .fields .currency { grid-column:1/-1 }
- & .sheet input { width:100%;min-width:0;border-radius:12px;background:var(--well);padding:0 12px;box-shadow:none;height:42px;font-size:16px;color:var(--ink) }
+ & .sheet input { width:100%;min-width:0;border-radius:12px;background:var(--well);padding:0 12px;box-shadow:none;height:var(--control-h);font-size:var(--text-field);color:var(--ink) }
  & .sheet .field:focus { outline:1px solid var(--highlight);border-color:transparent }
  & .mini img { flex:none }
  & .quote .price { letter-spacing:-.038em }
@@ -303,12 +304,12 @@ html:has(.market) ::view-transition-old(root),html:has(.market) ::view-transitio
    &[data-guest=true] { --top:44px; padding-bottom:var(--vertical) }
    & .quote { width:100%;gap:8px }
    & .purchase .quote small { white-space:normal;max-width:48% }
-   & .quote .price { font-size:1.12em }
+   & .quote .price { font-size:var(--text-card) }
    & .matrix b { max-width:100% }
    &:not([data-screen=list]) .nothing { display:flex }
-   & .cert p { font-size:.9em }
-   & .cert .paging { font-size:.8em }
-   & .lot .price { font-size:.82em }
+   & .cert p { font-size:var(--text-caption) }
+   & .cert .paging { font-size:var(--text-micro) }
+   & .lot .price { font-size:var(--text-micro) }
  }
  @media(max-width:600px) {
    & .catalog .lot div:last-child { max-width:26% }
@@ -318,10 +319,10 @@ html:has(.market) ::view-transition-old(root),html:has(.market) ::view-transitio
  @media(max-height:620px) {
    & .sheet { gap:8px;padding:12px }
    & .fields { gap:6px }
-   & .sheet input,& .sheet .option { min-height:34px;height:34px;font-size:13px;padding:0 8px }
-   & .cert { gap:2px;font-size:12px }
+   & .sheet input,& .sheet .option { min-height:34px;height:34px;font-size:var(--text-sub);padding:0 8px }
+   & .cert { gap:2px;font-size:var(--text-caption) }
    & .cert .paging button { width:26px }
-   & .warning { font-size:11px }
+   & .warning { font-size:var(--text-micro) }
  }
  @media(max-height:520px) and (orientation:landscape) {
    & .market-sheet { margin:auto;max-width:92vw;width:min(95vw,600px) }
@@ -335,7 +336,7 @@ html:has(.market) ::view-transition-old(root),html:has(.market) ::view-transitio
    & .mini img { width:38px;height:38px }
  }
 }
-.market .valid { display:block; font-size:.93em }
+.market .valid { display:block; font-size:var(--text-sub) }
 .market .purchase>.quote { display:flex;align-items:center;gap:12px;flex-wrap:wrap }
 .market .purchase>.quote .price { max-width:100% }
 .market .lot img,.market .zoom img { height:auto }
@@ -354,12 +355,12 @@ html:has(.market) ::view-transition-old(root),html:has(.market) ::view-transitio
 }
 
 .market {
- & .guest .verify { padding:0 15px;min-height:44px;border-radius:15px;font-weight:700;white-space:nowrap }
+ & .guest .verify { padding:0 15px;min-height:var(--control-h);border-radius:15px;font-weight:700;white-space:nowrap }
  & .lot .lot-code,& .meta strong { font-variant-numeric:tabular-nums;letter-spacing:.02em }
- & .fields p.currency { color:var(--muted);font-size:.88em }
+ & .fields p.currency { color:var(--muted);font-size:var(--text-caption) }
  @media(max-width:540px) {
    & .topline.guest { gap:6px }
-   & .guest .tool,& .guest .verify { padding:0 9px;font-size:13px;white-space:nowrap }
+   & .guest .tool,& .guest .verify { padding:0 9px;font-size:var(--text-sub);white-space:nowrap }
    & .guest .wordmark span { width:clamp(76px,calc(100vw - 290px),116px) }
  }
  @media(max-width:359px) { & .guest .wordmark span { display:none } }
@@ -390,7 +391,7 @@ html:has(.market) ::view-transition-old(root),html:has(.market) ::view-transitio
     min-height: 0;
     overflow: auto;
     overscroll-behavior: contain;
-    font-size: max(.92em, 14px);
+    font-size: var(--text-body);
     line-height: 1.4;
     overflow-wrap: anywhere;
   }
@@ -400,7 +401,7 @@ html:has(.market) ::view-transition-old(root),html:has(.market) ::view-transitio
   & .records dd { white-space: pre-wrap; font-weight: 640; font-variant-numeric: tabular-nums; }
   & .records li :is(a, span) {
     display: flex; align-items: center; gap: 10px; width: 100%; height: auto;
-    min-height: 44px; padding: 8px 6px; background: none; border-radius: 6px;
+    min-height: var(--control-h); padding: 8px 6px; background: none; border-radius: 6px;
   }
   & .records a:is(:hover, :focus-visible) { background: var(--hint); color: var(--hint-ink); }
   & .records :focus-visible { outline-offset: -2px; }
@@ -413,7 +414,7 @@ html:has(.market) ::view-transition-old(root),html:has(.market) ::view-transitio
   @media (max-width: 380px) {
     & .fields > :has([role="combobox"]) { grid-column: 1 / -1; }
   }
-  & .fields .field { font-size: 15px; height: 42px; border: 1px solid var(--control-line); box-shadow: none; }
+  & .fields .field { font-size: var(--text-card); height: var(--control-h); border: 1px solid var(--control-line); box-shadow: none; }
   & .fields .field:focus-visible { outline: 2px solid var(--selection-edge); }
   & .sheet .actions { flex-shrink: 0; }
   & .find input::placeholder { opacity: 1; }
@@ -422,6 +423,6 @@ html:has(.market) ::view-transition-old(root),html:has(.market) ::view-transitio
   @media (max-height: 520px) and (orientation: landscape) {
     & .inspect:has(.records) .hero { flex-basis: 36%; }
     & .fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    & .sheet:has(.fields) p { font-size: 12px; line-height: 1.2; }
+    & .sheet:has(.fields) p { font-size: var(--text-caption); line-height: 1.2; }
   }
 }

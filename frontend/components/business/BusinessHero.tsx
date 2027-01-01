@@ -42,7 +42,7 @@ export function BusinessHero({ me }: { me: Me }) {
             <p className="t-title1 truncate text-cream">{name}</p>
             <p className="t-sub mt-1 flex flex-wrap items-center gap-2 text-cream/75">
               {verified ? (
-                <span className="inline-flex items-center gap-1 rounded-full bg-lime px-2 py-0.5 text-[12px] font-medium text-ink">
+                <span className="inline-flex items-center gap-1 rounded-full bg-lime px-2 py-0.5 text-[length:var(--text-caption)] font-medium text-ink">
                   <Icon name="check" size={12} /> Verified business
                 </span>
               ) : (
@@ -56,7 +56,7 @@ export function BusinessHero({ me }: { me: Me }) {
         </div>
         <Link
           href={PASSPORT_PATH}
-          className="glass hidden shrink-0 items-center gap-1.5 rounded-full px-3.5 py-2 text-[13px] font-medium text-fg sm:inline-flex"
+          className="glass hidden shrink-0 items-center gap-1.5 rounded-full px-3.5 py-2 text-[length:var(--text-sub)] font-medium text-fg sm:inline-flex"
         >
           <Icon name="pen" size={14} /> Edit profile
         </Link>

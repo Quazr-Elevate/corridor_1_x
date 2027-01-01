@@ -194,6 +194,7 @@ async def _listings(db, user: User, listings: list[tuple]) -> int:
             packaging=packaging, quantity=Decimal(qty), unit="MT", moq=Decimal(moq),
             capacity_per_month=Decimal(cap), capacity_unit="MT", lead_time_days=lead,
             price_per_unit=Decimal(low), price_max=Decimal(high), currency="USD",
+            approved_price_min=Decimal(low), approved_price_max=Decimal(high),
             price_valid_until=today + timedelta(days=90), incoterms=["FOB", "CIF"], port_of_loading=port,
             description=description, photos=[photo],
             # Seeded listings skip the review queue, as seed_demo's do.

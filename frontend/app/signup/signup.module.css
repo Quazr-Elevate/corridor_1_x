@@ -4,7 +4,7 @@
 .lead {
   margin-top: 6px;
   color: var(--muted);
-  font-size: 16px;
+  font-size: var(--text-card);
   line-height: 1.4;
 }
 .details .lead {
@@ -23,8 +23,8 @@
   gap: 0;
 }
 .country button.info {
-  min-height: 44px;
-  width: 44px;
+  min-height: var(--control-h);
+  width: var(--control-h);
   margin-block: -10px -4px;
   color: var(--muted);
 }
@@ -36,7 +36,7 @@
   box-shadow: var(--field-shadow);
   color: var(--fg);
   font:
-    400 16px "DM Sans",
+    400 var(--text-card) "DM Sans",
     sans-serif;
   letter-spacing: inherit;
 }
@@ -68,7 +68,7 @@
 .error,
 .retry {
   margin-top: 8px;
-  font-size: 14px;
+  font-size: var(--text-body);
   color: var(--muted);
 }
 .error,
@@ -209,7 +209,7 @@
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 17px;
-  font-size: 15px;
+  font-size: var(--text-card);
 }
 .verified svg {
   flex: none;
@@ -219,13 +219,13 @@
   padding: 7px;
 }
 .verified p {
-  font-size: 14px;
+  font-size: var(--text-body);
   color: var(--muted);
   margin-top: 2px;
 }
 .secure label.agreement {
   margin-top: 14px;
-  min-height: 44px;
+  min-height: var(--control-h);
   align-items: center;
   gap: 9px;
 }
@@ -234,7 +234,7 @@
 }
 .agreement > span:last-child > span {
   font:
-    400 14px/1.4 "DM Sans",
+    400 var(--text-body)/1.4 "DM Sans",
     sans-serif;
   letter-spacing: inherit;
   color: var(--fg);
@@ -277,7 +277,7 @@
 }
 @media (max-width: 899px), (max-height: 830px) {
   .details .lead {
-    font-size: 15px;
+    font-size: var(--text-card);
     margin: 5px 0 19px;
   }
   .verified {
@@ -290,7 +290,7 @@
 @media (max-width: 899px) and (max-height: 735px), (max-width: 350px), (max-height: 680px) {
   .lead,
   .details .lead {
-    font-size: 14px;
+    font-size: var(--text-body);
     margin: 4px 0 0;
   }
   .details .lead {
@@ -306,7 +306,7 @@
   }
   .agreement > span:last-child > span,
   .agreement a {
-    font-size: 13px;
+    font-size: var(--text-sub);
   }
   .secure label.agreement {
     gap: 6px;

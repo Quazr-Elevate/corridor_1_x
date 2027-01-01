@@ -119,7 +119,7 @@ export function SignupChart({ data, className }: { data: ReadonlyArray<TimelineP
                   dy="0.35em"
                   textAnchor="end"
                   className="t-label fill-current text-fg-2"
-                  style={{ fontSize: 12 }}
+                  style={{ fontSize: "var(--text-caption)" }}
                 >
                   {Number.isInteger(t) ? t : t.toFixed(1)}
                 </text>
@@ -160,7 +160,7 @@ export function SignupChart({ data, className }: { data: ReadonlyArray<TimelineP
                 textAnchor={k === 0 ? "start" : k === labelIdx.length - 1 ? "end" : "middle"}
                 dx={k === 0 ? -slot / 2 + gap / 2 : k === labelIdx.length - 1 ? slot / 2 - gap / 2 : 0}
                 className="t-label fill-current text-fg-2"
-                style={{ fontSize: 12 }}
+                style={{ fontSize: "var(--text-caption)" }}
               >
                 {i === n - 1 ? "TODAY" : dayLabel(data[i].date).toUpperCase()}
               </text>

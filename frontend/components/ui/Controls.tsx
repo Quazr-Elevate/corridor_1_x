@@ -54,7 +54,7 @@ export function Segmented<T extends string>({
             onClick={() => onChange(o.value)}
             className={cn(
               "relative inline-flex shrink-0 items-center gap-1.5 rounded-full font-medium transition-colors duration-300",
-              size === "md" ? "h-9 px-4 text-[14px]" : "h-8 px-3 text-[13px]",
+              size === "md" ? "h-9 px-4 text-[length:var(--text-body)]" : "h-8 px-3 text-[length:var(--text-sub)]",
               active ? "text-fg" : "text-fg-3 hover:text-fg-2",
             )}
           >
@@ -130,7 +130,7 @@ export function Rail({ steps, className }: { steps: ReadonlyArray<RailStep>; cla
             <div className="flex w-full items-center">
               <span
                 className={cn(
-                  "t-code relative z-10 grid size-7 shrink-0 place-items-center rounded-full text-[11px]",
+                  "t-code relative z-10 grid size-7 shrink-0 place-items-center rounded-full text-[length:var(--text-micro)]",
                   s.state === "done" && "solid",
                   s.state === "current" && "bg-lime text-ink shadow-[0_0_0_5px_rgb(196_216_46/0.22)]",
                   s.state === "todo" && "well text-fg-3",
@@ -176,9 +176,9 @@ export function Rail({ steps, className }: { steps: ReadonlyArray<RailStep>; cla
    Sizes match Button: sm 36px · md 44px · lg 52px (default). */
 
 const HOLD_SIZES = {
-  sm: { cls: "h-9 gap-1.5 rounded-[12px] px-3.5 text-[13px]", icon: 15 },
-  md: { cls: "h-11 gap-2 rounded-control px-5 text-[14px]", icon: 16 },
-  lg: { cls: "h-[52px] gap-2 rounded-field px-6 text-[15px]", icon: 18 },
+  sm: { cls: "h-9 gap-1.5 rounded-[12px] px-3.5 text-[length:var(--text-sub)]", icon: 15 },
+  md: { cls: "h-[var(--control-h)] gap-2 rounded-control px-5 text-[length:var(--text-body)]", icon: 16 },
+  lg: { cls: "h-11 gap-2 rounded-field px-6 text-[length:var(--text-card)]", icon: 18 },
 } as const;
 
 export function HoldButton({
@@ -291,8 +291,13 @@ export function HoldButton({
       : tone === "danger"
         ? "bg-danger-soft text-danger"
         : "solid";
+  // Danger is a CSS variable, so Tailwind can't build an opacity modifier for it.
   const fillCls =
-    tone === "commit" ? "bg-ink/15" : tone === "danger" ? "bg-danger/20" : "bg-lime/30";
+    tone === "commit"
+      ? "bg-ink/15"
+      : tone === "danger"
+        ? "bg-[color-mix(in_srgb,var(--c-danger)_30%,transparent)]"
+        : "bg-lime/30";
 
   return (
     <button
@@ -346,7 +351,7 @@ export function HoldButton({
           <Icon name={icon} size={sz.icon} />
         )}
         {children}{" "}
-        <span className={cn("t-label", "opacity-60", size === "sm" ? "ml-0.5 text-[10px]" : "ml-1")}>
+        <span className={cn("t-label", "opacity-60", size === "sm" ? "ml-0.5 text-[length:var(--text-micro)]" : "ml-1")}>
           Hold
         </span>
       </span>
@@ -434,7 +439,7 @@ export function ChoiceChips<T extends string>({
             aria-pressed={on}
             onClick={() => toggle(o.value)}
             className={cn(
-              "control-button inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-[13px] font-medium transition-[box-shadow,background-color,color] duration-300 ease-expo",
+              "control-button inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-[length:var(--text-sub)] font-medium transition-[box-shadow,background-color,color] duration-300 ease-expo",
               on ? "solid" : "relief-sm text-fg-2 hover:text-fg",
             )}
           >

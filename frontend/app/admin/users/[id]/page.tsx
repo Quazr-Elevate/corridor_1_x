@@ -364,8 +364,6 @@ export default function AccountDetailPage() {
   if (!user) return <DetailSkeleton />;
 
   const missing = user.missingMandatoryFields;
-  const MANDATORY_TOTAL = MANDATORY_FIELDS.length + missing.filter((k) => k.startsWith("kyb:")).length;
-  const filled = MANDATORY_TOTAL - missing.length;
   const title = user.businessName || displayValue(user.businessProfile?.legalName) || user.email;
   const passportPlace = [displayValue(user.businessProfile?.state), displayValue(user.businessProfile?.country)]
     .filter(Boolean)
@@ -444,7 +442,7 @@ export default function AccountDetailPage() {
                   <div className="flex items-start gap-5">
                     <div className="text-right">
                       <p className="t-label text-fg-3">Ref</p>
-                      <p className="t-code mt-1 text-[22px] text-fg" title={user.userId}>
+                      <p className="t-code mt-1 text-[length:var(--text-section)] text-fg" title={user.userId}>
                         {refId("USR", user.userId)}
                       </p>
                     </div>
@@ -466,13 +464,13 @@ export default function AccountDetailPage() {
                   <div className="min-w-0">
                     <dt className="t-label text-fg-3">Mandatory fields</dt>
                     <dd className="mt-1.5">
-                      <span className="tabular text-[20px] font-medium tracking-[-0.025em] text-fg">
-                        {filled}
-                        <span className="text-fg-3"> / {MANDATORY_TOTAL}</span>
+                      <span className="tabular text-[length:var(--text-section)] font-medium tracking-[-0.025em] text-fg">
+                        {user.mandatoryApproved}
+                        <span className="text-fg-3"> / {user.mandatoryTotal}</span>
                       </span>
                       <Progress
-                        value={filled}
-                        max={MANDATORY_TOTAL}
+                        value={user.mandatoryApproved}
+                        max={user.mandatoryTotal}
                         label="Required items in"
                         className="mt-2 max-w-[180px]"
                       />
@@ -555,7 +553,7 @@ export default function AccountDetailPage() {
                 <Card as="section" aria-labelledby="mand-h" className="p-6 sm:p-7">
                   <SectionTitle
                     title={<span id="mand-h">Mandatory fields</span>}
-                    meta={`${filled}/${MANDATORY_TOTAL} filled`}
+                    meta={`${user.mandatoryApproved}/${user.mandatoryTotal} complete`}
                   />
                   <p className="t-sub mt-1 text-fg-3">Required for the Verified badge.</p>
                   <FieldGrid
@@ -929,11 +927,11 @@ function FieldGrid({
         const mandatory = MANDATORY_FIELDS.some((m) => m.key === f.key && m.source === f.source);
         const tag = mandatory ? (
           missing.includes(f.key) ? (
-            <Chip tone="move" noIcon className="h-5 px-2 text-[11px]">
+            <Chip tone="move" noIcon className="h-5 px-2 text-[length:var(--text-micro)]">
               Missing
             </Chip>
           ) : (
-            <Chip tone="verified" noIcon className="h-5 px-2 text-[11px]">
+            <Chip tone="verified" noIcon className="h-5 px-2 text-[length:var(--text-micro)]">
               Filled
             </Chip>
           )
@@ -984,7 +982,7 @@ function FieldGrid({
               type={f.kind === "tel" ? "tel" : f.kind === "url" ? "url" : "text"}
               inputMode={f.kind === "tel" ? "tel" : f.kind === "url" ? "url" : undefined}
               hint={f.kind === "list" ? "Separate with commas." : f.hint}
-              inputClassName={f.mono ? "font-mono text-[14px]" : undefined}
+              inputClassName={f.mono ? "font-mono text-[length:var(--text-body)]" : undefined}
               onChange={(e) => onChange(k, e.target.value)}
             />
           );
@@ -1023,7 +1021,7 @@ function FieldGrid({
               <p className="t-label text-fg-3">{f.label}</p>
               {tag}
             </div>
-            <div className={cn("mt-2 break-words text-[14.5px] leading-snug text-fg", f.mono && "t-code text-[13px]")}>
+            <div className={cn("mt-2 break-words text-[length:var(--text-body)] leading-snug text-fg", f.mono && "t-code text-[length:var(--text-sub)]")}>
               {value ?? <span className="text-fg-3">Not filled</span>}
             </div>
           </div>

@@ -1410,6 +1410,14 @@ yearly sanctions re-screen per verified company from its verification date.
 Marking a recurring obligation done adds the next one. A confirmed report
 credits the reporter with an `ADJUSTMENT` line (`approach_report:{id}`).
 
+## Approved price (`0059_approved_price`)
+
+CX-225 (A-071).
+
+| Column on `products` | Notes |
+|---|---|
+| `approved_price_min`, `approved_price_max` | numeric(12,2), null. The price range a reviewer last approved, set when a listing is published and when an edit that changes the price is approved. A live price edit of more than 20% from it goes to review. Backfill: published and paused listings take their current price |
+
 ## Data retention (`0058_retention`)
 
 M6 · S14, CX-057, CX-015 (A-088, A-090).

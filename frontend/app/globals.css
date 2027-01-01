@@ -133,7 +133,7 @@
     color: var(--c-fg);
     font-family: Switzer, ui-sans-serif, system-ui, -apple-system, "Segoe UI",
       sans-serif;
-    font-size: 15px;
+    font-size: var(--text-body);
     line-height: 1.55;
     overflow-x: clip;
   }
@@ -371,67 +371,67 @@
 
   /* ── Type scale — Switzer, Fragment Mono for codes ─────────── */
   .t-hero {
-    font-size: clamp(40px, 5vw, 60px);
+    font-size: var(--text-figure);
     font-weight: 500;
     line-height: 1;
     letter-spacing: -0.045em;
   }
   .t-large {
-    font-size: clamp(30px, 3.1vw, 40px);
+    font-size: var(--text-title);
     font-weight: 500;
     line-height: 1.06;
     letter-spacing: -0.035em;
   }
   .t-title1 {
-    font-size: 28px;
+    font-size: var(--text-title);
     font-weight: 500;
     line-height: 1.14;
     letter-spacing: -0.03em;
   }
   .t-title2 {
-    font-size: 22px;
+    font-size: var(--text-section);
     font-weight: 500;
     line-height: 1.2;
     letter-spacing: -0.025em;
   }
   .t-title3 {
-    font-size: 18px;
+    font-size: var(--text-section);
     font-weight: 600;
     line-height: 1.3;
     letter-spacing: -0.015em;
   }
   .t-headline {
-    font-size: 15px;
+    font-size: var(--text-card);
     font-weight: 600;
     line-height: 1.35;
     letter-spacing: -0.005em;
   }
   .t-body {
-    font-size: 15px;
+    font-size: var(--text-body);
     line-height: 1.55;
   }
   .t-callout {
-    font-size: 14px;
+    font-size: var(--text-body);
     line-height: 1.45;
   }
   .t-sub {
-    font-size: 13px;
+    font-size: var(--text-sub);
     line-height: 1.4;
   }
   .t-foot {
-    font-size: 12px;
+    font-size: var(--text-caption);
     line-height: 1.35;
   }
   .t-label {
     font-family: var(--font-mono), "Fragment Mono", ui-monospace, monospace;
-    font-size: 11px;
+    font-size: var(--text-micro);
     line-height: 1.3;
     letter-spacing: 0.06em;
     text-transform: uppercase;
   }
   .t-code {
     font-family: var(--font-mono), "Fragment Mono", ui-monospace, monospace;
-    font-size: 12.5px;
+    font-size: var(--text-caption);
     letter-spacing: 0.01em;
   }
 }
@@ -613,7 +613,7 @@
 @media (min-width: 900px) {
   .sheet-layer {
     align-items: center;
-    padding: clamp(12px, 1.6vw, 24px);
+    padding: clamp(12px, 1.6vw, 22px);
     --sheet-offset: 0 8px;
   }
   .sheet-layer[data-placement="drawer"] {
@@ -621,7 +621,7 @@
     --sheet-offset: 32px 0;
   }
   body dialog[open][data-placement="drawer"]:not(.keyboard) {
-    margin: auto clamp(12px, 1.6vw, 24px) auto auto;
+    margin: auto clamp(12px, 1.6vw, 22px) auto auto;
     --sheet-offset: 32px 0;
   }
 }
@@ -656,7 +656,7 @@
   font-family: "DM Sans", sans-serif;
 }
 .discard-changes h2, .sheet-layer[data-surface="trader"] h2 {
-  font: 760 21px/1.2 "Nunito Sans", sans-serif;
+  font: 760 var(--text-section)/1.2 "Nunito Sans", sans-serif;
   letter-spacing: -.035em;
 }
 .discard-changes::backdrop {

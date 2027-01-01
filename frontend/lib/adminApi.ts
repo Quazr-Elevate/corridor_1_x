@@ -765,6 +765,10 @@ export interface UserDetail {
   verificationRejectedReason: string | null;
   verificationRejectedItems: string[];
   missingMandatoryFields: string[];
+  /** Required profile fields and documents for the business's country. */
+  mandatoryTotal: number;
+  /** How many are settled: the field is filled, the document approved. */
+  mandatoryApproved: number;
   security?: AccountSecurity | null;
   /** Every KYB decision on the business and its documents, newest first. */
   reviewHistory: ReviewEvent[];

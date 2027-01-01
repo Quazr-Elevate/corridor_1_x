@@ -541,7 +541,8 @@ The Increased Contrast media query hardens `fg-2`, `fg-3` and `line` (`globals.c
 | Token | Values |
 |---|---|
 | Fonts | `font-sans` = **Switzer**; `font-mono` = **Fragment Mono** (`--font-mono`) for codes and eyebrows |
-| Type scale (classes in `globals.css`) | `t-hero`, `t-large`, `t-title1`, `t-title2`, `t-title3`, `t-headline`, `t-body`, `t-callout`, `t-sub`, `t-foot`, `t-label` (mono uppercase eyebrow), `t-code` (IDs, amounts) |
+| Type scale and control height | `--text-*` and `--control-h` in `app/type.css`; values and uses in `frontend/DESIGN.md`. `npm run lint` rejects other font sizes |
+| Type classes (in `globals.css`, same scale) | `t-hero`, `t-large`, `t-title1`, `t-title2`, `t-title3`, `t-headline`, `t-body`, `t-callout`, `t-sub`, `t-foot`, `t-label` (mono uppercase eyebrow), `t-code` (IDs, amounts) |
 | Radius | `rounded-card` 28px · `rounded-sheet` 34px · `rounded-control` 14px · `rounded-field` 16px |
 | Page width | `max-w-page` 1180px (default) · `max-w-page-wide` 1320px (tables, grids) · screen `3xl` = 1920px |
 | Easing | `ease-expo` `cubic-bezier(0.16,1,0.3,1)` for arrivals; `ease-calm` `cubic-bezier(0.45,0,0.55,1)` |

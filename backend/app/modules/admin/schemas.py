@@ -260,6 +260,10 @@ class UserDetail(CamelModel):
     verification_rejected_reason: str | None
     verification_rejected_items: list[str] = []
     missing_mandatory_fields: list[str]
+    #: Required profile fields and documents, and how many are settled: the
+    #: field is filled, the document approved.
+    mandatory_total: int
+    mandatory_approved: int
     security: AccountSecurityOut | None = None
     #: Every KYB decision on this business and its documents, newest first.
     review_history: list[ReviewEvent] = []

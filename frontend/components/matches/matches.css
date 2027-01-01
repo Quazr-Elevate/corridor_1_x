@@ -18,9 +18,9 @@
     display: none;
   }
   grid-template-rows: 44px minmax(0, 1fr);
-  font-size: clamp(14px, 1.05vw, 18px);
+  font-size: var(--text-body);
   .topline {
-    font-size: 14px;
+    font-size: var(--text-body);
   }
   .primary-nav [aria-current] {
     background: var(--ink);
@@ -53,7 +53,7 @@
     gap: 10px;
   }
   .rfq-heading h1 {
-    font-size: clamp(31px, 2.9vw, 54px);
+    font-size: var(--text-title);
     letter-spacing: -0.054em;
     margin-right: auto;
   }
@@ -64,10 +64,10 @@
     border-radius: 40px;
     background: var(--paper);
     box-shadow: var(--shadow);
-    font-size: clamp(13px, 0.97vw, 16px);
+    font-size: var(--text-sub);
     font-weight: 600;
     padding: 0 17px;
-    height: 42px;
+    height: var(--control-h);
   }
   .rfq-chip {
     box-shadow: 0 0 0 1px var(--rule);
@@ -92,7 +92,7 @@
   .rfq-tabs button {
     position: relative;
     isolation: isolate;
-    padding-inline: clamp(12px, 1.55vw, 32px);
+    padding-inline: clamp(12px, 1.55vw, 21px);
     flex: auto;
     font-weight: 570;
   }
@@ -111,7 +111,7 @@
   }
   .rfq-tabs b {
     font-weight: 560;
-    font-size: 0.86em;
+    font-size: var(--text-caption);
     min-width: 1.6em;
     line-height: 1.6;
   }
@@ -148,7 +148,7 @@
     max-height: clamp(104px, 14dvh, 160px);
     text-align: left;
     position: relative;
-    gap: clamp(9px, 1vw, 19px);
+    gap: clamp(9px, 1vw, 14px);
     padding-inline: 15px;
     border-radius: calc(var(--radius) - 6px);
     min-height: 0;
@@ -173,7 +173,7 @@
     display: block;
     overflow: hidden;
     flex: none;
-    width: clamp(46px, 4.4vw, 76px);
+    width: clamp(46px, 4.4vw, 60px);
     aspect-ratio: 1;
     border-radius: 15px;
     background: var(--well);
@@ -185,7 +185,7 @@
     min-width: 0;
   }
   .rfq-label b {
-    font: 760 clamp(16px, 1.32vw, 25px)/1.24 var(--title);
+    font: 760 var(--text-section)/1.24 var(--title);
     letter-spacing: -0.039em;
   }
   .rfq-label b,
@@ -198,7 +198,7 @@
     text-overflow: ellipsis;
   }
   .rfq-label small {
-    font-size: clamp(13px, 1vw, 17px);
+    font-size: var(--text-sub);
     gap: 7px;
     white-space: nowrap;
     overflow: hidden;
@@ -232,7 +232,7 @@
     gap: 7px;
     flex: none;
     color: var(--muted);
-    font-size: clamp(13px, 0.98vw, 16px);
+    font-size: var(--text-sub);
     font-weight: 650;
     font-variant-numeric: tabular-nums;
     min-width: 5.6em;
@@ -267,7 +267,7 @@
     height: 100%;
     grid-template-rows: minmax(0, 1fr) auto auto auto;
     grid-template-columns: minmax(0, 1fr);
-    --sp: clamp(18px, 2.3vw, 42px);
+    --sp: clamp(18px, 2.3vw, 31px);
     --sy: clamp(12px, 2.7dvh, 34px);
     container-type: inline-size;
     animation: rfq-in 0.36s var(--ease);
@@ -319,7 +319,7 @@
     opacity: 0.9;
   }
   .rfq-hero h2 {
-    font-size: clamp(26px, 5.6cqw, 52px);
+    font-size: var(--text-heading);
   }
   .rfq-facts {
     display: grid;
@@ -335,7 +335,7 @@
   }
   .rfq-facts b {
     display: block;
-    font-size: clamp(16px, 2.8cqw, 26px);
+    font-size: var(--text-section);
     margin-top: 4px;
     letter-spacing: -0.03em;
   }
@@ -359,7 +359,7 @@
   }
   .rfq-note p {
     margin-top: 4px;
-    font-size: clamp(13px, 0.99vw, 16px);
+    font-size: var(--text-sub);
     color: var(--muted);
     white-space: normal;
     display: -webkit-box;
@@ -379,7 +379,7 @@
     justify-content: center;
     min-width: 45%;
     padding: 0 18px;
-    height: clamp(45px, 6.1dvh, 64px);
+    height: var(--control-h);
     border-radius: 40px;
     gap: 13px;
   }
@@ -388,7 +388,7 @@
   }
   .rfq-footer {
     justify-content: space-between;
-    font-size: clamp(13px, 0.97vw, 16px);
+    font-size: var(--text-sub);
     color: var(--muted);
     padding-inline: 3px;
   }
@@ -494,10 +494,10 @@
       padding-inline: 12px;
     }
     .rfq-label b {
-      font-size: 16px;
+      font-size: var(--text-card);
     }
     .rfq-tabs {
-      font-size: 13px;
+      font-size: var(--text-sub);
     }
     .rfq-chip {
       padding: 0 13px;
@@ -515,7 +515,7 @@
       gap: 8px;
     }
     .rfq-heading h1 {
-      font-size: 29px;
+      font-size: var(--text-title);
     }
     .rfq-preview {
       --sy: 12px;
@@ -542,7 +542,7 @@
       gap: clamp(8px, 1.4dvh, 16px);
     }
     .rfq-heading h1 {
-      font-size: clamp(25px, 7.3vw, 33px);
+      font-size: var(--text-title);
     }
     .rfq-heading .theme,
     .sort span,
@@ -555,7 +555,7 @@
     }
     .rfq-tabs {
       width: 100%;
-      font-size: 13px;
+      font-size: var(--text-sub);
     }
     .rfq-tabs button {
       gap: 4px;
@@ -579,10 +579,10 @@
       max-height: 116px;
     }
     .rfq-label b {
-      font-size: clamp(16px, 4.25vw, 20px);
+      font-size: var(--text-card);
     }
     .rfq-time {
-      font-size: 12px;
+      font-size: var(--text-caption);
       min-width: 5.4em;
     }
     .rfq-time > span svg,
@@ -641,7 +641,7 @@
     .topline .balance {
       width: auto;
       padding: 0 9px;
-      font-size: 13px;
+      font-size: var(--text-sub);
       gap: 4px;
     }
     .topline .wordmark span {
@@ -669,7 +669,7 @@
     }
     .rfq-tabs button {
       padding: 0 4px;
-      font-size: 12px;
+      font-size: var(--text-caption);
     }
     .rfq-row {
       padding-inline: 6px;
@@ -678,33 +678,33 @@
       width: 40px;
     }
     .rfq-label b {
-      font-size: 15px;
+      font-size: var(--text-card);
     }
     .rfq-label small {
-      font-size: 12px;
+      font-size: var(--text-caption);
       gap: 4px;
     }
     .rfq-time {
-      font-size: 11px;
+      font-size: var(--text-micro);
     }
     .rfq-tools small {
-      font-size: 10px;
+      font-size: var(--text-micro);
     }
     .rfq-preview {
       --sp: 12px;
     }
     .rfq-actions .primary {
-      font-size: 13px;
+      font-size: var(--text-sub);
       padding-inline: 11px;
     }
     .rfq-content {
       padding: 20px;
     }
     .rfq-facts b {
-      font-size: 14px;
+      font-size: var(--text-body);
     }
     .rfq-facts small {
-      font-size: 11px;
+      font-size: var(--text-micro);
     }
   }
   @media (max-height: 550px) {
@@ -727,7 +727,7 @@
       gap: 7px;
     }
     .rfq-heading h1 {
-      font-size: 24px;
+      font-size: var(--text-heading);
     }
     .rfq-heading .theme,
     .rfq-chip {
@@ -751,7 +751,7 @@
       grid-column: 1/-1;
     }
     .rfq-heading h1 {
-      font-size: 20px;
+      font-size: var(--text-section);
     }
     .rfq-heading .rfq-chip span {
       max-width: 6vw;
@@ -764,7 +764,7 @@
       grid-row: 1/4;
     }
     .rfq-hero h2 {
-      font-size: 20px;
+      font-size: var(--text-section);
     }
     .rfq-sheet:has(.rfq-hero) .dismiss {
       left: 12px;

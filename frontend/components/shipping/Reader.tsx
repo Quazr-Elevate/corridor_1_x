@@ -144,7 +144,7 @@ export function Reader({
           "pdfjs-dist/build/pdf.worker.min.mjs",
           import.meta.url,
         ).toString();
-        const task = lib.getDocument({ data, isEvalSupported: false, enableXfa: false });
+        const task = lib.getDocument({ data, enableXfa: false });
         release = () => {
           void task.destroy();
         };

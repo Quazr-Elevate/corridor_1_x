@@ -61,7 +61,7 @@
 .op-head h1,
 .op-head .t-large {
   font:
-    750 clamp(23px, 2.45vw, 36px) / 1.16 "Nunito Sans",
+    750 var(--text-title) / 1.16 "Nunito Sans",
     sans-serif;
   letter-spacing: -0.047em;
   margin: 0;
@@ -90,7 +90,7 @@
 .op-filter,
 .op-find,
 .op-link {
-  font-size: 13px;
+  font-size: var(--text-sub);
   min-height: 36px;
   display: flex;
   align-items: center;
@@ -148,7 +148,7 @@
   white-space: normal;
   text-align: left;
   line-height: 1.15;
-  min-height: 42px;
+  min-height: var(--control-h);
 }
 .op-options .ct-choice svg:last-child:not(:first-child) {
   margin-left: auto;
@@ -191,7 +191,7 @@
   min-height: 100px;
   height: 100%;
   color: var(--ct-muted);
-  font-size: 14px;
+  font-size: var(--text-body);
   text-align: center;
   padding: 14px;
 }
@@ -208,7 +208,7 @@
 }
 .op-paper,
 .op-work .relief:not(.op-records) {
-  padding: clamp(13px, 1.5vw, 23px);
+  padding: clamp(13px, 1.5vw, 20px);
 }
 .op-work .well {
   border: 1px solid var(--ct-rule);
@@ -294,7 +294,7 @@
   width: 100%;
   padding: 7px 10px;
   text-align: left;
-  font-size: 14px;
+  font-size: var(--text-body);
   border-radius: 14px;
   justify-content: space-between;
 }
@@ -306,7 +306,7 @@
 .op-line small {
   display: block;
   color: var(--ct-muted);
-  font-size: 12px;
+  font-size: var(--text-caption);
   margin-top: 4px;
 }
 .op-line > svg,
@@ -339,7 +339,7 @@
   min-height: 52px;
   gap: 5px;
   flex: none;
-  font-size: 12px;
+  font-size: var(--text-caption);
   color: var(--ct-muted);
   font-variant-numeric: tabular-nums;
 }
@@ -386,7 +386,7 @@
   gap: 10px;
 }
 .op-read > .op-scroll {
-  padding: clamp(12px, 1.4vw, 22px);
+  padding: clamp(12px, 1.4vw, 19px);
 }
 .op-work .op-stack > * {
   min-width: 0;
@@ -402,7 +402,7 @@
   min-width: 0;
 }
 .op-baseline {
-  font-size: 12px;
+  font-size: var(--text-caption);
   color: var(--ct-muted);
   line-height: 1.4;
 }
@@ -454,7 +454,7 @@
   }
   .op-floor {
     min-height: 48px;
-    font-size: 11px;
+    font-size: var(--text-micro);
     gap: 4px;
   }
   .op-floor > span {
@@ -466,18 +466,18 @@
   }
   .op-line {
     gap: 8px;
-    font-size: 13px;
+    font-size: var(--text-sub);
     padding: 6px;
   }
   .op-line small {
-    font-size: 11px;
+    font-size: var(--text-micro);
   }
   .op-glyph {
     width: 34px;
     height: 34px;
   }
   .op-head h1 {
-    font-size: 23px;
+    font-size: var(--text-heading);
   }
   .op-links {
     flex: 1;
@@ -485,7 +485,7 @@
   .op-links button {
     flex: 1;
     padding-inline: 5px;
-    font-size: 12px;
+    font-size: var(--text-caption);
   }
   .op-links:has(button:nth-child(4)) {
     display: none;
@@ -498,7 +498,7 @@
   .op-head .ct-primary {
     height: 36px;
     padding: 0 10px;
-    font-size: 12px;
+    font-size: var(--text-caption);
   }
 }
 @media (max-width: 480px) {
@@ -507,7 +507,7 @@
   }
   .op-options .ct-choice {
     padding: 6px;
-    font-size: 13px;
+    font-size: var(--text-sub);
   }
   .op-options .ct-choice svg:first-child {
     display: none;
@@ -519,7 +519,7 @@
     gap: 6px;
   }
   .op-head h1 {
-    font-size: 22px;
+    font-size: var(--text-section);
   }
   .op-links button {
     min-height: 31px;
@@ -558,14 +558,14 @@
   min-height: 0;
 }
 .op-dashboard h2 {
-  font-size: clamp(18px, 1.5vw, 24px);
+  font-size: var(--text-section);
 }
 .op-queues {
   grid-row: 1/3;
 }
 .op-queues .op-line {
   flex: 1;
-  font-size: clamp(14px, 1.15vw, 18px);
+  font-size: var(--text-card);
   gap: 14px;
   position: relative;
 }
@@ -579,7 +579,7 @@
   background: var(--ct-rule);
 }
 .op-queues .op-line strong {
-  font: 730 23px "Nunito Sans";
+  font: 730 var(--text-heading) "Nunito Sans";
 }
 .op-queues .op-glyph {
   width: 46px;
@@ -597,7 +597,7 @@
   background: color-mix(in srgb, var(--ct-gold) 11%, transparent);
 }
 .op-trend .op-link {
-  font-size: 12px;
+  font-size: var(--text-caption);
   min-height: 30px;
   padding: 0 9px;
 }
@@ -612,13 +612,13 @@
   align-items: baseline;
 }
 .op-sum strong {
-  font: 750 clamp(26px, 3vw, 43px) / 1 "Nunito Sans";
+  font: 750 var(--text-title) / 1 "Nunito Sans";
   letter-spacing: -0.04em;
 }
 .op-sum small,
 .op-status span {
   color: var(--ct-muted);
-  font-size: 12px;
+  font-size: var(--text-caption);
 }
 .op-status {
   display: grid;
@@ -628,7 +628,7 @@
   display: flex;
   flex-direction: column;
   gap: 3px;
-  font-size: 18px;
+  font-size: var(--text-section);
 }
 .op-status span:before {
   content: "";
@@ -678,13 +678,13 @@
     linear-gradient(100deg, #0a110ff5, #10191866 70%, transparent), url("/media/gen/port-night-1024.webp");
 }
 .op-launch > div {
-  padding: clamp(22px, 5vw, 74px);
+  padding: clamp(22px, 5vw, 68px);
   max-width: 570px;
   display: grid;
   gap: 20px;
 }
 .op-launch h2 {
-  font-size: clamp(28px, 4vw, 46px);
+  font-size: var(--text-figure);
   line-height: 1;
 }
 .op-launch form {
@@ -706,7 +706,7 @@
   gap: 12px;
 }
 .op-dir-columns {
-  font-size: 12px;
+  font-size: var(--text-caption);
   color: var(--ct-muted);
   padding: 10px;
   border-bottom: 1px solid var(--ct-rule);
@@ -718,7 +718,7 @@
   margin-top: 2px;
 }
 .op-directory .op-line > span:nth-child(4) {
-  font-size: 12px;
+  font-size: var(--text-caption);
 }
 .op-dir-top {
   display: flex;
@@ -741,12 +741,12 @@
   align-self: flex-start;
 }
 .op-file .t-title1 {
-  font-size: clamp(19px, 2vw, 28px);
+  font-size: var(--text-title);
   margin-top: 3px;
 }
 .op-file p.t-callout {
   margin-top: 3px;
-  font-size: 13px;
+  font-size: var(--text-sub);
 }
 .op-file .op-pane {
   padding: 2px;
@@ -775,7 +775,7 @@
   .op-directory .op-line {
     grid-template-columns: minmax(0, 1fr) auto 16px;
     row-gap: 6px;
-    font-size: 12px;
+    font-size: var(--text-caption);
   }
   .op-directory .op-line > span:nth-child(3) {
     grid-area: 2 / 1;
@@ -784,7 +784,7 @@
     grid-area: 2 / 2 / 3 / 4;
     text-align: right;
     color: var(--ct-muted);
-    font-size: 11px;
+    font-size: var(--text-micro);
   }
   .op-directory .op-line > span:nth-child(4) small {
     text-align: right;
@@ -804,7 +804,7 @@
     padding: 15px;
   }
   .op-status span {
-    font-size: 11px;
+    font-size: var(--text-micro);
   }
 }
 @container (max-width:685px) {
@@ -820,7 +820,7 @@
     padding: 11px 14px;
   }
   .op-queues .op-line {
-    font-size: 13px;
+    font-size: var(--text-sub);
     gap: 10px;
     padding: 3px 4px;
   }
@@ -828,7 +828,7 @@
     top: -2px;
   }
   .op-queues .op-line strong {
-    font-size: 17px;
+    font-size: var(--text-card);
   }
   .op-queues .op-line small {
     display: none;
@@ -842,16 +842,16 @@
     width: 16px;
   }
   .op-dashboard h2 {
-    font-size: 16px;
+    font-size: var(--text-card);
   }
   .op-dashboard .op-baseline {
-    font-size: 11px;
+    font-size: var(--text-micro);
   }
   .op-sum strong {
-    font-size: 20px;
+    font-size: var(--text-section);
   }
   .op-status > * {
-    font-size: 15px;
+    font-size: var(--text-card);
     gap: 1px;
   }
   .op-chart {
@@ -881,7 +881,7 @@
     border-radius: 9px;
   }
   .op-sum strong {
-    font-size: 20px;
+    font-size: var(--text-section);
   }
   .op-launch > div {
     gap: 10px;
@@ -961,11 +961,11 @@
   margin: 24px 0;
 }
 .op-request dt {
-  font-size: 13px;
+  font-size: var(--text-sub);
   color: var(--ct-muted);
 }
 .op-request dd {
-  font-size: 16px;
+  font-size: var(--text-card);
   font-weight: 620;
   overflow-wrap: anywhere;
 }
@@ -993,7 +993,7 @@
 }
 .op-finance-cell:enabled span:first-child:after {
   content: "→";
-  font-size: 16px;
+  font-size: var(--text-card);
   color: var(--ct-muted);
 }
 
@@ -1018,10 +1018,10 @@
   border-radius: 16px;
   background: var(--ct-well);
   color: var(--ct-muted);
-  font-size: 13px;
+  font-size: var(--text-sub);
 }
 .op-totals dd {
-  font: 750 24px/1.2 "Nunito Sans", sans-serif;
+  font: 750 var(--text-heading)/1.2 "Nunito Sans", sans-serif;
   color: var(--ct-text);
   font-variant-numeric: tabular-nums;
   margin-top: 4px;
@@ -1040,7 +1040,7 @@
   gap: 4px;
 }
 .op-flags > span {
-  font-size: 12px;
+  font-size: var(--text-caption);
   font-weight: 600;
   background: color-mix(in srgb, var(--ct-gold) 10%, transparent);
   color: var(--ct-gold);
@@ -1073,13 +1073,13 @@
     gap: 3px;
   }
   .op-staff .op-flags > span {
-    font-size: 11px;
+    font-size: var(--text-micro);
     padding: 2px 5px;
   }
 }
 @container (max-width:365px) {
   .op-totals-trigger {
-    font-size: 11px;
+    font-size: var(--text-micro);
     min-height: 26px;
     padding-inline: 6px;
   }
@@ -1093,7 +1093,7 @@
   width: clamp(145px, 37vw, 242px);
 }
 .op-country [role="combobox"] {
-  font-size: 13px;
+  font-size: var(--text-sub);
   padding-inline: 12px 34px;
 }
 .op-country [role="option"] span {
@@ -1104,7 +1104,7 @@
   .op-queues .op-line .op-review-breakdown {
     display: block;
     margin-top: 0;
-    font-size: 11px;
+    font-size: var(--text-micro);
   }
 }
 @media (max-height: 700px) and (max-width: 799px) {

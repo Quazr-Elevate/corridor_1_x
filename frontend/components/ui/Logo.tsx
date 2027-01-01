@@ -52,7 +52,7 @@ export function Logo({
         <XMark size={20} className="shrink-0 text-lime" />
       )}
       {hideWordmark ? null : (
-        <span className="text-[15px] font-medium tracking-[-0.02em]">{label}</span>
+        <span className="text-[length:var(--text-card)] font-medium tracking-[-0.02em]">{label}</span>
       )}
     </>
   );

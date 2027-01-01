@@ -593,8 +593,13 @@ def _price_swings(product: Product, live: dict[str, Any]) -> bool:
     :data:`PRICE_REVIEW_SWING` from the approved one, or changes its currency."""
     if "currency" in live and live["currency"] != product.currency:
         return True
-    for field, column in (("price_min", "price_per_unit"), ("price_max", "price_max")):
-        old, new = getattr(product, column), live.get(field)
+    for field, approved, column in (
+        ("price_min", "approved_price_min", "price_per_unit"),
+        ("price_max", "approved_price_max", "price_max"),
+    ):
+        old, new = getattr(product, approved), live.get(field)
+        if old is None:  # published without a review
+            old = getattr(product, column)
         if field not in live or old is None or new is None or old == 0:
             continue
         if abs(Decimal(new) - old) / old > PRICE_REVIEW_SWING:
@@ -606,6 +611,9 @@ async def apply_revision(db: AsyncSession, product: Product, fields: dict[str, A
     """Write an approved revision to the listing (request names, as stored in
     ``pending_revision``), keeping the USD price mirror in step."""
     await _set_fields(db, product, {f: _from_revision(f, v) for f, v in fields.items()})
+    if _PRICE_FIELDS & fields.keys():
+        product.approved_price_min = product.price_per_unit
+        product.approved_price_max = product.price_max
 
 
 async def update_product(db: AsyncSession, user: User, product_id: uuid.UUID | None, payload: ProductUpdate) -> Product:

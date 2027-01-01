@@ -238,6 +238,8 @@ async def main() -> None:
                         status="published",
                         published_at=utcnow(),
                         price_max=Decimal(price),
+                        approved_price_min=Decimal(price),
+                        approved_price_max=Decimal(price),
                         origin_country="IN",
                     )
                 )

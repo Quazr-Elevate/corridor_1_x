@@ -207,7 +207,7 @@ export function Combobox({
     setActive((i) => firstEnabled(i + dir, dir));
   };
 
-  const h = size === "lg" ? "h-[52px]" : "h-12";
+  const h = size === "lg" ? "h-11" : "h-[var(--control-h)]";
   const hasClear = clearable && !!value && !disabled;
 
   return (
@@ -285,7 +285,7 @@ export function Combobox({
           className={cn(
             night ? "field-night" : "field",
             h,
-            "px-4 text-[15px]",
+            "px-4 text-[length:var(--text-card)]",
             icon ? "pl-11" : undefined,
             hasClear ? "pr-[84px]" : "pr-11",
             inputClassName,
@@ -356,7 +356,7 @@ export function Combobox({
                       onMouseMove={() => !o.disabled && i !== active && setActive(i)}
                       onClick={() => pick(o)}
                       className={cn(
-                        "flex min-h-10 cursor-pointer items-center gap-3 rounded-[14px] px-3 py-2 text-[14px] transition-colors duration-150",
+                        "flex min-h-10 cursor-pointer items-center gap-3 rounded-[14px] px-3 py-2 text-[length:var(--text-body)] transition-colors duration-150",
                         night
                           ? isActive
                             ? "bg-white/[0.08] text-cream"

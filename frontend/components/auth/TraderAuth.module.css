@@ -23,8 +23,8 @@
   --line: color-mix(in srgb, var(--fg) 22%, transparent);
   --inner: inset 3px 3px 7px #67543624, inset -3px -3px 7px white;
   --lift: 0 2px 8px #39302412, inset 0 1px #fff9;
-  --room: clamp(32px, 4.1vw, 88px);
-  --edge-gap: clamp(18px, 1.6vw, 32px);
+  --room: clamp(32px, 4.1vw, 56px);
+  --edge-gap: clamp(18px, 1.6vw, 22px);
   --ease: cubic-bezier(.16, 1, .3, 1);
   display: grid;
   grid-template-columns: 49fr 51fr;
@@ -32,7 +32,7 @@
   min-height: 100svh;
   background: var(--material-grain) var(--canvas);
   color: var(--fg);
-  font: 400 16px/1.45 "DM Sans", sans-serif;
+  font: 400 var(--text-card)/1.45 "DM Sans", sans-serif;
   letter-spacing: -.015em;
 }
 .auth[data-dark="true"] {
@@ -67,9 +67,9 @@
   align-items: center;
   justify-content: center;
   gap: 7px;
-  min-height: 44px;
+  min-height: var(--control-h);
   font-weight: 600;
-  font-size: 14px;
+  font-size: var(--text-body);
   border-radius: 12px;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
@@ -106,8 +106,8 @@
   color: white;
   text-shadow: 0 1px 6px #04191050;
 }
-.route strong { font: 700 21px/1.3 "Nunito Sans", sans-serif; }
-.route small { display: block; font-size: 14px; font-weight: 500; margin-top: 2px; }
+.route strong { font: 700 var(--text-section)/1.3 "Nunito Sans", sans-serif; }
+.route small { display: block; font-size: var(--text-body); font-weight: 500; margin-top: 2px; }
 .route div:last-child { text-align: right; }
 .lane { position: relative; flex: 1; display: flex; align-items: center; justify-content: space-between; height: 1px; background: repeating-linear-gradient(90deg,#ffffffad 0 4px,transparent 4px 9px); }
 .lane::before, .lane::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--lime); box-shadow: 0 0 0 5px #dce97f2b; }
@@ -129,18 +129,18 @@
 .auth main { justify-content: center; padding-block: 30px; }
 .content { width: min(100%,420px); }
 .identity, .auth .market { display: none; }
-.auth :is(h1,h2,h3) { font: 700 clamp(30px, 3.1vw, 40px)/1.1 "Nunito Sans", sans-serif; letter-spacing: -.04em; }
-.content > p:first-of-type { color: var(--muted); font-size: 17px; line-height: 24px; margin-top: 8px; }
+.auth :is(h1,h2,h3) { font: 700 var(--text-display)/1.1 "Nunito Sans", sans-serif; letter-spacing: -.04em; }
+.content > p:first-of-type { color: var(--muted); font-size: var(--text-card); line-height: 24px; margin-top: 8px; }
 .auth form { margin-top: 34px; }
 .placeholder { height: 309px; }
-.field label { font: 500 15px/21px "DM Sans",sans-serif; text-transform: none; color: var(--fg); letter-spacing: inherit; }
+.field label { font: 500 var(--text-card)/21px "DM Sans",sans-serif; text-transform: none; color: var(--fg); letter-spacing: inherit; }
 .field label span { display: none; }
 .field > div:first-child { margin-bottom: 10px; }
 .field > div > span { color: var(--placeholder); }
 .field input {
-  height: 54px;
+  height: 44px;
   border-radius: 17px;
-  font-size: 16px;
+  font-size: var(--text-field);
   font-weight: 400;
   background: var(--inset);
   color: var(--fg);
@@ -150,7 +150,7 @@
 .field input::placeholder { color: var(--placeholder); font-weight: 350; opacity: 1; }
 .field input[aria-invalid="true"] { border-color: var(--danger); box-shadow: var(--field-shadow); }
 .field input:focus { outline: none; border-color: var(--field-focus); background: var(--surface); box-shadow: none; }
-.field p { color: var(--danger); font: 400 14px/20px "DM Sans",sans-serif; }
+.field p { color: var(--danger); font: 400 var(--text-body)/20px "DM Sans",sans-serif; }
 .password { position: relative; margin-top: 24px; }
 .reveal { width: 44px; }
 .reveal[aria-pressed="true"] { background: var(--lime); color: #13210e; }
@@ -165,14 +165,14 @@
   background: var(--primary);
   color: var(--on-primary);
   opacity: 1;
-  font-size: 16px;
+  font-size: var(--text-card);
   font-weight: 650;
   box-shadow: 0 6px 16px #00000012;
   transform: none;
 }
 .signup { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 5px; color: var(--muted); margin-top: 14px; }
-.signup, .auth .signup a { font-size: 15px; }
-.success, .failure { display: flex; align-items: flex-start; gap: 10px; border-radius: 16px; padding: 13px 16px; font-size: 14px; line-height: 20px; margin-top: 18px; }
+.signup, .auth .signup a { font-size: var(--text-card); }
+.success, .failure { display: flex; align-items: flex-start; gap: 10px; border-radius: 16px; padding: 13px 16px; font-size: var(--text-body); line-height: 20px; margin-top: 18px; }
 .success svg, .failure svg { flex: none; }
 .success { color: var(--verified); background: var(--verified-bg); }
 .failure { color: var(--danger); background: var(--danger-bg); }
@@ -185,9 +185,9 @@
 .auth dialog::backdrop { background: #03100e70; backdrop-filter: blur(9px); }
 .auth section { padding: 24px; }
 .auth section div { display: flex; align-items: center; justify-content: space-between; }
-.auth h2 { font-size: 22px; line-height: 1.2; }
-.auth h3 { font-size: 18px; line-height: 1.3; letter-spacing: -.02em; margin: 18px 0 6px; }
-.auth section p { color: var(--muted); font-size: 15px; }
+.auth h2 { font-size: var(--text-section); line-height: 1.2; }
+.auth h3 { font-size: var(--text-section); line-height: 1.3; letter-spacing: -.02em; margin: 18px 0 6px; }
+.auth section p { color: var(--muted); font-size: var(--text-card); }
 .auth section a { margin-top: 10px; }
 
 /* All trader auth flows keep help in the form pane alongside the harbour. */
@@ -205,10 +205,10 @@
   }
   .drawer[inert] { visibility: hidden; transform: translateX(-100%); }
   .auth .drawer section { width: min(100%, 420px); margin: auto; padding: 0; }
-  .drawer h2 { font-size: 28px; line-height: 1.14; letter-spacing: -.03em; }
+  .drawer h2 { font-size: var(--text-title); line-height: 1.14; letter-spacing: -.03em; }
   .drawer h3 { margin-top: 28px; }
   .auth .drawer p { line-height: 1.55; }
-  .auth .drawer a { margin-top: 20px; font-size: 15px; }
+  .auth .drawer a { margin-top: 20px; font-size: var(--text-card); }
   .auth footer button[aria-expanded="true"] { color: var(--link); }
 }
 @media (min-width: 900px) and (prefers-reduced-motion: no-preference) {
@@ -227,7 +227,7 @@
   .auth header { gap: 14px; }
   .brand { --size: 25px; }
   .route { gap: 18px; }
-  .route strong { font-size: 18px; }
+  .route strong { font-size: var(--text-section); }
 }
 @media (min-width:900px) and (max-height:780px) {
   .auth header { min-height: 78px; }
@@ -253,15 +253,15 @@
   .auth[data-dark="true"] .modes::before { transform: translateX(46px); }
   .modes button { width: 44px; border-radius: 50%; color: var(--muted); }
   .modes button[aria-pressed="true"] { color: #13210e; }
-  .auth h1 { font-size: 34px; }
-  .content > p:first-of-type { margin-top: 6px; font-size: 16px; line-height: 22px; }
+  .auth h1 { font-size: var(--text-display); }
+  .content > p:first-of-type { margin-top: 6px; font-size: var(--text-card); line-height: 22px; }
   .auth form { margin-top: 22px; }
   .password { margin-top: 21px; }
   .field input, .auth .submit { height: 52px; }
   .auth .submit { margin-top: 20px; }
-  .auth .market { display: flex; min-height: 46px; border: 1px solid var(--line); background: var(--surface); border-radius: 16px; margin-top: 12px; font-size: 15px; }
+  .auth .market { display: flex; min-height: 46px; border: 1px solid var(--line); background: var(--surface); border-radius: 16px; margin-top: 12px; font-size: var(--text-card); }
   .signup { margin-top: 6px; }
-  .signup, .auth .signup a { font-size: 14px; }
+  .signup, .auth .signup a { font-size: var(--text-body); }
   .auth footer { margin: auto auto 0; min-height: 62px; width: min(100%,500px); padding-block: 12px max(6px,env(safe-area-inset-bottom)); gap: 18px; }
   .auth dialog { width: 100%; max-width: 580px; border-radius: 28px 28px 0 0; margin: auto auto 0; }
   .auth section { padding: 20px var(--room) calc(20px + env(safe-area-inset-bottom)); }
@@ -272,16 +272,16 @@
   .auth main { padding-top: 14px; border-radius: 24px 24px 0 0; }
   .identity { margin-bottom: 12px; }
   .brand { --size: 22px; }
-  .auth h1 { font-size: 28px; }
-  .content > p:first-of-type { font-size: 15px; line-height: 20px; margin-top: 2px; }
+  .auth h1 { font-size: var(--text-title); }
+  .content > p:first-of-type { font-size: var(--text-card); line-height: 20px; margin-top: 2px; }
   .auth form { margin-top: 14px; }
-  .field label { font-size: 14px; line-height: 20px; }
+  .field label { font-size: var(--text-body); line-height: 20px; }
   .field > div:first-child { margin-bottom: 6px; }
   .password { margin-top: 15px; }
   .field input, .auth .submit { height: 46px; border-radius: 14px; }
   .auth .submit { margin-top: 16px; }
-  .auth .market { margin-top: 8px; min-height: 44px; border-radius: 14px; font-size: 14px; }
-  .signup, .auth .signup a, .auth .forgot, .auth footer :is(a,button) { font-size: 13px; }
+  .auth .market { margin-top: 8px; min-height: 44px; border-radius: 14px; font-size: var(--text-body); }
+  .signup, .auth .signup a, .auth .forgot, .auth footer :is(a,button) { font-size: var(--text-sub); }
   .auth footer { min-height: 46px; padding-block: 0 env(safe-area-inset-bottom); }
 }
 @media (max-width:899px) and (max-height:640px) {
@@ -320,7 +320,7 @@
 /* Registration follows the same route across all three steps. */
 .auth[data-step] {
   --mast: clamp(80px,14svh,180px);
-  --control: 51px;
+  --control: 44px;
   --field-gap: 16px;
   --label-gap: 7px;
   --distance: 17%;
@@ -343,11 +343,11 @@
 .auth[data-step] footer { min-height: 70px; padding-bottom: 12px; }
 .auth[data-step] .failure { display: block; margin-block: 12px; }
 .auth[data-step] .failure a { min-height: 0; font-size: inherit; }
-.steps { display: flex; gap: 12px; align-items: center; margin-bottom: 26px; font-size: 14px; color: var(--muted); font-weight: 550; }
+.steps { display: flex; gap: 12px; align-items: center; margin-bottom: 26px; font-size: var(--text-body); color: var(--muted); font-weight: 550; }
 .steps li { display: flex; align-items: center; gap: 7px; }
 .steps li:not(:last-child) { flex: 1; }
 .steps li[aria-current] { font-weight: 700; color: var(--fg); }
-.steps b { position: relative; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; font-size: 13px; font-weight: 550; box-shadow: inset 0 0 0 1px var(--field-border); }
+.steps b { position: relative; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; font-size: var(--text-sub); font-weight: 550; box-shadow: inset 0 0 0 1px var(--field-border); }
 .steps :is([aria-current],[data-done="true"]) b { color: #202607; background: var(--lime); box-shadow: 0 1px 4px #33350818; }
 .steps svg { position: absolute; color: #202607; opacity: 0; transform: scale(.5); }
 .steps [data-done="true"] b { color: transparent; }
@@ -379,8 +379,8 @@
   .auth[data-step] .identity { margin-bottom:19px; }
   .auth[data-step] .submit { margin-top:19px; }
   .auth[data-step] footer { min-height:48px; padding-block:0 max(4px,env(safe-area-inset-bottom)); }
-  .auth[data-step] footer :is(a,button) { font-size:13px; }
-  .steps { gap:10px; font-size:13px; margin-bottom:20px; }
+  .auth[data-step] footer :is(a,button) { font-size:var(--text-sub); }
+  .steps { gap:10px; font-size:var(--text-sub); margin-bottom:20px; }
   .steps b { width:24px; height:24px; }
   .steps li { gap:6px; }
 }
@@ -401,9 +401,9 @@
   .auth[data-step] main { margin-top:0; padding-top:max(8px,env(safe-area-inset-top)); }
   .auth[data-step] .identity { margin-bottom:12px; }
   .auth[data-step] footer { gap:10px; }
-  .auth[data-step] footer :is(a,button) { font-size:12px; }
-  .steps { margin-bottom:14px; gap:6px; font-size:12px; }
-  .steps b { width:21px; height:21px; font-size:12px; }
+  .auth[data-step] footer :is(a,button) { font-size:var(--text-caption); }
+  .steps { margin-bottom:14px; gap:6px; font-size:var(--text-caption); }
+  .steps b { width:21px; height:21px; font-size:var(--text-caption); }
   .steps li { gap:4px; }
 }
 @media(max-width:899px) and (max-height:735px),(max-width:350px),(min-width:900px) and (max-height:749px) {
@@ -457,7 +457,7 @@
   .auth:not([data-step]) form .submit,
   .auth form .failure { grid-column:1/-1; margin-top:0; }
   .auth[data-step="0"]:not([data-recovery]) form h1 {
-    grid-column:1/-1; font-size:23px; margin:0;
+    grid-column:1/-1; font-size:var(--text-heading); margin:0;
   }
   .auth[data-step="0"]:not([data-recovery]) .submit { margin-top:0; }
   .auth[data-step="0"]:not([data-recovery]) .steps { margin-bottom:5px; }
@@ -466,7 +466,7 @@
 
 @media (max-width: 540px) {
   .auth:is([data-step], [data-recovery]) footer { gap: clamp(6px, 2.5vw, 12px); }
-  .auth:is([data-step], [data-recovery]) footer :is(a, button) { font-size: 13px; }
+  .auth:is([data-step], [data-recovery]) footer :is(a, button) { font-size: var(--text-sub); }
 }
 @media (max-width: 360px) {
   .auth:is([data-step], [data-recovery]) footer svg { display: none; }

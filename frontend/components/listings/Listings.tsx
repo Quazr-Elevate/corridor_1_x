@@ -42,8 +42,8 @@ function Catalogue({
     function measure() {
       const h = node.clientHeight;
       const compact = getComputedStyle(node).getPropertyValue("--mobile").trim() === "1";
-      const height = compact ? (h < 310 ? 66 : 79) : h < 380 ? 53 : 67;
-      const limit = Math.max(1, Math.min(compact ? 7 : 11, Math.floor((h + 3) / height)));
+      const height = compact ? (h < 310 ? 66 : 79) : h < 380 ? 50 : 56;
+      const limit = Math.max(1, Math.min(compact ? 7 : 14, Math.floor((h + 3) / height)));
       resize((prev) => (prev.limit === limit && prev.compact === compact ? prev : { limit, compact }));
     }
     measure();

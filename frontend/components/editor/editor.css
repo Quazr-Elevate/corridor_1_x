@@ -1,8 +1,8 @@
 /* The editor replaces the phone dock with its own step navigation. */
 .seller-home.editor-shell {
   grid-template-rows: 44px minmax(0, 1fr);
-  padding: clamp(12px, 2dvh, 26px) clamp(16px, 2.2vw, 44px);
-  gap: clamp(12px, 1.15vw, 20px);
+  padding: clamp(12px, 2dvh, 26px) clamp(16px, 2.2vw, 30px);
+  gap: clamp(12px, 1.15vw, 16px);
   .primary-nav [aria-current] {
     color: var(--paper);
     background: var(--ink);
@@ -116,14 +116,14 @@
     --glow: 0 4px 15px #76851218;
     --flow: cubic-bezier(0.2, 0.74, 0.17, 1);
     --spring: cubic-bezier(0.27, 1.53, 0.41, 1);
-    --outer: clamp(16px, 2.2vw, 44px);
-    --pad: clamp(20px, 1.9vw, 32px);
+    --outer: clamp(16px, 2.2vw, 30px);
+    --pad: clamp(20px, 1.9vw, 26px);
     --gy: clamp(12px, 2dvh, 26px);
-    --gap: clamp(12px, 1.15vw, 20px);
+    --gap: clamp(12px, 1.15vw, 16px);
     --radius: 24px;
-    --fs: clamp(14px, 1.06vw, 18px);
-    --sub: clamp(13px, 0.97vw, 16px);
-    --h2: clamp(21px, 1.68vw, 30px);
+    --fs: var(--text-body);
+    --sub: var(--text-sub);
+    --h2: var(--text-section);
     --thumb: #141615;
     --on-thumb: #fff;
     --focus-line: var(--selection-edge);
@@ -236,13 +236,13 @@
     box-shadow: var(--paper-shadow);
   }
   & {
-    --u: clamp(13px, 1vw, 17px);
-    --xs: clamp(12px, 0.93vw, 16px);
+    --u: var(--text-sub);
+    --xs: var(--text-caption);
     --sp: clamp(16px, 2.6dvh, 32px);
-    --pad: clamp(20px, 2vw, 32px);
-    --height: clamp(43px, 5.8dvh, 64px);
-    --segH: clamp(42px, 5.25dvh, 57px);
-    --fieldH: clamp(46px, 6.1dvh, 68px);
+    --pad: clamp(20px, 2vw, 27px);
+    --height: var(--control-h);
+    --segH: 42px;
+    --fieldH: var(--control-h);
   }
   #heading,
   .theme,
@@ -282,7 +282,7 @@
     gap: 9px;
   }
   #heading h1 {
-    font-size: clamp(30px, 2.65vw, 49px);
+    font-size: var(--text-title);
     letter-spacing: -0.055em;
   }
   #heading .theme,
@@ -303,7 +303,7 @@
     box-shadow: var(--rise);
   }
   #heading .theme {
-    min-height: clamp(41px, 5dvh, 52px);
+    min-height: var(--control-h);
     font-size: var(--xs);
   }
   #saved,
@@ -342,7 +342,7 @@
   #heading .circle {
     box-shadow: var(--rise);
     background: var(--plate);
-    --height: clamp(40px, 5dvh, 50px);
+    --height: var(--control-h);
   }
   .panel,
   button:where(:not(.bg-lime)),
@@ -406,7 +406,7 @@
     padding-inline: 1vw;
   }
   .railHead h3 {
-    font-size: clamp(17px, 1.31vw, 26px);
+    font-size: var(--text-card);
     letter-spacing: -0.035em;
   }
   .railHead small,
@@ -424,11 +424,11 @@
   }
   .step {
     width: 100%;
-    height: clamp(52px, 8.45dvh, 100px);
-    padding: 0 clamp(9px, 1vw, 19px);
+    height: 44px;
+    padding: 0 clamp(9px, 1vw, 14px);
     border-radius: 17px;
     text-align: left;
-    gap: clamp(9px, 1vw, 16px);
+    gap: clamp(9px, 1vw, 14px);
     justify-content: start;
     position: relative;
   }
@@ -441,8 +441,8 @@
     place-items: center;
     color: var(--muted);
     background: var(--low);
-    height: clamp(34px, 3vw, 50px);
-    width: clamp(34px, 3vw, 50px);
+    height: clamp(34px, 3vw, 41px);
+    width: clamp(34px, 3vw, 41px);
     border-radius: 14px;
     flex: none;
   }
@@ -455,7 +455,7 @@
     gap: 4px;
   }
   .step strong {
-    font-size: clamp(14px, 1.04vw, 19px);
+    font-size: var(--text-body);
     letter-spacing: -0.018em;
   }
   .step small {
@@ -541,7 +541,7 @@
   }
   .titleLine h2,
   .head h2 {
-    font-size: clamp(23px, 1.92vw, 36px);
+    font-size: var(--text-heading);
   }
   .titleLine p {
     margin-top: 7px;
@@ -594,7 +594,7 @@
   .inputRow {
     display: flex;
     align-items: end;
-    gap: clamp(12px, 1.25vw, 24px);
+    gap: clamp(12px, 1.25vw, 17px);
   }
   .editorField {
     gap: clamp(6px, 1dvh, 11px);
@@ -633,7 +633,7 @@
     height: 100%;
     min-width: 0;
     width: 100%;
-    font-size: max(16px, var(--fs));
+    font-size: var(--text-field);
     background: none;
     outline: none;
     border: 0;
@@ -650,7 +650,7 @@
   }
   .pick {
     justify-content: space-between;
-    font-size: max(15px, var(--fs));
+    font-size: var(--text-card);
     font-weight: 510;
   }
   .pick svg {
@@ -658,7 +658,7 @@
     color: var(--quiet);
   }
   .note {
-    padding: clamp(10px, 1.7dvh, 18px) clamp(12px, 1.2vw, 18px);
+    padding: clamp(10px, 1.7dvh, 18px) clamp(12px, 1.2vw, 16px);
     border-radius: 16px;
     background: var(--low);
     gap: 12px;
@@ -764,7 +764,7 @@
   .caption h2 {
     color: white;
     letter-spacing: -0.04em;
-    font-size: clamp(27px, 2.55vw, 48px);
+    font-size: var(--text-title);
     margin: 5px 0 9px;
   }
   .caption small {
@@ -802,7 +802,7 @@
     flex: none;
   }
   .cost strong {
-    font-size: clamp(25px, 2.21vw, 41px);
+    font-size: var(--text-title);
     line-height: 1.26;
     letter-spacing: -0.045em;
   }
@@ -882,7 +882,7 @@
   .doc .circle,
   .head .circle,
   .pager .circle {
-    --height: clamp(34px, 4.7dvh, 45px);
+    --height: 34px;
   }
   .incos {
     display: grid;
@@ -932,7 +932,7 @@
     width: auto;
     height: auto;
     padding: 4px 10px;
-    font-size: 12px;
+    font-size: var(--text-caption);
     left: 7px;
     right: auto;
     top: auto;
@@ -956,7 +956,7 @@
   .summaryRow {
     gap: 13px;
     text-align: left;
-    height: clamp(50px, 8.3dvh, 91px);
+    height: clamp(50px, 8.3dvh, 56px);
   }
   .doc .circle,
   .statusItem > svg,
@@ -993,7 +993,7 @@
     gap: 7px;
     text-align: left;
     justify-content: stretch;
-    min-height: clamp(60px, 9dvh, 112px);
+    min-height: clamp(60px, 9dvh, 69px);
     border-top: 1px solid var(--line);
   }
   .diff div small {
@@ -1042,7 +1042,7 @@
     margin-top: 6px;
   }
   .response b {
-    font: 740 1.17em/1.18 var(--title);
+    font: 740 var(--text-card)/1.18 var(--title);
     letter-spacing: -0.03em;
   }
   .response > svg {
@@ -1091,10 +1091,10 @@
   }
   #sheet > small {
     text-align: center;
-    font-size: 13px;
+    font-size: var(--text-sub);
   }
   #sheet .option {
-    min-height: clamp(42px, 6.4dvh, 66px);
+    min-height: clamp(42px, 6.4dvh, 50px);
     gap: 12px;
     padding: 0 12px;
     border-radius: 14px;
@@ -1109,7 +1109,7 @@
     width: 16px;
   }
   #sheet .head h2 {
-    font-size: clamp(21px, 1.7vw, 29px);
+    font-size: var(--text-heading);
   }
   #sheet .head {
     gap: 8px;
@@ -1144,7 +1144,7 @@
     color: var(--on-thumb);
     max-width: 94vw;
     width: max-content;
-    font-size: 14px;
+    font-size: var(--text-body);
     letter-spacing: -0.018em;
     font-weight: 550;
     padding: 13px 17px;
@@ -1192,7 +1192,7 @@
     animation: editor-draw 0.6s 0.23s both;
   }
   #celebrate h2 {
-    font-size: clamp(28px, 3.3vw, 60px);
+    font-size: var(--text-figure);
     animation: editor-enter 0.46s 0.26s both;
   }
   #celebrate p {
@@ -1220,7 +1220,7 @@
       --pad: 19px;
       --gap: 13px;
       --outer: 18px;
-      --fs: 14px;
+      --fs: var(--text-body);
     }
     .step {
       gap: 8px;
@@ -1234,13 +1234,13 @@
       display: none;
     }
     .fact b {
-      font-size: 16px;
+      font-size: var(--text-card);
     }
     .caption h2 {
-      font-size: 27px;
+      font-size: var(--text-title);
     }
     .titleLine p {
-      font-size: 13px;
+      font-size: var(--text-sub);
     }
     .step i {
       width: 32px;
@@ -1248,7 +1248,7 @@
       border-radius: 11px;
     }
     .step strong {
-      font-size: 13px;
+      font-size: var(--text-sub);
     }
     .railHead,
     .railFoot {
@@ -1276,10 +1276,10 @@
       height: 27px;
     }
     .step strong {
-      font-size: 12px;
+      font-size: var(--text-caption);
     }
     .guide {
-      font-size: 12px;
+      font-size: var(--text-caption);
       padding-inline: 6px;
     }
     .railHead small {
@@ -1295,11 +1295,11 @@
       padding: 0 8px;
     }
     .spec b {
-      font-size: 13px;
+      font-size: var(--text-sub);
     }
     .well input,
     .well.pick {
-      font-size: 14px;
+      font-size: var(--text-body);
     }
     .cta,
     .minor {
@@ -1343,16 +1343,16 @@
     }
     .note {
       padding: 10px 13px;
-      font-size: 13px;
+      font-size: var(--text-sub);
     }
     .well {
       border-radius: 13px;
     }
     #heading h1 {
-      font-size: 30px;
+      font-size: var(--text-title);
     }
     .cost strong {
-      font-size: 27px;
+      font-size: var(--text-title);
     }
   }
   @media (max-height: 680px) {
@@ -1392,13 +1392,13 @@
     .note {
       padding: 8px 10px;
       gap: 8px;
-      font-size: 12px;
+      font-size: var(--text-caption);
     }
     .fact svg {
       display: none;
     }
     .caption h2 {
-      font-size: 24px;
+      font-size: var(--text-heading);
     }
     .facts {
       gap: 9px;
@@ -1424,13 +1424,13 @@
       --gy: max(12px, env(safe-area-inset-top));
       --gap: clamp(11px, 1.65dvh, 20px);
       --pad: clamp(16px, 4.65vw, 25px);
-      --fs: 15px;
-      --u: 14px;
-      --xs: 12px;
+      --fs: var(--text-card);
+      --u: var(--text-body);
+      --xs: var(--text-caption);
       --sp: clamp(14px, 2.35dvh, 25px);
-      --height: clamp(44px, 5.6dvh, 56px);
-      --fieldH: clamp(45px, 6dvh, 58px);
-      --segH: clamp(39px, 5.2dvh, 50px);
+      --height: 44px;
+      --fieldH: 44px;
+      --segH: clamp(39px, 5.2dvh, 44px);
       --radius: 22px;
     }
     #heading .theme,
@@ -1447,14 +1447,14 @@
       gap: 10px;
     }
     #heading h1 {
-      font-size: clamp(23px, 6vw, 31px);
+      font-size: var(--text-heading);
     }
     #heading .circle {
       --height: 34px;
     }
     #saved {
       margin-left: auto;
-      font-size: 12px;
+      font-size: var(--text-caption);
       gap: 4px;
     }
     .editorGrid {
@@ -1493,14 +1493,14 @@
     .strip small {
       color: #fff;
       gap: 5px;
-      font-size: 12px;
+      font-size: var(--text-caption);
     }
     .strip small svg {
       width: 15px;
       height: 15px;
     }
     .strip b {
-      font: 740 clamp(20px, 5.1vw, 28px)/1.15 var(--title);
+      font: 740 var(--text-section)/1.15 var(--title);
       letter-spacing: -0.04em;
     }
     .strip em,
@@ -1508,7 +1508,7 @@
       background: #14171050;
       backdrop-filter: blur(16px);
       font-style: normal;
-      font-size: 13px;
+      font-size: var(--text-sub);
       padding: 7px 12px;
       border-radius: 25px;
       margin-left: auto;
@@ -1570,7 +1570,7 @@
       box-shadow: inset 0 0 0 1px #a1bb2833;
     }
     .step strong {
-      font-size: clamp(11px, 3vw, 14px);
+      font-size: var(--text-micro);
       font-weight: 590;
       line-height: 1.2;
     }
@@ -1581,29 +1581,29 @@
       grid-row: 3;
     }
     .titleLine h2 {
-      font-size: clamp(22px, 5.8vw, 30px);
+      font-size: var(--text-section);
     }
     .editorField > span {
-      font-size: 13px;
+      font-size: var(--text-sub);
     }
     .well {
       padding: 0 12px;
-      font-size: 15px;
+      font-size: var(--text-card);
     }
     .well input {
-      font-size: 16px;
+      font-size: var(--text-field);
     }
     .inputRow,
     .buttons {
       gap: 11px;
     }
     .note {
-      font-size: 13px;
+      font-size: var(--text-sub);
       padding: 11px 13px;
       gap: 9px;
     }
     .tabs button {
-      font-size: 13px;
+      font-size: var(--text-sub);
     }
     .tabs {
       padding: 3px;
@@ -1625,19 +1625,19 @@
     .spec .well {
       padding-inline: 8px;
       gap: 3px;
-      font-size: 13px;
+      font-size: var(--text-sub);
     }
     .spec b {
-      font-size: 13px;
+      font-size: var(--text-sub);
     }
     .spec small {
-      font-size: 11px;
+      font-size: var(--text-micro);
     }
     .spec .pick svg {
       width: 13px;
     }
     .spec input {
-      font-size: 15px;
+      font-size: var(--text-field);
     }
     .pictures {
       height: clamp(125px, 20dvh, 204px);
@@ -1651,10 +1651,10 @@
       height: 105px;
     }
     .addTile span {
-      font-size: 11px;
+      font-size: var(--text-micro);
     }
     .tile small {
-      font-size: 11px;
+      font-size: var(--text-micro);
       left: 4px;
       padding: 4px 7px;
     }
@@ -1664,18 +1664,18 @@
       gap: 10px;
     }
     .summaryRow small {
-      font-size: 12px;
+      font-size: var(--text-caption);
     }
     .summaryRow {
       padding: 0 12px;
     }
     .diff {
       grid-template-columns: 1fr 1fr 1.13fr 16px;
-      font-size: 13px;
+      font-size: var(--text-sub);
       gap: 5px;
     }
     .diff.keys {
-      font-size: 12px;
+      font-size: var(--text-caption);
     }
     .diff.keys span:last-of-type,
     .diff strong {
@@ -1691,7 +1691,7 @@
       padding: 5px;
     }
     .response p {
-      font-size: 13px;
+      font-size: var(--text-sub);
     }
     dialog {
       width: min(100vw, 580px);
@@ -1728,7 +1728,7 @@
       gap: 5px;
     }
     .note {
-      font-size: 12px;
+      font-size: var(--text-caption);
       padding: 9px 11px;
     }
     .summaryRow {
@@ -1762,7 +1762,7 @@
       height: 19px;
     }
     .titleLine h2 {
-      font-size: 22px;
+      font-size: var(--text-section);
     }
     .response {
       padding: 12px;
@@ -1787,7 +1787,7 @@
       height: 48px;
     }
     .editorField > span {
-      font-size: 12px;
+      font-size: var(--text-caption);
     }
     .editorField {
       gap: 4px;
@@ -1796,10 +1796,10 @@
       gap: 9px;
     }
     .response p {
-      font-size: 12px;
+      font-size: var(--text-caption);
     }
     .titleLine h2 {
-      font-size: 20px;
+      font-size: var(--text-section);
     }
     .diff {
       min-height: 53px;
@@ -1807,26 +1807,26 @@
   }
   @media (max-width: 365px) {
     #heading h1 {
-      font-size: 21px;
+      font-size: var(--text-section);
     }
     #saved {
-      font-size: 11px;
+      font-size: var(--text-micro);
     }
     .well {
       padding-inline: 9px;
     }
     .well.pick {
-      font-size: 14px;
+      font-size: var(--text-body);
     }
     .titleLine h2 {
-      font-size: 20px;
+      font-size: var(--text-section);
     }
     .spec {
       grid-template-columns: minmax(0, 1fr) 22% 27% 28px;
       gap: 5px;
     }
     .spec b {
-      font-size: 12px;
+      font-size: var(--text-caption);
     }
     .spec .well {
       padding-inline: 6px;
@@ -1839,19 +1839,19 @@
     }
     .summaryRow b,
     .doc b {
-      font-size: 13px;
+      font-size: var(--text-sub);
     }
     .tabs button {
-      font-size: 12px;
+      font-size: var(--text-caption);
     }
     .response > svg {
       display: none;
     }
     .diff {
-      font-size: 12px;
+      font-size: var(--text-caption);
     }
     .cost strong {
-      font-size: 22px;
+      font-size: var(--text-section);
     }
   }
   @media (max-height: 540px) and (orientation: portrait) {
@@ -1867,7 +1867,7 @@
       display: none;
     }
     .strip b {
-      font-size: 16px;
+      font-size: var(--text-card);
     }
     .strip > svg {
       margin-left: auto;
@@ -1901,9 +1901,9 @@
       --gy: 6px;
       --pad: 12px;
       --radius: 17px;
-      --u: 13px;
-      --fs: 14px;
-      --xs: 12px;
+      --u: var(--text-sub);
+      --fs: var(--text-body);
+      --xs: var(--text-caption);
     }
     #heading h1,
     #heading .circle,
@@ -1948,10 +1948,10 @@
       filter: brightness(0.5);
     }
     .strip b {
-      font-size: 12px;
+      font-size: var(--text-caption);
     }
     .strip small {
-      font-size: 10px;
+      font-size: var(--text-micro);
       color: white;
       gap: 4px;
     }
@@ -1984,7 +1984,7 @@
       width: 22px;
     }
     .step strong {
-      font-size: 12px;
+      font-size: var(--text-caption);
     }
     #formRows {
       gap: 8px;
@@ -1993,7 +1993,7 @@
       gap: 3px;
     }
     .editorField > span {
-      font-size: 12px;
+      font-size: var(--text-caption);
     }
     .well {
       border-radius: 10px;
@@ -2002,10 +2002,10 @@
     .well.pick,
     .well input,
     .tabs button {
-      font-size: 13px;
+      font-size: var(--text-sub);
     }
     .titleLine h2 {
-      font-size: 19px;
+      font-size: var(--text-section);
     }
     footer {
       padding-top: 6px;
@@ -2015,21 +2015,21 @@
     }
     .diff {
       min-height: 53px;
-      font-size: 13px;
+      font-size: var(--text-sub);
     }
     .spec {
       grid-template-columns: minmax(0, 1fr) 77px 95px 30px;
       gap: 9px;
     }
     .spec .well {
-      font-size: 13px;
+      font-size: var(--text-sub);
       gap: 4px;
     }
     .spec .circle {
       --height: 29px;
     }
     .spec small {
-      font-size: 11px;
+      font-size: var(--text-micro);
     }
     .doc,
     .summaryRow {
@@ -2044,7 +2044,7 @@
     .summaryRow b,
     .doc b,
     .spec b {
-      font-size: 13px;
+      font-size: var(--text-sub);
     }
     .summaryRow span,
     .doc div {
@@ -2059,7 +2059,7 @@
       gap: 9px;
     }
     .response p {
-      font-size: 12px;
+      font-size: var(--text-caption);
       line-height: 1.25;
       margin-top: 3px;
     }
@@ -2070,11 +2070,11 @@
       height: 37px;
     }
     .statusItem small {
-      font-size: 11px;
+      font-size: var(--text-micro);
     }
     #sheet .option {
       min-height: 35px;
-      font-size: 13px;
+      font-size: var(--text-sub);
     }
     .choices {
       display: grid;
@@ -2099,20 +2099,20 @@
       height: min(65dvh, 240px);
     }
     .expanded .caption h2 {
-      font-size: 19px;
+      font-size: var(--text-section);
     }
     .expanded .supply {
       align-self: center;
       padding: 14px;
     }
     .expanded .cost strong {
-      font-size: 20px;
+      font-size: var(--text-section);
     }
     .expanded .facts {
       padding-block: 9px;
     }
     .expanded .fact b {
-      font-size: 14px;
+      font-size: var(--text-body);
     }
   }
   @media (max-height: 380px) and (orientation: landscape) {
@@ -2123,7 +2123,7 @@
       height: 42px;
     }
     .tabs button {
-      font-size: 12px;
+      font-size: var(--text-caption);
     }
     .editorField {
       gap: 2px;
@@ -2184,7 +2184,7 @@
     }
     #entry > .note {
       padding: 9px 12px;
-      font-size: 12px;
+      font-size: var(--text-caption);
     }
   }
   @media (min-width: 901px) and (max-height: 900px) {
@@ -2207,7 +2207,7 @@
   }
   @media (max-width: 900px) and (max-height: 540px) and (orientation: portrait) {
     #heading h1 {
-      font-size: 22px;
+      font-size: var(--text-section);
     }
     #heading .circle {
       --height: 30px;
@@ -2215,7 +2215,7 @@
   }
   @media (min-width: 630px) and (max-width: 900px) and (max-height: 727px) {
     #heading h1 {
-      font-size: 25px;
+      font-size: var(--text-heading);
     }
   }
   @media (orientation: landscape) and (max-height: 550px) {
@@ -2223,7 +2223,7 @@
       height: 49px;
     }
     .doc small {
-      font-size: 11px;
+      font-size: var(--text-micro);
     }
     .doc > div {
       gap: 1px;
@@ -2327,7 +2327,7 @@
     padding: 0 13px;
     color: var(--fg);
     font:
-      480 max(16px, var(--fs))/1.35 "DM Sans",
+      480 var(--text-field)/1.35 "DM Sans",
       sans-serif;
   }
   .editorField textarea {
@@ -2404,7 +2404,7 @@
     color: #101400;
   }
   .pager {
-    font-size: 12px;
+    font-size: var(--text-caption);
     flex: none;
     gap: 6px;
   }
@@ -2431,7 +2431,7 @@
     overflow: hidden;
   }
   .readFeedback {
-    font-size: 13px;
+    font-size: var(--text-sub);
     font-weight: 700;
     margin-top: 5px;
     text-decoration: underline;
@@ -2484,20 +2484,20 @@
       gap: 9px;
     }
     .editorField label {
-      font-size: 13px;
+      font-size: var(--text-sub);
     }
     .editorField input {
       padding: 0 10px;
     }
     #saved:has(button + button) button {
-      font-size: 11px;
+      font-size: var(--text-micro);
       padding-inline: 4px;
     }
     #saved:has(button + button) {
       gap: 1px;
     }
     #heading:has(#saved button + button) h1 {
-      font-size: 19px;
+      font-size: var(--text-section);
     }
     .diff {
       grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.15fr) 16px;
@@ -2513,18 +2513,18 @@
       grid-template-rows: 31px minmax(0, 1fr);
     }
     .editorField label {
-      font-size: 12px;
+      font-size: var(--text-caption);
     }
   }
   @media (max-width: 365px) {
     #heading h1 {
-      font-size: 20px;
+      font-size: var(--text-section);
     }
     #heading:has(#saved button + button) h1 {
-      font-size: 17px;
+      font-size: var(--text-card);
     }
     .editorField label {
-      font-size: 12px;
+      font-size: var(--text-caption);
     }
     footer .cta {
       padding-inline: 12px;
@@ -2533,10 +2533,10 @@
       gap: 3px;
     }
     .titleLine:has(.pager) h2 {
-      font-size: 18px;
+      font-size: var(--text-section);
     }
     .buttons button {
-      font-size: 13px;
+      font-size: var(--text-sub);
     }
   }
   @media (orientation: landscape) and (max-height: 550px) {
@@ -2552,10 +2552,10 @@
       z-index: 5;
     }
     .editorField label {
-      font-size: 12px;
+      font-size: var(--text-caption);
     }
     .editorField input {
-      font-size: 14px;
+      font-size: var(--text-field);
     }
     .response p {
       -webkit-line-clamp: 2;
@@ -2636,7 +2636,7 @@
     white-space: nowrap;
   }
   .statusItem {
-    min-height: 42px;
+    min-height: var(--control-h);
   }
   #formRows .diff {
     height: clamp(52px, 9dvh, 112px);
@@ -2652,7 +2652,7 @@
     margin-top: auto;
   }
   .titleLine:has(.pager) h2 {
-    font-size: clamp(18px, 1.8vw, 28px);
+    font-size: var(--text-heading);
   }
   .pager .circle {
     padding: 0;
@@ -2724,11 +2724,11 @@
       min-height: 34px;
     }
     #sheet .buttons button {
-      font-size: 13px;
+      font-size: var(--text-sub);
       padding-inline: 7px;
     }
     #sheet .head h2 {
-      font-size: 19px;
+      font-size: var(--text-section);
     }
   }
 }

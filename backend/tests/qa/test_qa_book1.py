@@ -151,6 +151,28 @@ async def test_9_a_big_price_swing_on_a_live_listing_waits_for_review(client, ma
     assert public["priceMin"] == "1.00" and public["currency"] == "USD"
 
 
+async def test_9_small_steps_cant_walk_the_price_away_from_the_approved_one(client, admin_client):
+    listing = await _published(client, admin_client, "s9b@kaverifoods.in")
+    path = f"/products/{listing['id']}"
+    # Approved at 72.50–80.00. One step of under 20% applies at once.
+    r = await client.patch(path, json={"priceMin": "60.00", "priceMax": "68.00"})
+    assert r.status_code == 200 and r.json()["priceMin"] == "60.00" and not r.json()["hasPendingRevision"]
+
+    # A second one is within 20% of today's price, but not of the approved one.
+    body = (await client.patch(path, json={"priceMin": "50.00", "priceMax": "58.00"})).json()
+    assert body["priceMin"] == "60.00" and body["pendingRevision"]["priceMin"] == "50.00"
+
+    # Turned down: the approved price is still the measure.
+    r = await admin_client.post(f"/admin/listings/{listing['id']}/reject", json={"reason": "Price is not realistic."})
+    assert r.status_code == 200
+    assert (await client.patch(path, json={"priceMin": "50.00", "priceMax": "58.00"})).json()["hasPendingRevision"]
+
+    # Approved: 50.00 becomes the measure for the next edit.
+    assert (await admin_client.post(f"/admin/listings/{listing['id']}/approve")).status_code == 200
+    body = (await client.patch(path, json={"priceMin": "42.00", "priceMax": "50.00"})).json()
+    assert body["priceMin"] == "42.00" and not body["hasPendingRevision"]
+
+
 async def test_10_a_reject_reason_must_say_something(client, admin_client):
     me = await signup_and_login(client, "s10@kaverifoods.in")
     await set_status(me["userId"], BusinessStatus.verified)

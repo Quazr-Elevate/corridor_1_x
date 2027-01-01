@@ -230,7 +230,7 @@ export default function KybTypesPage() {
                 )}
               </p>
               <p className="t-sub mt-1 text-fg-3">
-                <span className="t-code text-[11.5px]">{current.code}</span>
+                <span className="t-code text-[length:var(--text-micro)]">{current.code}</span>
                 {current.dialCode ? ` · ${current.dialCode}` : ""} · {current.defaultCurrency} ·{" "}
                 {current.requiredDocuments} required of {current.documents} · {current.businesses} business
                 {current.businesses === 1 ? "" : "es"}
@@ -821,7 +821,7 @@ function CountrySheet({
           <button
             type="button"
             onClick={() => setDocs((xs) => [...xs, blankDoc(false)])}
-            className="flex w-full items-center justify-center gap-2 rounded-[20px] border border-dashed border-line-2 py-3 text-[14px] font-medium text-fg-2 hover:text-fg"
+            className="flex w-full items-center justify-center gap-2 rounded-[20px] border border-dashed border-line-2 py-3 text-[length:var(--text-body)] font-medium text-fg-2 hover:text-fg"
           >
             <Icon name="plus" size={15} /> Add another document
           </button>

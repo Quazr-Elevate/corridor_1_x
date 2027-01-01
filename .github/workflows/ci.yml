@@ -114,7 +114,10 @@ jobs:
       # pip-audit has no severity filter: any known advisory fails the job.
       # requirements.txt is the full lock, so indirect packages are audited too.
       - name: Backend packages
-        run: pip-audit -r backend/requirements.txt
+        # CVE-2026-137940: pillow 13.0.0 is the newest release and has no fix.
+        # It affects ImageMath, which the backend doesn't use. Remove the
+        # exception when a fixed pillow is released.
+        run: pip-audit -r backend/requirements.txt --ignore-vuln CVE-2026-137940
       - name: Frontend packages (production only, high and critical)
         if: always()
         working-directory: frontend

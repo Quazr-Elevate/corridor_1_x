@@ -67,7 +67,7 @@ export function KeyValue({ label, value, mono, hint, className }: KeyValueItem &
       )}
     >
       <dt className="t-label text-fg-3 group-data-[layout=grid]/kv:mb-1.5">{label}</dt>
-      <dd className={cn("min-w-0 break-words text-[15px] text-fg", mono && "t-code text-[13.5px]")}>
+      <dd className={cn("min-w-0 break-words text-[length:var(--text-card)] text-fg", mono && "t-code text-[length:var(--text-sub)]")}>
         {empty ? <span className="text-fg-3">—</span> : value}
         {hint ? <span className="t-sub mt-0.5 block text-fg-3">{hint}</span> : null}
       </dd>
@@ -200,7 +200,7 @@ export function DataTable<T>({
       style={wrapStyle}
     >
       <table
-        className="w-full border-separate border-spacing-0 text-[14px]"
+        className="w-full border-separate border-spacing-0 text-[length:var(--text-body)]"
         style={minWidth ? { minWidth } : undefined}
       >
         {caption ? <caption className="sr-only">{caption}</caption> : null}

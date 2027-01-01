@@ -99,7 +99,7 @@ function Row({
       </span>
       <div className="min-w-0 flex-1">
         <dt className="t-label text-fg-3">{label}</dt>
-        <dd className="mt-1 text-[15px] text-fg">{body}</dd>
+        <dd className="mt-1 text-[length:var(--text-card)] text-fg">{body}</dd>
       </div>
       {copy ? <CopyButton value={copy} label={label} /> : null}
     </div>

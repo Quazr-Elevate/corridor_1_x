@@ -29,8 +29,8 @@ const defaultIcon: Partial<Record<ChipTone, IconName>> = {
 export type ChipSize = "sm" | "md";
 
 const sizes: Record<ChipSize, string> = {
-  sm: "h-5 gap-1 px-2 text-[11px]",
-  md: "h-6 gap-1.5 px-2.5 text-[12px]",
+  sm: "h-5 gap-1 px-2 text-[length:var(--text-micro)]",
+  md: "h-6 gap-1.5 px-2.5 text-[length:var(--text-caption)]",
 };
 
 export function Chip({
@@ -85,7 +85,7 @@ export function CountBadge({ count, className }: { count: number; className?: st
   return (
     <span
       className={cn(
-        "t-code grid h-[18px] min-w-[18px] place-items-center rounded-full bg-ink px-1 text-[10px] leading-none text-cream",
+        "t-code grid h-[18px] min-w-[18px] place-items-center rounded-full bg-ink px-1 text-[length:var(--text-micro)] leading-none text-cream",
         "[[data-surface=tower]_&]:bg-lime [[data-surface=tower]_&]:text-ink",
         className,
       )}
