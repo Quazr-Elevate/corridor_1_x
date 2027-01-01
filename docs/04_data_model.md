@@ -1412,7 +1412,7 @@ credits the reporter with an `ADJUSTMENT` line (`approach_report:{id}`).
 
 ## Approved price (`0059_approved_price`)
 
-CX-221 (A-071).
+CX-225 (A-071).
 
 | Column on `products` | Notes |
 |---|---|

@@ -4,7 +4,7 @@ Revision ID: 0059_approved_price
 Revises: 0058_retention
 Create Date: 2026-12-30
 
-CX-221 (A-071); docs/04_data_model.md → "Approved price (0059)".
+CX-225 (A-071); docs/04_data_model.md → "Approved price (0059)".
 
 * ``products.approved_price_min``, ``approved_price_max``: the price range a
   reviewer last approved. A later edit is measured against it, so small
