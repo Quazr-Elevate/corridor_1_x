@@ -172,9 +172,6 @@ export default function LoginPage() {
             You can stay signed in on up to five devices. Signing in on a sixth ends your oldest active
             session.
           </p>
-          <PressLink {...press} href="/forgot-password">
-            Forgot password? <Icon name="arrow-right" />
-          </PressLink>
         </>
       }
     >

@@ -46,7 +46,7 @@
 .shell > header { height: clamp(62px, 10dvh, 92px); font-weight: 650; font-size: var(--text-card); }
 .shell > footer { font-size: var(--text-sub); color: var(--mute); min-height: clamp(42px, 6.8dvh, 70px); }
 .shell > footer a, .market, .brand { display: flex; align-items: center; min-height: var(--control-h); }
-.shell > footer a:hover, .market:hover { color: var(--olive); text-decoration: underline; }
+.shell > footer a:hover, .market:hover { color: var(--link-hover); text-decoration: underline; }
 .brand, .shell > footer span { margin-right: auto; }
 .appearance { gap: 0; border-radius: var(--radius-pill); background: var(--line); padding: 2px; }
 .appearance button { width: var(--switch-w); height: var(--switch-h); }

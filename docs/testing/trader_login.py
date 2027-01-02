@@ -50,6 +50,11 @@ def check(browser, width, height, reduced):
     expect(submit).to_be_in_viewport()
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     check_help(page, "Sign-in help", escape=True)
+    if page.viewport_size["width"] >= 900:
+        market = page.get_by_role("link", name="Browse the market").first
+        market.hover()
+        lime = {"light": "rgb(165, 189, 11)", "dark": "rgb(196, 216, 46)"}
+        expect(market).to_have_css("color", lime["dark" if page.locator("[data-dark=true]").count() else "light"])
     submit.click()
     expect(email).to_be_focused()
     expect(page.locator("form [role=alert]")).to_have_count(2)

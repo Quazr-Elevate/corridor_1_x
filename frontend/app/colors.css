@@ -41,6 +41,7 @@
   --color-lime-soft: #eaf3bd;
   --color-lime-wash: #c4d82e20;
   --color-lime-meter: #a5bd0b;
+  --link-hover: var(--color-lime-meter);
 
   --color-plate: #fcfbfa;
   --color-low: #f4f3ef;
@@ -72,6 +73,7 @@
   --color-lime-soft: #343f1c;
   --color-lime-wash: #c4d82e1a;
   --color-lime-meter: #c9dd3e;
+  --link-hover: var(--color-lime);
 
   --color-plate: #1b1e1c;
   --color-low: #252825;

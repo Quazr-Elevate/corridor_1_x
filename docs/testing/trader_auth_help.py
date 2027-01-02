@@ -16,6 +16,20 @@ def size(page, name):
     )
 
 
+def check_spacing(page):
+    """Even room beside the form, and clear gaps around the theme switch on a laptop."""
+    if page.viewport_size["width"] < 900:
+        return
+    # Polled, because registration steps slide into place.
+    page.wait_for_function("""() => {
+        const box = s => document.querySelector(s).getBoundingClientRect();
+        const [form, photo] = [box('main form'), box('aside')];
+        const [link, modes] = [box('header a'), box('header [role=group]')];
+        return Math.abs(form.left - (photo.left - form.right)) < 2 && form.left >= 55
+            && modes.left - link.right >= 21 && photo.left - modes.right >= 17;
+    }""", timeout=3000)
+
+
 def check_help(page, title, *, escape=False):
     trigger = page.get_by_role("button", name=title, exact=True)
     close = page.get_by_role("button", name="Close", exact=True)
@@ -26,6 +40,7 @@ def check_help(page, title, *, escape=False):
     )
     expect(page.locator("form input:visible").first).to_have_css("font-size", size(page, "field"))
     expect(page.locator("button[type=submit]")).to_have_css("font-size", size(page, "card"))
+    check_spacing(page)
     trigger.click()
     expect(close).to_be_focused()
     if title == "Sign-in help":
@@ -36,14 +51,29 @@ def check_help(page, title, *, escape=False):
     expect(page.locator("section p").first).to_have_css("font-size", size(page, "card"))
     expect(page.locator("section p").first).to_have_css("font-family", '"DM Sans", sans-serif')
     expect(page.get_by_role("dialog", name=title)).to_be_visible()
-    # A full-height drawer over 30-40% of a laptop, a bottom sheet on a phone.
+    # A glass panel over 30-40% of a laptop, inside the page edge. A bottom sheet on a phone.
     page.wait_for_function("""drawer => {
         const panel = document.querySelector('dialog[open]').getBoundingClientRect();
         const share = panel.width / innerWidth;
+        const edge = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--page-pad'));
         return drawer
-            ? Math.abs(panel.left) < 0.5 && panel.height === innerHeight && share >= 0.3 && share <= 0.4
+            ? Math.abs(panel.left - edge) < 0.5 && Math.abs(panel.height - innerHeight + 2 * edge) < 0.5 && share >= 0.3 && share <= 0.4
             : Math.abs(panel.bottom - innerHeight) < 0.5;
     }""", arg=drawer, timeout=3000)
+    assert "blur" in page.locator("dialog[open]").evaluate("e => getComputedStyle(e).backdropFilter")
+    # One red cross, and a divider from edge to edge.
+    assert close.inner_text() == "" and close.evaluate("""e => {
+        const red = e.appendChild(document.createElement('i'));
+        red.style.color = 'var(--color-red)';
+        const same = getComputedStyle(red).color === getComputedStyle(e).color;
+        red.remove();
+        return same;
+    }""")
+    assert page.evaluate("""() => {
+        const line = document.querySelector('dialog[open] section > div').getBoundingClientRect();
+        return Math.abs(line.width - document.querySelector('dialog[open]').getBoundingClientRect().width) < 1;
+    }""")
+    expect(page.locator("dialog a")).to_have_count(0)
     answer, question = page.locator("dialog p").first, page.locator("dialog h3").first
     assert float(answer.evaluate("e => parseFloat(getComputedStyle(e).paddingLeft)")) >= 32
     assert question.evaluate("e => getComputedStyle(e).paddingLeft") == answer.evaluate("e => getComputedStyle(e).paddingLeft")

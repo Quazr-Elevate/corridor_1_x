@@ -47,7 +47,7 @@ export function Interactor() {
   const [zoom, setZoom] = useState(0);
   const [inspecting, setInspecting] = useState(true);
   const [overlays, setOverlays] = useState({ columns: true, rows: false, grids: false, text: false });
-  const [columns, setColumns] = useState({ count: 12, gutter: 16, margin: 5, rowHeight: 48, rowGap: 16 });
+  const [columns, setColumns] = useState({ count: 12, gutter: 16, margin: 10, rowHeight: 48, rowGap: 16 });
   const [doc, setDoc] = useState<Document | null>(null);
   const [picked, setPicked] = useState<{ el: Element; place: string } | null>(null);
   const [alike, setAlike] = useState(false);
@@ -265,7 +265,7 @@ export function Interactor() {
             ))}
           </select>
           <div className={css.pick} role="group" aria-label="Device">
-            <button type="button" aria-pressed={device === "laptop"} onClick={() => { setSize("Laptop"); setColumns((c) => ({ ...c, count: 12, margin: 5 })); }}>Web</button>
+            <button type="button" aria-pressed={device === "laptop"} onClick={() => { setSize("Laptop"); setColumns((c) => ({ ...c, count: 12, margin: 10 })); }}>Web</button>
             <button type="button" aria-pressed={device === "phone"} onClick={() => { setSize("Phone"); setColumns((c) => ({ ...c, count: 4, margin: 16 })); }}>Mobile</button>
           </div>
           <select aria-label="Screen size" value={size} onChange={(e) => setSize(e.target.value as Size)}>

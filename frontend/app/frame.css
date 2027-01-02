@@ -1,7 +1,7 @@
 /* The edge of every page, the logo and the theme switch on a laptop. Small
    screens set their own padding, around the notch and the bottom bar. */
 :root {
-  --page-pad: 5px;  /* page edge to content */
+  --page-pad: 10px; /* page edge to content */
   --logo: 20px;     /* height of the mark; the word mark follows it */
   --switch-w: 30px; /* one side of the sun and moon switch */
   --switch-h: 26px;
