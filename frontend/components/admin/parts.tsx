@@ -50,7 +50,7 @@ export function DocStatusChip({ status }: { status: DocStatus }) {
 
 export function Kbd({ children }: { children: ReactNode }) {
   return (
-    <kbd className="t-code inline-grid h-5 min-w-5 place-items-center rounded-[6px] px-1 text-[length:var(--text-micro)] text-fg-2 shadow-[inset_0_0_0_1px_var(--c-line-2)]">
+    <kbd className="t-code inline-grid h-5 min-w-5 place-items-center rounded-tile px-1 text-[length:var(--text-micro)] text-fg-2 shadow-[inset_0_0_0_1px_var(--c-line-2)]">
       {children}
     </kbd>
   );
@@ -153,7 +153,7 @@ export function QueueList({
               aria-current={sel ? "true" : undefined}
               onClick={() => onSelect(it.id)}
               className={cn(
-                "block w-full rounded-[22px] p-4 text-left transition-[box-shadow,background-color,color] duration-300 ease-expo",
+                "block w-full rounded-card p-4 text-left transition-[box-shadow,background-color,color] duration-300 ease-expo",
                 sel
                   ? "bg-cream text-ink shadow-[0_18px_40px_-20px_rgb(0_0_0/0.9),inset_0_1px_0_rgb(255_255_255/0.6)]"
                   : "relief-sm hover:shadow-[var(--relief)]",
@@ -314,7 +314,7 @@ export function Paper({
   return (
     <article
       className={cn(
-        "relative overflow-hidden rounded-[22px] bg-slip p-5 text-ink shadow-[0_30px_60px_-30px_rgb(0_0_0/0.9)] sm:p-6",
+        "relative overflow-hidden rounded-card bg-slip p-5 text-ink shadow-[0_30px_60px_-30px_rgb(0_0_0/0.9)] sm:p-6",
         className,
       )}
       {...rest}
@@ -575,7 +575,7 @@ export function DocPaper({
         ) : null}
       </PaperRows>
       {canPreview && !src ? (
-        <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-[14px] bg-ink/[0.05] px-4 py-4 shadow-[inset_0_0_0_1px_rgb(10_10_10/0.08)]">
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-control bg-ink/[0.05] px-4 py-4 shadow-[inset_0_0_0_1px_rgb(10_10_10/0.08)]">
           <span className="t-sub text-ink/60">
             {file.error ?? (file.busy ? "Loading the preview…" : "The preview is hidden until you say why you need it.")}
           </span>
@@ -590,7 +590,7 @@ export function DocPaper({
           </button>
         </div>
       ) : preview && isImage(doc) && src ? (
-        <div className="mt-5 overflow-hidden rounded-[14px] bg-ink/[0.05] shadow-[inset_0_0_0_1px_rgb(10_10_10/0.08)]">
+        <div className="mt-5 overflow-hidden rounded-control bg-ink/[0.05] shadow-[inset_0_0_0_1px_rgb(10_10_10/0.08)]">
           {imgFailed ? (
             <p className="t-sub px-4 py-10 text-center text-ink/60">Preview didn&apos;t load — open the original instead.</p>
           ) : (
@@ -606,7 +606,7 @@ export function DocPaper({
           )}
         </div>
       ) : preview && doc.mimeType === "application/pdf" && src ? (
-        <div className="mt-5 overflow-hidden rounded-[14px] bg-white shadow-[inset_0_0_0_1px_rgb(10_10_10/0.08)]">
+        <div className="mt-5 overflow-hidden rounded-control bg-white shadow-[inset_0_0_0_1px_rgb(10_10_10/0.08)]">
           <iframe src={src} title={`${doc.certType} — ${doc.filename ?? "PDF"}`} className="h-[460px] w-full" />
         </div>
       ) : null}
@@ -723,7 +723,7 @@ export function DocCard({ doc, actions }: { doc: VerifyDoc; actions?: ReactNode 
   return (
     <article
       className={cn(
-        "relief relative flex min-h-[188px] w-full flex-col overflow-hidden rounded-[26px] p-5",
+        "relief relative flex min-h-[188px] w-full flex-col overflow-hidden rounded-card p-5",
         doc.status === "pending" && "[box-shadow:var(--relief),inset_0_0_0_1.5px_var(--c-amber)]",
       )}
     >
@@ -757,7 +757,7 @@ export function DocCard({ doc, actions }: { doc: VerifyDoc; actions?: ReactNode 
         {fmtDate(doc.uploadedAt)}
       </p>
       {doc.status === "rejected" && doc.rejectionReason ? (
-        <p className="t-sub mt-3 rounded-[14px] bg-danger-soft px-3 py-2 text-danger">
+        <p className="t-sub mt-3 rounded-control bg-danger-soft px-3 py-2 text-danger">
           <span className="font-medium">Reason · </span>
           {doc.rejectionReason}
         </p>

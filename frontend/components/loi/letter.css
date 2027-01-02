@@ -17,24 +17,24 @@
  & .loi-fact small{white-space:nowrap}
  & .loi-form{display:grid;gap:var(--space)}
  & .loi-form :is(label,span){color:var(--ink);font:560 var(--text-sub)/1.4 var(--font-text);text-transform:none;letter-spacing:normal}
- & .loi-form input:not([type=checkbox]){background:var(--well);border:1px solid var(--rule);border-radius:15px;font-size:var(--text-field);color:var(--ink);box-shadow:none}
+ & .loi-form input:not([type=checkbox]){background:var(--well);border:1px solid var(--rule);border-radius:var(--radius-control);font-size:var(--text-field);color:var(--ink);box-shadow:none}
  & .loi-form input:not([type=checkbox]):focus{border-color:var(--highlight);outline:0}
  & .loi-form input::placeholder{color:var(--muted);opacity:.74}
  & .loi-form input:checked+span{background:var(--green);color:var(--color-on-lime)}
  & .loi-form input:not(:checked)+span{background:var(--well);border:1px solid var(--rule)}
  & .loi-deadline,& .loi-record>div{display:flex;align-items:center;gap:10px}
  & .loi-deadline{padding-block:var(--space);border-block:1px solid var(--rule)}
- & :is(.loi-deadline,.loi-record) i{background:var(--amber-bg);color:var(--amber);border-radius:14px;width:38px;height:38px;flex:none}
+ & :is(.loi-deadline,.loi-record) i{background:var(--amber-bg);color:var(--amber);border-radius:var(--radius-control);width:38px;height:38px;flex:none}
  & .loi-record i{background:var(--well);color:var(--muted)}
  & .loi-record i[data-signed=true]{background:var(--mint);color:var(--ok)}
  & .loi-record{display:grid;gap:var(--space)}
  & :is(.loi-record,.loi-deadline,.loi-history,.loi-dock) small{display:block}
- & .loi-history button{padding:10px;width:100%;justify-content:space-between;text-align:left;border-radius:14px}
+ & .loi-history button{padding:10px;width:100%;justify-content:space-between;text-align:left;border-radius:var(--radius-control)}
  & .loi-history button[aria-pressed=true]{background:var(--well)}
  & .pageText{overflow-wrap:anywhere}
  & .loi-page,& .loi-receipt{
   isolation:isolate;position:relative;min-width:0;min-height:0;display:flex;flex-direction:column;gap:var(--space);
-  background:radial-gradient(ellipse at top left,#c4a76811,transparent 60%),var(--stock);padding:calc(var(--pad) + 6px);border-radius:14px;
+  background:radial-gradient(ellipse at top left,#c4a76811,transparent 60%),var(--stock);padding:calc(var(--pad) + 6px);border-radius:var(--radius-control);
   box-shadow:0 2px 0 var(--paper),0 4px 0 var(--rule),0 6px 0 var(--paper),0 12px 25px #26190720;
   outline:1px solid color-mix(in srgb,var(--foil) 50%,transparent);outline-offset:-8px;
  }
@@ -45,7 +45,7 @@
  & .loi-seal{position:relative;display:grid;place-items:center;color:var(--gold);width:clamp(43px, 4.3vw, 59px);aspect-ratio:1;flex:none;filter:drop-shadow(0 2px 1px #6e4b1924)}
  & .loi-seal svg:first-child{position:absolute;width:100%;height:100%}
  & .loi-seal svg:last-child{width:32%;height:32%}
- & .loi-tabs{position:relative;isolation:isolate;display:flex;background:var(--well);padding:4px;box-shadow:var(--inset);border-radius:40px;font-size:var(--small)}
+ & .loi-tabs{position:relative;isolation:isolate;display:flex;background:var(--well);padding:4px;box-shadow:var(--inset);border-radius:var(--radius-pill);font-size:var(--small)}
  & .loi-tabs button{flex:1;height:clamp(31px,4dvh,46px);border-radius:inherit;color:var(--muted)}
  & .loi-tabs button[aria-pressed=true]{color:var(--ink)}
  & .loi-tabs:before{content:"";position:absolute;inset:4px auto 4px 4px;width:calc((100% - 8px)/var(--count,3));z-index:-1;background:var(--stock);box-shadow:var(--shadow);border-radius:inherit;transform:translateX(calc(var(--index)*100%));transition:transform .4s cubic-bezier(.23,1.22,.31,1)}
@@ -59,9 +59,9 @@
  & .loi-controls button:last-child{position:absolute;right:0;font-size:var(--text-card)}
  & .loi-controls button[aria-pressed=true]{background:var(--hint);color:var(--hint-ink)}
  & dialog:has(.loi-ceremony){width:min(630px,94vw)}
- & .loi-ceremony{position:relative;isolation:isolate;overflow:clip;padding:var(--space) 18%;border-radius:18px;background:radial-gradient(ellipse at top left,#fff2,transparent),var(--desk)}
+ & .loi-ceremony{position:relative;isolation:isolate;overflow:clip;padding:var(--space) 18%;border-radius:var(--radius-card);background:radial-gradient(ellipse at top left,#fff2,transparent),var(--desk)}
  & .loi-ceremony:after{content:"";position:absolute;right:8%;top:6%;height:88%;aspect-ratio:240/2000;background:url("/media/seller/loi-pen.webp") center/contain no-repeat;transform:rotate(19deg);filter:drop-shadow(4px 5px 3px #17100966);animation:loi-pen .65s var(--ease)}
- & .loi-folio{position:absolute;left:-12%;width:42%;height:130%;top:7%;transform:rotate(-12deg);border-radius:15px;background:linear-gradient(110deg,#1c312b,#31463f);border:4px double #7e7954 /* art */;box-shadow:5px 6px 14px #15150559;color:#ebce96 /* art */;font-size:var(--text-micro);letter-spacing:.15em;writing-mode:vertical-rl;text-indent:16px;padding-right:17%}
+ & .loi-folio{position:absolute;left:-12%;width:42%;height:130%;top:7%;transform:rotate(-12deg);border-radius:var(--radius-control);background:linear-gradient(110deg,#1c312b,#31463f);border:4px double #7e7954 /* art */;box-shadow:5px 6px 14px #15150559;color:#ebce96 /* art */;font-size:var(--text-micro);letter-spacing:.15em;writing-mode:vertical-rl;text-indent:16px;padding-right:17%}
  & .loi-receipt{gap:5px;padding:23px;text-align:center;align-items:center}
  & .loi-receipt>div{overflow-wrap:anywhere;font-size:var(--text-body)}
  & .loi-receipt strong{font-size:var(--text-section)}
@@ -76,7 +76,7 @@
  & .loi-title button{padding:0 10px}
  & .loi-sign .ts-line{flex-wrap:wrap;gap:4px}
  & .loi-sign .ts-tag{font-size:var(--text-micro)}
- & .loi-record i,& .loi-deadline i{width:28px;height:28px;border-radius:9px}
+ & .loi-record i,& .loi-deadline i{width:28px;height:28px;border-radius:var(--radius-control)}
  & .loi-deadline b{font-size:var(--text-sub)}
  & .loi-photo h2{font-size:var(--text-section)}
  & .loi-page{padding:16px}
@@ -92,7 +92,7 @@
  & .loi-title h2{font-size:var(--text-card)}
  & .loi-title button{height:32px;font-size:var(--text-caption)}
  & .loi-mobile .ts-pill{max-width:55%;height:32px;background:var(--paper);box-shadow:var(--shadow)}
- & .loi-dock{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:9px;padding:11px;box-shadow:var(--shadow);border-radius:22px}
+ & .loi-dock{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:9px;padding:11px;box-shadow:var(--shadow);border-radius:var(--radius-control)}
  & .loi-dock button:last-child{padding:0 15px;gap:5px}
  & .loi-dock small{font-size:var(--text-micro)}
  & .loi-controls{gap:10px;font-size:var(--text-caption)}
@@ -171,6 +171,6 @@
   .loi-home .terms.loi .loi-controls button:last-child { position: static; }
   .loi-home .terms.loi .loi-controls b { text-align: center; line-height: 1.15; }
   .loi-home .terms.loi .loi-dock > div > b { white-space: normal; overflow-wrap: anywhere; line-height: 1.15; }
-  .loi-home .terms.loi .loi-tabs { border-radius: 18px; }
-  .loi-home .terms.loi .loi-tabs::before { border-radius: 15px; }
+  .loi-home .terms.loi .loi-tabs { border-radius: var(--radius-control); }
+  .loi-home .terms.loi .loi-tabs::before { border-radius: var(--radius-control); }
 }

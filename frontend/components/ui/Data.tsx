@@ -114,7 +114,7 @@ export function StatBlock({
         {label}
       </dt>
       <dd className={cn("tabular mt-2 text-fg", s.value, valueClassName)} aria-busy={loading || undefined}>
-        {loading ? <Skeleton className={cn(s.skeleton, "rounded-[10px]", align === "right" && "ml-auto")} /> : value}
+        {loading ? <Skeleton className={cn(s.skeleton, "rounded-control", align === "right" && "ml-auto")} /> : value}
       </dd>
       {sub ? <dd className="t-foot mt-1 text-fg-3">{sub}</dd> : null}
     </dl>
@@ -232,7 +232,7 @@ export function DataTable<T>({
                 {columns.map((c, i) => (
                   <td key={c.key} className={cn(pad, c.hideBelow && HIDE[c.hideBelow])}>
                     <Skeleton
-                      className={cn("h-4 rounded-[8px]", i === 0 ? "w-[70%]" : "w-[50%]", c.align === "right" && "ml-auto")}
+                      className={cn("h-4 rounded-control", i === 0 ? "w-[70%]" : "w-[50%]", c.align === "right" && "ml-auto")}
                     />
                   </td>
                 ))}
@@ -276,9 +276,9 @@ export function DataTable<T>({
                         // (a rounded cell would bend the hairline).
                         ri > 0 && "shadow-[inset_0_1px_0_var(--c-line)]",
                         "group-hover/row:bg-surface-3 group-hover/row:shadow-none",
-                        "group-hover/row:first:rounded-l-[14px] group-hover/row:last:rounded-r-[14px]",
-                        "group-focus-visible/row:first:rounded-l-[14px] group-focus-visible/row:last:rounded-r-[14px]",
-                        active && "bg-surface-3 shadow-none first:rounded-l-[14px] last:rounded-r-[14px]",
+                        "group-hover/row:first:rounded-l-control group-hover/row:last:rounded-r-control",
+                        "group-focus-visible/row:first:rounded-l-control group-focus-visible/row:last:rounded-r-control",
+                        active && "bg-surface-3 shadow-none first:rounded-l-control last:rounded-r-control",
                         "group-focus-visible/row:bg-surface-3 group-focus-visible/row:shadow-[inset_0_2px_0_var(--focus),inset_0_-2px_0_var(--focus)]",
                         ci === 0 &&
                           "group-focus-visible/row:shadow-[inset_2px_0_0_var(--focus),inset_0_2px_0_var(--focus),inset_0_-2px_0_var(--focus)]",

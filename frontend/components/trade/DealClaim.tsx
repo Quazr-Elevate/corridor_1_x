@@ -58,7 +58,7 @@ export function DealClaim({ dealCode, version, onChanged }: { dealCode: string; 
   if (!claim) return null;
   const reached = RUNGS.indexOf(claim.status === "survey" ? "review" : claim.status);
   return (
-    <Card as="section" aria-labelledby="claim-title" className="rounded-[26px] p-5 sm:p-6">
+    <Card as="section" aria-labelledby="claim-title" className="rounded-card p-5 sm:p-6">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 id="claim-title" className="t-title3 text-fg">Your claim</h2>
         <Chip tone={claim.status === "settled" ? "verified" : claim.status === "withdrawn" ? "neutral" : "move"}>
@@ -85,7 +85,7 @@ export function DealClaim({ dealCode, version, onChanged }: { dealCode: string; 
       ) : null}
 
       {claim.canRespond ? (
-        <div className="well mt-4 rounded-[18px] p-4">
+        <div className="well mt-4 rounded-card p-4">
           <p className="t-body text-fg">
             Corridor One X offers <span className="t-code">{money(claim.offerMinor, claim.currency)}</span>.
           </p>

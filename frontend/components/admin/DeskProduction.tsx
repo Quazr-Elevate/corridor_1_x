@@ -24,7 +24,7 @@ export function DeskProductionPanel({ dealCode, canManage }: { dealCode: string;
   if (data === null) return <ExecutionLoad stage="Production" error={error} retry={reload} />;
   const risk = data.risk;
   return (
-    <section aria-labelledby={`prod-${dealCode}`} className="well rounded-[18px] p-4">
+    <section aria-labelledby={`prod-${dealCode}`} className="well rounded-card p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 id={`prod-${dealCode}`} className="t-title3 text-fg">Production</h3>
         <Chip tone={risk ? "frozen" : "neutral"}>{risk ? "Shipment at risk" : data.dealStatus.replace("_", " ").toLowerCase()}</Chip>

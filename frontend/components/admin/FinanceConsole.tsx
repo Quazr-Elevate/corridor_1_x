@@ -54,7 +54,7 @@ export function FinanceToday({ canRequest, canSettle, onChanged, onQueue, statem
   ];
 
   return (
-    <section aria-labelledby="today-h" className="relief rounded-[26px] p-5">
+    <section aria-labelledby="today-h" className="relief rounded-card p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 id="today-h" className="t-title3 text-fg">Waiting for finance</h2>
         <Button size="sm" variant="quiet" icon="refresh" onClick={() => void load()}>Refresh</Button>
@@ -73,7 +73,7 @@ export function FinanceToday({ canRequest, canSettle, onChanged, onQueue, statem
           <h3 className="t-body text-fg">Payouts that can go now</h3>
           <ul className="mt-2 space-y-2">
             {o.payoutsDue.map((d) => (
-              <li key={d.milestoneId} className="well flex flex-wrap items-center justify-between gap-2 rounded-[14px] p-3">
+              <li key={d.milestoneId} className="well flex flex-wrap items-center justify-between gap-2 rounded-control p-3">
                 <span className="t-sub text-fg">
                   <span className="t-code">{d.dealCode}</span> · {d.kind.replace(/_/g, " ")} · <span className="t-code">{money(d.amountMinor, d.currency)}</span>
                 </span>
@@ -89,7 +89,7 @@ export function FinanceToday({ canRequest, canSettle, onChanged, onQueue, statem
           <h3 className="t-body text-fg">Accepted deals to settle</h3>
           <ul className="mt-2 space-y-2">
             {o.toSettle.map((t) => (
-              <li key={t.dealCode} className="well rounded-[14px] p-3">
+              <li key={t.dealCode} className="well rounded-control p-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="t-code t-sub text-fg">{t.dealCode}</span>
                   {t.problems.length ? <Chip tone="frozen">Not yet</Chip>
@@ -112,7 +112,7 @@ export function DealBooks() {
   const [code, setCode] = useState("");
   const [books, setBooks] = useState<Ledger | null>(null);
   return (
-    <section aria-labelledby="books-h" className="relief rounded-[26px] p-5">
+    <section aria-labelledby="books-h" className="relief rounded-card p-5">
       <h2 id="books-h" className="t-title3 text-fg">Deal books</h2>
       <form className="mt-3 flex flex-wrap items-end gap-2" onSubmit={async (e) => {
         e.preventDefault();
@@ -131,7 +131,7 @@ export function DealBooks() {
           <Chip tone={books.balanced ? "verified" : "frozen"}>{books.balanced ? "Every currency nets to zero" : "Out of balance"}</Chip>
           <div className="grid gap-3 sm:grid-cols-3">
             {books.legs.map((l) => (
-              <div key={l.leg} className="well rounded-[14px] p-3">
+              <div key={l.leg} className="well rounded-control p-3">
                 <p className="t-body text-fg">{l.leg === "buyer" ? "Buy leg" : l.leg === "seller" ? "Sell leg" : "Corridor One X"}</p>
                 <ul className="mt-1 space-y-1">
                   {Object.entries(l.balances).flatMap(([account, byCcy]) => Object.entries(byCcy).map(([ccy, amt]) => (

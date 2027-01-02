@@ -142,7 +142,7 @@ def check(browser, width, height, reduced, market=False):
     verify.fulfill(json={"email": sample, "verified": True})
     expect(password).to_be_focused()
     fits()
-    button("Night Passage" if width < 900 else "Switch to Night Passage").click()
+    button("Night Passage").click()
     password.fill("example-only")
     button("Show password").click()
     expect(password).to_have_attribute("type", "text")

@@ -62,7 +62,7 @@ def check(browser, width, height, reduced):
     page.get_by_role("button", name="Show password").click()
     expect(password).to_have_attribute("type", "text")
     page.get_by_role("button", name="Hide password").click()
-    page.get_by_role("button", name="Night Passage" if width < 900 else "Switch to Night Passage").click()
+    page.get_by_role("button", name="Night Passage").click()
     check_help(page, "Sign-in help")
     expect(password).to_have_value("example-only")
     expect(email).to_have_value("Trader@example.com")

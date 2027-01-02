@@ -34,7 +34,7 @@ export default function PhotoGalleryPage() {
           </Heading>
           <div
             data-surface="tower"
-            className="relative min-h-[620px] overflow-hidden rounded-[34px] bg-ink text-fg"
+            className="relative min-h-[620px] overflow-hidden rounded-sheet bg-ink text-fg"
           >
             <Photo
               media={MEDIA.portNight}
@@ -56,7 +56,7 @@ export default function PhotoGalleryPage() {
               style={{ background: "radial-gradient(closest-side, rgb(196 216 46 / 0.08), rgb(196 216 46 / 0))" }}
             />
             <div className="relative z-10 flex min-h-[620px] items-center p-4 sm:p-10">
-              <div className="glass-night w-full max-w-[460px] rounded-[34px] p-7 sm:p-9">
+              <div className="glass-night w-full max-w-[460px] rounded-sheet p-7 sm:p-9">
                 <p className="t-label text-fg-3">
                   Gallery demo · <span className="text-lime">India ⇄ UAE</span>
                 </p>
@@ -78,7 +78,7 @@ export default function PhotoGalleryPage() {
           <Heading id="g-ambient" eyebrow="AmbientPhoto · absolute">
             Cream ambient
           </Heading>
-          <div className="relative overflow-hidden rounded-[34px] shadow-[inset_0_0_0_1px_var(--c-line)]">
+          <div className="relative overflow-hidden rounded-sheet shadow-[inset_0_0_0_1px_var(--c-line)]">
             <AmbientPhoto media={MEDIA.warehouse} />
             <div className="relative px-5 py-10 sm:px-10 sm:py-14">
               <p className="t-label text-fg-3">warehouse · opacity 0.3 · blur 22 · multiply</p>
@@ -88,7 +88,7 @@ export default function PhotoGalleryPage() {
               </p>
               <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {(["Rice", "Pulses", "Spices"] as const).map((c) => (
-                  <li key={c} className="relief flex items-center gap-3 rounded-[26px] p-5">
+                  <li key={c} className="relief flex items-center gap-3 rounded-card p-5">
                     <PhotoThumb media={commodityPhoto(c)} />
                     <div className="min-w-0">
                       <p className="t-headline">{c}</p>
@@ -111,7 +111,7 @@ export default function PhotoGalleryPage() {
               const photo = commodityPhoto(c);
               return (
                 <li key={c} className="flex w-[84px] flex-col items-center gap-2 text-center">
-                  <PhotoThumb media={photo} size={64} radius={18} />
+                  <PhotoThumb media={photo} size={64} />
                   <span className="t-sub">{c}</span>
                   <span className="t-label text-fg-3">{photo ? "photo" : "drawn"}</span>
                 </li>
@@ -122,7 +122,7 @@ export default function PhotoGalleryPage() {
 
         {/* 4 · A listing-style card photo. */}
         <section aria-labelledby="g-card">
-          <Heading id="g-card" eyebrow="Photo · aspect 4/3 · rounded 20 · lazy">
+          <Heading id="g-card" eyebrow="Photo · aspect 4/3 · rounded card · lazy">
             Card photography
           </Heading>
           <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
@@ -134,7 +134,7 @@ export default function PhotoGalleryPage() {
                     <Photo
                       media={photo}
                       aspect={4 / 3}
-                      rounded={20}
+                      rounded="var(--radius-card)"
                       sizes="(min-width: 1024px) 300px, (min-width: 640px) 45vw, 90vw"
                       imgClassName="transition-transform duration-700 ease-expo group-hover:scale-[1.02]"
                     />
@@ -161,7 +161,7 @@ export default function PhotoGalleryPage() {
                 <li key={k} className="relief rounded-card p-3">
                   <Photo
                     media={m}
-                    rounded={20}
+                    rounded="var(--radius-card)"
                     aspect={m.aspect < 1 ? 3 / 4 : undefined}
                     sizes="(min-width: 1024px) 400px, (min-width: 640px) 45vw, 90vw"
                   />

@@ -30,7 +30,7 @@ export function BusinessHero({ me }: { me: Me }) {
       <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/35 to-ink/10" />
       <div className="absolute inset-x-5 bottom-5 flex items-end justify-between gap-4 sm:inset-x-7 sm:bottom-6">
         <div className="flex min-w-0 items-center gap-4">
-          <span className="grid size-16 shrink-0 place-items-center overflow-hidden rounded-[20px] bg-cream text-ink shadow-[0_8px_24px_rgb(0_0_0/0.3)] sm:size-20">
+          <span className="grid size-16 shrink-0 place-items-center overflow-hidden rounded-card bg-cream text-ink shadow-[0_8px_24px_rgb(0_0_0/0.3)] sm:size-20">
             {logo ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={logo} alt={`${name} logo`} className="size-full object-cover" />
@@ -65,7 +65,7 @@ export function BusinessHero({ me }: { me: Me }) {
   );
 
   return (
-    <section aria-label="Your business" className="relative isolate h-[200px] overflow-hidden rounded-[30px] sm:h-[240px]">
+    <section aria-label="Your business" className="relative isolate h-[200px] overflow-hidden rounded-card sm:h-[240px]">
       {banner ? (
         <>
           {/* eslint-disable-next-line @next/next/no-img-element */}

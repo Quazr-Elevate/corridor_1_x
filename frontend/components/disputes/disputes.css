@@ -6,23 +6,23 @@
     grid-template-rows:minmax(0,1fr); animation:terms-in .32s var(--ease)
   }
   & .dc-tabs {
-    display:flex; flex:none; background:var(--well); padding:4px; border-radius:50px; isolation:isolate;
+    display:flex; flex:none; background:var(--well); padding:4px; border-radius:var(--radius-pill); isolation:isolate;
     height:clamp(40px,5.4dvh,50px); position:relative; font-size:var(--small); box-shadow:inset 0 2px 7px #16180b17
   }
   & .dc-tabs:before {
     content:""; position:absolute; left:4px; inset-block:4px; width:calc(50% - 4px);
-    background:var(--paper); box-shadow:var(--shadow); border-radius:50px; z-index:-1;
+    background:var(--paper); box-shadow:var(--shadow); border-radius:var(--radius-pill); z-index:-1;
     transition:transform .4s cubic-bezier(.22,1.22,.4,1)
   }
   & [data-tab=Documents] .dc-tabs:before { transform:translateX(100%) }
-  & .dc-tabs button { flex:1; color:var(--muted); border-radius:60px }
+  & .dc-tabs button { flex:1; color:var(--muted); border-radius:var(--radius-pill)}
   & .dc-tabs button[aria-pressed=true] { color:var(--ink) }
   & .dc-mobile,& .dc-tabs button:nth-child(2) { display:none }
   & .dc-overview,& .dc-docs { display:flex; flex-direction:column; justify-content:space-between; gap:var(--space); min-height:0; flex:1; animation:dc-in .32s var(--ease) }
   & .dc-port {
     flex:1; min-height:0; align-items:flex-end; padding:var(--pad); color:white; justify-content:start;
     background:linear-gradient(transparent 32%,#071513bf),var(--port) center 54%/cover;
-    border-radius:18px; transition:filter .3s; font-size:var(--small)
+    border-radius:var(--radius-card); transition:filter .3s; font-size:var(--small)
   }
   & .dc-port:hover { filter:brightness(1.1) }
   & .dc-port span { margin-right:auto; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
@@ -39,7 +39,7 @@
     width:var(--node); height:var(--node); flex:none
   }
   & .dc-history i { box-shadow:0 0 0 6px var(--paper); margin-bottom:4px }
-  & .dc-next { display:flex; gap:12px; background:var(--well); padding:var(--space); border-radius:16px }
+  & .dc-next { display:flex; gap:12px; background:var(--well); padding:var(--space); border-radius:var(--radius-control)}
   & .dc-next p { margin-top:4px }
   & .dc-impact .ts-pill { padding:0; width:34px; height:34px }
   & .dc-gauge { position:relative; flex:1.35; min-height:0; container-type:size }
@@ -59,7 +59,7 @@
   & [data-tone=hold] { --stroke:#e6a842 }
   & [data-tone=retention] { --stroke:#a487db }
   & [data-tone=void] { --stroke:var(--muted) }
-  & .dc-items button { flex:1; min-height:0; text-align:left; justify-content:start; padding-inline:6px; border-radius:13px; transition:background .23s, box-shadow .23s, transform .3s var(--ease) }
+  & .dc-items button { flex:1; min-height:0; text-align:left; justify-content:start; padding-inline:6px; border-radius:var(--radius-control); transition:background .23s, box-shadow .23s, transform .3s var(--ease) }
   & .dc-items button:hover { background:var(--well) }
   & .dc-items button[aria-pressed=true] { box-shadow:inset 0 0 0 1px var(--highlight); background:var(--wash) }
   & .dc-items span { display:grid; margin-right:auto }
@@ -68,7 +68,7 @@
   & .dc-items small { color:var(--tone); font-weight:570 }
   & .dc-note { font-size:var(--small); color:var(--muted); min-height:28px }
   & .dc-folder {
-    flex:1.4; min-height:0; container-type:size; perspective:950px; border-radius:18px;
+    flex:1.4; min-height:0; container-type:size; perspective:950px; border-radius:var(--radius-card);
     background:radial-gradient(ellipse at 50% 81%,#84693420,transparent 68%),var(--well)
   }
   & .dc-case {
@@ -76,7 +76,7 @@
     border-radius:6%/8%; box-shadow:0 3px 5px #33210038,0 12px 20px #37260030; transform-style:preserve-3d;
     transform:rotateX(8deg) rotateZ(-5deg) translateY(6%); transition:transform .5s var(--ease)
   }
-  & .dc-case:before { content:""; position:absolute; top:-10%; left:0; width:43%; height:21%; border-radius:9px 14px 0 0; background:#ebcd90 /* art */ }
+  & .dc-case:before { content:""; position:absolute; top:-10%; left:0; width:43%; height:21%; border-radius:9px 14px 0 0; /* art */ background:#ebcd90 /* art */ }
   & .dc-sheet,& .dc-case:after {
     position:absolute; inset:-3% 6% 4%; background:linear-gradient(120deg,#fff,#f4f0e5); border-radius:4%;
     box-shadow:0 -1px 4px #24170230; text-align:left; padding:6%; color:#403a2e /* art */; font-size:min(4.8cqh,3.4cqw);
@@ -94,12 +94,12 @@
   }
   & .dc-cover:before {
     content:""; position:absolute; top:-7%; right:10%; width:7%; height:42%; border:2px solid #b0afa4 /* art */;
-    border-radius:2px 2px 40px 40px; box-shadow:1px 1px 2px #62400c80,inset 1px 0 1px #fff
+    border-radius:2px 2px 40px 40px; /* art */ box-shadow:1px 1px 2px #62400c80,inset 1px 0 1px #fff
   }
   & .dc-cover span { width:14%; aspect-ratio:1; background:currentColor; mask:url(/brand/x-mark-lime.svg) center / contain no-repeat }
   & .dc-folder:is(:hover,:focus-visible,:active) .dc-cover { transform:rotateX(-48deg) }
   & .dc-folder:is(:hover,:focus-visible,:active) .dc-sheet { transform:translateY(-10%) }
-  & .dc-skeleton { width:min(370px,80%); height:12px; background:var(--well); border-radius:12px; animation:dc-in .8s infinite alternate }
+  & .dc-skeleton { width:min(370px,80%); height:12px; background:var(--well); border-radius:var(--radius-control); animation:dc-in .8s infinite alternate }
   & .sh-files b { font-size:var(--size); display:block }
 }
 .term-home[data-mode=dark] .terms.disputes { --port:url(/media/gen/port-night-1024.webp) }
@@ -209,7 +209,7 @@
   }
 }
 .term-home .terms.disputes {
-  & .pay-cover .dc-badge { color:var(--amber); background:var(--amber-bg); padding:4px 10px; border-radius:50px; font-size:var(--small) }
+  & .pay-cover .dc-badge { color:var(--amber); background:var(--amber-bg); padding:4px 10px; border-radius:var(--radius-pill); font-size:var(--small) }
   & .dc-docs[data-opening=true] .dc-cover { animation:none; transform:rotateX(-72deg) }
   & .dc-docs[data-opening=true] .dc-sheet { transform:translateY(-17%) }
   & .dc-docs[data-opening=true] .dc-case { transform:rotateX(0) scale(1.05) }

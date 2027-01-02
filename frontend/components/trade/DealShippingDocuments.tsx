@@ -24,11 +24,11 @@ export function DealShippingDocuments({ dealCode }: { dealCode: string }) {
   }, [dealCode]);
   if (!items?.length) return null;
   return (
-    <Card as="section" aria-labelledby="shipdocs-title" className="rounded-[26px] p-5 sm:p-6">
+    <Card as="section" aria-labelledby="shipdocs-title" className="rounded-card p-5 sm:p-6">
       <h2 id="shipdocs-title" className="t-title3 text-fg">Shipping documents</h2>
       <ul className="mt-3 space-y-2">
         {items.map((d) => (
-          <li key={d.id} className="well flex flex-wrap items-center justify-between gap-2 rounded-[18px] p-4">
+          <li key={d.id} className="well flex flex-wrap items-center justify-between gap-2 rounded-card p-4">
             <a className="t-body text-fg underline" href={trade.shippingDocumentUrl(dealCode, d.id)} target="_blank" rel="noreferrer">
               {KIND[d.kind] ?? d.kind} · <span className="t-code">{d.number}</span>
             </a>

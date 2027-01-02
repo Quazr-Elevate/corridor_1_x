@@ -12,7 +12,7 @@
   & .loi-title {flex:none}
   & .loi-mobile .ts-pill {white-space:nowrap}
   & .pc-progress {display:grid;flex:1;min-height:0;grid-auto-rows:1fr;gap:3px}
-  & .pc-progress button, & .pc-risks button {justify-content:start;text-align:left;gap:9px;padding:0 9px;border-radius:13px;font-size:var(--size);transition:background .22s, transform .22s var(--ease)}
+  & .pc-progress button, & .pc-risks button {justify-content:start;text-align:left;gap:9px;padding:0 9px;border-radius:var(--radius-control);font-size:var(--size);transition:background .22s, transform .22s var(--ease)}
   & .pc-progress button[aria-pressed=true], & :is(.pc-progress,.pc-risks) button:hover {background:var(--well)}
   & .pc-progress i {height:clamp(24px,3.8dvh,40px);width:auto;aspect-ratio:1;border-radius:50%;font-style:normal;font-size:var(--small);transition:background .3s,color .3s}
   & .pc-progress button>svg, & .loi-record small, & .pc-risks b {margin-left:auto}

@@ -58,14 +58,14 @@ export function HeldMessages({ onDecided }: { onDecided?: () => void }) {
   };
 
   return (
-    <section aria-labelledby="held-h" className="relief rounded-[26px] p-5">
+    <section aria-labelledby="held-h" className="relief rounded-card p-5">
       <h2 id="held-h" className="t-title3 text-fg">
         Messages to check · {items.length}
       </h2>
       <p className="t-sub mt-1 text-fg-3">The filter thinks these may name a company. Pass each on, or tell the sender why not.</p>
       <ul className="mt-4 space-y-3">
         {items.map((m) => (
-          <li key={m.id} className="well rounded-[18px] p-4">
+          <li key={m.id} className="well rounded-card p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="t-code text-fg-2">
                 {m.dealCode} · {m.side} · {m.senderCode ?? "—"}
@@ -148,14 +148,14 @@ export function DeskDealChatPanel({ dealCode }: { dealCode: string }) {
       <p className="t-label text-fg-3">Negotiation · {chat.dealStatus.toLowerCase()}</p>
       <div className="mt-2 grid gap-4 xl:grid-cols-2">
         {chat.threads.map((t) => (
-          <section key={t.side} aria-label={`${t.side} thread`} className="well rounded-[20px] p-4">
+          <section key={t.side} aria-label={`${t.side} thread`} className="well rounded-card p-4">
             <p className="t-code text-fg-2">
               {t.side === "buyer" ? "Buyer" : "Seller"} · {t.companyCode ?? "—"}
               {t.suspended ? " · suspended" : ""}
             </p>
             <ol className="mt-3 max-h-80 space-y-2 overflow-y-auto">
               {t.messages.map((m) => (
-                <li key={m.id} className={cn("rounded-[14px] px-3 py-2", m.origin === "desk" ? "bg-lime-soft" : "bg-fg/[0.04]")}>
+                <li key={m.id} className={cn("rounded-control px-3 py-2", m.origin === "desk" ? "bg-lime-soft" : "bg-fg/[0.04]")}>
                   <p className="t-foot text-fg-3">
                     {ORIGIN[m.origin]}
                     {m.origin === "relay" || m.origin === "own" ? ` ${m.senderCode ?? ""}` : ""} · {fmtAgo(m.createdAt)}
@@ -232,13 +232,13 @@ export function PendingCounters() {
   };
 
   return (
-    <section aria-labelledby="counters-h" className="relief rounded-[26px] p-5">
+    <section aria-labelledby="counters-h" className="relief rounded-card p-5">
       <h2 id="counters-h" className="t-title3 text-fg">
         Counter-offers to check · {items.length}
       </h2>
       <ul className="mt-4 space-y-3">
         {items.map((c) => (
-          <li key={c.id} className="well rounded-[18px] p-4">
+          <li key={c.id} className="well rounded-card p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="t-code text-fg-2">
                 {c.dealCode} · from the {c.side}
@@ -344,7 +344,7 @@ export function OpenSamples() {
   };
 
   return (
-    <section aria-labelledby="samples-h" className="relief rounded-[26px] p-5">
+    <section aria-labelledby="samples-h" className="relief rounded-card p-5">
       <h2 id="samples-h" className="t-title3 text-fg">
         Samples in progress · {items.length}
       </h2>
@@ -352,7 +352,7 @@ export function OpenSamples() {
         {items.map((s) => {
           const f = form[s.id] ?? {};
           return (
-            <li key={s.id} className="well rounded-[18px] p-4">
+            <li key={s.id} className="well rounded-card p-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="t-code text-fg-2">{s.dealCode}</p>
                 <span className="t-sub text-fg-3">asked {fmtAgo(s.createdAt)}</span>
@@ -443,12 +443,12 @@ export function RetainedSamples() {
   if (loadFailed || items === null) return <PanelLoad failed={loadFailed} retry={load} />;
   if (!items?.length) return null;
   return (
-    <section aria-labelledby="retained-h" className="relief rounded-[26px] p-5">
+    <section aria-labelledby="retained-h" className="relief rounded-card p-5">
       <h2 id="retained-h" className="t-title3 text-fg">Retained samples to release · {items.length}</h2>
       <p className="t-sub mt-1 text-fg-3">The deal has ended with no claim open, so the hub no longer needs to keep these.</p>
       <ul className="mt-4 space-y-3">
         {items.map((s) => (
-          <li key={s.id} className="well flex flex-wrap items-center justify-between gap-2 rounded-[18px] p-4">
+          <li key={s.id} className="well flex flex-wrap items-center justify-between gap-2 rounded-card p-4">
             <p className="t-body text-fg">
               <span className="t-code">{s.dealCode}</span> · seal <span className="t-code">{s.retainedSealNo}</span> ·{" "}
               {s.dealStatus.toLowerCase()}

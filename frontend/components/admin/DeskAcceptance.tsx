@@ -39,7 +39,7 @@ export function DeskAcceptancePanel({ dealCode, canManage, canSettle }: {
   }
   const open = data.claims.find((c) => !["settled", "withdrawn"].includes(c.status));
   return (
-    <section aria-labelledby={`acc-${dealCode}`} className="well rounded-[18px] p-4">
+    <section aria-labelledby={`acc-${dealCode}`} className="well rounded-card p-4">
       <h3 id={`acc-${dealCode}`} className="t-title3 text-fg">Arrival, acceptance and settlement</h3>
       <p className="t-sub mt-1 text-fg-3">
         {data.arrivedAt ? `Arrived ${formatDay(data.arrivedAt)} · claims close ${formatDay(data.claimWindowEndsAt)}` : "Not arrived yet"}

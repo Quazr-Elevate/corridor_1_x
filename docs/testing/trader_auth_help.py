@@ -26,20 +26,21 @@ def check_help(page, title, *, escape=False):
         expect(page.get_by_text("oldest active session", exact=False)).to_be_visible()
     heading = page.get_by_role("heading", name=title, exact=True)
     expect(heading).to_have_css("font-size", size(page, "title" if drawer else "section"))
-    expect(page.locator("section h3").first).to_have_css("font-size", size(page, "section"))
+    expect(page.locator("section h3").first).to_have_css("font-size", size(page, "section" if drawer else "card"))
     expect(page.locator("section p").first).to_have_css("font-size", size(page, "card"))
     expect(page.locator("section p").first).to_have_css("font-family", '"DM Sans", sans-serif')
-    if drawer:
-        expect(page.get_by_role("dialog")).to_have_count(0)
-        expect(trigger).to_have_attribute("aria-expanded", "true")
-        expect(page.locator("main [inert] form")).to_have_count(1)
-        page.wait_for_function("""() => {
-            const panel = document.querySelector('#auth-drawer').getBoundingClientRect();
-            const harbour = document.querySelector('aside').getBoundingClientRect();
-            return Math.abs(panel.left) < 0.5 && Math.abs(panel.right - harbour.left) < 0.5;
-        }""", timeout=3000)
-    else:
-        expect(page.get_by_role("dialog", name=title)).to_be_visible()
+    expect(page.get_by_role("dialog", name=title)).to_be_visible()
+    # A full-height drawer over 30-40% of a laptop, a bottom sheet on a phone.
+    page.wait_for_function("""drawer => {
+        const panel = document.querySelector('dialog[open]').getBoundingClientRect();
+        const share = panel.width / innerWidth;
+        return drawer
+            ? Math.abs(panel.left) < 0.5 && panel.height === innerHeight && share >= 0.3 && share <= 0.4
+            : Math.abs(panel.bottom - innerHeight) < 0.5;
+    }""", arg=drawer, timeout=3000)
+    answer, question = page.locator("dialog p").first, page.locator("dialog h3").first
+    assert float(answer.evaluate("e => parseFloat(getComputedStyle(e).paddingLeft)")) >= 32
+    assert question.evaluate("e => getComputedStyle(e).paddingLeft") == answer.evaluate("e => getComputedStyle(e).paddingLeft")
     if escape:
         page.keyboard.press("Escape")
     else:

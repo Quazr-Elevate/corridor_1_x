@@ -334,7 +334,7 @@ export function Combobox({
               // Keep focus in the input so blur doesn't fire before a pick.
               onMouseDown={(e) => e.preventDefault()}
               className={cn(
-                "absolute inset-x-0 z-30 max-h-[min(18rem,50vh)] overflow-y-auto overscroll-contain rounded-[20px] p-1.5",
+                "absolute inset-x-0 z-30 max-h-[min(18rem,50vh)] overflow-y-auto overscroll-contain rounded-card p-1.5",
                 placeUp ? "bottom-[calc(100%+8px)]" : "top-[calc(100%+8px)]",
                 night ? "glass-night" : "glass",
               )}
@@ -356,7 +356,7 @@ export function Combobox({
                       onMouseMove={() => !o.disabled && i !== active && setActive(i)}
                       onClick={() => pick(o)}
                       className={cn(
-                        "flex min-h-10 cursor-pointer items-center gap-3 rounded-[14px] px-3 py-2 text-[length:var(--text-body)] transition-colors duration-150",
+                        "flex min-h-10 cursor-pointer items-center gap-3 rounded-control px-3 py-2 text-[length:var(--text-body)] transition-colors duration-150",
                         night
                           ? isActive
                             ? "bg-white/[0.08] text-cream"

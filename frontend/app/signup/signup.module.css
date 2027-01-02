@@ -30,9 +30,9 @@
 }
 .country button[role="combobox"] {
   height: var(--control);
-  border-radius: 16px;
+  border-radius: var(--radius-control);
   border: 1px solid var(--field-border);
-  background: var(--inset);
+  background: var(--field);
   box-shadow: var(--field-shadow);
   color: var(--fg);
   font:
@@ -116,7 +116,7 @@
   position: relative;
   transform: translateY(10px) rotateZ(-9deg) rotateY(13deg);
   background: linear-gradient(160deg, #b3aa95, #e0d9cb);
-  border-radius: 4px;
+  border-radius: var(--radius-tag);
   box-shadow:
     -2px 3px 4px #271b0b24,
     -5px 12px 18px -5px #34240940,
@@ -139,7 +139,7 @@
     inset 0 1px white;
   padding: 14px 10px;
   inset: -16px 8px 15px;
-  border-radius: 3px;
+  border-radius: var(--radius-tag);
   transform: rotate(6deg);
   overflow: hidden;
 }
@@ -166,7 +166,7 @@
 .pocket:before {
   position: absolute;
   inset: 0;
-  border-radius: 4px;
+  border-radius: var(--radius-tag);
   clip-path: polygon(0 0, 50% 51%, 100% 0, 100% 100%, 0 100%);
   background: linear-gradient(110deg, #fdf7ed, #dacebb 49%, #f4edde);
 }
@@ -207,7 +207,7 @@
   padding: 14px 16px;
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 17px;
+  border-radius: var(--radius-control);
   font-size: var(--text-card);
 }
 .verified svg {

@@ -359,7 +359,7 @@ function TemporaryPasswordSheet({ issued, onClose }: { issued: AdminWithPassword
           <p className="t-sub text-fg-2">
             {issued.admin.fullName} · {issued.admin.email}
           </p>
-          <div className="well flex items-center justify-between gap-3 rounded-[18px] px-4 py-3">
+          <div className="well flex items-center justify-between gap-3 rounded-card px-4 py-3">
             <code className="t-code select-all break-all text-fg">{issued.temporaryPassword}</code>
             <Button
               size="sm"

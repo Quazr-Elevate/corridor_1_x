@@ -87,7 +87,7 @@ export function ContactGate({
 
   if (loading && !me) {
     return (
-      <Card className="space-y-4 rounded-[30px] p-6" aria-busy="true">
+      <Card className="space-y-4 rounded-card p-6" aria-busy="true">
         <Skeleton className="h-3 w-24 rounded-full" />
         <Skeleton className="h-9 w-2/3 rounded-full" />
         <Skeleton className="h-12 w-full rounded-field" />
@@ -101,7 +101,7 @@ export function ContactGate({
   // the seller's name. The reveal below only runs where the API still has it on.
   if (!me?.contactRevealEnabled) {
     return (
-      <Card as="section" className="rounded-[30px] p-6 sm:p-7" aria-labelledby="gate-title">
+      <Card as="section" className="rounded-card p-6 sm:p-7" aria-labelledby="gate-title">
         <SellerFrost place={sellerPlace} companyCode={companyCode} />
         <h2 id="gate-title" className="t-title3 mt-6 text-fg">
           Trade through Corridor One X
@@ -131,7 +131,7 @@ export function ContactGate({
 
   if (!me) {
     return (
-      <Card as="section" className="rounded-[30px] p-6 sm:p-7" aria-labelledby="gate-title">
+      <Card as="section" className="rounded-card p-6 sm:p-7" aria-labelledby="gate-title">
         <SellerFrost place={sellerPlace} />
         <h2 id="gate-title" className="t-title3 mt-6 text-fg">
           Contact the seller
@@ -162,7 +162,7 @@ export function ContactGate({
   if (me.verification.status !== "verified") {
     const inReview = me.verification.status === "pending_verification";
     return (
-      <Card as="section" className="rounded-[30px] p-6 sm:p-7" aria-label="Contact the seller">
+      <Card as="section" className="rounded-card p-6 sm:p-7" aria-label="Contact the seller">
         <SellerFrost place={sellerPlace} />
         <div className="mt-6">
           <Notice
@@ -186,7 +186,7 @@ export function ContactGate({
   }
 
   return (
-    <Card as="section" className="rounded-[30px] p-6 sm:p-7" aria-labelledby="gate-title">
+    <Card as="section" className="rounded-card p-6 sm:p-7" aria-labelledby="gate-title">
       <SellerFrost place={sellerPlace} />
       <h2 id="gate-title" className="t-title3 mt-6 text-fg">
         Reveal the seller

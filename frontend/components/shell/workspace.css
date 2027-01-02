@@ -110,7 +110,7 @@
 .ct-secondary {
   background: var(--ct-glass);
   box-shadow: var(--ct-shadow);
-  border-radius: 14px;
+  border-radius: var(--radius-control);
   height: 41px;
 }
 .ct-search {
@@ -122,7 +122,7 @@
 }
 .ct-search kbd {
   margin-left: auto;
-  border-radius: 6px;
+  border-radius: var(--radius-tile);
   border: 1px solid var(--ct-rule);
   font: inherit;
   font-size: var(--text-micro);
@@ -141,7 +141,7 @@
   inset: 4px auto 4px 4px;
   width: 36px;
   background: var(--ct-paper);
-  border-radius: 11px;
+  border-radius: var(--radius-tile);
   box-shadow: var(--ct-pop);
   transition: transform 0.42s var(--ct-spring);
   z-index: -1;
@@ -167,7 +167,7 @@
   width: 41px;
   height: 41px;
   justify-content: center;
-  border-radius: 13px;
+  border-radius: var(--radius-control);
   flex: none;
 }
 .ct-avatar {
@@ -198,7 +198,7 @@
 .ct-dock {
   background: var(--ct-glass);
   box-shadow: var(--ct-shadow);
-  border-radius: 25px;
+  border-radius: var(--radius-card);
   gap: 5px;
 }
 .ct-rail {
@@ -233,7 +233,7 @@
   font-weight: 550;
   color: var(--ct-muted);
   padding: 0 15px;
-  border-radius: 15px;
+  border-radius: var(--radius-control);
 }
 .ct-nav svg {
   flex: none;
@@ -251,7 +251,7 @@
 .ct-buttons em {
   min-width: 21px;
   padding: 2px 5px;
-  border-radius: 7px;
+  border-radius: var(--radius-tile);
   font: 600 var(--text-micro) var(--font-text);
   text-align: center;
 }
@@ -306,7 +306,7 @@
   justify-content: center;
   font-size: var(--text-sub);
   font-weight: 600;
-  border-radius: 14px;
+  border-radius: var(--radius-control);
   padding: 0 15px;
 }
 .ct-primary {
@@ -347,7 +347,7 @@
 .ct-sheet.glass {
   background: var(--ct-paper);
   border: 1px solid var(--ct-rule);
-  border-radius: 25px;
+  border-radius: var(--radius-sheet);
   box-shadow: 0 18px 52px #0002;
   padding: 22px;
   max-width: min(100% - 16px, 470px);

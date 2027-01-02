@@ -93,7 +93,7 @@ function Row({
   );
 
   return (
-    <div className="flex items-start gap-3 rounded-[16px] px-1 py-2.5">
+    <div className="flex items-start gap-3 rounded-control px-1 py-2.5">
       <span className="relief-sm mt-0.5 grid size-9 shrink-0 place-items-center rounded-full text-fg-2">
         <Icon name={icon} size={16} />
       </span>

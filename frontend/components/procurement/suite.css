@@ -161,7 +161,7 @@
     justify-content: center;
     height: 39px;
     min-width: 39px;
-    border-radius: 99px;
+    border-radius: var(--radius-pill);
     background: var(--well);
   }
   & .tools :is(.theme, .round) {
@@ -176,7 +176,7 @@
     justify-content: center;
     min-height: var(--tap);
     font-weight: 650;
-    border-radius: 15px;
+    border-radius: var(--radius-control);
     padding: 0 18px;
     white-space: nowrap;
   }
@@ -254,7 +254,7 @@
     padding: var(--pad);
     background: var(--card);
     box-shadow: var(--relief);
-    border-radius: 20px;
+    border-radius: var(--radius-card);
     transition:
       background 0.32s,
       box-shadow 0.32s;
@@ -311,7 +311,7 @@
   & .bs-steps button {
     display: flex;
     align-items: center;
-    border-radius: 15px;
+    border-radius: var(--radius-control);
     padding: 10px;
     gap: 12px;
     height: clamp(43px, 6.5dvh, 50px);
@@ -350,7 +350,7 @@
     padding: 6px 9px;
     background: var(--active);
     color: var(--tint);
-    border-radius: 8px;
+    border-radius: var(--radius-tile);
   }
   & .bs-content > h1 {
     margin-top: -5px;
@@ -378,7 +378,7 @@
     background-position: center;
     isolation: isolate;
     position: relative;
-    border-radius: 19px;
+    border-radius: var(--radius-card);
     padding: calc(0.8 * var(--pad));
     color: white;
   }
@@ -407,7 +407,7 @@
   }
   & .bs-hero span {
     background: color-mix(in srgb, var(--color-night) 47%, transparent);
-    border-radius: 50px;
+    border-radius: var(--radius-pill);
     font-size: var(--text-caption);
     padding: 6px 12px;
     backdrop-filter: blur(14px);
@@ -425,7 +425,7 @@
   }
   & .bs-document,
   & .bs-legal {
-    border-radius: 7px;
+    border-radius: var(--radius-tile);
     box-shadow:
       0 0 0 1px var(--rule),
       3px 4px var(--card),
@@ -459,7 +459,7 @@
   & .bs-tabs {
     box-shadow: var(--control-bed);
     padding: 4px;
-    border-radius: 18px;
+    border-radius: var(--radius-control);
     background: var(--control-track);
     gap: 3px;
   }
@@ -467,7 +467,7 @@
   & .bs-pills button {
     flex: 1;
     justify-content: center;
-    border-radius: 13px;
+    border-radius: var(--radius-control);
     height: 38px;
     font-size: var(--text-body);
     font-weight: 600;
@@ -490,7 +490,7 @@
     font-weight: 600;
     position: relative;
     text-align: center;
-    border-radius: 15px;
+    border-radius: var(--radius-control);
     box-shadow: 0 0 0 1px var(--rule);
     padding-bottom: 8px;
   }
@@ -541,7 +541,7 @@
   & .bs-choice {
     background: var(--well);
     border: 1px solid var(--control-line);
-    border-radius: 12px;
+    border-radius: var(--radius-control);
     height: var(--tap);
     padding: 0 13px;
     width: 100%;
@@ -619,7 +619,7 @@
   & .bs-line[aria-current="true"],
   & .bs-item[aria-current="true"] {
     background: var(--active);
-    border-radius: 14px;
+    border-radius: var(--radius-control);
     padding-inline: 12px;
     border-color: transparent;
   }
@@ -656,7 +656,7 @@
     flex: none;
     background-size: cover;
     background-position: center;
-    border-radius: 13px;
+    border-radius: var(--radius-control);
   }
   & .bs-item em {
     font-style: normal;
@@ -677,7 +677,7 @@
   & .bs-bill {
     background: var(--well);
     padding: var(--space);
-    border-radius: 20px;
+    border-radius: var(--radius-control);
   }
   & .bs-bill {
     background: linear-gradient(132deg, #e4dfcc, #f8f4ea 38%, #e0decd 80%, #f3f2df);
@@ -702,7 +702,7 @@
     height: 6px;
     display: block;
     background: var(--rule);
-    border-radius: 8px;
+    border-radius: var(--radius-control);
   }
   & .bs-track button[data-status="paid"]::after,
   & .bs-track button[data-status="cleared"]::after {
@@ -716,7 +716,7 @@
     max-width: 88%;
     text-align: left;
     font-size: var(--text-card);
-    border-radius: 16px 16px 16px 4px;
+    border-radius: var(--radius-control) var(--radius-control) var(--radius-control) var(--radius-tag);
     padding: 11px 16px;
     background: var(--well);
     margin-right: auto;
@@ -731,7 +731,7 @@
   & .bs-bubble[data-mine="true"] {
     margin-right: 0;
     margin-left: auto;
-    border-radius: 16px 16px 4px;
+    border-radius: var(--radius-control) var(--radius-control) var(--radius-tag);
     background: var(--active);
   }
   & .bs-stars {
@@ -812,7 +812,7 @@
     margin: auto;
     padding: 0;
     border: 0;
-    border-radius: 24px;
+    border-radius: var(--radius-sheet);
     background: var(--card);
     box-shadow: 0 18px 64px #0003;
   }
@@ -847,7 +847,7 @@
     min-height: 0;
     flex: 1;
     background: var(--well);
-    border-radius: 16px;
+    border-radius: var(--radius-control);
     border: 1px solid var(--rule);
   }
   & .rv-page > * {
@@ -1017,13 +1017,13 @@
       height: 38px;
     }
     & .bs-card {
-      border-radius: 21px;
+      border-radius: var(--radius-card);
     }
     & .bs-crops {
       gap: 6px;
     }
     & .bs-crops button {
-      border-radius: 11px;
+      border-radius: var(--radius-control);
       font-size: var(--text-caption);
     }
     & .bs-crops i {
@@ -1044,7 +1044,7 @@
       grid-template-columns: 1fr;
     }
     & .bs-price {
-      border-radius: 16px;
+      border-radius: var(--radius-control);
     }
     & .bs-item {
       gap: 9px;
@@ -1184,7 +1184,7 @@
       padding: 2px 5px;
     }
     & .bs-card {
-      border-radius: 18px;
+      border-radius: var(--radius-card);
     }
     & :is(h1, h2) {
       font-size: var(--text-section);

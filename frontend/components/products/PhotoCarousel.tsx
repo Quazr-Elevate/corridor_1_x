@@ -34,7 +34,7 @@ export function PhotoCarousel({
   const goto = useCallback((n: number) => setI(count ? (n + count) % count : 0), [count]);
 
   const frame =
-    "relative aspect-[4/3] w-full overflow-hidden rounded-[30px] bg-photo shadow-[0_40px_70px_-40px_rgb(70_55_25/0.55),inset_0_0_0_1px_rgb(10_10_10/0.06)]";
+    "relative aspect-[4/3] w-full overflow-hidden rounded-card bg-photo shadow-[0_40px_70px_-40px_rgb(70_55_25/0.55),inset_0_0_0_1px_rgb(10_10_10/0.06)]";
 
   if (!count) {
     return (
@@ -67,7 +67,7 @@ export function PhotoCarousel({
             goto(count - 1);
           }
         }}
-        className={cn(frame, "focus-visible:rounded-[30px]")}
+        className={cn(frame, "focus-visible:rounded-card")}
       >
         <LotCover
           key={urls[i]}
@@ -101,13 +101,13 @@ export function PhotoCarousel({
                 aria-label={`Photo ${k + 1}`}
                 aria-current={k === i ? "true" : undefined}
                 className={cn(
-                  "block rounded-[18px] transition-[box-shadow,opacity] duration-300 ease-expo focus-visible:rounded-[18px]",
+                  "block rounded-card transition-[box-shadow,opacity] duration-300 ease-expo focus-visible:rounded-card",
                   k === i
                     ? "shadow-[0_0_0_2px_var(--c-ground),0_0_0_4px_var(--c-fg)]"
                     : "opacity-70 hover:opacity-100",
                 )}
               >
-                <LotThumb src={u} category={category} size={72} radius={18} />
+                <LotThumb src={u} category={category} size={72} />
               </button>
             </li>
           ))}

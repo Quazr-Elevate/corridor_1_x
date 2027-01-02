@@ -755,7 +755,7 @@ function CountrySheet({
 
         <div className="space-y-3">
           {docs.map((d, i) => (
-            <div key={d.key} className="well rounded-[20px] p-4">
+            <div key={d.key} className="well rounded-card p-4">
               <div className="mb-3 flex items-center justify-between gap-3">
                 <p className="t-label text-fg-3">Document {i + 1}</p>
                 {docs.length > 1 ? (
@@ -821,7 +821,7 @@ function CountrySheet({
           <button
             type="button"
             onClick={() => setDocs((xs) => [...xs, blankDoc(false)])}
-            className="flex w-full items-center justify-center gap-2 rounded-[20px] border border-dashed border-line-2 py-3 text-[length:var(--text-body)] font-medium text-fg-2 hover:text-fg"
+            className="flex w-full items-center justify-center gap-2 rounded-card border border-dashed border-line-2 py-3 text-[length:var(--text-body)] font-medium text-fg-2 hover:text-fg"
           >
             <Icon name="plus" size={15} /> Add another document
           </button>

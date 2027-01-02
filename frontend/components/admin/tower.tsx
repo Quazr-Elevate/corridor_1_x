@@ -39,7 +39,7 @@ export function QueueTile({
     <Link
       href={href}
       className={cn(
-        "relief relief-hover group flex h-full flex-col rounded-[26px] p-5",
+        "relief relief-hover group flex h-full flex-col rounded-card p-5",
         alert && "[box-shadow:var(--relief),inset_0_0_0_1.5px_var(--c-amber)]",
         className,
       )}
@@ -84,7 +84,7 @@ export function AttentionRow({
 }) {
   return (
     <li>
-      <Link href={href} className="group -mx-2 flex items-start gap-4 rounded-[18px] px-2 py-4 transition-colors duration-300 hover:bg-white/[0.03]">
+      <Link href={href} className="group -mx-2 flex items-start gap-4 rounded-card px-2 py-4 transition-colors duration-300 hover:bg-white/[0.03]">
         <span
           className={cn(
             "grid size-9 shrink-0 place-items-center rounded-full",
@@ -138,7 +138,7 @@ export function StationChart({ bars, label }: { bars: ReadonlyArray<StationBar>;
           const body = (
             <span
               className={cn(
-                "relative w-4 shrink-0 rounded-t-[4px] transition-[height] duration-700 ease-expo sm:w-5",
+                "relative w-4 shrink-0 rounded-t-tag transition-[height] duration-700 ease-expo sm:w-5",
                 b.count === 0 ? "h-[2px] bg-line-2" : b.muted ? "bg-chalk/35" : "bg-lime",
               )}
               style={b.count === 0 ? undefined : { height: `${Math.max(pct, 3)}%` }}
@@ -154,7 +154,7 @@ export function StationChart({ bars, label }: { bars: ReadonlyArray<StationBar>;
               key={b.key}
               href={b.href}
               aria-label={a11y}
-              className="relative flex h-full flex-col items-center justify-end rounded-t-[12px] pt-7 transition-colors hover:bg-white/[0.03]"
+              className="relative flex h-full flex-col items-center justify-end rounded-t-control pt-7 transition-colors hover:bg-white/[0.03]"
             >
               {body}
             </Link>

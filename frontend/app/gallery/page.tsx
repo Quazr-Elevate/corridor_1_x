@@ -48,7 +48,7 @@ export default async function GalleryPage({
         <div className="mx-auto max-w-[960px]">
           {Iso ? <Iso surface={tower ? "tower" : "trader"} title={focus} /> : null}
           {cat ? (
-            <div className="relative aspect-[4/3] overflow-hidden rounded-[28px]">
+            <div className="relative aspect-[4/3] overflow-hidden rounded-card">
               <CommodityArt category={cat} className="absolute inset-0 h-full" labelled />
             </div>
           ) : null}
@@ -74,14 +74,14 @@ export default async function GalleryPage({
         <h2 className="t-label text-fg-3">Commodity art · 4:3 beside the macro photographs</h2>
         <div className="mt-4 grid grid-cols-2 gap-4 md:grid-cols-3">
           {PHOTOS.map((p) => (
-            <figure key={p} className="relief overflow-hidden rounded-[22px]">
+            <figure key={p} className="relief overflow-hidden rounded-card">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={`/media/gen/${p}-640.webp`} alt="" className="aspect-[4/3] w-full object-cover" />
               <figcaption className="t-label px-3 py-2 text-fg-3">Photo · {p}</figcaption>
             </figure>
           ))}
           {ART_CATEGORIES.map((c, i) => (
-            <figure key={c} className="relief overflow-hidden rounded-[22px]">
+            <figure key={c} className="relief overflow-hidden rounded-card">
               <div className="relative aspect-[4/3]">
                 <CommodityArt category={c} variant={i} className="absolute inset-0 h-full" labelled />
               </div>
@@ -93,21 +93,21 @@ export default async function GalleryPage({
         <h2 className="t-label mt-10 text-fg-3">Same art at 1:1 and 16:10 (slice crop)</h2>
         <div className="mt-4 grid grid-cols-3 gap-3 sm:grid-cols-6">
           {ART_CATEGORIES.map((c) => (
-            <div key={c} className="relative aspect-square overflow-hidden rounded-[16px]">
+            <div key={c} className="relative aspect-square overflow-hidden rounded-control">
               <CommodityArt category={c} className="absolute inset-0 h-full" />
             </div>
           ))}
         </div>
         <div className="mt-3 grid grid-cols-2 gap-3 md:grid-cols-3">
           {ART_CATEGORIES.map((c) => (
-            <div key={c} className="relative aspect-[16/10] overflow-hidden rounded-[20px]">
+            <div key={c} className="relative aspect-[16/10] overflow-hidden rounded-card">
               <CommodityArt category={c} variant={7} className="absolute inset-0 h-full" />
             </div>
           ))}
         </div>
         <div className="mt-3 flex flex-wrap items-center gap-3">
           {ART_CATEGORIES.map((c) => (
-            <div key={c} className="relative size-14 overflow-hidden rounded-[14px]">
+            <div key={c} className="relative size-14 overflow-hidden rounded-control">
               <CommodityArt category={c} className="absolute inset-0 h-full" />
             </div>
           ))}
@@ -119,12 +119,12 @@ export default async function GalleryPage({
       <section className="mx-auto max-w-page-wide px-4 pt-12 sm:px-6">
         <h2 className="t-label text-fg-3">Corridor map · trader</h2>
         <div className="mt-4 grid gap-6 lg:grid-cols-[1.4fr_1fr]">
-          <div className="relief rounded-[34px] p-6">
+          <div className="relief rounded-sheet p-6">
             <p className="t-label text-fg-3">Corridor</p>
             <p className="t-title2 mt-1">India ⇄ UAE</p>
             <CorridorMap className="mt-4" aspect={16 / 10} />
           </div>
-          <div className="relief rounded-[34px] p-6">
+          <div className="relief rounded-sheet p-6">
             <p className="t-label text-fg-3">Static · with counts</p>
             <CorridorMap className="mt-4" aspect={1} animated={false} counts={{ mundra: 12, "jebel-ali": 3 }} />
           </div>
@@ -136,7 +136,7 @@ export default async function GalleryPage({
         <h2 className="t-label text-fg-3">Isometric objects · trader</h2>
         <div className="mt-4 grid grid-cols-2 gap-4 md:grid-cols-3">
           {Object.entries(ISO).map(([k, C]) => (
-            <figure key={k} className="relief rounded-[26px] p-3">
+            <figure key={k} className="relief rounded-card p-3">
               <C title={k} />
               <figcaption className="t-label px-1 pt-1 text-fg-3">{k}</figcaption>
             </figure>
@@ -149,7 +149,7 @@ export default async function GalleryPage({
         <section className="mx-auto max-w-page-wide px-4 pt-12 sm:px-6">
           <h2 className="t-label text-fg-3">Corridor map · control tower</h2>
           <div className="mt-4 grid gap-6 lg:grid-cols-[1fr_1.4fr]">
-            <div className="relief rounded-[34px] p-6">
+            <div className="relief rounded-sheet p-6">
               <div className="flex items-start justify-between">
                 <div>
                   <p className="t-label text-fg-3">Corridor live</p>
@@ -158,7 +158,7 @@ export default async function GalleryPage({
               </div>
               <CorridorMap className="mt-2" surface="tower" aspect={1} />
             </div>
-            <div className="relief rounded-[34px] p-6">
+            <div className="relief rounded-sheet p-6">
               <CorridorMap surface="tower" aspect={16 / 9} />
             </div>
           </div>
@@ -168,7 +168,7 @@ export default async function GalleryPage({
           <h2 className="t-label text-fg-3">Commodity art · on ink</h2>
           <div className="mt-4 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-6">
             {ART_CATEGORIES.map((c) => (
-              <figure key={c} className="relief overflow-hidden rounded-[22px]">
+              <figure key={c} className="relief overflow-hidden rounded-card">
                 <div className="relative aspect-[4/3]">
                   <CommodityArt category={c} className="absolute inset-0 h-full" />
                 </div>
@@ -182,7 +182,7 @@ export default async function GalleryPage({
           <h2 className="t-label text-fg-3">Isometric objects · tower</h2>
           <div className="mt-4 grid grid-cols-2 gap-4 md:grid-cols-3">
             {Object.entries(ISO).map(([k, C]) => (
-              <figure key={k} className="relief rounded-[26px] p-3">
+              <figure key={k} className="relief rounded-card p-3">
                 <C surface="tower" />
                 <figcaption className="t-label px-1 pt-1 text-fg-3">{k}</figcaption>
               </figure>

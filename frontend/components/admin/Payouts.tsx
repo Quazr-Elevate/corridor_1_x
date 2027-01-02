@@ -57,7 +57,7 @@ export function Payouts({ perms }: { perms: AdminPermission[] }) {
 
   if (loadFailed || waiting === null) return <PanelLoad failed={loadFailed} retry={load} />;
   const row = (p: SellerPayout, actions: React.ReactNode) => (
-    <li key={p.id} className="well rounded-[18px] p-4">
+    <li key={p.id} className="well rounded-card p-4">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <p className="t-body text-fg">
           <span className="t-code">{p.dealCode}</span> · {KIND(p.milestoneKind)} ·{" "}
@@ -70,7 +70,7 @@ export function Payouts({ perms }: { perms: AdminPermission[] }) {
   );
 
   return (
-    <section aria-labelledby="pay-h" className="relief rounded-[26px] p-5">
+    <section aria-labelledby="pay-h" className="relief rounded-card p-5">
       <h2 id="pay-h" className="t-title3 text-fg">Seller payouts · {waiting.length + approved.length}</h2>
       <p className="t-sub mt-1 text-fg-3">Paid only from money the buyer has paid. The person who asks never approves; two others do.</p>
       <ul className="mt-4 space-y-3">
@@ -92,7 +92,7 @@ export function Payouts({ perms }: { perms: AdminPermission[] }) {
             <Button size="sm" variant="secondary" type="submit">Show seller payments</Button>
           </form>
           {payables?.map((x) => (
-            <div key={x.milestoneId} className="well rounded-[18px] p-4">
+            <div key={x.milestoneId} className="well rounded-card p-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="t-body text-fg">
                   {KIND(x.kind)} · <span className="t-code">{money(x.amountMinor, x.currency)}</span> · due on {KIND(x.dueEvent)}

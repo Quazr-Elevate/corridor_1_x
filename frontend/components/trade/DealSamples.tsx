@@ -75,7 +75,7 @@ export function DealSamples({ dealCode, side, canWrite }: { dealCode: string; si
   const open = items?.find((s) => s.status !== "reviewed") ?? null;
 
   return (
-    <Card as="section" aria-labelledby="samples-title" className="rounded-[26px] p-5 sm:p-6">
+    <Card as="section" aria-labelledby="samples-title" className="rounded-card p-5 sm:p-6">
       <h2 id="samples-title" className="t-title3 text-fg">
         Samples
       </h2>
@@ -90,7 +90,7 @@ export function DealSamples({ dealCode, side, canWrite }: { dealCode: string; si
           {items.map((s) => {
             const l = LABEL[s.status];
             return (
-              <li key={s.id} className="well rounded-[18px] p-4">
+              <li key={s.id} className="well rounded-card p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <p className="t-callout font-medium text-fg">Asked for on {formatDay(s.createdAt)}</p>
                   <Chip tone={s.verdict === "failed" ? "frozen" : l.tone} size="sm" noIcon>

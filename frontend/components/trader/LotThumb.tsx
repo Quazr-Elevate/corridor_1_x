@@ -26,14 +26,14 @@ export function LotThumb({
   category,
   media,
   size = 44,
-  radius = 14,
+  radius = "var(--radius-control)",
   className,
 }: {
   category?: string | null;
   /** Use this photograph instead of the category's. */
   media?: MediaEntry;
   size?: number;
-  radius?: number;
+  radius?: string;
   className?: string;
 }) {
   return (

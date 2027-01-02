@@ -67,7 +67,7 @@ export function DeskClaimPanel({ dealCode, perms }: { dealCode: string; perms: A
   const start = (kind: Form["kind"]) => setForm({ kind, amount: "", note: "", against: "seller", currency: c.currency ?? "INR" });
 
   return (
-    <section aria-labelledby={`claim-${dealCode}`} className="well rounded-[18px] p-4">
+    <section aria-labelledby={`claim-${dealCode}`} className="well rounded-card p-4">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h3 id={`claim-${dealCode}`} className="t-title3 text-fg">Buyer’s claim</h3>
         <Chip tone={c.status === "settled" ? "verified" : isOpen ? "move" : "neutral"}>{LABEL[c.status]}</Chip>

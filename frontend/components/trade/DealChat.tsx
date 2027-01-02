@@ -63,7 +63,7 @@ export function DealChat({ chat: initial }: { chat: Chat }) {
   };
 
   return (
-    <section aria-labelledby="chat-title" className="relief rounded-[26px] p-5 sm:p-6">
+    <section aria-labelledby="chat-title" className="relief rounded-card p-5 sm:p-6">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 id="chat-title" className="t-title3 text-fg">
           Negotiation
@@ -119,7 +119,7 @@ export function DealChat({ chat: initial }: { chat: Chat }) {
 function Line({ m }: { m: ChatMessage }) {
   if (m.author === "system") {
     return (
-      <li className="t-sub flex items-start gap-2 rounded-[16px] px-3 py-2 text-fg-3">
+      <li className="t-sub flex items-start gap-2 rounded-control px-3 py-2 text-fg-3">
         <Icon name="info" size={14} className="mt-0.5 shrink-0" />
         <span>{m.body}</span>
       </li>
@@ -131,7 +131,7 @@ function Line({ m }: { m: ChatMessage }) {
     <li className={cn("flex", mine ? "justify-end" : "justify-start")}>
       <div
         className={cn(
-          "max-w-[85%] rounded-[18px] px-4 py-3",
+          "max-w-[85%] rounded-card px-4 py-3",
           mine ? "bg-ink text-cream" : m.author === "corridor" ? "bg-lime-soft text-fg" : "well text-fg",
         )}
       >

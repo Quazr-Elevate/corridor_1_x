@@ -41,7 +41,7 @@ export function DealAcceptance({ dealCode }: { dealCode: string }) {
   const amountMinor = toMinor(amount);
   return (
     <>
-    <Card as="section" aria-labelledby="acc-title" className="rounded-[26px] p-5 sm:p-6">
+    <Card as="section" aria-labelledby="acc-title" className="rounded-card p-5 sm:p-6">
       <h2 id="acc-title" className="t-title3 text-fg">Accept the goods</h2>
       <p className="t-sub mt-1 text-fg-3">
         Arrived {formatDay(data.arrivedAt)}. Claims close {formatDay(data.claimWindowEndsAt)}; after that the goods count as accepted.

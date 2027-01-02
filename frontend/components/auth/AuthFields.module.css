@@ -44,8 +44,8 @@
   min-width: 0;
   aspect-ratio: 0.88;
   max-height: var(--digit-height, 66px);
-  border-radius: 15px;
-  background: var(--inset);
+  border-radius: var(--radius-control);
+  background: var(--field);
   box-shadow: var(--field-shadow);
   border: 1px solid var(--field-border);
   display: grid;
@@ -100,7 +100,7 @@
 .meter b {
   flex: 1;
   height: 4px;
-  border-radius: 5px;
+  border-radius: var(--radius-tag);
   background: var(--line);
 }
 .meter b.lit {
@@ -129,7 +129,7 @@
     font-size: var(--text-sub);
   }
   .digits span {
-    border-radius: 12px;
+    border-radius: var(--radius-control);
   }
 }
 @media (prefers-contrast: more), (forced-colors: active) {

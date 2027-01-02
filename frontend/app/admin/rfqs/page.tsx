@@ -266,10 +266,10 @@ function DeskPage() {
                 Choose a request from the queue.
               </EmptyState>
             ) : (
-              <Skeleton className="h-64 rounded-[18px]" />
+              <Skeleton className="h-64 rounded-card" />
             )
           ) : !detail ? (
-            <Skeleton className="h-64 w-full rounded-[18px]" />
+            <Skeleton className="h-64 w-full rounded-card" />
           ) : (
             <Views
               key={selected}
@@ -319,7 +319,7 @@ function DeskPage() {
                         ) : (
                           <ul className="mt-2 space-y-2">
                             {detail.matches.map((m) => (
-                              <li key={m.id} className="well rounded-[18px] p-4">
+                              <li key={m.id} className="well rounded-card p-4">
                                 <div className="flex flex-wrap items-center justify-between gap-2">
                                   <p className="t-body text-fg">
                                     <span className="t-code">{m.sellerCode ?? "No code"}</span>
@@ -618,7 +618,7 @@ function QuoteCard({
   };
 
   return (
-    <li className="well rounded-[20px] p-4">
+    <li className="well rounded-card p-4">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <p className="t-body text-fg">
           <span className="t-code">{quote.sellerCode ?? "No code"}</span>

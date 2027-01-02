@@ -6,15 +6,15 @@
  & .rv-links{display:grid;grid-template-columns:1fr 1fr;gap:10px}
  & .rv-links a{font-size:var(--text-body)}
  & .rv-links a:last-child{grid-column:1/-1}
- & .rv-tabs{display:flex;position:relative;isolation:isolate;flex:none;height:clamp(40px,5.4dvh,54px);background:var(--well);padding:4px;border-radius:50px;box-shadow:inset 0 2px 7px #16180b17}
- & .rv-tabs:before{content:"";position:absolute;left:4px;inset-block:4px;width:calc((100% - 8px)/3);border-radius:50px;background:var(--paper);box-shadow:var(--shadow);z-index:-1;transform:translateX(calc(var(--index)*100%));transition:transform .4s cubic-bezier(.22,1.22,.4,1)}
- & .rv-tabs button{flex:1;border-radius:60px;font-size:var(--small);color:var(--muted)}
+ & .rv-tabs{display:flex;position:relative;isolation:isolate;flex:none;height:clamp(40px,5.4dvh,54px);background:var(--well);padding:4px;border-radius:var(--radius-pill);box-shadow:inset 0 2px 7px #16180b17}
+ & .rv-tabs:before{content:"";position:absolute;left:4px;inset-block:4px;width:calc((100% - 8px)/3);border-radius:var(--radius-pill);background:var(--paper);box-shadow:var(--shadow);z-index:-1;transform:translateX(calc(var(--index)*100%));transition:transform .4s cubic-bezier(.22,1.22,.4,1)}
+ & .rv-tabs button{flex:1;border-radius:var(--radius-pill);font-size:var(--small);color:var(--muted)}
  & .rv-tabs button[aria-pressed=true]{color:var(--ink)}
  & .rv-flow{display:flex;flex:1;min-height:0;flex-direction:column;gap:var(--space);justify-content:space-between;animation:terms-in .32s var(--ease)}
  & .rv-flow>*{flex:none}
  & .rv-flow h2{font-size:var(--text-title)}
  & .rv-flow p,.rv-side p{margin-top:5px;text-wrap:pretty}
- & .rv-port,& .rv-ticket{position:relative;border-radius:18px;min-height:0;flex:1;padding:var(--pad)}
+ & .rv-port,& .rv-ticket{position:relative;border-radius:var(--radius-card);min-height:0;flex:1;padding:var(--pad)}
  & .rv-port{color:white;background:linear-gradient(transparent 24%,#071513d1),var(--port) center 54%/cover;align-items:end;justify-content:start;overflow:clip}
  & .rv-port span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
  & .rv-port svg{display:inline-block;vertical-align:middle;margin-right:8px}
@@ -24,12 +24,12 @@
  & .rv-history:has(li+li):before{content:"";position:absolute;top:20px;left:17%;right:17%;border-top:1px dashed var(--muted);opacity:.6;z-index:-1}
  & .rv-history li{flex:1;display:grid;justify-items:center;align-content:start;gap:2px;text-align:center;font-size:var(--small);min-width:0;overflow-wrap:anywhere}
  & .rv-history i,& .rv-note i,& .rv-result{background:var(--mint);color:var(--ok);width:31px;height:31px;border-radius:50%;box-shadow:0 0 0 5px var(--paper);margin-bottom:4px;flex:none}
- & .rv-badge{background:var(--well);padding:6px 10px;border-radius:24px;font-size:var(--small)}
+ & .rv-badge{background:var(--well);padding:6px 10px;border-radius:var(--radius-pill);font-size:var(--small)}
  & .rv-note,& .rv-deadline,& .rv-route,& .rv-score,& .rv-stars,& .rv-private,& .rv-pagefoot{display:flex;align-items:center;gap:12px}
  & .rv-note i{align-self:flex-start}
  & .rv-protect{border-top:1px solid var(--rule);padding-top:var(--space)}
  & .rv-protect button{margin-top:var(--space)}
- & .rv-deadline{background:var(--well);border-radius:18px;padding:var(--space);gap:6%}
+ & .rv-deadline{background:var(--well);border-radius:var(--radius-control);padding:var(--space);gap:6%}
  & .rv-deadline>div{position:relative;display:grid;place-items:center;width:min(33%,12dvh);aspect-ratio:1;flex:none}
  & .rv-deadline svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);stroke:var(--rule);stroke-width:10;fill:none}
  & .rv-deadline circle+circle{stroke:var(--highlight);stroke-linecap:round;animation:rv-draw .9s var(--ease)}
@@ -44,7 +44,7 @@
  & .rv-ticket i{width:28%;height:32px;background:repeating-linear-gradient(90deg,currentColor 0 2px,transparent 2px 4px,currentColor 4px 5px,transparent 5px 7px,currentColor 7px 11px,transparent 11px 13px,currentColor 13px 14px,transparent 14px 16px,currentColor 16px 19px,transparent 19px 22px);opacity:.75}
  & .rv-score{flex-direction:column;color:var(--muted);font-size:var(--small)}
  & .rv-stars{justify-content:center;gap:clamp(1px, .55vw, 8px)}
- & .rv-stars label{position:relative;width:var(--star);height:var(--star);display:grid;place-items:center;color:var(--rule);border-radius:12px}
+ & .rv-stars label{position:relative;width:var(--star);height:var(--star);display:grid;place-items:center;color:var(--rule);border-radius:var(--radius-control)}
  & .rv-stars input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer;z-index:1}
  & .rv-stars label:has(:focus-visible){outline:2px solid var(--highlight)}
  & .rv-stars svg{height:85%;width:85%;filter:drop-shadow(0 2px 1px #38260b15);transition:transform .32s cubic-bezier(.2,1.4,.32,1)}
@@ -58,14 +58,14 @@
  & .rv-result{margin:0 auto;width:min(11dvh,96px);height:auto;aspect-ratio:1;animation:terms-check .42s var(--ease)}
  & .rv-result svg{width:55%;height:55%}
  & .rv-saved .rv-copy{max-height:35dvh}
- & .rv-private{padding:var(--space);background:linear-gradient(120deg,#4a5751,#13211b);color:white;border-radius:18px}
+ & .rv-private{padding:var(--space);background:linear-gradient(120deg,#4a5751,#13211b);color:white;border-radius:var(--radius-card)}
  & .rv-private p{color:var(--color-chalk);margin-top:2px}
  & .rv-shield{width:clamp(46px,8dvh,75px);height:clamp(46px,8dvh,75px);filter:drop-shadow(0 4px 4px #07121266);animation:rv-land .78s var(--ease)}
  & .rv-shackle{animation:rv-latch .76s var(--ease)}
  & .rv-shine{transform:translateX(110%);animation:rv-glint 1.32s var(--ease)}
  & .rv-copy{display:flex;min-height:0;flex:1;flex-direction:column;gap:5px;text-align:left}
  & .q-sheet .rv-copy{height:45dvh}
- & .rv-page{position:relative;min-height:0;flex:1;background:var(--well);border-radius:16px;margin:0;border:1px solid var(--rule)}
+ & .rv-page{position:relative;min-height:0;flex:1;background:var(--well);border-radius:var(--radius-control);margin:0;border:1px solid var(--rule)}
  & .rv-page:focus-within{border-color:var(--highlight);box-shadow:0 0 0 3px var(--wash)}
  & .rv-page>*{position:absolute;inset:12px;background:none;padding:0;resize:none;overflow:hidden;width:calc(100% - 24px);height:calc(100% - 24px);font:470 var(--text-card)/1.45 var(--font-text);color:var(--ink);text-align:left;letter-spacing:normal;white-space:pre-wrap;overflow-wrap:anywhere;outline:none;border:none}
  & .rv-page .rv-probe{visibility:hidden;bottom:auto;height:auto;pointer-events:none}

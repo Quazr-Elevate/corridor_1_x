@@ -404,7 +404,7 @@ export default function AccountDetailPage() {
             body: (
               <section
                 aria-labelledby="passport-h"
-                className="relief relative animate-rise overflow-hidden rounded-[34px] p-6 sm:p-9"
+                className="relief relative animate-rise overflow-hidden rounded-sheet p-6 sm:p-9"
               >
                 <div
                   aria-hidden="true"
@@ -495,7 +495,7 @@ export default function AccountDetailPage() {
                 </dl>
 
                 {/* The decision */}
-                <div className="relative mt-7 flex flex-col gap-4 rounded-[24px] bg-white/[0.03] p-4 shadow-[inset_0_0_0_1px_var(--c-line)] sm:p-5 lg:flex-row lg:items-center lg:justify-between">
+                <div className="relative mt-7 flex flex-col gap-4 rounded-card bg-white/[0.03] p-4 shadow-[inset_0_0_0_1px_var(--c-line)] sm:p-5 lg:flex-row lg:items-center lg:justify-between">
                   <div className="min-w-0">
                     <h2 className="t-headline flex items-center gap-2 text-fg">
                       <Icon name="shield" size={16} className="text-accent" />
@@ -1035,7 +1035,7 @@ function DetailSkeleton() {
   return (
     <div className="grid h-[var(--ct-height)] grid-rows-[auto_1fr_2fr] gap-4 py-3" aria-busy="true">
       <Skeleton className="h-8 w-28 rounded-full" />
-      <Skeleton className="rounded-[26px]" />
+      <Skeleton className="rounded-card" />
       <div className="grid min-h-0 gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
         <Skeleton className="rounded-card" />
         <Skeleton className="rounded-card" />

@@ -120,7 +120,7 @@
     --pad: clamp(20px, 1.9vw, 26px);
     --gy: clamp(12px, 2dvh, 26px);
     --gap: clamp(12px, 1.15vw, 16px);
-    --radius: 24px;
+    --radius: var(--radius-card);
     --fs: var(--text-body);
     --sub: var(--text-sub);
     --h2: var(--text-section);
@@ -271,7 +271,7 @@
   .minor,
   .badge,
   .glass {
-    border-radius: 99px;
+    border-radius: var(--radius-pill);
     min-height: var(--height);
     padding-inline: 19px;
     font-size: var(--u);
@@ -406,7 +406,7 @@
     width: 100%;
     height: 44px;
     padding: 0 clamp(9px, 1vw, 14px);
-    border-radius: 17px;
+    border-radius: var(--radius-control);
     text-align: left;
     gap: clamp(9px, 1vw, 14px);
     justify-content: start;
@@ -423,7 +423,7 @@
     background: var(--low);
     height: clamp(34px, 3vw, 41px);
     width: clamp(34px, 3vw, 41px);
-    border-radius: 14px;
+    border-radius: var(--radius-control);
     flex: none;
   }
   .step i svg {
@@ -486,7 +486,7 @@
   }
   .meter i {
     height: 6px;
-    border-radius: 4px;
+    border-radius: var(--radius-tag);
     flex: 1;
     background: var(--groove);
   }
@@ -531,7 +531,7 @@
     align-self: start;
     background: var(--low);
     padding: 7px 12px;
-    border-radius: 35px;
+    border-radius: var(--radius-pill);
   }
   .tabs {
     height: var(--segH);
@@ -539,7 +539,7 @@
     grid-template-columns: repeat(var(--n), 1fr);
     position: relative;
     isolation: isolate;
-    border-radius: 50px;
+    border-radius: var(--radius-pill);
     background: var(--seg);
     box-shadow: var(--inset);
     padding: 4px;
@@ -593,7 +593,7 @@
     min-width: 0;
     padding: 0 15px;
     height: var(--fieldH);
-    border-radius: 15px;
+    border-radius: var(--radius-control);
     gap: 9px;
   }
   .well:focus-within {
@@ -639,7 +639,7 @@
   }
   .note {
     padding: clamp(10px, 1.7dvh, 18px) clamp(12px, 1.2vw, 16px);
-    border-radius: 16px;
+    border-radius: var(--radius-control);
     background: var(--low);
     gap: 12px;
     color: var(--muted);
@@ -732,7 +732,7 @@
   .herotop span {
     font-weight: 640;
     padding: 9px 14px;
-    border-radius: 22px;
+    border-radius: var(--radius-pill);
     color: var(--color-on-lime);
     background: #fffef4e6 /* art */;
   }
@@ -804,7 +804,7 @@
     padding: 7px 12px;
     font-size: var(--xs);
     font-weight: 650;
-    border-radius: 22px;
+    border-radius: var(--radius-pill);
     background: var(--low);
     color: var(--muted);
   }
@@ -872,7 +872,7 @@
   .incos button {
     background-color: var(--low);
     min-height: var(--height);
-    border-radius: 15px;
+    border-radius: var(--radius-control);
     font-size: var(--u);
   }
   .pictures {
@@ -887,7 +887,7 @@
     position: relative;
     min-width: 0;
     overflow: hidden;
-    border-radius: 16px;
+    border-radius: var(--radius-control);
   }
   .tile img,
   .strip img {
@@ -903,7 +903,7 @@
     color: #fff;
     background: color-mix(in srgb, var(--color-night) 47%, transparent);
     backdrop-filter: blur(12px);
-    border-radius: 19px;
+    border-radius: var(--radius-pill);
     padding: 3px;
     width: 25px;
     height: 25px;
@@ -955,7 +955,7 @@
     padding: 0 15px;
     justify-content: start;
     box-shadow: inset 0 0 0 1px var(--line);
-    border-radius: 17px;
+    border-radius: var(--radius-control);
   }
   .summaryRow span + svg {
     color: var(--green);
@@ -1000,10 +1000,10 @@
   .diff.keys span:last-of-type {
     padding: 7px 10px;
     background: var(--base-green);
-    border-radius: 12px 12px 0 0;
+    border-radius: var(--radius-control) var(--radius-control) 0 0;
   }
   .diff:last-child strong {
-    border-radius: 0 0 12px 12px;
+    border-radius: 0 0 var(--radius-control) var(--radius-control);
   }
   .state5 #formRows {
     gap: 0;
@@ -1012,7 +1012,7 @@
     color: var(--amber);
   }
   .response {
-    border-radius: 17px;
+    border-radius: var(--radius-control);
     padding: var(--sp);
     align-items: start;
     gap: 14px;
@@ -1033,14 +1033,14 @@
   .statusItem img {
     height: 79%;
     aspect-ratio: 1;
-    border-radius: 15px;
+    border-radius: var(--radius-control);
     object-fit: cover;
   }
 
   dialog {
     color: var(--fg);
     border: none;
-    border-radius: 27px;
+    border-radius: var(--radius-sheet);
     width: min(92vw, 490px);
     max-height: 96dvh;
     overflow: hidden;
@@ -1077,7 +1077,7 @@
     min-height: clamp(42px, 6.4dvh, 50px);
     gap: 12px;
     padding: 0 12px;
-    border-radius: 14px;
+    border-radius: var(--radius-control);
     justify-content: start;
     font-weight: 570;
   }
@@ -1112,7 +1112,7 @@
   .inspect {
     width: 100%;
     height: min(245px, 32dvh);
-    border-radius: 14px;
+    border-radius: var(--radius-control);
     object-fit: cover;
   }
   #notice {
@@ -1128,7 +1128,7 @@
     letter-spacing: -0.018em;
     font-weight: 550;
     padding: 13px 17px;
-    border-radius: 22px;
+    border-radius: var(--radius-pill);
     box-shadow: var(--rise);
     opacity: 0;
     pointer-events: none;
@@ -1225,7 +1225,7 @@
     .step i {
       width: 32px;
       height: 32px;
-      border-radius: 11px;
+      border-radius: var(--radius-tile);
     }
     .step strong {
       font-size: var(--text-sub);
@@ -1326,7 +1326,7 @@
       font-size: var(--text-sub);
     }
     .well {
-      border-radius: 13px;
+      border-radius: var(--radius-control);
     }
     #heading h1 {
       font-size: var(--text-title);
@@ -1361,7 +1361,7 @@
     .step i {
       width: 30px;
       height: 30px;
-      border-radius: 10px;
+      border-radius: var(--radius-control);
     }
     .stepNo {
       padding: 5px 10px;
@@ -1411,7 +1411,6 @@
       --height: 44px;
       --fieldH: 44px;
       --segH: clamp(39px, 5.2dvh, 44px);
-      --radius: 22px;
     }
     #heading .theme,
     .titleLine p,
@@ -1490,7 +1489,7 @@
       font-style: normal;
       font-size: var(--text-sub);
       padding: 7px 12px;
-      border-radius: 25px;
+      border-radius: var(--radius-pill);
       margin-left: auto;
     }
     .strip em {
@@ -1526,7 +1525,7 @@
       flex-direction: column;
       gap: 6px;
       padding: 0;
-      border-radius: 16px;
+      border-radius: var(--radius-control);
     }
     .step i,
     .step.current i,
@@ -1677,7 +1676,7 @@
       width: min(100vw, 580px);
       max-width: none;
       margin: auto auto 0;
-      border-radius: 25px 25px 0 0;
+      border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
     }
     dialog[open] {
       animation: editor-lift 0.42s var(--flow);
@@ -1880,7 +1879,6 @@
       --outer: 10px;
       --gy: 6px;
       --pad: 12px;
-      --radius: 17px;
       --u: var(--text-sub);
       --fs: var(--text-body);
       --xs: var(--text-caption);
@@ -1916,7 +1914,7 @@
       isolation: isolate;
       background: #0008;
       color: white;
-      border-radius: 15px;
+      border-radius: var(--radius-control);
       text-align: left;
       justify-content: space-between;
       padding: 0 10px;
@@ -1957,7 +1955,7 @@
     .step {
       height: 100%;
       padding: 0 7px;
-      border-radius: 12px;
+      border-radius: var(--radius-control);
     }
     .step i {
       height: 22px;
@@ -1976,7 +1974,7 @@
       font-size: var(--text-caption);
     }
     .well {
-      border-radius: 10px;
+      border-radius: var(--radius-control);
       padding-inline: 10px;
     }
     .well.pick,
@@ -2062,7 +2060,7 @@
     }
     dialog {
       width: min(94vw, 594px);
-      border-radius: 18px;
+      border-radius: var(--radius-sheet);
     }
     #sheet .head .circle {
       --height: 32px;
@@ -2273,7 +2271,7 @@
   #saved button + button {
     padding-inline: 9px;
     background: var(--mint);
-    border-radius: 24px;
+    border-radius: var(--radius-pill);
   }
   #heading h1 {
     white-space: nowrap;
@@ -2301,7 +2299,7 @@
     outline: 0;
     box-shadow: 0 2px 4px #2221;
     border: 1px solid var(--field-border);
-    border-radius: 15px;
+    border-radius: var(--radius-control);
     padding: 0 13px;
     color: var(--fg);
     font:
@@ -2350,7 +2348,7 @@
   .miniCover {
     width: 44px;
     height: 44px;
-    border-radius: 13px;
+    border-radius: var(--radius-control);
   }
   #buyer .strip .coverPhoto {
     display: block;

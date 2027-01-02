@@ -421,7 +421,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
             aria-labelledby={fid}
             onMouseDown={(e) => e.preventDefault()}
             className={cn(
-              "absolute inset-x-0 z-40 max-h-[min(18rem,50vh)] overflow-y-auto overscroll-contain rounded-[18px] border p-1.5",
+              "absolute inset-x-0 z-40 max-h-[min(18rem,50vh)] overflow-y-auto overscroll-contain rounded-card border p-1.5",
               placeUp ? "bottom-[calc(100%+8px)]" : "top-[calc(100%+8px)]",
               night ? "select-list-night" : "select-list",
             )}
@@ -440,7 +440,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
                   onMouseMove={() => !o.disabled && i !== active && setActive(i)}
                   onClick={() => pick(o)}
                   className={cn(
-                    "flex min-h-10 cursor-pointer items-center gap-3 rounded-[12px] px-3 py-2 text-[length:var(--text-body)] transition-colors duration-150",
+                    "flex min-h-10 cursor-pointer items-center gap-3 rounded-control px-3 py-2 text-[length:var(--text-body)] transition-colors duration-150",
                     o.disabled && "cursor-default opacity-55",
                     isActive && !o.disabled && "select-option-active",
                     isChosen && "font-medium",

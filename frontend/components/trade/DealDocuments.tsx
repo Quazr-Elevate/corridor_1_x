@@ -21,7 +21,7 @@ const STATUS: Record<DealDocument["status"], { label: string; tone: ChipTone }> 
 
 function Paper({ doc }: { doc: DealDocument }) {
   return (
-    <pre className="well t-sub mt-3 max-h-[28rem] overflow-auto whitespace-pre-wrap rounded-[18px] p-4 font-mono text-fg">
+    <pre className="well t-sub mt-3 max-h-[28rem] overflow-auto whitespace-pre-wrap rounded-card p-4 font-mono text-fg">
       {doc.body}
     </pre>
   );
@@ -94,7 +94,7 @@ export function DealDocuments({ dealCode, canWrite }: { dealCode: string; canWri
   const past = items.filter((d) => d.status === "void");
 
   return (
-    <Card as="section" aria-labelledby="docs-title" className="rounded-[26px] p-5 sm:p-6">
+    <Card as="section" aria-labelledby="docs-title" className="rounded-card p-5 sm:p-6">
       <h2 id="docs-title" className="t-title3 text-fg">
         Documents to sign
       </h2>

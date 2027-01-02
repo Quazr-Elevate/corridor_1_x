@@ -29,7 +29,7 @@ export function ClearQueue({
   return (
     <section
       aria-label={typeof title === "string" ? title : undefined}
-      className="relief relative isolate overflow-hidden rounded-[32px] lg:min-h-[420px]"
+      className="relief relative isolate overflow-hidden rounded-sheet lg:min-h-[420px]"
     >
       {/* Photo — right half on wide screens, a band on top on phones. */}
       <div className="relative h-52 sm:h-64 lg:absolute lg:inset-y-0 lg:left-auto lg:right-0 lg:h-auto lg:w-[58%]">

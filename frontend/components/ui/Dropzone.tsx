@@ -197,7 +197,7 @@ export function Dropzone({
         onDragLeave={onDragLeave}
         onDrop={onDrop}
         className={cn(
-          "well relative rounded-[22px] transition-[box-shadow,background-color] duration-300 ease-expo",
+          "well relative rounded-card transition-[box-shadow,background-color] duration-300 ease-expo",
           dragging && "bg-surface-3 shadow-[var(--well),0_0_0_1px_var(--c-fg),0_0_0_5px_rgb(196_216_46/0.35)]",
           shownError && !dragging && "shadow-[var(--well),0_0_0_1px_var(--c-danger)]",
           blocked && "opacity-60",
@@ -227,7 +227,7 @@ export function Dropzone({
           aria-busy={busy || undefined}
           onClick={() => inputRef.current?.click()}
           className={cn(
-            "group/drop relative flex w-full rounded-[22px] text-left disabled:cursor-not-allowed",
+            "group/drop relative flex w-full rounded-card text-left disabled:cursor-not-allowed",
             sm ? "items-center gap-4 px-4 py-4" : "flex-col items-center gap-3 px-6 py-8 text-center sm:py-10",
           )}
         >
@@ -235,7 +235,7 @@ export function Dropzone({
           <span
             aria-hidden="true"
             className={cn(
-              "pointer-events-none absolute inset-2 rounded-[16px] border-[1.5px] border-dashed transition-colors duration-300 ease-expo",
+              "pointer-events-none absolute inset-2 rounded-control border-[1.5px] border-dashed transition-colors duration-300 ease-expo",
               dragging ? "border-transparent" : "border-line-2 group-hover/drop:border-fg-3",
             )}
           />

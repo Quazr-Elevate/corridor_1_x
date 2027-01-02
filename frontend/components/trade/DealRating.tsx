@@ -48,7 +48,7 @@ export function DealRating({ dealCode }: { dealCode: string }) {
     }
   };
   return (
-    <Card as="section" aria-labelledby="rate-title" className="rounded-[26px] p-5 sm:p-6">
+    <Card as="section" aria-labelledby="rate-title" className="rounded-card p-5 sm:p-6">
       <h2 id="rate-title" className="t-title3 text-fg">Rate the other company</h2>
       <p className="t-sub mt-1 text-fg-3">
         {data.canRate

@@ -73,10 +73,12 @@ const config: Config = {
         mono: ["var(--font-code)"],
       },
       borderRadius: {
-        card: "28px",
-        sheet: "34px",
-        control: "14px",
-        field: "16px",
+        tag: "var(--radius-tag)",
+        tile: "var(--radius-tile)",
+        control: "var(--radius-control)",
+        field: "var(--radius-control)",
+        card: "var(--radius-card)",
+        sheet: "var(--radius-sheet)",
       },
       transitionTimingFunction: {
         expo: "cubic-bezier(0.16, 1, 0.3, 1)",

@@ -212,7 +212,7 @@ export function NightCard({
     <Tag
       style={style}
       className={cn(
-        "glass-night w-full max-w-[460px] animate-rise rounded-[34px] p-7 text-cream sm:p-9",
+        "glass-night w-full max-w-[460px] animate-rise rounded-sheet p-7 text-cream sm:p-9",
         className,
       )}
     >

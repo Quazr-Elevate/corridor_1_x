@@ -539,7 +539,7 @@ function DetailPanel({
                               onClick={() => onTab(`doc:${x.id}`)}
                               aria-pressed={on}
                               className={cn(
-                                "flex w-full items-center gap-3 rounded-[18px] p-3.5 text-left transition-colors",
+                                "flex w-full items-center gap-3 rounded-card p-3.5 text-left transition-colors",
                                 on ? "bg-cream text-ink" : "well hover:bg-ink/[0.05]",
                               )}
                             >
@@ -617,7 +617,7 @@ function DetailPanel({
             body: (
               <div className="op-paper">
                 {decision ? (
-                  <div className="well rounded-[18px] p-4">
+                  <div className="well rounded-card p-4">
                     <p className="t-callout text-fg-2">
                       {decision.outcome === "approved" ? "Approved" : "Rejected"}{" "}
                       {fmtAgo(new Date(decision.at).toISOString(), now)}
@@ -634,7 +634,7 @@ function DetailPanel({
                     </LinkButton>
                   </div>
                 ) : docsOnly ? (
-                  <div className="well rounded-[18px] p-4">
+                  <div className="well rounded-card p-4">
                     <p className="t-callout text-fg">Verified business · new documents</p>
                     <p className="t-sub mt-1 text-fg-3">
                       The company stays verified. Approve or reject each new document above.
@@ -674,7 +674,7 @@ function DetailPanel({
                         tone="commit"
                         icon="shield"
                         block
-                        className="rounded-[18px]"
+                        className="rounded-card"
                         onCommit={onApprove}
                         loading={busy}
                         disabled={!canApprove}

@@ -26,9 +26,9 @@ export function ListLotCard({ empty, className }: { empty: boolean; className?: 
     <Link
       href="/dashboard/products/new"
       className={cn(
-        "well group flex h-full min-h-[300px] flex-col items-center justify-center rounded-[30px] p-8 text-center",
+        "well group flex h-full min-h-[300px] flex-col items-center justify-center rounded-card p-8 text-center",
         "transition-[background-color,box-shadow] duration-500 ease-expo hover:bg-surface hover:shadow-[var(--relief)]",
-        "focus-visible:rounded-[30px]",
+        "focus-visible:rounded-card",
         className,
       )}
     >
@@ -105,7 +105,7 @@ export function ListingCard({
   };
 
   return (
-    <article className="relief flex h-full flex-col rounded-[30px] p-5" aria-busy={busy || undefined}>
+    <article className="relief flex h-full flex-col rounded-card p-5" aria-busy={busy || undefined}>
       <div className="flex items-start justify-between gap-3">
         <LotThumb src={photo} category={p.category} />
         <div className="flex flex-col items-end gap-1.5">
@@ -213,9 +213,9 @@ function Figure({ label, value, muted, sub }: { label: string; value: string; mu
 
 export function ListingCardSkeleton() {
   return (
-    <div className="relief rounded-[30px] p-5" aria-hidden="true">
+    <div className="relief rounded-card p-5" aria-hidden="true">
       <div className="flex items-start justify-between">
-        <Skeleton className="size-[72px] rounded-[20px]" />
+        <Skeleton className="size-[72px] rounded-card" />
         <div className="flex flex-col items-end gap-2">
           <Skeleton className="h-6 w-14 rounded-full" />
           <Skeleton className="h-3 w-16 rounded-full" />
@@ -223,7 +223,7 @@ export function ListingCardSkeleton() {
       </div>
       <Skeleton className="mt-6 h-5 w-3/4 rounded-full" />
       <Skeleton className="mt-2 h-3 w-1/2 rounded-full" />
-      <Skeleton className="mt-6 h-12 w-full rounded-[14px]" />
+      <Skeleton className="mt-6 h-12 w-full rounded-control" />
       <Skeleton className="mt-4 h-1.5 w-full rounded-full" />
     </div>
   );
@@ -236,7 +236,7 @@ export function ListingCardSkeleton() {
  */
 export function EmptyWarehouseCard({ className }: { className?: string }) {
   return (
-    <div className={cn("relative min-h-[300px] overflow-hidden rounded-[30px] text-cream", className)}>
+    <div className={cn("relative min-h-[300px] overflow-hidden rounded-card text-cream", className)}>
       <Photo media={MEDIA.warehouse} fill decorative sizes="(min-width: 1280px) 760px, (min-width: 640px) 50vw, 100vw" objectPosition="60% center" />
       <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-r from-ink/75 via-ink/40 to-ink/5" />
       <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-ink/70 to-transparent" />

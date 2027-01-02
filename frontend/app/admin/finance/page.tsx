@@ -111,13 +111,13 @@ function Alerts({ canAcknowledge }: { canAcknowledge: boolean }) {
   if (loadFailed || items === null) return <PanelLoad failed={loadFailed} retry={load} />;
   if (!items?.length) return null;
   return (
-    <section aria-labelledby="al-h" className="relief rounded-[26px] p-5">
+    <section aria-labelledby="al-h" className="relief rounded-card p-5">
       <h2 id="al-h" className="t-title3 text-fg">
         Alerts · {items.length}
       </h2>
       <ul className="mt-4 space-y-3">
         {items.map((a) => (
-          <li key={a.id} className="well flex flex-wrap items-center justify-between gap-3 rounded-[18px] p-4">
+          <li key={a.id} className="well flex flex-wrap items-center justify-between gap-3 rounded-card p-4">
             <div>
               <p className={`t-body ${ALERT_TONE[a.kind]}`}>{a.message}</p>
               <p className="t-sub mt-1 text-fg-3">{formatDay(a.createdAt)}</p>
@@ -185,7 +185,7 @@ function Releases({ perms }: { perms: AdminPermission[] }) {
 
   if (loadFailed || items === null) return <PanelLoad failed={loadFailed} retry={load} />;
   return (
-    <section aria-labelledby="rel-h" className="relief rounded-[26px] p-5">
+    <section aria-labelledby="rel-h" className="relief rounded-card p-5">
       <h2 id="rel-h" className="t-title3 text-fg">
         Escrow releases to approve · {items.length}
       </h2>
@@ -197,7 +197,7 @@ function Releases({ perms }: { perms: AdminPermission[] }) {
         {items.map((r) => {
           const given = new Set(r.approvals.map((a) => a.side));
           return (
-            <li key={r.id} className="well rounded-[18px] p-4">
+            <li key={r.id} className="well rounded-card p-4">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <p className="t-body text-fg">
                   <span className="t-code">{r.dealCode}</span> · {STAGE_LABEL[r.stage]} ·{" "}
@@ -252,7 +252,7 @@ function Releases({ perms }: { perms: AdminPermission[] }) {
             </Button>
           </div>
           {escrow ? (
-            <div className="well rounded-[18px] p-4">
+            <div className="well rounded-card p-4">
               <p className="t-body text-fg">
                 Deposit <span className="t-code">{money(escrow.depositMinor, escrow.currency)}</span> ·{" "}
                 {escrow.depositStatus === "cleared" ? "received" : "not received yet"}
@@ -337,7 +337,7 @@ function Clocks() {
   useEffect(load, []);
   if (!data) return <PanelLoad failed={failed} retry={load} />;
   return (
-    <section aria-labelledby="clk-h" className="relief rounded-[26px] p-5">
+    <section aria-labelledby="clk-h" className="relief rounded-card p-5">
       <h2 id="clk-h" className="t-title3 text-fg">
         Merchanting deadlines · {data.clocks.length}
       </h2>
@@ -350,7 +350,7 @@ function Clocks() {
         {data.clocks.map((c) => (
           <li
             key={`${c.dealCode}-${c.kind}`}
-            className="well flex flex-wrap items-baseline justify-between gap-2 rounded-[18px] p-4"
+            className="well flex flex-wrap items-baseline justify-between gap-2 rounded-card p-4"
           >
             <span className="t-body text-fg">
               <span className="t-code">{c.dealCode}</span> · {CLOCK_LABEL[c.kind]}
@@ -390,14 +390,14 @@ function AccountsToVerify() {
 
   if (loadFailed || items === null) return <PanelLoad failed={loadFailed} retry={load} />;
   return (
-    <section aria-labelledby="acc-h" className="relief rounded-[26px] p-5">
+    <section aria-labelledby="acc-h" className="relief rounded-card p-5">
       <h2 id="acc-h" className="t-title3 text-fg">
         Bank accounts to verify · {items?.length ?? 0}
       </h2>
       {items && !items.length ? <p className="t-sub mt-2 text-fg-3">None waiting.</p> : null}
       <ul className="mt-4 space-y-3">
         {items?.map((a) => (
-          <li key={a.id} className="well rounded-[18px] p-4">
+          <li key={a.id} className="well rounded-card p-4">
             <p className="t-body text-fg">
               <span className="t-code">{a.companyCode ?? "No code"}</span> · {a.bankName} ·{" "}
               <span className="t-code">{revealed[a.id] ?? a.accountMasked}</span> · {a.currency}
@@ -506,7 +506,7 @@ function ImportStatement() {
 
   if (loadFailed || maps === null) return <PanelLoad failed={loadFailed} retry={load} />;
   return (
-    <section aria-labelledby="imp-h" className="relief rounded-[26px] p-5">
+    <section aria-labelledby="imp-h" className="relief rounded-card p-5">
       <h2 id="imp-h" className="t-title3 text-fg">
         Import a bank statement
       </h2>
@@ -554,7 +554,7 @@ function ImportStatement() {
         <p className="t-sub mt-3 text-fg-3">Describe your bank’s CSV first.</p>
       )}
       {newMap ? (
-        <div className="well mt-4 grid gap-3 rounded-[18px] p-4 sm:grid-cols-2">
+        <div className="well mt-4 grid gap-3 rounded-card p-4 sm:grid-cols-2">
           <Input label="Name" value={newMap.name} onChange={(e) => setNewMap({ ...newMap, name: e.target.value })} />
           <Input
             label="Date format"
@@ -638,7 +638,7 @@ function UnmatchedPayments() {
 
   if (loadFailed || items === null) return <PanelLoad failed={loadFailed} retry={load} />;
   return (
-    <section aria-labelledby="un-h" className="relief rounded-[26px] p-5">
+    <section aria-labelledby="un-h" className="relief rounded-card p-5">
       <h2 id="un-h" className="t-title3 text-fg">
         Payments to match · {items.length}
       </h2>
@@ -649,7 +649,7 @@ function UnmatchedPayments() {
       ) : null}
       <ul className="mt-4 space-y-3">
         {items.map((line) => (
-          <li key={line.id} className="well rounded-[18px] p-4">
+          <li key={line.id} className="well rounded-card p-4">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <p className="t-body text-fg">
                 <span className="t-code">{money(line.amountMinor, line.currency)}</span> ·{" "}

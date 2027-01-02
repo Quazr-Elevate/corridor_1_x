@@ -57,7 +57,7 @@
 .ct-tabs {
   gap: 2px;
   padding: 4px;
-  border-radius: 16px;
+  border-radius: var(--radius-control);
   background: var(--color-shade);
   box-shadow: inset 1px 2px 6px #271e0c10;
 }
@@ -68,7 +68,7 @@
   height: 35px;
   gap: 7px;
   padding: 0 13px;
-  border-radius: 12px;
+  border-radius: var(--radius-control);
   color: var(--ct-muted);
   font-weight: 560;
   font-size: var(--text-sub);
@@ -110,7 +110,7 @@
   text-overflow: ellipsis;
   background: var(--ct-selected);
   padding: 6px 10px;
-  border-radius: 10px;
+  border-radius: var(--radius-control);
 }
 .ct-filters button {
   flex: none;
@@ -127,7 +127,7 @@
 .ct-preview {
   background: var(--ct-paper);
   box-shadow: var(--ct-shadow);
-  border-radius: 23px;
+  border-radius: var(--radius-card);
   transition: background-color 0.3s;
   display: flex;
   flex-direction: column;
@@ -167,7 +167,7 @@
   flex: 1 1 0;
   max-height: 84px;
   font-weight: 480;
-  border-radius: 13px;
+  border-radius: var(--radius-control);
 }
 .ct-row + .ct-row:before {
   content: "";
@@ -233,7 +233,7 @@
   flex: none;
   width: 41px;
   height: 41px;
-  border-radius: 13px;
+  border-radius: var(--radius-control);
   background: color-mix(in srgb, currentColor 10%, var(--ct-paper));
   color: var(--ct-blue);
 }
@@ -254,7 +254,7 @@
   width: 19px;
   height: 13px;
   flex: none;
-  border-radius: 3px;
+  border-radius: var(--radius-tag);
   position: relative;
   box-shadow: 0 0 0 1px var(--ct-rule);
   background:
@@ -277,7 +277,7 @@
 .ct-status {
   display: inline-flex;
   white-space: nowrap;
-  border-radius: 99px;
+  border-radius: var(--radius-pill);
   color: var(--ct-gold);
   font-size: var(--text-caption);
   gap: 6px;
@@ -334,7 +334,7 @@
 .ct-list footer .ct-icon,
 .ct-casebar .ct-icon {
   background: var(--ct-well);
-  border-radius: 11px;
+  border-radius: var(--radius-tile);
   width: 33px;
   height: 33px;
 }
@@ -485,7 +485,7 @@
   gap: 15px;
 }
 .ct-fields [role="combobox"] {
-  border-radius: 13px;
+  border-radius: var(--radius-control);
   height: var(--control-h);
   font: 500 var(--text-body) var(--font-text);
 }
@@ -638,7 +638,7 @@
   }
   .ct-list {
     padding: 0 13px;
-    border-radius: 21px;
+    border-radius: var(--radius-card);
   }
   .ct-list .ct-cols,
   .ct-list .ct-row > svg,

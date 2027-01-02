@@ -47,7 +47,7 @@
   --scrim: rgba(32,34,26,.25);
   --fs: var(--text-body);
   --sub: var(--text-sub);
-  --radius: clamp(22px, 2vw, 27px);
+  --radius: var(--radius-card);
   --go: clamp(44px,5.3dvh,54px);
   --ease: cubic-bezier(.19,.86,.23,1);
   --bounce: cubic-bezier(.17,1.21,.32,1);
@@ -108,7 +108,7 @@
   & .cw .seg { align-items: center; }
   & .cw .theme { padding: 0 15px; min-width: 44px; }
   .seg {
-    border-radius: 50px;
+    border-radius: var(--radius-pill);
     background: var(--seg);
     box-shadow: var(--inset);
     color: var(--muted);
@@ -133,7 +133,7 @@
     box-shadow: var(--paper-shadow);
     padding: 0 15px;
     font-size: var(--sub);
-    border-radius: 50px;
+    border-radius: var(--radius-pill);
     height: 40px;
   }
   .amount strong,.value,.money,.pageText { font-variant-numeric: tabular-nums; }
@@ -217,12 +217,12 @@
     height: 8px;
     display: block;
     position: relative;
-    border-radius: 20px;
+    border-radius: var(--radius-pill);
     overflow: hidden;
     box-shadow: 0 1px 0 #ffffff38;
     isolation: isolate;
   }
-  .track i,.track:after { position: absolute; top: 0; bottom: 0; border-radius: 8px; transition: width .86s var(--ease); }
+  .track i,.track:after { position: absolute; top: 0; bottom: 0; border-radius: var(--radius-tile); transition: width .86s var(--ease); }
   .track i { left: 0; background: var(--track1); width: calc(var(--ratio,67.56%) - 2px); }
   .track:after { content: ''; right: 0; background: var(--track2); width: calc(100% - var(--ratio,67.56%) - 2px); }
   .track { animation: wallet-meterIn 1s var(--ease) both; }
@@ -233,7 +233,7 @@
   .legend span+span i { background: var(--track2); }
   .ctas { gap: 12px; }
   .cta {
-    border-radius: 16px;
+    border-radius: var(--radius-control);
     padding: 0 clamp(18px, 1.8vw, 25px);
     height: var(--go);
     font-size: var(--fs);
@@ -270,7 +270,7 @@
     gap: 12px;
     background: var(--low);
     padding: clamp(10px,1.55dvh,20px) 16px;
-    border-radius: 16px;
+    border-radius: var(--radius-control);
     line-height: 1.32;
   }
   .planNote>svg:first-child { width: 23px; height: 23px; color: var(--accent); }
@@ -393,7 +393,6 @@
     --pad: clamp(15px,4.6vw,28px);
     --gy: max(clamp(9px,1.55dvh,18px),env(safe-area-inset-top));
     --gap: clamp(10px,1.54dvh,18px);
-    --radius: 23px;
     --fs: var(--text-body);
     --sub: var(--text-sub);
     --h2: var(--text-section);
@@ -432,7 +431,7 @@
     }
     .miniPlan svg { width: 14px; height: 14px; }
     .ctas { width: 100%; gap: 9px; flex-shrink: 0; }
-    .cta { padding: 0 14px; flex: 1; border-radius: 15px; }
+    .cta { padding: 0 14px; flex: 1; border-radius: var(--radius-control); }
     #activity,#costs { grid-column: 1; grid-row: 2; padding: 12px var(--pad) 8px; }
     #costs,.showCosts #activity>*:not(#mobileSwitch),#columns,#filters { display: none; }
     .showCosts #costs { display: flex; z-index: 1; padding: 0 var(--pad) var(--pad); margin-top: 67px; background: none; box-shadow: none; }
@@ -586,7 +585,7 @@
     box-shadow: 0 14px 40px #0e1a1640,inset 0 0 0 1px var(--line);
     padding: 0;
     border: 0;
-    border-radius: 30px;
+    border-radius: var(--radius-sheet);
   }
   #modal[open] { animation: wallet-drawerIn .46s var(--ease) both; }
   #modal[open].closing { animation: wallet-drawerOut .235s cubic-bezier(.45,0,.7,.35) both; }
@@ -603,7 +602,7 @@
     position: relative;
     isolation: isolate;
     height: clamp(96px,13.8dvh,160px);
-    border-radius: 21px;
+    border-radius: var(--radius-card);
     background: var(--metal) 60% 44%/cover;
     display: flex;
     flex-direction: column;
@@ -625,7 +624,7 @@
     white-space: normal;
     text-align: left;
     padding: clamp(13px,2dvh,24px) 15px;
-    border-radius: 18px;
+    border-radius: var(--radius-card);
     box-shadow: inset 0 0 0 1px var(--line);
     gap: 13px;
     line-height: 1.4;
@@ -657,7 +656,7 @@
   #cart .pair,.end .pair { margin-bottom: 10px; }
   #cart .pair b,.end .pair b { font-size: var(--text-card); }
   .main { width: 100%; height: clamp(46px,6.24dvh,59px); font-size: var(--text-card); gap: 12px; }
-  .summary { padding: 6px 18px; border-radius: 17px; background: var(--low); }
+  .summary { padding: 6px 18px; border-radius: var(--radius-control); background: var(--low); }
   .summary .pair+.pair,.rateBlock .pair+.pair,.action+.action { border-top: 1px solid var(--line); }
   .method>.switch { margin-top: 10px; }
   .rateBlock h3 { font-size: var(--text-card); margin-bottom: 6px; }
@@ -672,7 +671,7 @@
   .summaryTop h3 { font: 650 var(--text-card) var(--ui); letter-spacing: -.02em; }
   .summaryTop strong { font: 800 var(--text-title)/1.12 var(--title); letter-spacing: -.053em; }
   .center h3 { font-size: var(--text-title); }
-  .creditsChange { background: var(--low); width: 100%; justify-content: space-between; gap: 8px; padding: 20px; border-radius: 17px; margin-top: 13px; }
+  .creditsChange { background: var(--low); width: 100%; justify-content: space-between; gap: 8px; padding: 20px; border-radius: var(--radius-control); margin-top: 13px; }
   .creditsChange>b { font-size: var(--text-card); font-variant-numeric: tabular-nums; }
   .spinner,.success {
     position: relative;
@@ -711,7 +710,7 @@
       inset: auto 0 0;
       width: min(100%,570px);
       max-height: calc(100dvh - max(12px,env(safe-area-inset-top)));
-      border-radius: 30px 30px 0 0;
+      border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
     }
     #sheet { padding-bottom: max(var(--innerPad),env(safe-area-inset-bottom)); }
     #sheet .detailHead h2 { font-size: var(--text-heading); }
@@ -737,7 +736,7 @@
   @media (max-height:625px),(max-width:360px) {
     #modal { --spacing: 12px; --innerPad: 16px; --fs: var(--text-sub); --sub: var(--text-caption); }
     #sheet .detailHead h2 { font-size: var(--text-section); }
-    .slab { height: 69px; padding-left: 15px; border-radius: 15px; }
+    .slab { height: 69px; padding-left: 15px; border-radius: var(--radius-control); }
     .slab strong { font-size: var(--text-section); }
     .pkg { gap: 8px; padding: 10px 12px; }
     .pkg b { font-size: var(--text-body); }
@@ -759,7 +758,7 @@
       max-height: calc(100dvh - 12px);
       max-width: calc(100% - 22px);
       width: 720px;
-      border-radius: 24px;
+      border-radius: var(--radius-sheet);
       --off: translateY(60px);
     }
     #sheet .detailHead h2 { font-size: var(--text-section); }
@@ -896,8 +895,8 @@
 }
 
 @keyframes wallet-meterIn {
-  from { clip-path: inset(0 100% 0 0 round 8px); }
-  to { clip-path: inset(0 round 8px); }
+  from { clip-path: inset(0 100% 0 0 round var(--radius-control)); }
+  to { clip-path: inset(0 round var(--radius-control)); }
 }
 
 @keyframes wallet-fresh {

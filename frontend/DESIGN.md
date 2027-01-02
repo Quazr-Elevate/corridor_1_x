@@ -26,8 +26,8 @@ inputs. `npm run lint` rejects any other font size.
 | `--text-sub` | 13px | 13px | Secondary text, buttons, chips |
 | `--text-body` | 14px | 14px | Normal text, table cells |
 | `--text-card` | 15px | 15px | Card and row titles |
-| `--text-section` | 18px | 18px | Panel headings |
-| `--text-heading` | 22px | 22px | The product, lot or person a page is about |
+| `--text-section` | 18px | 17px | Panel headings |
+| `--text-heading` | 22px | 20px | The product, lot or person a page is about |
 | `--text-title` | 26px | 24px | Page titles |
 | `--text-figure` | 30px | 28px | Balances and totals |
 | `--text-display` | 40px | 32px | Sign-in and policy headlines, wallet balance |
@@ -35,10 +35,32 @@ inputs. `npm run lint` rejects any other font size.
 | `--text-field` | 14px | 16px | Inputs; iOS zooms in below 16px |
 | `--control-h` | 38px | 44px | Buttons and inputs |
 
+Phones up to 400px wide go one step smaller: title 22px, figure 26px, display
+29px. Text under 16px never shrinks.
+
 Don't size text, padding or controls from the window (`vw`, `vh`, `dvh`) on a
 desktop: that makes a page look zoomed in on a larger screen. Text drawn
 inside artwork (gauges, maps, the passport card) uses container units so it
 scales with the picture.
+
+## Corners
+
+`app/shape.css` holds every corner size. Choose by what the element is, not by
+how round it should look. `npm run lint` rejects a corner written by hand; mark
+one that belongs to a drawing with `/* art */`.
+
+| Variable | Desktop | 900px and below | Use |
+|---|---|---|---|
+| `--radius-tag` | 4px | 3px | Codes, keys, bars, tiny marks |
+| `--radius-tile` | 6px | 5px | Icon tiles, small chips, thumbnails |
+| `--radius-control` | 8px | 7px | Inputs, buttons, rows and panels inside a card |
+| `--radius-card` | 12px | 10px | Cards and page panels |
+| `--radius-sheet` | 16px | 14px | Dialogs, drawers, large photos |
+| `--radius-pill` | 999px | 999px | Switches, tabs, badges, round buttons |
+
+The sizes follow published design systems: Shopify Polaris uses 8px for inputs
+and buttons and 16px for dialogs, GitHub Primer 6px and 12px, and Atlassian
+6px, 8px and 12px.
 
 ## Colours and fonts
 

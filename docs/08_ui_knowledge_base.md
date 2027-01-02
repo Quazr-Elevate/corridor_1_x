@@ -283,8 +283,8 @@ For local verification, set `ORIGIN` to the loopback production build and run `d
 
 ### 4.7 Trader sign-in (`/login`, CX-189)
 
-1. Laptop shows the brand, market link and theme button beside the port route. Below 900 px, the logo and appearance control sit on the form surface. Compact phones omit the photo when the screen is short.
-2. Welcome, reset or verification confirmation, labelled email and password fields, password visibility and recovery, then Sign in. The market link follows on mobile. Registration and help remain separate from submission. Sign-in help slides into the left pane from 900 px and uses a bottom sheet below that width (A-125). Escape or Close restores focus to the help button without clearing the form.
+1. Laptop shows the brand, market link and sun and moon switch beside the port route. The form has no panel of its own, so the page dots run behind it. Below 900 px, the logo and appearance control sit on the form surface. Compact phones omit the photo when the screen is short.
+2. Welcome, reset or verification confirmation, labelled email and password fields, password visibility and recovery, then Sign in. The market link follows on mobile. Registration and help remain separate from submission. Sign-in help is a frosted drawer over the left 36% of the page from 900 px and a bottom sheet below that width (CX-229, replaces A-125). Its title is top left, Close is red, and each answer is indented under its question. Escape or Close restores focus to the help button without clearing the form.
 3. A successful `api.login` starts navigation to a local return path or `/dashboard`. The root layout keeps the confirmation visible for two seconds while the destination fetches its own data. Slow navigation shows a loading state and a continuation link.
 4. Run `python docs/testing/trader_login.py` with a local production build on port 3000 for the browser checks.
 
@@ -544,7 +544,7 @@ The Increased Contrast media query hardens `fg-2`, `fg-3` and `line` (`globals.c
 | Shared palette | `--color-*` in `app/colors.css`, day and night. `npm run lint` rejects colours and fonts written by hand |
 | Type scale and control height | `--text-*` and `--control-h` in `app/type.css`; values and uses in `frontend/DESIGN.md`. `npm run lint` rejects other font sizes |
 | Type classes (in `globals.css`, same scale) | `t-hero`, `t-large`, `t-title1`, `t-title2`, `t-title3`, `t-headline`, `t-body`, `t-callout`, `t-sub`, `t-foot`, `t-label` (mono uppercase eyebrow), `t-code` (IDs, amounts) |
-| Radius | `rounded-card` 28px · `rounded-sheet` 34px · `rounded-control` 14px · `rounded-field` 16px |
+| Corners | `--radius-*` in `app/shape.css`; values and uses in `frontend/DESIGN.md`. Tailwind: `rounded-tag`, `-tile`, `-control`, `-field`, `-card`, `-sheet`. `npm run lint` rejects corners written by hand |
 | Page width | `max-w-page` 1180px (default) · `max-w-page-wide` 1320px (tables, grids) · screen `3xl` = 1920px |
 | Easing | `ease-expo` `cubic-bezier(0.16,1,0.3,1)` for arrivals; `ease-calm` `cubic-bezier(0.45,0,0.55,1)` |
 | Animations | `animate-rise` (0.7s fade and rise), `animate-shimmer`, plus the `globals.css` helpers `animate-fade`, `animate-drift`, `animate-draw`, `animate-travel`, `animate-beacon`, `no-scrollbar` |

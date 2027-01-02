@@ -35,7 +35,7 @@ const TITLES: Record<ArtCategory, string> = {
  * Fills its box like `object-fit: cover` (the subject stays inside the
  * 4:3, 1:1 and 16:10 safe area). Give the box a size:
  *
- *   <div className="relative aspect-[4/3] overflow-hidden rounded-[20px]">
+ *   <div className="relative aspect-[4/3] overflow-hidden rounded-card">
  *     <CommodityArt category={product.category} className="absolute inset-0 h-full" />
  *   </div>
  *

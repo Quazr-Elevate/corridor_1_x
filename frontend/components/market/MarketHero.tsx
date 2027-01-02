@@ -22,7 +22,7 @@ export function MarketHero({
   return (
     <section
       aria-labelledby="market-title"
-      className="grain relative isolate animate-rise overflow-hidden rounded-[34px] bg-ink text-cream shadow-[0_40px_80px_-40px_rgb(60_45_20/0.55)]"
+      className="grain relative isolate animate-rise overflow-hidden rounded-sheet bg-ink text-cream shadow-[0_40px_80px_-40px_rgb(60_45_20/0.55)]"
     >
       <Photo
         media={MEDIA.warehouse}

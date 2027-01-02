@@ -46,7 +46,7 @@ const intOrNull = (v: string) => (v.trim() === "" ? null : Number.isFinite(Numbe
 
 function TermsForm({ title, value, onChange }: { title: string; value: ContractTerms; onChange: (v: ContractTerms) => void }) {
   return (
-    <fieldset className="well space-y-3 rounded-[18px] p-4">
+    <fieldset className="well space-y-3 rounded-card p-4">
       <legend className="t-label px-1 text-fg-3">{title}</legend>
       {FIELDS.map((f) => (
         <Input
@@ -129,7 +129,7 @@ export function DeskDocumentsPanel({ dealCode }: { dealCode: string }) {
   const loisSigned = lois.length === 2 && lois.every((d) => d.status === "signed");
 
   return (
-    <section aria-labelledby="docs-h" className="relief rounded-[26px] p-5">
+    <section aria-labelledby="docs-h" className="relief rounded-card p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 id="docs-h" className="t-title3 text-fg">
           LOIs and contracts
@@ -148,7 +148,7 @@ export function DeskDocumentsPanel({ dealCode }: { dealCode: string }) {
         {live.map((d) => {
           const party = d.signatures.find((s) => s.signerType === "party");
           return (
-            <li key={d.id} className="well rounded-[18px] p-4">
+            <li key={d.id} className="well rounded-card p-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="t-body text-fg">
                   {KIND[d.kind]} · {d.side} · {money(d.valueMinor, d.currency)}
@@ -298,14 +298,14 @@ export function TemplateApprovals() {
   if (!drafts.length) return null;
 
   return (
-    <section aria-labelledby="tpl-h" className="relief rounded-[26px] p-5">
+    <section aria-labelledby="tpl-h" className="relief rounded-card p-5">
       <h2 id="tpl-h" className="t-title3 text-fg">
         Templates waiting for a lawyer · {drafts.length}
       </h2>
       <p className="t-sub mt-1 text-fg-3">No LOI or contract is sent until its template is approved.</p>
       <ul className="mt-4 space-y-3">
         {drafts.map((t) => (
-          <li key={t.id} className="well rounded-[18px] p-4">
+          <li key={t.id} className="well rounded-card p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="t-code text-fg">
                 {t.code} v{t.version}

@@ -88,10 +88,10 @@ export function CategoryTiles({ facets, filters }: { facets: CatalogFacets; filt
 }
 
 const tileFrame =
-  "group relative block aspect-[4/5] overflow-hidden rounded-[24px] text-cream sm:aspect-[5/4] " +
+  "group relative block aspect-[4/5] overflow-hidden rounded-card text-cream sm:aspect-[5/4] " +
   "shadow-[0_14px_30px_-18px_rgb(90_70_30/0.55),inset_0_0_0_1px_rgb(10_10_10/0.06)] " +
   "transition-[box-shadow,transform] duration-500 ease-expo hover:-translate-y-0.5 hover:shadow-[0_22px_40px_-20px_rgb(90_70_30/0.6)] " +
-  "focus-visible:rounded-[24px]";
+  "focus-visible:rounded-card";
 
 const selectedRing = "shadow-[0_0_0_2px_var(--c-ground),0_0_0_4px_var(--c-fg)] hover:shadow-[0_0_0_2px_var(--c-ground),0_0_0_4px_var(--c-fg)]";
 

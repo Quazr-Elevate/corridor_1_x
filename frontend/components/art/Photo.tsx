@@ -30,7 +30,7 @@ import { Icon, type IconName } from "@/components/ui/Icon";
  *          fill priority decorative objectPosition="70% center" />
  *
  *   // Card photo in its own aspect box
- *   <Photo media={MEDIA.rice} aspect={4 / 3} rounded={20}
+ *   <Photo media={MEDIA.rice} aspect={4 / 3} rounded="var(--radius-card)"
  *          sizes="(min-width: 1024px) 360px, 90vw" />
  */
 
@@ -207,14 +207,14 @@ export function Photo({
 export function PhotoThumb({
   media,
   size = 44,
-  radius = 14,
+  radius = "var(--radius-control)",
   alt,
   fallbackIcon = "grain",
   className,
 }: {
   media: MediaEntry | undefined;
   size?: number;
-  radius?: number;
+  radius?: string;
   /** Accessible name. Omit for decorative thumbs (the usual case — the row names the lot). */
   alt?: string;
   fallbackIcon?: IconName;

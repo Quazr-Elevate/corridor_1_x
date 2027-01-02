@@ -217,7 +217,7 @@ export default function ListingReviewPage() {
             >
               {r.photo ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={assetUrl(r.photo)} alt="" className="size-10 rounded-xl object-cover" />
+                <img src={assetUrl(r.photo)} alt="" className="size-10 rounded-control object-cover" />
               ) : (
                 <i className="op-glyph">
                   <Icon name="image" />
@@ -260,8 +260,8 @@ export default function ListingReviewPage() {
             ) : !detail || detail.listing.id !== selectedId ? (
               <div className="space-y-4">
                 <Skeleton className="h-8 w-2/3 rounded-full" />
-                <Skeleton className="h-40 w-full rounded-[20px]" />
-                <Skeleton className="h-40 w-full rounded-[20px]" />
+                <Skeleton className="h-40 w-full rounded-card" />
+                <Skeleton className="h-40 w-full rounded-card" />
               </div>
             ) : (
               <ListingDetail
@@ -379,7 +379,7 @@ export default function ListingReviewPage() {
             target="_blank"
             rel="noopener noreferrer"
             onClick={() => markOpened(releasing.id)}
-            className="relief-sm mb-4 flex items-center gap-3 rounded-[16px] px-4 py-3 text-fg transition-colors hover:bg-fg/5"
+            className="relief-sm mb-4 flex items-center gap-3 rounded-control px-4 py-3 text-fg transition-colors hover:bg-fg/5"
           >
             <Icon name="doc-check" size={18} className="shrink-0 text-fg-3" />
             <span className="min-w-0 flex-1">
@@ -523,7 +523,7 @@ function ListingDetail({
                           <img
                             src={assetUrl(rel)}
                             alt="Listing photo"
-                            className="aspect-square w-full rounded-[14px] object-cover"
+                            className="aspect-square w-full rounded-control object-cover"
                           />
                         </a>
                       </li>
@@ -563,7 +563,7 @@ function ListingDetail({
                 ) : (
                   <ul className="mt-3 space-y-2">
                     {p.certificates.map((c) => (
-                      <li key={c.id} className="relief-sm flex flex-wrap items-center gap-3 rounded-[16px] px-4 py-3">
+                      <li key={c.id} className="relief-sm flex flex-wrap items-center gap-3 rounded-control px-4 py-3">
                         <div className="min-w-0 flex-1">
                           <p className="t-body truncate text-fg">{c.name}</p>
                           <a
@@ -652,7 +652,7 @@ function show(value: unknown): React.ReactNode {
 function ChangeRow({ change: c }: { change: RevisionChange }) {
   const photos = c.field === "photos" && Array.isArray(c.proposed) ? (c.proposed as string[]) : null;
   return (
-    <li className="well rounded-[16px] p-4">
+    <li className="well rounded-control p-4">
       <p className="t-label text-fg-3">{FIELD_LABEL[c.field] ?? c.field}</p>
       <div className="mt-2 grid gap-3 sm:grid-cols-2">
         <div className="min-w-0">
@@ -668,7 +668,7 @@ function ChangeRow({ change: c }: { change: RevisionChange }) {
                 <li key={rel}>
                   <a href={assetUrl(rel)} target="_blank" rel="noopener noreferrer">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={assetUrl(rel)} alt="Proposed photo" className="size-16 rounded-[10px] object-cover" />
+                    <img src={assetUrl(rel)} alt="Proposed photo" className="size-16 rounded-control object-cover" />
                   </a>
                 </li>
               ))}

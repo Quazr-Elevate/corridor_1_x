@@ -64,7 +64,7 @@ export function DeskShipmentPanel({ dealCode, canManage }: { dealCode: string; c
           currency: upload.currency };
 
   return (
-    <section aria-labelledby={`ship-${dealCode}`} className="well rounded-[18px] p-4">
+    <section aria-labelledby={`ship-${dealCode}`} className="well rounded-card p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 id={`ship-${dealCode}`} className="t-title3 text-fg">Shipment and documents</h3>
         {data.shippedAt ? <Chip tone="verified">Shipped {formatDay(data.shippedAt)}</Chip> : null}
@@ -103,7 +103,7 @@ export function DeskShipmentPanel({ dealCode, canManage }: { dealCode: string; c
 
       <ul className="mt-3 space-y-2">
         {data.documents.map((d) => (
-          <li key={d.id} className="relief rounded-[14px] p-3">
+          <li key={d.id} className="relief rounded-control p-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <a className="t-body text-fg underline" href={adminApi.shippingDocumentUrl(d.id)} target="_blank" rel="noreferrer">
                 {KIND[d.kind]} · <span className="t-code">{d.number}</span>

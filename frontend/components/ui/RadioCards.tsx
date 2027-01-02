@@ -110,7 +110,7 @@ export function RadioCards<T extends string>({
             onClick={() => !o.disabled && onChange(o.value)}
             onKeyDown={(e) => onKeyDown(e, i)}
             className={cn(
-              "group/rc relative flex min-w-0 items-center gap-4 rounded-[22px] p-4 text-left",
+              "group/rc relative flex min-w-0 items-center gap-4 rounded-card p-4 text-left",
               "transition-[box-shadow,background-color,color,transform] duration-500 ease-expo",
               tall && "sm:min-h-[200px] sm:flex-col sm:items-start sm:gap-0 sm:rounded-card sm:p-6",
               on ? "solid" : "relief text-fg hover:-translate-y-0.5 hover:shadow-[var(--relief-hover)]",

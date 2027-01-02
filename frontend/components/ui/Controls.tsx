@@ -176,7 +176,7 @@ export function Rail({ steps, className }: { steps: ReadonlyArray<RailStep>; cla
    Sizes match Button: sm 36px · md 44px · lg 52px (default). */
 
 const HOLD_SIZES = {
-  sm: { cls: "h-9 gap-1.5 rounded-[12px] px-3.5 text-[length:var(--text-sub)]", icon: 15 },
+  sm: { cls: "h-9 gap-1.5 rounded-control px-3.5 text-[length:var(--text-sub)]", icon: 15 },
   md: { cls: "h-[var(--control-h)] gap-2 rounded-control px-5 text-[length:var(--text-body)]", icon: 16 },
   lg: { cls: "h-11 gap-2 rounded-field px-6 text-[length:var(--text-card)]", icon: 18 },
 } as const;
@@ -389,7 +389,7 @@ export function Checkbox({
         />
         <span
           className={cn(
-            "control-check grid size-5 place-items-center rounded-[6px] transition-colors duration-200 peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[var(--focus)]",
+            "control-check grid size-5 place-items-center rounded-tile transition-colors duration-200 peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[var(--focus)]",
             checked ? "solid" : "well",
           )}
         >

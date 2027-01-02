@@ -50,7 +50,7 @@ export function DeskInspectionPanel({ dealCode, canManage, canCancel }: { dealCo
   const reinspection = current?.status === "failed";
 
   return (
-    <section aria-labelledby={`insp-${dealCode}`} className="well rounded-[18px] p-4">
+    <section aria-labelledby={`insp-${dealCode}`} className="well rounded-card p-4">
       <h3 id={`insp-${dealCode}`} className="t-title3 text-fg">Inspection</h3>
       {data.limits.length ? (
         <p className="t-sub mt-1 text-fg-3">
@@ -60,7 +60,7 @@ export function DeskInspectionPanel({ dealCode, canManage, canCancel }: { dealCo
 
       <ul className="mt-3 space-y-3">
         {data.inspections.map((i) => (
-          <li key={i.id} className="relief rounded-[14px] p-3">
+          <li key={i.id} className="relief rounded-control p-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="t-body text-fg">
                 Attempt {i.attempt} · {i.agency} at {i.inspectionPoint} · {formatDay(i.scheduledFor)}

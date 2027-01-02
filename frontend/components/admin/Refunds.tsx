@@ -40,12 +40,12 @@ export function Refunds({ perms }: { perms: AdminPermission[] }) {
   if (loadFailed || items === null) return <PanelLoad failed={loadFailed} retry={load} />;
   if (!items || !items.length) return null;
   return (
-    <section aria-labelledby="ref-h" className="relief rounded-[26px] p-5">
+    <section aria-labelledby="ref-h" className="relief rounded-card p-5">
       <h2 id="ref-h" className="t-title3 text-fg">Claim refunds · {items.length}</h2>
       <p className="t-sub mt-1 text-fg-3">Settled claims owed to buyers. The person who asks never approves; two others do.</p>
       <ul className="mt-4 space-y-3">
         {items.map((r) => (
-          <li key={r.id} className="well rounded-[18px] p-4">
+          <li key={r.id} className="well rounded-card p-4">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <p className="t-body text-fg">
                 <span className="t-code">{r.dealCode}</span> · <span className="t-code">{money(r.amountMinor, r.currency)}</span> to{" "}

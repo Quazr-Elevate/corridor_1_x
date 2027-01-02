@@ -21,7 +21,7 @@ export function BankPackSection() {
   const [leg, setLeg] = useState<"buyer" | "seller" | null>(null);
 
   return (
-    <section aria-labelledby="pack-h" className="relief rounded-[26px] p-5">
+    <section aria-labelledby="pack-h" className="relief rounded-card p-5">
       <h2 id="pack-h" className="t-title3 text-fg">Document packs for the bank</h2>
       <form className="mt-3 flex flex-wrap items-end gap-2" onSubmit={async (e) => {
         e.preventDefault();
@@ -38,7 +38,7 @@ export function BankPackSection() {
       {pack ? (
         <ul className="mt-4 space-y-2">
           {pack.legs.map((l) => (
-            <li key={l.leg} className="well flex flex-wrap items-center justify-between gap-2 rounded-[18px] p-4">
+            <li key={l.leg} className="well flex flex-wrap items-center justify-between gap-2 rounded-card p-4">
               <div>
                 <p className="t-body text-fg">{l.leg === "buyer" ? "Buyer’s leg" : "Seller’s leg"}</p>
                 {!l.complete ? (

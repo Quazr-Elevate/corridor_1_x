@@ -162,7 +162,7 @@ function Panel({ onClose, commands }: { onClose: () => void; commands: ReadonlyA
           animate={{ opacity: 1, y: 0 }}
           exit={reduce ? { opacity: 0 } : { opacity: 0, y: -6 }}
           transition={{ duration: 0.4, ease: EASE }}
-          className="glass pointer-events-auto w-full max-w-[640px] overflow-hidden rounded-[26px] text-fg"
+          className="glass pointer-events-auto w-full max-w-[640px] overflow-hidden rounded-card text-fg"
           onKeyDown={onKeyDown}
         >
           <div className="flex items-center gap-3 border-b border-line px-5">
@@ -182,7 +182,7 @@ function Panel({ onClose, commands }: { onClose: () => void; commands: ReadonlyA
               spellCheck={false}
               className="h-14 min-w-0 flex-1 bg-transparent text-[length:var(--text-card)] outline-none placeholder:text-fg-3 focus-visible:outline-none"
             />
-            <button type="button" onClick={onClose} className="shrink-0 rounded-[8px]" aria-label="Close">
+            <button type="button" onClick={onClose} className="shrink-0 rounded-control" aria-label="Close">
               <Kbd>esc</Kbd>
             </button>
           </div>
@@ -219,7 +219,7 @@ function Panel({ onClose, commands }: { onClose: () => void; commands: ReadonlyA
                             onMouseMove={() => !on && setActive(index)}
                             onClick={() => run(c)}
                             className={cn(
-                              "t-callout flex cursor-pointer items-center gap-3 rounded-[14px] px-3 py-2.5 transition-colors duration-150",
+                              "t-callout flex cursor-pointer items-center gap-3 rounded-control px-3 py-2.5 transition-colors duration-150",
                               on ? "bg-fg/[0.06] text-fg" : "text-fg-2",
                             )}
                           >

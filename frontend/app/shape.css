@@ -1,0 +1,22 @@
+/* Corner sizes for every page, close to what Atlassian, GitHub and Shopify use.
+   Pick a size by what the element is. Change one here and every page follows;
+   scripts/check-design.mjs rejects corners written by hand. */
+:root {
+  --radius-tag: 4px;      /* codes, keys, bars, tiny marks */
+  --radius-tile: 6px;     /* icon tiles, small chips, thumbnails */
+  --radius-control: 8px;  /* inputs, buttons, rows and panels inside a card */
+  --radius-card: 12px;    /* cards and page panels */
+  --radius-sheet: 16px;   /* dialogs, drawers, large photos */
+  --radius-pill: 999px;   /* switches, tabs, badges, round buttons */
+}
+
+/* A smaller screen has smaller parts, so its corners tighten with them. */
+@media (max-width: 900px) {
+  :root {
+    --radius-tag: 3px;
+    --radius-tile: 5px;
+    --radius-control: 7px;
+    --radius-card: 10px;
+    --radius-sheet: 14px;
+  }
+}

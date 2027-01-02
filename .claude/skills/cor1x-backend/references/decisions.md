@@ -152,6 +152,8 @@ If it changes the build plan's scope, say so to the user.
 | A-128 | **Daybreak hierarchy (CX-194 and shared workspaces).** Use four levels of contrast for attention, interaction, content and structure. Remove the lower frost from the Daybreak business cover. Keep Night Passage and the Wallet and Passport materials intact. | 30 Dec 2026 | User reference and approval for ruban-ui-testing |
 | A-129 | **Requests filters (CX-214).** Daybreak uses a raised white selected tab with dark text for All, Drafts, Open and Trades. Keep other selections and Night Passage unchanged. | 30 Dec 2026 | User screenshot reference on ruban-ui-testing |
 | A-130 | **Portal controls and background.** Extend raised selections to buttons and switches in both themes. Use recessed tracks, contrasting active faces and visible focus. Replace the corner glow with warm ivory, microdots and fine grain in Daybreak and a charcoal counterpart in Night Passage. Keep the Wallet and Passport artwork. | 30 Dec 2026 | User approval of option B on ruban-ui-testing |
+| A-131 | **Trader help drawer (CX-229).** Replaces the left pane in A-125 and A-126: from 900 CSS px, help is a frosted drawer over 30-40% of the page with a red Close button. The bottom sheet stays below that width. The form itself has no glass. | 2 Jan 2027 | User chose from two mock-ups |
+| A-132 | **One corner scale (CX-230).** Inputs and buttons 8px, cards 12px, dialogs 16px, each smaller on phones, held as variables in `frontend/app/shape.css`. | 2 Jan 2027 | User request to follow SaaS standards |
 
 ## Proposed: awaiting approval
 

@@ -41,14 +41,14 @@ export function DocumentReleases({ perms }: { perms: AdminPermission[] }) {
 
   if (loadFailed || items === null) return <PanelLoad failed={loadFailed} retry={load} />;
   return (
-    <section aria-labelledby="docrel-h" className="relief rounded-[26px] p-5">
+    <section aria-labelledby="docrel-h" className="relief rounded-card p-5">
       <h2 id="docrel-h" className="t-title3 text-fg">Document releases to approve · {items.length}</h2>
       <p className="t-sub mt-1 text-fg-3">The buyer’s bill of lading and insurance go only on cleared funds, after two approvals.</p>
       <ul className="mt-4 space-y-3">
         {items.map((r) => {
           const given = new Set(r.approvals.map((a) => a.side));
           return (
-            <li key={r.id} className="well rounded-[18px] p-4">
+            <li key={r.id} className="well rounded-card p-4">
               <p className="t-body text-fg">
                 <span className="t-code">{r.dealCode}</span> · {r.dealStatus.toLowerCase()} · asked {formatDay(r.requestedAt)}
               </p>
@@ -84,7 +84,7 @@ export function DocumentReleases({ perms }: { perms: AdminPermission[] }) {
             <Button size="sm" variant="secondary" type="submit">Check documents</Button>
           </form>
           {state ? (
-            <div className="well rounded-[18px] p-4">
+            <div className="well rounded-card p-4">
               {state.release ? (
                 <p className="t-body text-fg">Release {state.release.status}{state.release.sentAt ? ` on ${formatDay(state.release.sentAt)}` : ""}.</p>
               ) : state.unpaid.length ? (

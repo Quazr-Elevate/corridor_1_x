@@ -74,7 +74,7 @@ export function DealCounters({ dealCode, currency, canWrite }: { dealCode: strin
   };
 
   return (
-    <Card as="section" aria-labelledby="counters-title" className="rounded-[26px] p-5 sm:p-6">
+    <Card as="section" aria-labelledby="counters-title" className="rounded-card p-5 sm:p-6">
       <h2 id="counters-title" className="t-title3 text-fg">
         Counter-offers
       </h2>
@@ -89,7 +89,7 @@ export function DealCounters({ dealCode, currency, canWrite }: { dealCode: strin
             const s = STATUS[c.status];
             const label = c.mine ? s.mine : s.theirs;
             return (
-              <li key={c.id} className="well rounded-[18px] p-4">
+              <li key={c.id} className="well rounded-card p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <p className="t-callout font-medium text-fg">
                     {c.mine ? "You proposed" : "The other side proposes"} {money(c.priceMinor, c.currency)} per unit

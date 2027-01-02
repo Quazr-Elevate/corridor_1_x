@@ -25,10 +25,10 @@ export function PublicProductCard({ product: p, priority }: { product: CardData;
   return (
     <Link
       href={`/products/${p.id}`}
-      className="relief relief-hover group flex h-full flex-col rounded-[30px] p-2.5 focus-visible:rounded-[30px]"
+      className="relief relief-hover group flex h-full flex-col rounded-card p-2.5 focus-visible:rounded-card"
       aria-label={`${p.name} — ${p.category}${p.originState ? `, ${p.originState}` : ""}`}
     >
-      <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[22px] bg-photo">
+      <div className="relative aspect-[4/3] w-full overflow-hidden rounded-card bg-photo">
         <LotCover
           src={photo}
           category={p.category}
@@ -103,12 +103,12 @@ function Figure({ label, value, muted, sub }: { label: string; value: string; mu
 /** Loading placeholder with the card's proportions. */
 export function PublicProductCardSkeleton() {
   return (
-    <div className="relief rounded-[30px] p-2.5" aria-hidden="true">
-      <Skeleton className="aspect-[4/3] w-full rounded-[22px]" />
+    <div className="relief rounded-card p-2.5" aria-hidden="true">
+      <Skeleton className="aspect-[4/3] w-full rounded-card" />
       <div className="space-y-2.5 px-2.5 pb-2.5 pt-4">
         <Skeleton className="h-5 w-3/4 rounded-full" />
         <Skeleton className="h-3 w-1/2 rounded-full" />
-        <Skeleton className="mt-5 h-12 w-full rounded-[14px]" />
+        <Skeleton className="mt-5 h-12 w-full rounded-control" />
         <Skeleton className="h-5 w-2/3 rounded-full" />
       </div>
     </div>

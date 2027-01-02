@@ -78,7 +78,7 @@ export function buildCommands({
       group: "Market",
       label: `${c} lots`,
       keywords: `market ${c} commodity`,
-      thumb: <LotThumb category={c} media={commodityPhoto(c)} size={22} radius={7} />,
+      thumb: <LotThumb category={c} media={commodityPhoto(c)} size={22} radius="var(--radius-tile)" />,
       run: () => go(`/products?category=${encodeURIComponent(c)}`),
     })),
   ];

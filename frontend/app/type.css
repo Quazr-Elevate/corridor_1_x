@@ -27,12 +27,23 @@
 /* Touch needs larger targets, and iOS zooms the page into any input under 16px. */
 @media (max-width: 900px), (pointer: coarse) {
   :root {
+    --text-section: 17px;
+    --text-heading: 20px;
     --text-title: 24px;
     --text-figure: 28px;
     --text-display: 32px;
     --text-hero: clamp(36px, 11vw, 48px);
     --text-field: 16px;
     --control-h: 44px;
+  }
+}
+
+/* The narrowest phones. Text under 16px keeps its size so it stays readable. */
+@media (max-width: 400px) {
+  :root {
+    --text-title: 22px;
+    --text-figure: 26px;
+    --text-display: 29px;
   }
 }
 

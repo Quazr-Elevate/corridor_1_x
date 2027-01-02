@@ -79,7 +79,7 @@ export function SignupChart({ data, className }: { data: ReadonlyArray<TimelineP
     <div className={cn("relative", className)}>
       <div
         ref={wrap}
-        className="relative rounded-[14px] outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--focus)]"
+        className="relative rounded-control outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--focus)]"
         style={{ height: "var(--signup-height,184px)" }}
         tabIndex={0}
         aria-labelledby={titleId}
@@ -171,7 +171,7 @@ export function SignupChart({ data, className }: { data: ReadonlyArray<TimelineP
         {active ? (
           <div
             aria-hidden="true"
-            className="glass pointer-events-none absolute -top-2 z-10 whitespace-nowrap rounded-[14px] px-3 py-2"
+            className="glass pointer-events-none absolute -top-2 z-10 whitespace-nowrap rounded-control px-3 py-2"
             style={{
               left: Math.min(Math.max(tipLeft, 70), Math.max(70, w - 70)),
               transform: "translate(-50%, -100%)",

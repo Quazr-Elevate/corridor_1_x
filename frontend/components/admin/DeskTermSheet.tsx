@@ -111,7 +111,7 @@ export function DeskTermSheetPanel({ dealCode }: { dealCode: string }) {
   const open = latest && (latest.status === "draft" || latest.status === "issued");
 
   return (
-    <section aria-labelledby="ts-h" className="relief rounded-[26px] p-5">
+    <section aria-labelledby="ts-h" className="relief rounded-card p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 id="ts-h" className="t-title3 text-fg">
           Term sheet{latest ? ` · version ${latest.version}` : ""}
@@ -183,7 +183,7 @@ export function DeskTermSheetPanel({ dealCode }: { dealCode: string }) {
       ) : null}
 
       {latest && !form ? (
-        <div className="well mt-4 rounded-[18px] p-4">
+        <div className="well mt-4 rounded-card p-4">
           <p className="t-body text-fg">
             {latest.product} · {Number(latest.quantity)} {latest.unit} · {latest.incoterm}
           </p>

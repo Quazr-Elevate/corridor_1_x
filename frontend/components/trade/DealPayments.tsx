@@ -51,14 +51,14 @@ export function DealPayments({ dealCode, side }: { dealCode: string; side: "buye
 
   if (!items?.length) return null;
   return (
-    <Card as="section" aria-labelledby="pay-title" className="rounded-[26px] p-5 sm:p-6">
+    <Card as="section" aria-labelledby="pay-title" className="rounded-card p-5 sm:p-6">
       <h2 id="pay-title" className="t-title3 text-fg">
         {side === "buyer" ? "Payments you make" : "Payments to you"}
       </h2>
       <p className="t-sub mt-1 text-fg-3">From the contract’s payment terms. All payments go through Corridor One X’s bank.</p>
       <ul className="mt-4 space-y-2">
         {items.map((m) => (
-          <li key={m.sequence} className="well flex flex-wrap items-center justify-between gap-2 rounded-[18px] p-4">
+          <li key={m.sequence} className="well flex flex-wrap items-center justify-between gap-2 rounded-card p-4">
             <div>
               <p className="t-callout font-medium text-fg">
                 {KIND[m.kind]} · <span className="t-code">{money(m.amountMinor, m.currency)}</span>

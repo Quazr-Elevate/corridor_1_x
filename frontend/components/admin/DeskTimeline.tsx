@@ -9,7 +9,7 @@ export function DeskTimelinePanel({ dealCode, changeDeal }: { dealCode: string; 
   const { data, error, reload } = useExecutionRead(dealCode, adminApi.deskTimeline);
   if (!data) return <ExecutionLoad stage="Journey" error={error} changeDeal={changeDeal} retry={reload} />;
   return (
-    <section aria-labelledby={`tl-${dealCode}`} className="well rounded-[18px] p-4">
+    <section aria-labelledby={`tl-${dealCode}`} className="well rounded-card p-4">
       <h3 id={`tl-${dealCode}`} className="t-title3 text-fg">Timeline</h3>
       <p className="t-body mt-1 text-fg">{data.nextStep}</p>
       {data.vessel ? (

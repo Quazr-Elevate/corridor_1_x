@@ -11,10 +11,10 @@
  & .buyer-heading h2{font-size:var(--text-section)}
  & .buyer-heading button,& .sub,& .go,& .time,& .route-foot :is(span,small),& .film{display:inline-flex;gap:6px;align-items:center;justify-content:center}
  & .badge,& .time,& .unit{font-size:var(--text-caption);white-space:nowrap;font-weight:650}
- & .badge{background:var(--hint);color:var(--hint-ink);border-radius:16px;padding:5px 9px;font-style:normal}
+ & .badge{background:var(--hint);color:var(--hint-ink);border-radius:var(--radius-pill);padding:5px 9px;font-style:normal}
  & .unit,& .sub,& .cycle{color:var(--muted)}
  & .rows{margin-inline:-7px}
- & .entry{padding-inline:7px;position:relative;text-align:left;flex:1;min-height:0;gap:clamp(6px, .85vw, 12px);border-radius:15px;isolation:isolate}
+ & .entry{padding-inline:7px;position:relative;text-align:left;flex:1;min-height:0;gap:clamp(6px, .85vw, 12px);border-radius:var(--radius-control);isolation:isolate}
  & .entry:before{content:"";position:absolute;inset:3px 0;z-index:-1;border-radius:inherit;transition:background .23s,box-shadow .25s}
  & .entry+.entry{border-top:1px solid var(--rule)}
  & .entry[aria-pressed=true]:before{background:var(--wash);box-shadow:inset 0 0 0 1px var(--highlight)}
@@ -26,11 +26,11 @@
  & .entry>small{white-space:nowrap;flex:none}
  & .entry .soon{color:var(--amber);font-weight:650}
  & .entry .thumb-photo{background-size:cover;background-position:center;width:clamp(32px, min(3.4vw,5.4dvh), 41px);aspect-ratio:1;object-fit:cover;border-radius:29%;flex:none;display:grid;place-items:center}
- & .sub{padding:12px;margin-top:var(--p);border-radius:15px;background:var(--well);font-weight:630;font-size:var(--text-caption)}
+ & .sub{padding:12px;margin-top:var(--p);border-radius:var(--radius-control);background:var(--well);font-weight:630;font-size:var(--text-caption)}
  & .paper.decision,& .paper.travel{padding:0}
  & .product{flex:0 0 34%;background-size:cover;background-position:center;display:flex;align-items:flex-end;padding:var(--p);color:white;justify-content:space-between;min-height:0}
  & .product h2{font-size:var(--text-title);margin:10px 0 3px}
- & .time,& .product button,& .film{backdrop-filter:blur(15px);border-radius:30px;background:color-mix(in srgb, var(--color-night) 33%, transparent);box-shadow:inset 0 0 0 1px #fff5;padding:7px 12px}
+ & .time,& .product button,& .film{backdrop-filter:blur(15px);border-radius:var(--radius-pill);background:color-mix(in srgb, var(--color-night) 33%, transparent);box-shadow:inset 0 0 0 1px #fff5;padding:7px 12px}
  & .product button{width:40px;height:40px;padding:0;display:grid;place-items:center}
  & .choices{padding:var(--p)}
  & .choices .buyer-heading{margin-bottom:8px}
@@ -41,7 +41,7 @@
  & .foot{padding-top:var(--p);border-top:1px solid var(--rule);margin-top:8px}
  & .foot span{display:grid;gap:2px;grid-template-columns:minmax(0,1fr)}
  & .foot b{font:790 var(--text-title)/1.1 var(--title);letter-spacing:-.047em;animation:seller-in .32s var(--ease)}
- & .go{white-space:nowrap;padding:0 1.4em;min-height:clamp(40px,5.6dvh,56px);border-radius:18px}
+ & .go{white-space:nowrap;padding:0 1.4em;min-height:clamp(40px,5.6dvh,56px);border-radius:var(--radius-control)}
  & .stack{gap:var(--gap)}
  & .travel .buyer-heading{margin:0;padding:calc(var(--p)*.8) var(--p)}
  & .stack .buyer-heading h2{font-size:var(--text-section)}
@@ -50,7 +50,7 @@
  & .film{color:white;position:absolute;bottom:var(--p);left:var(--p);font-size:var(--text-caption)}
  & .route-foot{display:grid;padding:var(--p);gap:clamp(8px,1.5dvh,18px);font-weight:600}
  & .route-foot b{font:750 var(--text-card) var(--title);letter-spacing:-.03em}
- & .route-foot .track{height:5px;border-radius:20px;background:var(--rule)}
+ & .route-foot .track{height:5px;border-radius:var(--radius-pill);background:var(--rule)}
  & .route-foot i{background:var(--highlight);border-radius:inherit;height:100%;transition:width .65s var(--ease)}
  & .stack .route-foot{gap:8px;padding-block:calc(var(--p)*.7)}
  & .stack .route-foot>div:last-child{font-size:var(--text-caption)}
@@ -58,8 +58,8 @@
  & .buyer-tabs{height:36px;width:116px;font-size:var(--text-caption)}
  & .bars{flex:1;min-height:0;display:flex;gap:5px;padding-bottom:25px}
  & .bars button{flex:1;position:relative;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;border-bottom:1px solid var(--rule);min-width:0}
- & .bars button>span{border-radius:10px 10px 0 0;width:74%;background:var(--rule);position:relative;transition:background .3s;animation:seller-grow .55s var(--ease) both;transform-origin:bottom}
- & .bars b{position:absolute;bottom:calc(100% + 6px);left:50%;translate:-50%;background:var(--ink);color:var(--ground);border-radius:9px;font-size:var(--text-caption);padding:5px 8px;z-index:1;opacity:0;transition:opacity .28s}
+ & .bars button>span{border-radius:var(--radius-control) var(--radius-control) 0 0;width:74%;background:var(--rule);position:relative;transition:background .3s;animation:seller-grow .55s var(--ease) both;transform-origin:bottom}
+ & .bars b{position:absolute;bottom:calc(100% + 6px);left:50%;translate:-50%;background:var(--ink);color:var(--ground);border-radius:var(--radius-tile);font-size:var(--text-caption);padding:5px 8px;z-index:1;opacity:0;transition:opacity .28s}
  & .bars [aria-pressed=true]>span{background:linear-gradient(var(--green),var(--highlight))}
  & .bars [aria-pressed=true] b{opacity:1}
  & .bars small{position:absolute;top:calc(100% + 6px);white-space:nowrap;font-size:var(--text-micro)}
@@ -96,7 +96,7 @@
  .buyer-home .entry:before{inset:2px 0}
  .buyer-home .foot{padding-top:10px;margin-top:5px}
  .buyer-home .badge,.buyer-home .unit{padding:4px 7px;font-size:var(--text-micro)}
- .buyer-home .go{padding:0 1em;min-height:42px;border-radius:15px}
+ .buyer-home .go{padding:0 1em;min-height:42px;border-radius:var(--radius-control)}
  .buyer-home .quote{padding-inline:7px;gap:6px}
  .buyer-home .quote small{font-size:var(--text-micro)}
  .buyer-home .stack .route-foot{padding-block:8px;gap:5px}
@@ -149,7 +149,7 @@
 
 @media(max-height:520px) and (orientation:landscape){
  .buyer-home .buyer-grid{display:grid;grid-template-columns:108px minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
- .buyer-home .buyer-grid>.buyer-tabs{flex-direction:column;border-radius:18px}
+ .buyer-home .buyer-grid>.buyer-tabs{flex-direction:column;border-radius:var(--radius-card)}
  .buyer-home .buyer-grid>.buyer-tabs button{width:100%}
  .buyer-home .decision,.buyer-home .stack{flex-direction:row}
  .buyer-home .product{flex-basis:31%;flex-direction:column;justify-content:center;gap:6px}

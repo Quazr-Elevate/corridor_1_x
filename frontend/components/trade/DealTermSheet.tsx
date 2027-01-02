@@ -106,7 +106,7 @@ export function DealTermSheet({ dealCode, canWrite }: { dealCode: string; canWri
   const open = latest.status === "issued" && canWrite && !latest.youAccepted;
 
   return (
-    <Card as="section" aria-labelledby="terms-title" className="rounded-[26px] p-5 sm:p-6">
+    <Card as="section" aria-labelledby="terms-title" className="rounded-card p-5 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 id="terms-title" className="t-title3 text-fg">
           Term sheet · version {latest.version}
@@ -127,7 +127,7 @@ export function DealTermSheet({ dealCode, canWrite }: { dealCode: string; canWri
           </div>
         </SolidPanel>
       ) : (
-        <div className="well mt-4 rounded-[18px] p-4">
+        <div className="well mt-4 rounded-card p-4">
           <Terms t={latest} />
         </div>
       )}

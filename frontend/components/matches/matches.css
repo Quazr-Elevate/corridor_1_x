@@ -5,7 +5,7 @@
   .rfq-content .rfq-hold {
     background: var(--green);
     color: var(--rfq-action-ink);
-    border-radius: 30px;
+    border-radius: var(--radius-pill);
   }
   .rfq-warehouse {
     background: center/cover url("/media/gen/warehouse-1024.webp");
@@ -61,7 +61,7 @@
   .rfq-chip,
   .rfq-footer button,
   .dismiss {
-    border-radius: 40px;
+    border-radius: var(--radius-pill);
     background: var(--paper);
     box-shadow: var(--shadow);
     font-size: var(--text-sub);
@@ -119,7 +119,7 @@
     opacity: 1;
     background: var(--green);
     color: var(--rfq-action-ink);
-    border-radius: 30px;
+    border-radius: var(--radius-pill);
     font-weight: 700;
   }
   .rfq-work {
@@ -150,7 +150,7 @@
     position: relative;
     gap: clamp(9px, 1vw, 14px);
     padding-inline: 15px;
-    border-radius: calc(var(--radius) - 6px);
+    border-radius: var(--radius-control);
     min-height: 0;
     animation: rfq-in 0.32s var(--ease);
   }
@@ -175,7 +175,7 @@
     flex: none;
     width: clamp(46px, 4.4vw, 60px);
     aspect-ratio: 1;
-    border-radius: 15px;
+    border-radius: var(--radius-control);
     background: var(--well);
   }
   .rfq-label {
@@ -210,7 +210,7 @@
   .rfq-place i {
     width: 19px;
     height: 13px;
-    border-radius: 3px;
+    border-radius: var(--radius-tag);
     box-shadow: 0 0 0 1px var(--rule);
     flex: none;
   }
@@ -243,7 +243,7 @@
   .rfq-time > i {
     height: 4px;
     background: var(--rule);
-    border-radius: 8px;
+    border-radius: var(--radius-tile);
   }
   .rfq-time i i {
     display: block;
@@ -290,7 +290,7 @@
     left: var(--sp);
     background: var(--frost);
     color: var(--ink);
-    border-radius: 24px;
+    border-radius: var(--radius-pill);
     min-width: auto;
     padding: 7px 14px;
     backdrop-filter: blur(12px);
@@ -341,7 +341,7 @@
   }
   .rfq-note {
     background: var(--well);
-    border-radius: 18px;
+    border-radius: var(--radius-control);
     margin: 0 var(--sp);
     padding: calc(var(--sy) * 0.78);
     gap: 14px;
@@ -380,7 +380,7 @@
     min-width: 45%;
     padding: 0 18px;
     height: var(--control-h);
-    border-radius: 40px;
+    border-radius: var(--radius-pill);
     gap: 13px;
   }
   .rfq-actions > .primary:only-child {
@@ -414,7 +414,7 @@
     background: var(--paper);
     color: var(--ink);
     overflow: clip;
-    border-radius: 26px;
+    border-radius: var(--radius-sheet);
     box-shadow: var(--shadow);
   }
   .rfq-sheet[open] {
@@ -466,7 +466,7 @@
     justify-content: space-between;
     padding: 16px;
     background: var(--well);
-    border-radius: 15px;
+    border-radius: var(--radius-control);
   }
   .stale {
     max-width: 90%;
@@ -595,7 +595,7 @@
     }
     .rfq-sheet {
       margin: auto auto 0;
-      border-radius: 26px 26px 0 0;
+      border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
       width: min(100vw, 520px);
     }
     .rfq-sheet[open] {
@@ -636,7 +636,7 @@
       min-width: 36px;
       width: 36px;
       height: 36px;
-      border-radius: 30px;
+      border-radius: var(--radius-pill);
     }
     .topline .balance {
       width: auto;

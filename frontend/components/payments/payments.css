@@ -37,7 +37,7 @@
   }
   & .pay-list:before {
     content:""; position:absolute; inset:0 0 auto; height:calc(100% / var(--count)); z-index:-1; pointer-events:none;
-    border-radius:18px; box-shadow:inset 0 0 0 1px var(--highlight); background:linear-gradient(110deg,var(--wash),transparent 160%);
+    border-radius:var(--radius-control); box-shadow:inset 0 0 0 1px var(--highlight); background:linear-gradient(110deg,var(--wash),transparent 160%);
     transform:translateY(calc(var(--at) * 100%)); transition:transform .38s cubic-bezier(.22,1.12,.4,1)
   }
   & .pay-list:after {
@@ -45,7 +45,7 @@
     inset-block:calc(50% / var(--count)); border-left:1px dashed var(--muted); opacity:.42
   }
   & .pay-short { display:none }
-  & .pay-list button { text-align:left; justify-content:start; border-radius:18px; padding:0 var(--inset-x); gap:var(--inset-x) }
+  & .pay-list button { text-align:left; justify-content:start; border-radius:var(--radius-control); padding:0 var(--inset-x); gap:var(--inset-x) }
   & .pay-list button:hover { background:var(--well) }
   & .pay-list i {
     background:var(--tint); color:var(--tone); width:var(--node); height:var(--node); flex:none;
@@ -58,7 +58,7 @@
   & .pay-figure strong { font-size:var(--text-section); letter-spacing:-.04em }
   & :is(.pay-list b,.pay-list small,.pay-bank b,.pay-value b,.pay-figure strong) { display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100% }
   & .pay-badge {
-    border-radius:50px; padding:5px 10px; color:var(--tone); background:var(--tint); display:inline-flex; align-items:center;
+    border-radius:var(--radius-pill); padding:5px 10px; color:var(--tone); background:var(--tint); display:inline-flex; align-items:center;
     gap:6px; text-transform:capitalize; font-size:var(--small); font-weight:660; flex:none
   }
   & .pay-badge:before { content:""; height:6px; width:6px; border-radius:50%; background:currentColor }
@@ -67,12 +67,12 @@
   & .pay-value { display:grid; justify-content:stretch; text-align:left; gap:8px; container-type:inline-size }
   & .pay-value strong { font:790 var(--text-figure)/1.27 var(--title); letter-spacing:-.055em; animation:terms-in .27s var(--ease); overflow-wrap:anywhere }
   & .pay-bar { display:flex; gap:4px; margin-top:10px }
-  & .pay-bar i { height:9px; border-radius:6px; background:var(--rule); transition:background-color .3s }
+  & .pay-bar i { height:9px; border-radius:var(--radius-tile); background:var(--rule); transition:background-color .3s }
   & .pay-bar i[data-selected=true] { background:var(--highlight) }
   & .pay-share { display:flex; align-items:center; gap:5px }
   & .pay-cue {
     background:linear-gradient(110deg,var(--tint),color-mix(in srgb,var(--tint) 45%,var(--paper)));
-    padding:min(1.45vw,2.4dvh); border-radius:17px; animation:terms-in .29s var(--ease)
+    padding:min(1.45vw,2.4dvh); border-radius:var(--radius-control); animation:terms-in .29s var(--ease)
   }
   & .pay-cue b { color:var(--tone); display:flex; align-items:center; gap:7px }
   & .pay-cue p { margin-top:6px; color:var(--ink) }
@@ -106,7 +106,7 @@
     & .pay-cover h2 { font-size:var(--text-section); margin:0 0 3px }
     & .pay-cover small { font-size:var(--text-micro); color:var(--muted); letter-spacing:0 }
     & .pay-cover b { display:block; flex:none; font-size:var(--text-body) }
-    & .pay-photo { position:relative; width:44px; height:44px; flex:none; border-radius:14px; overflow:clip }
+    & .pay-photo { position:relative; width:44px; height:44px; flex:none; border-radius:var(--radius-control); overflow:clip }
     & .pay-facts,& .pay-photo:after { display:none }
     & .pay-schedule { gap:7px }
     & .pay-schedule .ts-pill { height:32px }
@@ -135,7 +135,7 @@
     & .pay-figure strong { font-size:var(--text-body) }
     & .pay-badge { padding:3px 7px; font-size:var(--text-micro) }
     & .pay-list small,& .pay-note { font-size:var(--text-micro) }
-    & .pay-cue { padding:9px 11px; border-radius:13px }
+    & .pay-cue { padding:9px 11px; border-radius:var(--radius-control)}
     & .pay-cue p { font-size:var(--text-caption); line-height:1.33 }
     & .pay-bank { min-height:30px }
     & .pay-bank small { display:none }

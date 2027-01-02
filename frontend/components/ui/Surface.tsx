@@ -141,7 +141,7 @@ export function Notice({
     <div
       role={tone === "frozen" ? "alert" : "status"}
       className={cn(
-        "flex flex-col gap-3 rounded-[20px] p-4 sm:flex-row sm:items-center sm:gap-4",
+        "flex flex-col gap-3 rounded-card p-4 sm:flex-row sm:items-center sm:gap-4",
         tone === "info" && "well",
         tone === "move" && "bg-amber-soft text-amber",
         tone === "frozen" && "bg-danger-soft text-danger",
@@ -208,7 +208,7 @@ export function EmptyState({
 /** Loading placeholder — a sunk well that shimmers. */
 export function Skeleton({ className }: { className?: string }) {
   return (
-    <div className={cn("well relative overflow-hidden rounded-[14px]", className)} aria-hidden="true">
+    <div className={cn("well relative overflow-hidden rounded-control", className)} aria-hidden="true">
       <div className="absolute inset-y-0 left-0 w-1/3 animate-shimmer bg-gradient-to-r from-transparent via-white/40 to-transparent [[data-surface=tower]_&]:via-white/5" />
     </div>
   );
@@ -252,13 +252,13 @@ export function CommodityTile({
   if (src) {
     return (
       // eslint-disable-next-line @next/next/no-img-element
-      <img src={src} alt={alt} className={cn("rounded-[14px] object-cover", className)} />
+      <img src={src} alt={alt} className={cn("rounded-control object-cover", className)} />
     );
   }
   return (
     <div
       className={cn(
-        "grain grid place-items-center overflow-hidden rounded-[14px] text-[#8a7a55]", /* art */
+        "grain grid place-items-center overflow-hidden rounded-control text-[#8a7a55]", /* art */
         "bg-[radial-gradient(120%_120%_at_20%_10%,#efe6d2,#d9ccb0_60%,#cbbd9e)]",
         className,
       )}

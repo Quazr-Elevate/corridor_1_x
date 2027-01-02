@@ -23,7 +23,7 @@ export function CertificateLinks({ certificates }: { certificates: PublicCertifi
                 href={assetUrl(c.url)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="relief-sm t-body flex items-center justify-between gap-3 rounded-[16px] px-4 py-3 text-fg transition-shadow duration-300 ease-expo hover:shadow-[var(--relief)]"
+                className="relief-sm t-body flex items-center justify-between gap-3 rounded-control px-4 py-3 text-fg transition-shadow duration-300 ease-expo hover:shadow-[var(--relief)]"
               >
                 <span className="flex min-w-0 items-center gap-2.5">
                   <Icon name="doc-check" size={16} className="shrink-0 text-accent" />
@@ -32,7 +32,7 @@ export function CertificateLinks({ certificates }: { certificates: PublicCertifi
                 <Icon name="external" size={15} className="shrink-0 text-fg-3" />
               </a>
             ) : (
-              <span className="well t-body flex items-center gap-2.5 rounded-[16px] px-4 py-3 text-fg-2">
+              <span className="well t-body flex items-center gap-2.5 rounded-control px-4 py-3 text-fg-2">
                 <Icon name="doc-check" size={16} className="shrink-0 text-fg-3" />
                 <span className="truncate">{c.name}</span>
               </span>

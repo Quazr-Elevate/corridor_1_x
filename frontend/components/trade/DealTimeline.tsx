@@ -21,7 +21,7 @@ export function DealTimeline({ dealCode }: { dealCode: string }) {
   if (!data || !data.steps.some((s) => s.state !== "upcoming")) return null;
 
   return (
-    <Card as="section" aria-labelledby="tl-title" className="rounded-[26px] p-5 sm:p-6">
+    <Card as="section" aria-labelledby="tl-title" className="rounded-card p-5 sm:p-6">
       <h2 id="tl-title" className="t-title3 text-fg">Where your deal is</h2>
       <p className="t-body mt-2 text-fg">{data.nextStep}</p>
       {data.vessel ? (
@@ -40,7 +40,7 @@ export function DealTimeline({ dealCode }: { dealCode: string }) {
           <li
             key={s.status}
             aria-current={s.state === "current" ? "step" : undefined}
-            className={`rounded-[14px] p-3 ${s.state === "current" ? "relief" : "well"}`}
+            className={`rounded-control p-3 ${s.state === "current" ? "relief" : "well"}`}
           >
             <p className={`t-sub ${s.state === "upcoming" ? "text-fg-3" : "text-fg"}`}>
               {s.state === "done" ? "✓ " : ""}

@@ -81,7 +81,7 @@
   border: 1px solid var(--ct-rule);
   padding: 3px;
   gap: 2px;
-  border-radius: 15px;
+  border-radius: var(--radius-control);
   max-width: 100%;
 }
 .op-links button,
@@ -97,7 +97,7 @@
   color: var(--ct-muted);
   padding: 0 13px;
   font-weight: 550;
-  border-radius: 11px;
+  border-radius: var(--radius-control);
   white-space: nowrap;
 }
 .op-links button {
@@ -200,7 +200,7 @@
 .op-work .relief-sm,
 .ct-review .relief {
   background: var(--ct-paper);
-  border-radius: 21px;
+  border-radius: var(--radius-card);
   box-shadow: var(--ct-shadow);
   color: var(--ct-text);
   border: 1px solid var(--ct-rule);
@@ -286,7 +286,7 @@
 }
 .op-body li[data-active] {
   background: var(--ct-selected);
-  border-radius: 14px;
+  border-radius: var(--radius-control);
   border-color: transparent;
 }
 .op-line {
@@ -294,7 +294,7 @@
   padding: 7px 10px;
   text-align: left;
   font-size: var(--text-body);
-  border-radius: 14px;
+  border-radius: var(--radius-control);
   justify-content: space-between;
 }
 .op-line strong,
@@ -321,7 +321,7 @@
   flex: 1;
 }
 .op-glyph {
-  border-radius: 13px;
+  border-radius: var(--radius-control);
   background: color-mix(in srgb, var(--ct-blue) 9%, transparent);
   color: var(--ct-blue);
   display: grid;
@@ -355,7 +355,7 @@
   height: 35px;
   flex: none;
   background: var(--ct-well);
-  border-radius: 11px;
+  border-radius: var(--radius-control);
 }
 .op-filter {
   min-width: 0;
@@ -449,7 +449,7 @@
   }
   .op-records {
     padding-inline: 8px;
-    border-radius: 18px;
+    border-radius: var(--radius-card);
   }
   .op-floor {
     min-height: 48px;
@@ -583,7 +583,7 @@
 .op-queues .op-glyph {
   width: 46px;
   height: 46px;
-  border-radius: 16px;
+  border-radius: var(--radius-control);
   color: var(--ct-text);
   background: var(--ct-selected);
 }
@@ -635,13 +635,13 @@
   margin-right: 5px;
   height: 7px;
   width: 7px;
-  border-radius: 4px;
+  border-radius: var(--radius-tag);
   background: var(--dot);
 }
 .op-stripe {
   display: flex;
   gap: 3px;
-  border-radius: 7px;
+  border-radius: var(--radius-tile);
   overflow: hidden;
 }
 .op-stripe i {
@@ -665,7 +665,7 @@
   display: flex;
   align-items: center;
   min-height: 0;
-  border-radius: 26px;
+  border-radius: var(--radius-card);
   overflow: auto;
   color: white;
   background:
@@ -690,7 +690,7 @@
   align-items: flex-end;
   padding: 15px;
   background: var(--ct-paper);
-  border-radius: 18px;
+  border-radius: var(--radius-control);
   color: var(--ct-text);
 }
 .op-launch form > div {
@@ -758,7 +758,7 @@
 }
 .op-work .op-slot > section.well {
   background: var(--ct-paper);
-  border-radius: 22px;
+  border-radius: var(--radius-card);
 }
 @container (max-width:810px) {
   .op-dir-columns,
@@ -835,7 +835,7 @@
   .op-queues .op-glyph {
     width: 28px;
     height: 28px;
-    border-radius: 9px;
+    border-radius: var(--radius-tile);
   }
   .op-queues .op-glyph svg {
     width: 16px;
@@ -877,7 +877,7 @@
   .op-queues .op-glyph {
     width: 28px;
     height: 28px;
-    border-radius: 9px;
+    border-radius: var(--radius-control);
   }
   .op-sum strong {
     font-size: var(--text-section);
@@ -974,7 +974,7 @@
   height: 100%;
   width: 100%;
   text-align: left;
-  border-radius: 14px;
+  border-radius: var(--radius-control);
   gap: 3px;
   padding: 12px;
   background: var(--ct-well);
@@ -1014,7 +1014,7 @@
 .op-totals > div,
 .op-summary {
   padding: 12px;
-  border-radius: 16px;
+  border-radius: var(--radius-control);
   background: var(--ct-well);
   color: var(--ct-muted);
   font-size: var(--text-sub);
@@ -1044,7 +1044,7 @@
   background: color-mix(in srgb, var(--ct-gold) 10%, transparent);
   color: var(--ct-gold);
   padding: 3px 8px;
-  border-radius: 8px;
+  border-radius: var(--radius-tile);
 }
 .op-staff-role b {
   text-align: right;

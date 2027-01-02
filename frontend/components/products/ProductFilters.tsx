@@ -209,7 +209,7 @@ export function ProductFilters({ facets }: { facets: CatalogFacets }) {
       <div
         id="market-refine"
         hidden={!moreOpen}
-        className={cn("relief rounded-[26px] p-4 sm:p-5", moreOpen ? "block" : "hidden")}
+        className={cn("relief rounded-card p-4 sm:p-5", moreOpen ? "block" : "hidden")}
       >
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_auto] lg:items-start">
           <Select

@@ -400,7 +400,7 @@ function AccountMenu({ me, onSignOut }: { me: Me; onSignOut: () => void }) {
             animate={{ opacity: 1, y: 0 }}
             exit={reduce ? { opacity: 0 } : { opacity: 0, y: -4 }}
             transition={{ duration: 0.35, ease: EASE }}
-            className="glass absolute right-0 top-[calc(100%+12px)] w-64 rounded-[22px] p-2"
+            className="glass absolute right-0 top-[calc(100%+12px)] w-64 rounded-card p-2"
           >
             <div className="flex items-center gap-3 px-3 pb-3 pt-2">
               <span className="solid t-code grid size-9 shrink-0 place-items-center rounded-full text-[length:var(--text-micro)]">
@@ -446,7 +446,7 @@ function MenuItem({ icon, onClick, children }: { icon: IconName; onClick: () => 
       type="button"
       role="menuitem"
       onClick={onClick}
-      className="flex w-full items-center gap-3 rounded-[14px] px-3 py-2.5 text-left text-[length:var(--text-body)] text-fg-2 transition-colors hover:bg-fg/5 hover:text-fg"
+      className="flex w-full items-center gap-3 rounded-control px-3 py-2.5 text-left text-[length:var(--text-body)] text-fg-2 transition-colors hover:bg-fg/5 hover:text-fg"
     >
       <Icon name={icon} size={17} />
       {children}
@@ -464,7 +464,7 @@ function Dock({ pathname, me }: { pathname: string; me: Me | null }) {
   return (
     <nav
       aria-label="Primary"
-      className="glass fixed inset-x-3 z-40 flex justify-between rounded-[26px] p-1.5 sm:inset-x-auto sm:left-1/2 sm:-translate-x-1/2 sm:gap-1"
+      className="glass fixed inset-x-3 z-40 flex justify-between rounded-card p-1.5 sm:inset-x-auto sm:left-1/2 sm:-translate-x-1/2 sm:gap-1"
       style={{ bottom: "max(14px, env(safe-area-inset-bottom))" }}
     >
       {DOCK.map((d) => {
@@ -480,14 +480,14 @@ function Dock({ pathname, me }: { pathname: string; me: Me | null }) {
             }}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "relative flex h-[56px] flex-1 flex-col items-center justify-center gap-1 rounded-[20px] transition-colors duration-300 sm:w-[84px] sm:flex-none",
+              "relative flex h-[56px] flex-1 flex-col items-center justify-center gap-1 rounded-card transition-colors duration-300 sm:w-[84px] sm:flex-none",
               active ? "text-cream" : "text-fg-2 hover:text-fg",
             )}
           >
             {active ? (
               <motion.span
                 layoutId="dock-active"
-                className="solid absolute inset-0 rounded-[20px]"
+                className="solid absolute inset-0 rounded-card"
                 transition={reduce ? { duration: 0 } : SPRING}
               />
             ) : null}

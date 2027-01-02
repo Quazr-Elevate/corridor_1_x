@@ -157,7 +157,7 @@ export function LotThumb({
   src,
   category,
   size = 72,
-  radius = 20,
+  radius = "var(--radius-control)",
   alt = "",
   className,
   style,
@@ -166,7 +166,7 @@ export function LotThumb({
   src?: string | null;
   category: string | null | undefined;
   size?: number;
-  radius?: number;
+  radius?: string;
   alt?: string;
   className?: string;
   style?: CSSProperties;

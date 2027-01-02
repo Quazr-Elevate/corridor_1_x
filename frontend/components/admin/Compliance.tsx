@@ -46,12 +46,12 @@ export function PairWatchPanel() {
   if (loadFailed || items === null) return <PanelLoad failed={loadFailed} retry={load} />;
   if (!items?.length) return null;
   return (
-    <section aria-labelledby="watch-h" className="relief rounded-[26px] p-5">
+    <section aria-labelledby="watch-h" className="relief rounded-card p-5">
       <h2 id="watch-h" className="t-title3 text-fg">Pairs gone quiet · {items.length}</h2>
       <p className="t-sub mt-1 text-fg-3">They traded here and haven’t since, past the reorder cycle. Check in with them.</p>
       <ul className="mt-4 space-y-3">
         {items.map((w) => (
-          <li key={w.id} className="well flex flex-wrap items-center justify-between gap-2 rounded-[18px] p-4">
+          <li key={w.id} className="well flex flex-wrap items-center justify-between gap-2 rounded-card p-4">
             <p className="t-body text-fg">
               <span className="t-code">{w.buyerCode}</span> buying from <span className="t-code">{w.sellerCode}</span> ·{" "}
               {w.dealsClosed} deal{w.dealsClosed === 1 ? "" : "s"} · quiet {w.quietDays} days
@@ -111,12 +111,12 @@ export function ApproachReportsPanel() {
   if (loadFailed || items === null) return <PanelLoad failed={loadFailed} retry={load} />;
   if (!items?.length) return null;
   return (
-    <section aria-labelledby="reports-h" className="relief rounded-[26px] p-5">
+    <section aria-labelledby="reports-h" className="relief rounded-card p-5">
       <h2 id="reports-h" className="t-title3 text-fg">Direct approaches reported · {items.length}</h2>
       <p className="t-sub mt-1 text-fg-3">A confirmed report credits the reporter and puts the other company on escrow or LC terms.</p>
       <ul className="mt-4 space-y-3">
         {items.map((r) => (
-          <li key={r.id} className="well rounded-[18px] p-4">
+          <li key={r.id} className="well rounded-card p-4">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <p className="t-body text-fg">
                 <span className="t-code">{r.reporterCode}</span> reports <span className="t-code">{r.reportedCode}</span> on{" "}
@@ -207,7 +207,7 @@ export function CompliancePanel() {
 
   const overdue = items.filter((o) => o.overdue).length;
   return (
-    <section aria-labelledby="calendar-h" className="relief mt-8 rounded-[26px] p-5">
+    <section aria-labelledby="calendar-h" className="relief mt-8 rounded-card p-5">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 id="calendar-h" className="t-title3 text-fg">
           Compliance calendar · {scope === "due" ? `${items.length} due within 7 days` : `${items.length} open`}
@@ -249,7 +249,7 @@ export function CompliancePanel() {
       {items.length ? (
         <ul className="mt-4 space-y-2">
           {items.map((o) => (
-            <li key={o.id} className="well flex flex-wrap items-center justify-between gap-2 rounded-[18px] p-3">
+            <li key={o.id} className="well flex flex-wrap items-center justify-between gap-2 rounded-card p-3">
               <span className="t-body text-fg">
                 <span className={o.overdue ? "text-danger" : "text-fg-2"}>{formatDay(o.dueOn)}</span> · {o.subject}
                 <span className="t-sub text-fg-3"> · {KIND_LABEL[o.kind]} · {ROLES.find((r) => r.value === o.ownerRole)?.label}
