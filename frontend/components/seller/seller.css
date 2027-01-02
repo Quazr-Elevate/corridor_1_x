@@ -733,8 +733,6 @@
   }
   @media (min-width: 1280px) and (min-height: 560px) {
     & .topline .primary-nav svg { width: 19px; height: 19px; }
-    & .topline .wordmark svg { width: 32px; height: 32px; }
-    & .topline .wordmark span { width: clamp(132px, 10.4vw, 178px); }
     & .topline .primary-nav { width: clamp(450px, 32.5vw, 565px); font-size: var(--text-card); }
     & .topline .seller-label { padding-right: var(--gap); border-right: 1px solid var(--divider); }
   }

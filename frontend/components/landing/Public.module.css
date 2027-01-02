@@ -48,9 +48,11 @@
 .shell > footer a, .market, .brand { display: flex; align-items: center; min-height: var(--control-h); }
 .shell > footer a:hover, .market:hover { color: var(--olive); text-decoration: underline; }
 .brand, .shell > footer span { margin-right: auto; }
-.appearance { gap: 0; border-radius: var(--radius-pill); background: var(--line); padding: 3px; }
+.appearance { gap: 0; border-radius: var(--radius-pill); background: var(--line); padding: 2px; }
+.appearance button { width: var(--switch-w); height: var(--switch-h); }
+.dialog > button { width: 40px; height: calc(38px * var(--ui-scale)); }
 .appearance button, .dialog > button {
-  width: 40px; height: calc(38px * var(--ui-scale)); display: grid; place-items: center; border-radius: var(--radius-pill);
+  display: grid; place-items: center; border-radius: var(--radius-pill);
   color: var(--mute); transition: background .24s, color .24s;
 }
 .appearance button[aria-pressed="true"] { background: var(--panel); color: var(--text); box-shadow: var(--lift); }
@@ -215,4 +217,12 @@
   background: var(--control-face);
   color: var(--control-text);
   box-shadow: var(--control-raised);
+}
+
+/* A laptop shares the page edge with the portal; the photo fills a wide screen. */
+@media (min-width: 901px) {
+  .shell { padding: 0 var(--page-pad); }
+  .shell > header { height: 48px; }
+  .shell > footer { min-height: 40px; }
+  .brand > span { --size: var(--logo); }
 }

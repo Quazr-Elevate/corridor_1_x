@@ -49,6 +49,20 @@ desktop: that makes a page look zoomed in on a larger screen. Text drawn
 inside artwork (gauges, maps, the passport card) uses container units so it
 scales with the picture.
 
+## Page edge, logo and theme switch
+
+`app/frame.css` holds these for laptops. Every page reads them, so don't write a
+page padding or a logo size in a page stylesheet.
+
+| Variable | Laptop | What it sets |
+| --- | --- | --- |
+| `--page-pad` | 5px | Window edge to the logo, panels and footer |
+| `--logo` | 20px | Height of the mark; with the word mark the logo is about 125px wide |
+| `--switch-w`, `--switch-h` | 30 × 26px | One side of the sun and moon switch; 44 × 44px on touch |
+
+Phones and tablets keep their own 10–20px padding, clear of rounded screen
+corners and the notch.
+
 ## Corners
 
 `app/shape.css` holds every corner size. Choose by what the element is, not by

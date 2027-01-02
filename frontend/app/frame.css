@@ -1,0 +1,50 @@
+/* The edge of every page, the logo and the theme switch on a laptop. Small
+   screens set their own padding, around the notch and the bottom bar. */
+:root {
+  --page-pad: 5px;  /* page edge to content */
+  --logo: 20px;     /* height of the mark; the word mark follows it */
+  --switch-w: 30px; /* one side of the sun and moon switch */
+  --switch-h: 26px;
+}
+@media (max-width: 900px), (pointer: coarse) {
+  :root { --switch-w: 44px; --switch-h: 44px; }
+}
+
+/* :root:root outranks the page stylesheets, which load after this file. */
+@media (min-width: 901px) {
+  :root:root .seller-home {
+    --edge: var(--page-pad);
+    --vertical: var(--page-pad);
+    /* The top bar is a few pixels taller than its buttons. */
+    padding: calc(var(--page-pad) - 4px) var(--page-pad) var(--page-pad);
+  }
+  :root:root .seller-home.pp { --gy: var(--gap); }
+  :root:root .buyer-suite { padding: var(--page-pad); }
+  :root:root .buyer-suite :is(.bs-header, .bs-grid) { max-width: none; }
+
+  :root:root :is(.topline, .bs-header) .wordmark {
+    gap: calc(var(--logo) * .3);
+    & svg { width: var(--logo); height: var(--logo); }
+    & span { width: calc(var(--logo) * 4.95); }
+  }
+}
+@media (min-width: 951px) {
+  :root:root .ct-shell {
+    --ct-pad: var(--page-pad);
+    --ct-top: 48px;
+    --ct-bottom: var(--page-pad);
+  }
+}
+/* Each page sizes its own theme button, some by id, so these are !important. */
+@media (min-width: 901px) and (pointer: fine) {
+  :root:root :is(.seller-home, .buyer-suite) button.theme {
+    height: calc(var(--switch-h) + 4px) !important;
+    min-height: 0 !important;
+    min-width: calc(var(--switch-h) + 4px) !important;
+    padding: 0 10px !important;
+    gap: 6px !important;
+    font-size: var(--text-caption) !important;
+    & svg { width: 15px; height: 15px; }
+  }
+  :root:root .topline > button.theme { width: calc(var(--switch-h) + 4px) !important; padding: 0 !important; }
+}

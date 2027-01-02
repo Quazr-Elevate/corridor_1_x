@@ -545,6 +545,7 @@ The Increased Contrast media query hardens `fg-2`, `fg-3` and `line` (`globals.c
 | Type scale and control height | `--text-*` and `--control-h` in `app/type.css`; values and uses in `frontend/DESIGN.md`. `npm run lint` rejects other font sizes |
 | Type classes (in `globals.css`, same scale) | `t-hero`, `t-large`, `t-title1`, `t-title2`, `t-title3`, `t-headline`, `t-body`, `t-callout`, `t-sub`, `t-foot`, `t-label` (mono uppercase eyebrow), `t-code` (IDs, amounts) |
 | Corners | `--radius-*` in `app/shape.css`; values and uses in `frontend/DESIGN.md`. Tailwind: `rounded-tag`, `-tile`, `-control`, `-field`, `-card`, `-sheet`. `npm run lint` rejects corners written by hand |
+| Page edge, logo, theme switch | `--page-pad`, `--logo`, `--switch-w`, `--switch-h` in `app/frame.css`; values in `frontend/DESIGN.md` |
 | Page width | `max-w-page` 1180px (default) · `max-w-page-wide` 1320px (tables, grids) · screen `3xl` = 1920px |
 | Easing | `ease-expo` `cubic-bezier(0.16,1,0.3,1)` for arrivals; `ease-calm` `cubic-bezier(0.45,0,0.55,1)` |
 | Animations | `animate-rise` (0.7s fade and rise), `animate-shimmer`, plus the `globals.css` helpers `animate-fade`, `animate-drift`, `animate-draw`, `animate-travel`, `animate-beacon`, `no-scrollbar` |
