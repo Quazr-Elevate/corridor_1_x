@@ -66,8 +66,9 @@ the space on each side of the theme switch.
 
 On phones these three pages step the shared sizes down in the same file: 26px
 titles, 14px labels and buttons, 12–13px links, an 18px logo and a 34 × 28px
-switch that still takes a 44px tap. Inputs stay 44px high with 16px text. The
-photo takes the spare height, so the form ends 10px above the footer.
+switch that still takes a 44px tap. Inputs stay 44px high with 16px text. All
+three pages and every step share one height, `--sheet`, set by the longest sign-up
+step. Content builds up from the bottom and ends `--form-end` above the footer.
 
 Links underline and turn lime under the pointer: `--link-hover` in `app/colors.css`.
 
