@@ -5,7 +5,7 @@
 :root {
   /* One setting for the size of text, buttons and inputs on a laptop.
      1 is full size. Small screens and touch always use 1. */
-  --ui-scale: .97;
+  --ui-scale: .93;
 
   --text-micro: max(11px, calc(11px * var(--ui-scale)));     /* badges, map labels, codes */
   --text-caption: calc(12px * var(--ui-scale));   /* hints, timestamps, table headings */
