@@ -31,7 +31,7 @@ def check_spacing(page):
 
 
 def check_phone(page):
-    """On a phone the form ends just above the footer, within reach of a thumb."""
+    """On a phone the forms share one height and sit just under the middle of it."""
     if page.viewport_size["width"] >= 900 or not page.locator("aside").is_visible():
         return
     page.wait_for_function("""() => {
@@ -40,7 +40,13 @@ def check_phone(page):
         // Sign in, sign up and forgot password share one height, so nothing jumps between them.
         const sheet = Math.min(600, innerHeight - document.querySelector('footer').offsetHeight);
         const space = innerHeight > 610 ? 30 : 12;
-        return gap >= space - 2 && gap <= space + 14 && Math.abs(document.querySelector('main').offsetHeight - sheet) < 2;
+        const top = document.querySelector('main [class*=identity]');
+        // Spare height only: what the logo row has beyond its own content.
+        const above = top.offsetHeight - parseFloat(getComputedStyle(top).paddingBottom)
+            - Math.max(...[...top.children].map(e => e.offsetHeight));
+        const below = gap - space;
+        return below >= -2 && Math.abs(above - below * 1.5) < 4
+            && Math.abs(document.querySelector('main').offsetHeight - sheet) < 2;
     }""", timeout=3000)
 
 
