@@ -18,6 +18,7 @@
 .left { display: grid; grid-template-rows: auto minmax(0, 1fr); min-width: 0; background: var(--color-groove); }
 .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 6px 10px; background: var(--color-field); border-bottom: 1px solid var(--line); }
 .bar select { height: 28px; max-width: 190px; padding: 0 6px; border: 1px solid var(--line); border-radius: var(--radius-tile); background: var(--color-field); }
+@media (max-width: 1450px) { .bar { column-gap: 8px; } .bar select { max-width: 124px; } .ticks { gap: 9px; } }
 .pick { display: flex; padding: 2px; border-radius: var(--radius-tile); background: var(--color-track); }
 .pick button { flex: 1; height: 24px; padding: 0 9px; white-space: nowrap; border-radius: var(--radius-tag); }
 .pick button[aria-pressed="true"] { background: var(--color-night); color: var(--color-field); }
@@ -34,6 +35,8 @@
 .over span { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .column { background: color-mix(in srgb, var(--color-red) 3%, transparent); box-shadow: inset 1px 0 color-mix(in srgb, var(--color-red) 32%, transparent), inset -1px 0 color-mix(in srgb, var(--color-red) 32%, transparent); }
 .column span { position: absolute; top: 2px; left: 0; right: 0; text-align: center; color: var(--color-red); }
+.rowGuide { background: color-mix(in srgb, var(--color-red) 3%, transparent); box-shadow: inset 0 1px color-mix(in srgb, var(--color-red) 32%, transparent), inset 0 -1px color-mix(in srgb, var(--color-red) 32%, transparent); }
+.rowGuide span { position: absolute; left: 3px; top: 50%; translate: 0 -50%; color: var(--color-red); }
 .grid { outline: 1px solid var(--color-violet); }
 .track { border-inline: 1px dashed var(--color-violet); background: color-mix(in srgb, var(--color-violet) 5%, transparent); }
 .row { border-block: 1px dashed color-mix(in srgb, var(--color-violet) 55%, transparent); }

@@ -46,8 +46,8 @@ export function Interactor() {
   const [mode, setMode] = useState<Mode>("light");
   const [zoom, setZoom] = useState(0);
   const [inspecting, setInspecting] = useState(true);
-  const [overlays, setOverlays] = useState({ columns: true, grids: false, text: false });
-  const [columns, setColumns] = useState({ count: 12, gutter: 16, margin: 5 });
+  const [overlays, setOverlays] = useState({ columns: true, rows: false, grids: false, text: false });
+  const [columns, setColumns] = useState({ count: 12, gutter: 16, margin: 5, rowHeight: 48, rowGap: 16 });
   const [doc, setDoc] = useState<Document | null>(null);
   const [picked, setPicked] = useState<{ el: Element; place: string } | null>(null);
   const [alike, setAlike] = useState(false);
@@ -280,7 +280,7 @@ export function Interactor() {
             <button type="button" aria-pressed={!inspecting} onClick={() => setInspecting(false)} title="The page works as normal">Use page</button>
           </div>
           <div className={css.ticks} role="group" aria-label="Show on the page">
-            {([["columns", "Columns"], ["grids", "Grid lines"], ["text", "Text sizes"]] as const).map(([key, text]) => (
+            {([["columns", "Columns"], ["rows", "Grid lines"], ["grids", "Page blocks"], ["text", "Text sizes"]] as const).map(([key, text]) => (
               <label key={key} className={css.check}><input type="checkbox" checked={overlays[key]} onChange={(e) => setOverlays({ ...overlays, [key]: e.target.checked })} /> {text}</label>
             ))}
           </div>
@@ -324,14 +324,16 @@ export function Interactor() {
             {tab === "element" && !el && (
               <>
                 <p className={css.note}>Click anything on the page to change it. Hold Alt and point at something else to measure the space between them.</p>
-                <div className={css.head}><h2>Column guide</h2></div>
+                <div className={css.head}><h2>Columns and grid lines</h2></div>
                 <div className={css.pair}>
                   <Stepper label="Columns" value={String(columns.count)} unit="" min={1} onChange={(v) => setColumns({ ...columns, count: Math.min(24, Math.max(1, Math.round(+v) || 1)) })} />
                   <Stepper label="Gutter" value={`${columns.gutter}px`} min={0} onChange={(v) => setColumns({ ...columns, gutter: parseFloat(v) || 0 })} />
                   <Stepper label="Page edge" value={`${columns.margin}px`} min={0} onChange={(v) => setColumns({ ...columns, margin: parseFloat(v) || 0 })} />
+                  <Stepper label="Row height" value={`${columns.rowHeight}px`} min={4} onChange={(v) => setColumns({ ...columns, rowHeight: Math.max(4, parseFloat(v) || 4) })} />
+                  <Stepper label="Row gap" value={`${columns.rowGap}px`} min={0} onChange={(v) => setColumns({ ...columns, rowGap: Math.max(0, parseFloat(v) || 0) })} />
                 </div>
-                <p className={css.note}>The guide is only a ruler. It doesn’t change the page.</p>
-                <p className={css.note}>Grid lines shows the columns and rows the page is built on, with their widths and heights. Text sizes shows each size in pixels, and the font when it isn’t DM Sans.</p>
+                <p className={css.note}>Columns run down the page and grid lines run across it. They are only rulers and don’t change the page.</p>
+                <p className={css.note}>Page blocks shows the columns and rows the page is built on, with their widths and heights. Text sizes shows each size in pixels, and the font when it isn’t DM Sans.</p>
               </>
             )}
           </div>
