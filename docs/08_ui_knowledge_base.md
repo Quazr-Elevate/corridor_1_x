@@ -121,6 +121,7 @@ Columns:
 | `/products/[id]` | `app/products/[id]/page.tsx` | S | Trader (public) | Shared lot (§4.30) | `Inspection`, `Request` | `publicApi.getProduct`, `trade.createRfq` |
 | `/privacy`, `/terms` | `app/privacy/page.tsx`, `app/terms/page.tsx` | S | `PolicyShell` | December 2026 edition (CX-006) | `PolicyShell`, `PolicyReader` | none |
 | `/gallery`, `/gallery/photos` | `app/gallery/…` | S | none | Internal showcase of illustrations and photo treatments | `CommodityArt`, `CorridorMap`, `Iso*` art, `Photo`, `AmbientPhoto` | none |
+| `/interactor` | `app/interactor/page.tsx` | C | none | Component interactor: try sizes, colours and spacing on any page. Off on `main` (`frontend/DESIGN.md`) | `components/interactor/` | sample data in `public/interactor/` |
 
 ### 3.2 Trader portal (`/dashboard`, `TraderShell`, sign-in required)
 

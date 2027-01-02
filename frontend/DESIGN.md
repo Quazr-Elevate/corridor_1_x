@@ -153,3 +153,26 @@ Map: components/trade/parts.tsx
 Map: lib/trade.ts
 Map: components/motion/tokens.ts
 Full: .impeccable/design-full.md (read a section when you need its detail)
+
+## Component interactor
+
+`/interactor` opens every page beside a set of controls, so a size, colour or
+space can be tried before anyone edits code. The page takes 80% of the width.
+The controls and the list of changes share the other 20%.
+
+- Click an element to change it. **Only this** edits one element on one page.
+  **All like this** edits every copy, on every page.
+- **Shared values** edits the CSS variables in `app/type.css`, `app/shape.css`
+  and the other shared files. Prefer it: one edit there keeps pages consistent.
+- Web and Mobile keep separate changes. Colours also belong to a theme.
+- **Copy changes** gives text with the page, selector, old value and new value.
+  Changes stay in the browser. Nothing reaches the code until someone makes the edit.
+
+Pages run on sample data from the browser tests, so no sign-in is needed and
+nothing real is read or changed. The market and landing page also read public
+lots on the server. Record the data again when a page needs new fields:
+`docs/testing/interactor_samples.py`.
+
+It is a design tool and never ships to the live site. `next.config.mjs` turns it
+on for `next dev`, for any Railway branch except `main`, and when
+`COMPONENT_INTERACTOR=1` is set at build time.

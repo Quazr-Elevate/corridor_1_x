@@ -15,6 +15,8 @@ import { NextRequest, NextResponse } from "next/server";
 export function proxy(req: NextRequest) {
   const session = req.cookies.get("cor1x_session");
   if (session) return NextResponse.next();
+  // The component interactor opens these pages on sample data, with no session.
+  if (process.env.COMPONENT_INTERACTOR && req.cookies.has("cor1x_interactor")) return NextResponse.next();
 
   const url = req.nextUrl.clone();
   url.pathname = "/login";
