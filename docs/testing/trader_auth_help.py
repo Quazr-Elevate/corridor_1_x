@@ -35,9 +35,12 @@ def check_phone(page):
     if page.viewport_size["width"] >= 900 or not page.locator("aside").is_visible():
         return
     page.wait_for_function("""() => {
-        const last = [...document.querySelectorAll('main a, main button')].filter(e => e.checkVisibility()).at(-1);
-        const gap = document.querySelector('footer a').getBoundingClientRect().top - last.getBoundingClientRect().bottom;
-        return gap >= 8 && gap <= 24;
+        const form = document.querySelector('main [class*=content]').lastElementChild;
+        const gap = document.querySelector('footer a').getBoundingClientRect().top - form.getBoundingClientRect().bottom;
+        // Sign in, sign up and forgot password share one height, so nothing jumps between them.
+        const sheet = Math.min(600, innerHeight - document.querySelector('footer').offsetHeight);
+        const space = innerHeight > 610 ? 30 : 12;
+        return gap >= space - 2 && gap <= space + 14 && Math.abs(document.querySelector('main').offsetHeight - sheet) < 2;
     }""", timeout=3000)
 
 
