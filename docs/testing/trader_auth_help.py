@@ -31,6 +31,8 @@ def check_spacing(page):
 
 
 def check_help(page, title, *, escape=False):
+    icon = page.locator("[role=group][aria-label=Appearance] svg:visible").first
+    assert icon.evaluate("e => getComputedStyle(e).width") == "16px"
     trigger = page.get_by_role("button", name=title, exact=True)
     close = page.get_by_role("button", name="Close", exact=True)
     drawer = page.viewport_size["width"] >= 900
@@ -51,13 +53,12 @@ def check_help(page, title, *, escape=False):
     expect(page.locator("section p").first).to_have_css("font-size", size(page, "card"))
     expect(page.locator("section p").first).to_have_css("font-family", '"DM Sans", sans-serif')
     expect(page.get_by_role("dialog", name=title)).to_be_visible()
-    # A glass panel over 30-40% of a laptop, inside the page edge. A bottom sheet on a phone.
+    # A full-height glass drawer over 30-40% of a laptop, flush left. A bottom sheet on a phone.
     page.wait_for_function("""drawer => {
         const panel = document.querySelector('dialog[open]').getBoundingClientRect();
         const share = panel.width / innerWidth;
-        const edge = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--page-pad'));
         return drawer
-            ? Math.abs(panel.left - edge) < 0.5 && Math.abs(panel.height - innerHeight + 2 * edge) < 0.5 && share >= 0.3 && share <= 0.4
+            ? Math.abs(panel.left) < 0.5 && Math.abs(panel.top) < 0.5 && Math.abs(panel.height - innerHeight) < 0.5 && share >= 0.3 && share <= 0.4
             : Math.abs(panel.bottom - innerHeight) < 0.5;
     }""", arg=drawer, timeout=3000)
     assert "blur" in page.locator("dialog[open]").evaluate("e => getComputedStyle(e).backdropFilter")
