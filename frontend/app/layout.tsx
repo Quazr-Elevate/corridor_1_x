@@ -58,6 +58,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={mono.variable}>
       <head>
+        {/* Inside the component interactor, pages read its sample data. This runs before any page code. */}
+        {process.env.COMPONENT_INTERACTOR && (
+          <script
+            dangerouslySetInnerHTML={{
+              __html: `if(window!==parent&&name==="component-interactor"){const send=window.fetch.bind(window);window.fetch=(a,b)=>parent.interactorFetch?parent.interactorFetch(a,b,send):send(a,b)}`,
+            }}
+          />
+        )}
         <link rel="preconnect" href="https://api.fontshare.com" />
         <link rel="preconnect" href="https://cdn.fontshare.com" crossOrigin="" />
         <link
