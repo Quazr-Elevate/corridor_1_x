@@ -74,6 +74,16 @@ def editing(browser):
     assert abs(page.locator("aside").bounding_box()["width"] / shell - .2) < .01
     assert abs(controls.bounding_box()["height"] / 900 - .7) < .01
 
+    # Grid lines are rows from the top of the page to the bottom, across its full width.
+    page.get_by_label("Grid lines").check()
+    rows = page.locator("[class*=rowGuide]")
+    expect(rows).to_have_count(14)
+    first, last, area = rows.first.bounding_box(), rows.last.bounding_box(), over.bounding_box()
+    assert abs(first["width"] - area["width"]) < 1 and area["y"] + area["height"] - last["y"] - last["height"] < first["height"] * 1.5
+    controls.get_by_role("button", name="Increase Row height").click()
+    assert rows.first.bounding_box()["height"] > first["height"]
+    page.get_by_label("Grid lines").uncheck()
+
     pick(submit)
     expect(controls.get_by_role("heading", name="Button “Sign in”")).to_be_visible()
     size = float(css("font-size")[:-2])

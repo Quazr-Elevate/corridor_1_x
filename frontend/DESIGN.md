@@ -164,6 +164,9 @@ The controls and the list of changes share the other 20%.
   **All like this** edits every copy, on every page.
 - **Shared values** edits the CSS variables in `app/type.css`, `app/shape.css`
   and the other shared files. Prefer it: one edit there keeps pages consistent.
+- **Columns** and **Grid lines** are rulers down and across the page. Set the
+  count, gutter, row height and row gap with nothing selected. **Page blocks**
+  shows the real CSS grids.
 - Web and Mobile keep separate changes. Colours also belong to a theme.
 - **Copy changes** gives text with the page, selector, old value and new value.
   Changes stay in the browser. Nothing reaches the code until someone makes the edit.

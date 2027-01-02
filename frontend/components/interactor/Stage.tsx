@@ -6,6 +6,7 @@ import css from "./interactor.module.css";
 
 export interface Overlays {
   columns: boolean;
+  rows: boolean;
   grids: boolean;
   text: boolean;
 }
@@ -14,6 +15,8 @@ export interface Columns {
   count: number;
   gutter: number;
   margin: number;
+  rowHeight: number;
+  rowGap: number;
 }
 
 interface Box {
@@ -53,6 +56,14 @@ function cssGrids(doc: Document) {
     })
     .sort((a, b) => b.box.w * b.box.h - a.box.w * a.box.h)
     .slice(0, 8);
+}
+
+/** Rows down the page, in view. They move with the page as it scrolls. */
+function rowGuide({ margin, rowHeight, rowGap }: Columns, scrolled: number, height: number) {
+  const step = rowHeight + rowGap;
+  const first = Math.max(0, Math.floor((scrolled - margin) / step));
+  return Array.from({ length: Math.ceil(height / step) + 2 }, (_, i) => ({ number: first + i + 1, y: margin + (first + i) * step - scrolled }))
+    .filter((r) => r.y < height && r.y + rowHeight > 0);
 }
 
 /** The size and font of each piece of text that can be seen. */
@@ -161,6 +172,11 @@ export function Stage({ frame, src, width, height, zoom, inspecting, overlays, c
           {overlays.columns && Array.from({ length: columns.count }, (_, i) => (
             <div key={i} className={css.column} style={place({ x: columns.margin + i * (columnWidth + columns.gutter), y: 0, w: columnWidth, h: height })}>
               <span>{i + 1}</span>
+            </div>
+          ))}
+          {overlays.rows && rowGuide(columns, doc?.defaultView?.scrollY ?? 0, height).map((r) => (
+            <div key={r.number} className={css.rowGuide} style={place({ x: 0, y: r.y, w: width, h: columns.rowHeight })}>
+              <span>{r.number}</span>
             </div>
           ))}
           {overlays.grids && doc && cssGrids(doc).map((grid, g) => (
