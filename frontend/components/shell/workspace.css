@@ -173,7 +173,7 @@
 .ct-avatar {
   border-radius: 50%;
   background: var(--ct-text);
-  color: var(--ct-bg);
+  color: var(--inlay);
   font-weight: 640;
   font-size: var(--text-sub);
   box-shadow: var(--ct-pop);

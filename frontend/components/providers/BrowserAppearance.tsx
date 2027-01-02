@@ -44,5 +44,5 @@ export function BrowserAppearance() {
     document.documentElement.style.colorScheme = dark ? "dark" : "light";
   }, [dark]);
 
-  return <meta name="theme-color" content={dark ? "#101311" : "#F4F1EC"} />;
+  return <meta name="theme-color" content={dark ? "#101311" : "#E8E4DA"} />;
 }

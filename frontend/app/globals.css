@@ -28,7 +28,7 @@
 @layer base {
   :root,
   [data-surface="trader"] {
-    --c-ground: #f4f1ec;
+    --c-ground: var(--stone);
     --c-surface: #f4f1ec;
     --c-surface-2: #ebe7df;
     --c-surface-3: #faf8f4;

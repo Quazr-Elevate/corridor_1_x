@@ -2,6 +2,7 @@
 :root {
   --night-grain: url("/media/stock-grain.svg");
   --material-grain: var(--night-grain);
+  --stone: #e8e4da;
   --ivory: #f8f6ef;
   --charcoal: #0c110f;
   --day-grain: url("/media/stock-grain.svg#day");
@@ -10,14 +11,18 @@
   :root { --night-grain: none; --day-grain: none; }
 }
 
-/* Only the page stock extends behind Wallet and Passport. */
+/* --stock is the page behind the cards. --inlay is the quiet fill of small pieces
+   on them (dials, tabs, text on dark), so a new page colour leaves those alone.
+   Only the page stock extends behind Wallet and Passport. */
 .seller-home, [data-surface="trader"] {
   --material-grain: var(--day-grain);
-  --stock: var(--ivory);
+  --stock: var(--stone);
+  --inlay: var(--ivory);
 }
 .seller-home[data-mode="dark"], [data-surface="trader"][data-night="true"] {
   --material-grain: var(--night-grain);
   --stock: var(--charcoal);
+  --inlay: var(--charcoal);
 }
 [data-surface="trader"][data-night] { --c-ground: var(--stock); }
 
@@ -39,7 +44,8 @@
   --recess: inset 0 1px 3px #2535200d, inset 0 0 0 1px #25352016;
 
   /* 3. The surface edge is independent of input and drop-zone borders. */
-  --stock: var(--ivory);
+  --stock: var(--stone);
+  --inlay: var(--ivory);
   --sheet: #fffefc;
   --surface-edge: #24342117;
   --rim: inset 0 0 0 1px var(--surface-edge), 0 1px 2px #26302009, 0 6px 16px -6px #2630201c;
@@ -52,6 +58,7 @@
 .ct-shell[data-surface="tower"], [data-surface="tower"] .ct-sheet.glass {
   --material-grain: var(--night-grain);
   --stock: var(--charcoal);
+  --inlay: var(--charcoal);
   --sheet: #1e2421;
   --subtext: #c6d0c8;
   --divider: #e1efe43d;

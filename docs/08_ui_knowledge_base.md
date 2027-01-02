@@ -513,7 +513,7 @@ Run `docs/testing/buyer_market.py` with Next configured for its loopback catalog
 
 Source: `frontend/tailwind.config.ts` (class names) and `frontend/app/globals.css` (values).
 
-A-127 adds `frontend/app/materials.css` for workspace stock, sheet, subtext, divider, control, selection and edge tokens. A-128 defines [four levels of contrast](../frontend/DESIGN.md#work-surfaces-a-127) for Daybreak. Its surface edges are independent of field outlines. A-130 uses a stationary 24px microdot pattern and paper grain on warm ivory or charcoal across the workspace, including the backdrop behind Wallet and Passport. Both retain their card artwork. Increased contrast and forced colours disable the texture. `frontend/app/controls.css` defines shared raised buttons, inset tracks, pressed feedback and contrasting active states.
+A-127 adds `frontend/app/materials.css` for workspace stock, sheet, subtext, divider, control, selection and edge tokens. A-128 defines [four levels of contrast](../frontend/DESIGN.md#work-surfaces-a-127) for Daybreak. Its surface edges are independent of field outlines. A-130 uses a stationary 24px microdot pattern and paper grain on warm stone (`#E8E4DA`) or charcoal across the workspace, including the backdrop behind Wallet and Passport. Both retain their card artwork. Increased contrast and forced colours disable the texture. `frontend/app/controls.css` defines shared raised buttons, inset tracks, pressed feedback and contrasting active states.
 
 ### 5.1 Colours (semantic classes, values per surface)
 

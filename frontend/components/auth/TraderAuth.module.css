@@ -1,7 +1,7 @@
 
 .auth {
   --material-grain: var(--day-grain);
-  --canvas: var(--ivory);
+  --canvas: var(--stone);
   --surface: var(--c-surface-3);
   --inset: #efede7;
   --fg: #171916;

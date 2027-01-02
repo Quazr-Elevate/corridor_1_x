@@ -7,9 +7,11 @@ accessibility checks, motion and component usage.
 
 ## Colors
 
-Use surface tokens for Daybreak and Night Passage. Daybreak pairs warm ivory `#F8F6EF`
-with ink `#0A0A0A`. Use lime `#C4D82E` for fills and olive `#55620E` for accent
-text on cream. Use olive focus indicators in Daybreak and lime in Night Passage.
+Use surface tokens for Daybreak and Night Passage. Daybreak pairs a warm stone
+page `#E8E4DA` with near-white cards `#FFFEFC` and ink `#0A0A0A`. Pages use
+`--stock`; small fills on cards use `--inlay`. Use lime `#C4D82E` for fills and
+olive `#55620E` for accent text on cream. Use olive focus indicators in Daybreak
+and lime in Night Passage.
 
 ## Type and control sizes
 
@@ -63,7 +65,7 @@ that belongs to one drawing with `/* art */`.
 Use the paper edges, inset controls and clear type hierarchy of Wallet and
 Passport as references. Preserve the lighting inside their artwork. Use
 stationary microdots on a 24px grid with fine paper grain behind the panels,
-including Wallet and Passport. Pair warm ivory with olive dots in Daybreak
+including Wallet and Passport. Pair warm stone with olive dots in Daybreak
 and charcoal with light dots in Night Passage. Keep reading surfaces solid. Daybreak uses four levels of contrast (A-128).
 
 1. **Attention.** Reserve bright lime for primary actions. Use a distinct

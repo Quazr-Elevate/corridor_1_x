@@ -1,5 +1,6 @@
 .shell {
   --material-grain: var(--day-grain);
+  --page: var(--stone);
   --paper: var(--ivory);
   --panel: #fffefa;
   --text: #171c19;
@@ -14,7 +15,7 @@
   --lift: 0 3px 15px #33270a0b, inset 0 0 0 1px var(--line);
   --heading: var(--font-heading);
   color: var(--text);
-  background: var(--material-grain), var(--paper);
+  background: var(--material-grain), var(--page);
   font: 450 var(--text-card)/1.45 var(--font-text);
   letter-spacing: -.015em;
   display: grid;
@@ -28,6 +29,7 @@
   --material-grain: var(--night-grain);
   --line: color-mix(in srgb, var(--text) 23%, transparent);
   color-scheme: dark;
+  --page: var(--charcoal);
   --paper: var(--charcoal);
   --panel: #1d211f;
   --text: #f9f9f3;

@@ -118,7 +118,7 @@
   .topline .profile {
     box-shadow:
       var(--rise),
-      0 0 0 2px var(--ground),
+      0 0 0 2px var(--stock),
       0 0 0 3.5px var(--lime);
   }
   :where(.settingsBody) :is(button, a.pill) {

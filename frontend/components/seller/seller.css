@@ -12,7 +12,7 @@
 
 /* Soft Material B. Each row owns part of the dynamic viewport. */
 .seller-home {
-  --ink:#161a16; --muted:#545b54; --paper:var(--color-plate); --ground:var(--stock); --seg:var(--color-track);
+  --ink:#161a16; --muted:#545b54; --paper:var(--color-plate); --ground:var(--inlay); --seg:var(--color-track);
   --rule:#171b1714; --well:#171b170b; --green:var(--color-lime); --highlight:#a3bc00; --focus-ring:#647406;
   --amber:var(--color-amber); --red:var(--color-red); --amber-bg:var(--color-amber-soft); --red-bg:var(--color-red-soft);
   --hint:#e9f1c3; --hint-ink:#344909; --wash:var(--color-lime-wash); --frost:#f5f2edea;
@@ -25,7 +25,7 @@
   --title:var(--font-heading); --ease:cubic-bezier(.2,.78,.23,1);
   &[data-mode="dark"] {
     color-scheme:dark;
-    --ink:#f4f3ef; --muted:#bac4bd; --ground:var(--stock);
+    --ink:#f4f3ef; --muted:#bac4bd; --ground:var(--inlay);
     --rule:#ffffff17; --well:#ffffff0e; --highlight:#cce438; --focus-ring:#cce438; --frost:#151715ee;
     --hint:#323e1b; --hint-ink:#dcf884; --route:#9af4fa; --route-halo:#07374699;
     --map:url("/media/seller/gulf-night.webp");
@@ -33,7 +33,7 @@
   position:relative; isolation:isolate; overflow:clip; height:100dvh;
   display:grid; gap:var(--gap); grid-template-rows:44px clamp(154px,23dvh,260px) minmax(0,1fr);
   padding:var(--vertical) var(--edge);
-  color:var(--ink); background:var(--material-grain) var(--ground);
+  color:var(--ink); background:var(--material-grain) var(--stock);
   font:500 var(--text-body)/1.25 var(--font-text); letter-spacing:-.018em;
   transition:background-color .36s,color .32s;
   & :is(a,button,select) { color:inherit; touch-action:manipulation; -webkit-tap-highlight-color:transparent }

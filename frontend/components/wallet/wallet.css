@@ -78,7 +78,7 @@
   --accent: var(--positive);
   & .cw { display: contents; font: 500 var(--fs)/1.4 var(--ui); letter-spacing: -.017em; }
   & .topline .balance { box-shadow: var(--paper-shadow),inset 0 0 0 1.5px #aabe36a6; }
-  & .topline .profile { box-shadow: var(--rise),0 0 0 2px var(--ground),0 0 0 3.5px var(--lime); }
+  & .topline .profile { box-shadow: var(--rise),0 0 0 2px var(--stock),0 0 0 3.5px var(--lime); }
   & :where(.cw) button,& :where(.cw) a.cta {
     display: inline-flex;
     align-items: center;
