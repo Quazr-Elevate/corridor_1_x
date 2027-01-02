@@ -56,9 +56,15 @@ page padding or a logo size in a page stylesheet.
 
 | Variable | Laptop | What it sets |
 | --- | --- | --- |
-| `--page-pad` | 5px | Window edge to the logo, panels and footer |
+| `--page-pad` | 10px | Window edge to the logo, panels and footer |
 | `--logo` | 20px | Height of the mark; with the word mark the logo is about 125px wide |
 | `--switch-w`, `--switch-h` | 30 × 26px | One side of the sun and moon switch; 44 × 44px on touch |
+
+On the sign-in, sign-up and forgot password pages, `--form-side`, `--photo-gap`
+and `--header-gap` in `TraderAuth.module.css` keep the room beside the form, and
+the space on each side of the theme switch.
+
+Links underline and turn lime under the pointer: `--link-hover` in `app/colors.css`.
 
 Phones and tablets keep their own 10–20px padding, clear of rounded screen
 corners and the notch.

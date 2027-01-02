@@ -170,9 +170,8 @@ export function TraderAuth({
         <section>
           <div>
             <h2 id="auth-help">{helpTitle}</h2>
-            <motion.button {...press} type="button" onClick={() => help.current?.close()}>
-              <Icon name="close" size={17} />
-              Close
+            <motion.button {...press} type="button" aria-label="Close" onClick={() => help.current?.close()}>
+              <Icon name="close" size={22} />
             </motion.button>
           </div>
           {helpContent}
