@@ -394,8 +394,8 @@
   }
   .rfq-footer button,
   .dismiss {
-    width: 38px;
-    height: 38px;
+    width: calc(38px * var(--ui-scale));
+    height: calc(38px * var(--ui-scale));
     display: grid;
     place-items: center;
     padding: 0;
@@ -731,7 +731,7 @@
     }
     .rfq-heading .theme,
     .rfq-chip {
-      height: 34px;
+      height: calc(34px * var(--ui-scale));
     }
     .rfq-thumb {
       width: 42px;

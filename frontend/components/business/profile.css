@@ -41,7 +41,7 @@
   & .badge.rejected,& .fixCount { background:var(--danger-bg); color:var(--danger) }
   & .badge.pending_verification { background:var(--bluebg); color:var(--blue) }
   & .coverTools { gap:10px; position:absolute; right:var(--pad); top:calc(var(--pad)*.85) }
-  & :is(.glass,.coverTools .theme) { color:white; background:color-mix(in srgb, var(--color-night) 53%, transparent); box-shadow:inset 0 0 0 1px #ffffff47,0 2px 9px #0001; backdrop-filter:blur(12px); padding:0 17px; height:42px; border-radius:var(--radius-control); font-size:var(--text-body); font-weight:600 }
+  & :is(.glass,.coverTools .theme) { color:white; background:color-mix(in srgb, var(--color-night) 53%, transparent); box-shadow:inset 0 0 0 1px #ffffff47,0 2px 9px #0001; backdrop-filter:blur(12px); padding:0 17px; height:calc(42px * var(--ui-scale)); border-radius:var(--radius-control); font-size:var(--text-body); font-weight:600 }
   & .bp-body { min-height:0; display:grid; gap:var(--gap); grid-template-columns:23.7fr 48fr 28.3fr; grid-template-rows:minmax(0,1fr) }
   & .panel { min-height:0; min-width:0; border-radius:var(--radius); padding:var(--pad); transition:box-shadow .32s,background-color .32s }
   & .profileMenu,& .progress,& .sheetContent { display:flex; flex-direction:column; gap:clamp(14px,2.55dvh,35px) }
@@ -90,7 +90,7 @@
   & .soft,& .smallPill,& .circle { background:var(--low); color:var(--ink) }
   & .quiet { color:var(--muted); padding-inline:8px }
   & .smallPill { min-height:34px; border-radius:var(--radius-pill); font-size:var(--sub); gap:6px; padding:0 14px }
-  & .circle { width:34px; min-width:34px; height:34px; justify-content:center; border-radius:50%; color:var(--muted) }
+  & .circle { width:calc(34px * var(--ui-scale)); min-width:calc(34px * var(--ui-scale)); height:calc(34px * var(--ui-scale)); justify-content:center; border-radius:50%; color:var(--muted) }
   & .circle svg { width:18px; height:18px }
   & .smallPill svg { width:16px; height:16px }
   & .progress { gap:1.6dvh }

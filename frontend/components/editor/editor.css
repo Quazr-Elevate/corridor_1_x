@@ -1395,7 +1395,7 @@
       padding-bottom: 5px;
     }
     #sheet .option {
-      min-height: 39px;
+      min-height: calc(39px * var(--ui-scale));
     }
   }
   @media (max-width: 900px) and (min-height: 551px), (max-width: 900px) and (orientation: portrait) {
@@ -1858,7 +1858,7 @@
       padding: 10px;
     }
     #sheet .option {
-      min-height: 34px;
+      min-height: calc(34px * var(--ui-scale));
     }
     .facts {
       padding-block: 6px;
@@ -2051,7 +2051,7 @@
       font-size: var(--text-micro);
     }
     #sheet .option {
-      min-height: 35px;
+      min-height: calc(35px * var(--ui-scale));
       font-size: var(--text-sub);
     }
     .choices {
@@ -2696,7 +2696,7 @@
   }
   @media (max-height: 540px) {
     #sheet .option {
-      min-height: 34px;
+      min-height: calc(34px * var(--ui-scale));
     }
     #sheet .buttons button {
       font-size: var(--text-sub);

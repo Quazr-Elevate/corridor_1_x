@@ -4,7 +4,7 @@
 }
 .market {
  grid-template-rows:44px auto minmax(0,1fr);--s:var(--text-card);--p:clamp(14px, min(1.8vw,2.8dvh), 22px);
- & .topline>.theme{display:flex;color:var(--muted);justify-content:center;width:38px;height:38px}
+ & .topline>.theme{display:flex;color:var(--muted);justify-content:center;width:calc(38px * var(--ui-scale));height:calc(38px * var(--ui-scale))}
  & .topline .theme span,& .topline .search{display:none}
  & .finder,& .between,& .actions,& .paging,& .finder button,& .find,& .find .category,& .actions button,& .lot,& .mini,& .meta,& .glass,& .facts>*,& .chips,& .chips button,& .pair .pair-name,& .round{display:flex;align-items:center;gap:10px}
  & .finder{gap:var(--gap);padding-block:clamp(2px,1.2dvh,18px)}
@@ -44,7 +44,7 @@
  & .hero{flex:0 1 46%;min-height:0;position:relative;isolation:isolate;overflow:hidden;padding:var(--p);display:flex;flex-direction:column;justify-content:space-between;color:#fff;background:#635340 /* art */}
  & .hero>img,& .hero:before{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;animation:market-picture .65s var(--ease)}
  & .hero:before{content:'';z-index:-1;background:linear-gradient(10deg,rgba(20,14,3,.83),rgba(36,23,11,.13) 67%),linear-gradient(90deg,#1e190f24,transparent);animation:none}
- & .glass{background:color-mix(in srgb, var(--color-night) 44%, transparent);backdrop-filter:blur(16px);border-radius:var(--radius-pill);box-shadow:inset 0 0 0 1px #fff4;padding:0 14px;gap:6px;height:38px;font-size:var(--text-micro);color:white}
+ & .glass{background:color-mix(in srgb, var(--color-night) 44%, transparent);backdrop-filter:blur(16px);border-radius:var(--radius-pill);box-shadow:inset 0 0 0 1px #fff4;padding:0 14px;gap:6px;height:calc(38px * var(--ui-scale));font-size:var(--text-micro);color:white}
  & button.glass{padding:0;justify-content:center;width:38px}
  & .glass.back{display:none}
  & .hero .lot-name{font-size:var(--text-title);letter-spacing:-.05em;line-height:1.08}
@@ -199,7 +199,7 @@
 @media(max-height:520px) and (orientation:landscape){
 .market{
  --top:36px;--p:9px;--s:var(--text-sub);grid-template-rows:36px 34px minmax(0,1fr);
- & .finder :is(.find,.tool,.new){height:34px;border-radius:var(--radius-control)}
+ & .finder :is(.find,.tool,.new){height:calc(34px * var(--ui-scale));border-radius:var(--radius-control)}
  & .pair img,& .facts span,& .topline .search{display:none}
  & .stage>.inspect{flex-direction:row}
  & .hero{flex-basis:38%}
@@ -208,7 +208,7 @@
  & .matrix>button{display:flex;justify-content:space-between;padding:0 12%}
  & .matrix small{position:absolute;transform:translateX(-50%)}
  & .spec{height:30px}
- & .actions button{height:34px}
+ & .actions button{height:calc(34px * var(--ui-scale))}
  & .purchase{display:flex}
  & .purchase>.quote{display:block}
  & .purchase .price{font-size:var(--text-card)}
@@ -319,7 +319,7 @@ html:has(.market) ::view-transition-old(root),html:has(.market) ::view-transitio
  @media(max-height:620px) {
    & .sheet { gap:8px;padding:12px }
    & .fields { gap:6px }
-   & .sheet input,& .sheet .option { min-height:34px;height:34px;font-size:var(--text-sub);padding:0 8px }
+   & .sheet input,& .sheet .option { min-height:calc(34px * var(--ui-scale));height:calc(34px * var(--ui-scale));font-size:var(--text-sub);padding:0 8px }
    & .cert { gap:2px;font-size:var(--text-caption) }
    & .cert .paging button { width:26px }
    & .warning { font-size:var(--text-micro) }

@@ -37,7 +37,7 @@
   & .heroBody,.fields{animation:passport-enter .32s var(--ease)}
   & .bp-sheet,& .zoom{margin:auto;max-height:92dvh}
   & .head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
-  & .circle{width:36px;height:36px;flex:none;background:var(--low);border-radius:50%}
+  & .circle{width:calc(36px * var(--ui-scale));height:calc(36px * var(--ui-scale));flex:none;background:var(--low);border-radius:50%}
   & .pp-body input:focus-visible,& .pp-body textarea:focus-visible,& .pp-body select:focus-visible{outline:none}
   & .cardArea .holder:before{pointer-events:none}
   &.buyer .holder:before{animation:passport-turn .89s}
@@ -60,7 +60,7 @@
   .heroTools button{padding:0 17px;font-weight:630;background:color-mix(in srgb, var(--color-night) 52%, transparent);box-shadow:0 3px 18px #0001,inset 0 0 0 1px #ffffff40;backdrop-filter:blur(14px);font-size:var(--sub);border-radius:var(--radius-control)}
   .panel{padding:var(--pad);border-radius:var(--radius);min-width:0;min-height:0;display:flex;flex-direction:column;transition:background-color .32s,box-shadow .32s}
   .heading{min-height:36px;justify-content:space-between;gap:10px}
-  .round{width:36px;height:36px;background:var(--low);border-radius:50%;flex:none}
+  .round{width:calc(36px * var(--ui-scale));height:calc(36px * var(--ui-scale));background:var(--low);border-radius:50%;flex:none}
   .round svg{width:17px;height:17px}
   .rows{margin:clamp(13px,2.6dvh,32px) -10px;display:grid;grid-template-rows:repeat(5,1fr);flex:1;min-height:0;gap:4px}
   .item{position:relative;gap:clamp(9px, .92vw, 13px);text-align:left;border-radius:var(--radius-control);justify-content:start;padding:6px clamp(9px, .83vw, 11px);min-height:0;min-width:0;transition:background .24s,scale .3s var(--spring)}
@@ -104,7 +104,7 @@
   fieldset,legend{padding:0}
   legend{margin-bottom:10px}
   .choices,.chooseRole{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-  .choices button,.chooseRole button{font-size:var(--sub);border-radius:var(--radius-control);border:1px solid var(--field-border);padding:9px 13px;gap:5px;min-height:37px}
+  .choices button,.chooseRole button{font-size:var(--sub);border-radius:var(--radius-control);border:1px solid var(--field-border);padding:9px 13px;gap:5px;min-height:calc(37px * var(--ui-scale))}
   .choices button[aria-pressed=false] svg{display:none}.choices svg{width:14px;height:14px}
   .choices button[aria-pressed=true],.chooseRole button[aria-pressed=true]{background:var(--base-green);color:var(--soft);border-color:transparent}
   .chooseRole button{flex:1;min-height:var(--field-h);border:none}
@@ -333,7 +333,7 @@
    .tile{width:26px}
    .item{font-size:var(--text-sub)}.item b{font-size:var(--text-sub)}.item+.item{border-top:0}
    .heading{min-height:30px}.credential .heading{min-height:29px}
-   .cardArea{gap:9px}.selector{height:38px}
+   .cardArea{gap:9px}.selector{height:calc(38px * var(--ui-scale))}
    .steps{height:34px}
   }
   @media(max-width:900px) and (max-height:680px){

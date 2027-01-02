@@ -110,7 +110,7 @@
  .shell{--control:52px;--seal:16px}
  .console{padding-block:20px}
  .row{height:64px}
- .glass footer{min-height:50px}
+ .glass footer{min-height:calc(50px * var(--ui-scale))}
  .shell h1{font-size:var(--text-display)}
  .shell[data-setup=true]{--control:48px}
  .shell[data-setup=true] h1{font-size:var(--text-display)}
@@ -129,7 +129,7 @@
  .shell[data-setup=true] h1{margin-bottom:12px}
  .console form button[type=submit]{margin-top:18px}
  .lead{margin-bottom:16px}
- .glass footer{min-height:46px}
+ .glass footer{min-height:calc(46px * var(--ui-scale))}
  .device{margin-top:11px}
  .row{height:61px}
 }

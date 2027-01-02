@@ -41,7 +41,7 @@
   & .dc-history i { box-shadow:0 0 0 6px var(--paper); margin-bottom:4px }
   & .dc-next { display:flex; gap:12px; background:var(--well); padding:var(--space); border-radius:var(--radius-control)}
   & .dc-next p { margin-top:4px }
-  & .dc-impact .ts-pill { padding:0; width:34px; height:34px }
+  & .dc-impact .ts-pill { padding:0; width:calc(34px * var(--ui-scale)); height:calc(34px * var(--ui-scale)) }
   & .dc-gauge { position:relative; flex:1.35; min-height:0; container-type:size }
   & .dc-gauge svg { height:100%; width:100%; position:absolute; inset:0; fill:none }
   & .dc-gauge line { stroke:var(--muted); opacity:.52 }
@@ -127,7 +127,7 @@
     & .dc-gauge { flex:1 }
     & .dc-items { flex:1.6 }
     & .dc-note { min-height:21px }
-    & .dc-terms,& .dc-overview .ts-main { height:36px }
+    & .dc-terms,& .dc-overview .ts-main { height:calc(36px * var(--ui-scale)) }
     & .dc-items small { font-size:var(--text-micro) }
     & .dc-docs .sh-files { flex:1.45 }
   }

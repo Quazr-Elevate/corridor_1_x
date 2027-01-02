@@ -38,6 +38,12 @@ inputs. `npm run lint` rejects any other font size.
 Phones up to 400px wide go one step smaller: title 22px, figure 26px, display
 29px. Text under 16px never shrinks.
 
+Laptop sizes in this table are multiplied by `--ui-scale` in `app/type.css`,
+now 0.97. Change that one number to make text, buttons and inputs smaller or
+larger everywhere. Text never goes below 11px. Phones and touch screens always
+use 1, so buttons stay easy to tap. A button or input with its own height
+writes it as `calc(36px * var(--ui-scale))`.
+
 Don't size text, padding or controls from the window (`vw`, `vh`, `dvh`) on a
 desktop: that makes a page look zoomed in on a larger screen. Text drawn
 inside artwork (gauges, maps, the passport card) uses container units so it

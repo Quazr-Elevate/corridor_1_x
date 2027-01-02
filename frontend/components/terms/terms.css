@@ -21,11 +21,11 @@
  & .ts-bar small{padding:6px 10px;border-radius:var(--radius-tile);background:var(--well)}
  & .theme{margin-left:auto;padding:0 15px;background:var(--paper)}
  & :is(.ts-circle,.theme,.ts-second,.ts-main,.ts-pill,.dismiss,.q-pager :where(button)){
- min-width:40px;height:40px;background:var(--paper);border-radius:var(--radius-pill);box-shadow:var(--shadow);font-size:var(--text-body)}
+ min-width:calc(40px * var(--ui-scale));height:calc(40px * var(--ui-scale));background:var(--paper);border-radius:var(--radius-pill);box-shadow:var(--shadow);font-size:var(--text-body)}
  & :is(.ts-main,.ts-second,.ts-actions .ts-pill){height:var(--tap);width:100%;font-size:var(--size)}
  & .ts-second{box-shadow:inset 0 0 0 1px var(--rule)}
  & .ts-main{background:var(--green);color:var(--color-on-lime);box-shadow:0 5px 18px #85960916}
- & .ts-pill{font-size:var(--small);padding:0 13px;gap:6px;background:var(--well);box-shadow:none;height:36px}
+ & .ts-pill{font-size:var(--small);padding:0 13px;gap:6px;background:var(--well);box-shadow:none;height:calc(36px * var(--ui-scale))}
  & .ts-pill svg{width:16px}
  & .ts-grid{display:grid;grid-template-columns:26fr 44fr 30fr;gap:var(--gap);min-height:0}
  & .paper{display:flex;flex-direction:column;gap:var(--space);padding:var(--pad);min-height:0}
@@ -92,7 +92,7 @@
  & .q-sheet .ts-reject{background:var(--red-bg)}
  & .q-sheet .ts-text{white-space:pre-wrap;overflow-wrap:anywhere}
  & .q-sheet .dismiss{position:absolute;right:14px;top:12px}
- & .q-pager button,& .dismiss{background:var(--well);box-shadow:none;height:36px;min-width:36px}
+ & .q-pager button,& .dismiss{background:var(--well);box-shadow:none;height:calc(36px * var(--ui-scale));min-width:calc(36px * var(--ui-scale))}
  & .ts-timeline{animation:terms-in .35s var(--ease)}
  & .ts-timeline button{position:relative;width:100%;padding:0 10px;min-height:min(12dvh,85px);text-align:left;border-radius:var(--radius-control)}
  & .ts-timeline button[aria-pressed=true]{background:var(--well)}
@@ -111,7 +111,7 @@
 @media(max-height:680px),(max-width:1120px){
  .seller-home.term-home{--vertical:10px;--gap:10px}
  .term-home .terms{--pad:15px;--space:12px;--size:14px;--small:var(--text-caption);
- & .ts-tabs button{height:42px}
+ & .ts-tabs button{height:calc(42px * var(--ui-scale))}
  & .ts-note p{font-size:var(--text-sub)}
  & h3{font-size:var(--text-card)}
  & .ts-pair i{width:28px;height:28px}

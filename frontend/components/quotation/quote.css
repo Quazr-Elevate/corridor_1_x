@@ -149,14 +149,14 @@
   }
   .mini,
   .dismiss {
-    width: 37px;
-    height: 37px;
+    width: calc(37px * var(--ui-scale));
+    height: calc(37px * var(--ui-scale));
     padding: 0;
     flex: none;
   }
   .pname .mini {
-    height: 42px;
-    width: 42px;
+    height: calc(42px * var(--ui-scale));
+    width: calc(42px * var(--ui-scale));
   }
   button svg {
     width: 18px;
@@ -905,7 +905,7 @@
       min-height: 55px;
     }
     .spec .input {
-      height: 38px;
+      height: calc(38px * var(--ui-scale));
     }
     .quote-paper {
       padding-block: 21px;
@@ -949,7 +949,7 @@
     .cta,
     .ghost,
     .seg.tabs {
-      height: 38px;
+      height: calc(38px * var(--ui-scale));
     }
     .priceControl {
       height: 48px;
@@ -964,7 +964,7 @@
       min-height: 26px;
     }
     .spec .input {
-      height: 34px;
+      height: calc(34px * var(--ui-scale));
     }
     .pairs {
       gap: 11px;
@@ -1541,7 +1541,7 @@
     }
     .priceControl,
     .quantity .input {
-      height: 36px;
+      height: calc(36px * var(--ui-scale));
     }
     .priceControl input {
       font-size: var(--text-field);
@@ -1756,7 +1756,7 @@
     margin-right: auto;
   }
   .pagehead .ghost {
-    height: 35px;
+    height: calc(35px * var(--ui-scale));
     padding-inline: 12px;
     gap: 4px;
   }
@@ -1906,8 +1906,8 @@
     place-items: center;
     background: var(--low);
     border-radius: 50%;
-    width: 34px;
-    height: 34px;
+    width: calc(34px * var(--ui-scale));
+    height: calc(34px * var(--ui-scale));
   }
   button:disabled {
     opacity: 0.55;
@@ -1920,7 +1920,7 @@
   .options button {
     justify-content: space-between;
     padding: 8px 12px;
-    min-height: 40px;
+    min-height: calc(40px * var(--ui-scale));
     white-space: normal;
     text-align: left;
     border-radius: var(--radius-control);

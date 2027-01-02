@@ -26,9 +26,9 @@ h3,h2.section-caption{font-size:var(--text-section);letter-spacing:-.036em}
 .pname{gap:15px}.pname small{font-weight:650;letter-spacing:.01em;margin-top:4px;padding:6px 10px;background:var(--shade);border-radius:var(--radius-control)}
 .options{gap:14px}.options>.theme{padding:0 13px}
 .circle,.mini,.secondary,.primary,.theme{border-radius:var(--radius-pill);font-weight:660;box-shadow:var(--rise);background:var(--plate);height:var(--tap)}
-.circle{width:40px;height:40px;flex:none}
+.circle{width:calc(40px * var(--ui-scale));height:calc(40px * var(--ui-scale));flex:none}
 .secondary,.primary{padding:0 20px}
-.mini{height:35px;background:var(--low);padding:0 13px;font-size:var(--sub);box-shadow:none}
+.mini{height:calc(35px * var(--ui-scale));background:var(--low);padding:0 13px;font-size:var(--sub);box-shadow:none}
 .mini svg{width:17px;height:17px}
 .primary{background:var(--lime);color:var(--black-ink);box-shadow:var(--glow)}
 .secondary{background:var(--plate);box-shadow:inset 0 0 0 1px var(--field-border)}
@@ -301,7 +301,7 @@ dialog::backdrop{background:var(--color-scrim);backdrop-filter:blur(10px)}
  .requestQueue{padding-inline:clamp(12px, 1.1vw, 15px)}
  .qfoot{padding-top:var(--gap);border-top:1px solid var(--line);text-align:center}
  .q-pager{font-size:var(--sub)}
- .q-pager button,.dismiss{width:34px;height:34px;background:var(--low);border-radius:50%}
+ .q-pager button,.dismiss{width:calc(34px * var(--ui-scale));height:calc(34px * var(--ui-scale));background:var(--low);border-radius:50%}
  .action .row{justify-content:space-between}
  .action .address{white-space:normal;text-align:left;justify-content:space-between;line-height:1.45;width:100%}
  .address span,.dispatchIntro p{min-width:0;display:-webkit-box;-webkit-box-orient:vertical;overflow-wrap:anywhere;-webkit-line-clamp:3;overflow:hidden}

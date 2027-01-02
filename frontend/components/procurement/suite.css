@@ -159,8 +159,8 @@
   & .round,
   & .q-pager button {
     justify-content: center;
-    height: 39px;
-    min-width: 39px;
+    height: calc(39px * var(--ui-scale));
+    min-width: calc(39px * var(--ui-scale));
     border-radius: var(--radius-pill);
     background: var(--well);
   }
@@ -468,7 +468,7 @@
     flex: 1;
     justify-content: center;
     border-radius: var(--radius-control);
-    height: 38px;
+    height: calc(38px * var(--ui-scale));
     font-size: var(--text-body);
     font-weight: 600;
     color: var(--quiet);
@@ -1194,7 +1194,7 @@
       margin: 0;
     }
     & .bs-steps button {
-      height: 36px;
+      height: calc(36px * var(--ui-scale));
     }
     & .bs-tabs > *,
     & .bs-pills button {

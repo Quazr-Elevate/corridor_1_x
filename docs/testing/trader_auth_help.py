@@ -6,7 +6,13 @@ from playwright.sync_api import expect
 def size(page, name):
     """A step of the shared type scale (frontend/app/type.css) at this width."""
     return page.evaluate(
-        "n => getComputedStyle(document.documentElement).getPropertyValue('--text-' + n).trim()", name
+        """n => {
+            const probe = document.body.appendChild(document.createElement('i'));
+            probe.style.fontSize = `var(--text-${n})`;
+            const px = getComputedStyle(probe).fontSize;
+            probe.remove();
+            return px;
+        }""", name
     )
 
 

@@ -868,8 +868,8 @@
   }
   .mini .photo,
   .option .photo {
-    width: 46px;
-    height: 46px;
+    width: calc(46px * var(--ui-scale));
+    height: calc(46px * var(--ui-scale));
     border-radius: var(--radius-control);
   }
   .mini > span {
@@ -1576,9 +1576,9 @@
     }
     .tools :is(button, a),
     #heading .theme {
-      height: 34px;
-      min-height: 34px;
-      min-width: 34px;
+      height: calc(34px * var(--ui-scale));
+      min-height: calc(34px * var(--ui-scale));
+      min-width: calc(34px * var(--ui-scale));
       font-size: var(--text-caption);
       padding: 0 10px;
     }
@@ -1678,7 +1678,7 @@
       display: none;
     }
     .option {
-      min-height: 34px;
+      min-height: calc(34px * var(--ui-scale));
       font-size: var(--text-sub);
     }
     .option .photo {
@@ -1839,7 +1839,7 @@
   }
   @media (max-height: 645px) {
     .feature .buttons :is(button, a) {
-      min-height: 36px;
+      min-height: calc(36px * var(--ui-scale));
     }
   }
   @media (hover: hover) {

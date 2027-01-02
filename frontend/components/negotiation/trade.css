@@ -65,9 +65,9 @@ h3,h2.section-caption{font-size:var(--text-section);letter-spacing:-.036em}
 .pname{gap:15px}.pname small{font-weight:650;letter-spacing:.01em;margin-top:4px;padding:6px 10px;background:var(--shade);border-radius:var(--radius-tile)}
 .ng-options{gap:14px}
 .circle,.mini,.secondary,.commit,.reject{border-radius:var(--radius-pill);font-weight:660;box-shadow:var(--rise);background:var(--plate);height:var(--tap)}
-.circle{width:40px;height:40px;flex:none}
+.circle{width:calc(40px * var(--ui-scale));height:calc(40px * var(--ui-scale));flex:none}
 .secondary,.commit,.reject{padding:0 20px}
-.mini{height:35px;background:var(--low);padding:0 13px;font-size:var(--sub);box-shadow:none}
+.mini{height:calc(35px * var(--ui-scale));background:var(--low);padding:0 13px;font-size:var(--sub);box-shadow:none}
 .mini svg,.legend svg{width:17px;height:17px}
 .commit,.send{background:var(--lime);color:var(--black-ink);box-shadow:var(--glow)}
 .secondary{background:var(--plate);box-shadow:inset 0 0 0 1px var(--field-border)}
@@ -91,7 +91,7 @@ button:disabled{cursor:default;opacity:.45}
 .details,.compare,.timeline,.doc,.market,.chat,.pairs{display:grid}
 .pairs{gap:clamp(8px,1.8dvh,24px)}
 .pairs b{font-weight:640}
-.details .circle,.pager .circle,.sheethead .circle{background:var(--low);box-shadow:none;width:34px;height:34px}
+.details .circle,.pager .circle,.sheethead .circle{background:var(--low);box-shadow:none;width:calc(34px * var(--ui-scale));height:calc(34px * var(--ui-scale))}
 .chat{grid-template-rows:auto minmax(0,1fr) auto}
 .chatbar{padding-bottom:var(--dy);border-bottom:1px solid var(--line)}
 .initials{display:grid;place-items:center;width:46px;aspect-ratio:1;border-radius:50%;background:var(--thumb);color:var(--on-thumb);font:700 var(--text-card) var(--title)}
@@ -110,7 +110,7 @@ button:disabled{cursor:default;opacity:.45}
 .sendbox:focus-within{border-color:var(--focus-line);box-shadow:0 0 0 3px var(--wash)}
 input{min-width:0;width:100%;background:none;border:none;outline:none;font-size:var(--text-field)}
 input::placeholder{color:color-mix(in srgb,var(--muted) 75%,transparent)}
-.send{background:var(--lime);width:40px;height:40px;border-radius:var(--radius-control);flex:none}
+.send{background:var(--lime);width:calc(40px * var(--ui-scale));height:calc(40px * var(--ui-scale));border-radius:var(--radius-control);flex:none}
 .frozen{justify-content:center;height:var(--tap)}
 .amount{font:770 var(--text-title)/1.15 var(--title);white-space:nowrap;letter-spacing:-.049em}
 .amount small{font:570 var(--fs) var(--ui);letter-spacing:-.02em;margin-left:6px}
@@ -259,12 +259,12 @@ dialog::backdrop{background:var(--color-scrim);backdrop-filter:blur(9px)}
  .desk>.strip>svg{display:none}
  .desk>.chat,.desk>.market{grid-column:2}
  .desk{grid-template-rows:1fr 37px;grid-template-columns:25fr 75fr}
- .desk>.circle{grid-row:2;grid-column:1;width:100%;height:37px}
+ .desk>.circle{grid-row:2;grid-column:1;width:100%;height:calc(37px * var(--ui-scale))}
  .desk>.market{grid-row:1/-1;grid-template-columns:minmax(0,1fr) minmax(0,1.22fr);grid-template-rows:1fr}
  .desk>.circle:after{content:"Messages";font-size:var(--text-caption)}
  .desk[data-history=true]{grid-template-columns:43fr minmax(0,57fr);grid-template-rows:1fr 37px}
  .desk[data-history=true]>.strip{display:none}
- .desk[data-history=true]>.circle{grid-column:1;grid-row:2;height:36px;width:100%}
+ .desk[data-history=true]>.circle{grid-column:1;grid-row:2;height:calc(36px * var(--ui-scale));width:100%}
  .desk[data-history=true]>.circle:after{content:"Messages"}
  .desk[data-history=true]>.timeline{grid-column:1;grid-row:1}
  .desk[data-history=true]>.doc{grid-column:2;grid-row:1/-1}
@@ -283,7 +283,7 @@ dialog::backdrop{background:var(--color-scrim);backdrop-filter:blur(9px)}
  .q-sheet h2{font-size:var(--text-section)}
  .q-sheet .pairs{gap:4px}.q-sheet p{font-size:var(--text-sub)}
  .q-sheet:has(.chat){height:95dvh}
- .q-sheet .commit,.q-sheet .secondary,.q-sheet .reject{height:34px}
+ .q-sheet .commit,.q-sheet .secondary,.q-sheet .reject{height:calc(34px * var(--ui-scale))}
  .seal{height:58px;width:58px}
 }
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
@@ -381,7 +381,7 @@ dialog::backdrop{background:var(--color-scrim);backdrop-filter:blur(9px)}
  .q-sheet input:focus{box-shadow:0 0 0 3px var(--wash);border-color:var(--focus-line)}
  .q-sheet label{color:var(--muted);font:600 var(--sub) var(--ui);letter-spacing:0;text-transform:none}
  .q-sheet [role=alert]{color:var(--danger);font-size:var(--text-sub)}
- .q-pager button{width:34px;height:34px;border-radius:50%;background:var(--low)}
+ .q-pager button{width:calc(34px * var(--ui-scale));height:calc(34px * var(--ui-scale));border-radius:50%;background:var(--low)}
  dialog{margin:auto}
  .pageText{white-space:normal;overflow-wrap:anywhere}
 }
@@ -445,7 +445,7 @@ dialog::backdrop{background:var(--color-scrim);backdrop-filter:blur(9px)}
  .ng .market .actions button svg{display:none}
  .seller-home .ng .q-sheet{padding:11px 14px;gap:6px}
  .ng .q-sheet .dismiss{top:8px}
- .ng .q-sheet .field{height:34px}
+ .ng .q-sheet .field{height:calc(34px * var(--ui-scale))}
  .ng .q-sheet .mb-2{margin-bottom:2px}
  .ng .q-sheet p{font-size:var(--text-caption)}
  .ng .q-sheet .chat .initials{display:none}

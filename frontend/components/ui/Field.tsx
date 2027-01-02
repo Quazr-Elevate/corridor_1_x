@@ -113,7 +113,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
 ) {
   const auto = useId();
   const fid = id ?? auto;
-  const h = size === "lg" ? "h-11" : "h-[var(--control-h)]";
+  const h = size === "lg" ? "h-[calc(44px*var(--ui-scale))]" : "h-[var(--control-h)]";
   return (
     <FieldShell
       label={label}
@@ -233,7 +233,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
   const auto = useId();
   const fid = id ?? auto;
   const listId = `${fid}-list`;
-  const h = size === "lg" ? "h-11" : "h-[var(--control-h)]";
+  const h = size === "lg" ? "h-[calc(44px*var(--ui-scale))]" : "h-[var(--control-h)]";
   const items: Opt[] = useMemo(
     () => [
       ...(placeholder !== undefined ? [{ value: "", label: placeholder, disabled: !!required }] : []),

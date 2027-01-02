@@ -90,7 +90,7 @@
 .op-find,
 .op-link {
   font-size: var(--text-sub);
-  min-height: 36px;
+  min-height: calc(36px * var(--ui-scale));
   display: flex;
   align-items: center;
   gap: 7px;
@@ -120,7 +120,7 @@
   flex: none;
   max-width: 100%;
   border: 1px solid var(--ct-rule);
-  min-height: 40px;
+  min-height: calc(40px * var(--ui-scale));
 }
 .op-picker span,
 .op-filter span,
@@ -245,7 +245,7 @@
 .op-find {
   background: var(--ct-well);
   border: 1px solid var(--ct-rule);
-  min-height: 40px;
+  min-height: calc(40px * var(--ui-scale));
   flex: 1;
   padding-inline: 10px;
 }
@@ -351,8 +351,8 @@
   white-space: nowrap;
 }
 .op-floor .ct-icon {
-  width: 35px;
-  height: 35px;
+  width: calc(35px * var(--ui-scale));
+  height: calc(35px * var(--ui-scale));
   flex: none;
   background: var(--ct-well);
   border-radius: var(--radius-control);
@@ -360,7 +360,7 @@
 .op-filter {
   min-width: 0;
   background: var(--ct-selected);
-  height: 36px;
+  height: calc(36px * var(--ui-scale));
   padding: 0 10px;
 }
 .op-split {

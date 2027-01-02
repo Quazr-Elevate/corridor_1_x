@@ -456,11 +456,11 @@
     grid-template-rows:36px 66px minmax(0,1fr);
     & .topline { display:flex; gap:6px }
     & .topline .wordmark { margin-right:0 }
-    & .tool,& .profile,& .portal,& .topline>.theme { height:34px; min-width:34px }
+    & .tool,& .profile,& .portal,& .topline>.theme { height:calc(34px * var(--ui-scale)); min-width:calc(34px * var(--ui-scale)) }
     & .balance span,& .wordmark span,& .topline>.theme span,& .primary-nav svg,& .identity .theme,& .identity .primary span { display:none }
     & .topline>.theme { display:grid; width:34px }
     & .portal { width:131px; font-size:var(--text-caption) }
-    & .primary-nav { position:static; flex:1; max-width:360px; height:35px; padding:3px }
+    & .primary-nav { position:static; flex:1; max-width:360px; height:calc(35px * var(--ui-scale)); padding:3px }
     & .primary-nav>* { font-size:var(--text-micro) }
     & .business { grid-template-rows:auto; grid-template-columns:42fr 58fr; gap:12px }
     & .identity { padding:0; align-items:center; gap:6px }

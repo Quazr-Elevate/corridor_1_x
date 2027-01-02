@@ -32,9 +32,9 @@ const base =
   "disabled:pointer-events-none disabled:opacity-45 aria-disabled:pointer-events-none aria-disabled:opacity-45";
 
 const sizes: Record<ButtonSize, string> = {
-  sm: "h-9 rounded-control px-3.5 text-[length:var(--text-sub)]",
+  sm: "h-[calc(36px*var(--ui-scale))] rounded-control px-3.5 text-[length:var(--text-sub)]",
   md: "h-[var(--control-h)] rounded-control px-5 text-[length:var(--text-body)]",
-  lg: "h-11 rounded-field px-6 text-[length:var(--text-card)]",
+  lg: "h-[calc(44px*var(--ui-scale))] rounded-field px-6 text-[length:var(--text-card)]",
 };
 
 const variants: Record<ButtonVariant, string> = {
@@ -79,8 +79,8 @@ const iconVariants: Record<IconButtonVariant, string> = {
 
 const iconSizes: Record<IconButtonSize, string> = {
   sm: "size-8",
-  md: "size-10",
-  lg: "size-12",
+  md: "size-[calc(40px*var(--ui-scale))]",
+  lg: "size-[calc(48px*var(--ui-scale))]",
 };
 
 export function iconButtonClass(

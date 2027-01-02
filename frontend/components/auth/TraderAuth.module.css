@@ -146,7 +146,7 @@
 .field > div:first-child { margin-bottom: 10px; }
 .field > div > span { color: var(--placeholder); }
 .field input {
-  height: 44px;
+  height: calc(44px * var(--ui-scale));
   border-radius: var(--radius-control);
   font-size: var(--text-field);
   font-weight: 400;
@@ -168,7 +168,7 @@
 .auth .signup a, .auth footer a { min-width: 44px; }
 .auth :is(.forgot, .signup a, .help section > a) { color: var(--link); font-weight: 650; }
 .auth .submit {
-  height: 44px;
+  height: calc(44px * var(--ui-scale));
   margin-top: 26px;
   border-radius: var(--radius-control);
   background: var(--primary);
@@ -342,7 +342,7 @@
 /* Registration follows the same route across all three steps. */
 .auth[data-step] {
   --mast: clamp(80px,14svh,180px);
-  --control: 44px;
+  --control: calc(44px * var(--ui-scale));
   --field-gap: 16px;
   --label-gap: 7px;
   --distance: 17%;

@@ -3,19 +3,23 @@
    Nothing scales with the window on a desktop: a wider screen shows more,
    it doesn't enlarge the page. */
 :root {
-  --text-micro: 11px;     /* badges, map labels, codes */
-  --text-caption: 12px;   /* hints, timestamps, table headings */
-  --text-sub: 13px;       /* secondary text, buttons, chips */
-  --text-body: 14px;      /* normal text, table cells */
-  --text-card: 15px;      /* card and row titles */
-  --text-section: 18px;   /* panel headings */
-  --text-heading: 22px;   /* the product, lot or person a page is about */
-  --text-title: 26px;     /* page titles */
-  --text-figure: 30px;    /* balances and totals */
-  --text-display: 40px;   /* sign-in and policy headlines, wallet balance */
-  --text-hero: clamp(44px, 4.6vw, 64px); /* public landing headline only */
-  --text-field: 14px;     /* inputs */
-  --control-h: 38px;      /* buttons and inputs */
+  /* One setting for the size of text, buttons and inputs on a laptop.
+     1 is full size. Small screens and touch always use 1. */
+  --ui-scale: .97;
+
+  --text-micro: max(11px, calc(11px * var(--ui-scale)));     /* badges, map labels, codes */
+  --text-caption: calc(12px * var(--ui-scale));   /* hints, timestamps, table headings */
+  --text-sub: calc(13px * var(--ui-scale));       /* secondary text, buttons, chips */
+  --text-body: calc(14px * var(--ui-scale));      /* normal text, table cells */
+  --text-card: calc(15px * var(--ui-scale));      /* card and row titles */
+  --text-section: calc(18px * var(--ui-scale));   /* panel headings */
+  --text-heading: calc(22px * var(--ui-scale));   /* the product, lot or person a page is about */
+  --text-title: calc(26px * var(--ui-scale));     /* page titles */
+  --text-figure: calc(30px * var(--ui-scale));    /* balances and totals */
+  --text-display: calc(40px * var(--ui-scale));   /* sign-in and policy headlines, wallet balance */
+  --text-hero: calc(clamp(44px, 4.6vw, 64px) * var(--ui-scale)); /* public landing headline only */
+  --text-field: calc(14px * var(--ui-scale));     /* inputs */
+  --control-h: calc(38px * var(--ui-scale));      /* buttons and inputs */
 
   --font-text: "DM Sans", sans-serif;        /* reading text, labels, buttons */
   --font-heading: "Nunito Sans", sans-serif; /* headings and large figures */
@@ -27,6 +31,7 @@
 /* Touch needs larger targets, and iOS zooms the page into any input under 16px. */
 @media (max-width: 900px), (pointer: coarse) {
   :root {
+    --ui-scale: 1;
     --text-section: 17px;
     --text-heading: 20px;
     --text-title: 24px;

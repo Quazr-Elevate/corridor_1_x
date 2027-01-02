@@ -119,7 +119,7 @@
    & .loi-dock .ts-second {width:100%}
    & .loi-dock {gap:4px}
    & .loi-title {height:28px}
-   & .q-sheet .pc-risks button {height:43px}
+   & .q-sheet .pc-risks button {height:calc(43px * var(--ui-scale))}
    & .q-sheet .loi-history button {font-size:var(--text-caption)}
    & .q-sheet .loi-receipt h3 {font-size:var(--text-body)}
    & .q-sheet .loi-receipt strong {font-size:var(--text-card)}

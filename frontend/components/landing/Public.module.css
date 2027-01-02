@@ -50,13 +50,13 @@
 .brand, .shell > footer span { margin-right: auto; }
 .appearance { gap: 0; border-radius: var(--radius-pill); background: var(--line); padding: 3px; }
 .appearance button, .dialog > button {
-  width: 40px; height: 38px; display: grid; place-items: center; border-radius: var(--radius-pill);
+  width: 40px; height: calc(38px * var(--ui-scale)); display: grid; place-items: center; border-radius: var(--radius-pill);
   color: var(--mute); transition: background .24s, color .24s;
 }
 .appearance button[aria-pressed="true"] { background: var(--panel); color: var(--text); box-shadow: var(--lift); }
 .signin, .primary, .secondary {
   display: inline-flex; justify-content: center; align-items: center; gap: 12px;
-  padding: 0 24px; border-radius: var(--radius-pill); min-height: 44px; font-weight: 700;
+  padding: 0 24px; border-radius: var(--radius-pill); min-height: calc(44px * var(--ui-scale)); font-weight: 700;
   transition: box-shadow .25s, background .25s;
 }
 .signin { min-height: var(--control-h); background: var(--text); color: var(--paper); }
@@ -155,7 +155,7 @@
   .actions { margin-top: 14px; }
   .hero { padding-block: 15px; }
   .copy > p:not(.kicker) { font-size: var(--text-body); }
-  .actions :is(a,button) { min-height: 44px; }
+  .actions :is(a,button) { min-height: calc(44px * var(--ui-scale)); }
 }
 @media (max-width: 720px) and (max-height: 669px) {
   .copy h1 { font-size: var(--text-hero); }
@@ -179,7 +179,7 @@
   .route { left: auto; right: 10px; top: 10px; bottom: auto; font-size: var(--text-micro); padding: 9px; }
   .route :is(span,i) { display: none; }
   .route b { padding: 0; margin: 0; border: 0; }
-  .actions :is(a,button) { padding: 0 7px; font-size: var(--text-caption); min-height: 36px; gap: 4px; }
+  .actions :is(a,button) { padding: 0 7px; font-size: var(--text-caption); min-height: calc(36px * var(--ui-scale)); gap: 4px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .shell *, .dialog[open] { transition: none !important; animation: none !important; }

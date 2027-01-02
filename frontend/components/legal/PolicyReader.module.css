@@ -69,7 +69,7 @@
   .cover h1 { font-size: var(--text-section); }
   .cover p { font-size: var(--text-micro); margin: 0; }
   .controls { padding: 3px 8px; }
-  .controls button { height: 34px; }
+  .controls button { height: calc(34px * var(--ui-scale)); }
 }
 .tools { display: flex; gap: 6px; }
 .tools :is(a,button) {

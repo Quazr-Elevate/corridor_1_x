@@ -167,7 +167,7 @@
   & .sh-history b{font-size:var(--text-micro)}
   & .sh-reader{display:grid;grid-template-columns:minmax(0,1fr) 94px;grid-template-rows:1fr 1fr}
   & .sh-reader>.ts-line,& .sh-actions{flex-direction:column;justify-content:center;gap:5px}
-  & .sh-actions :is(.ts-second,.ts-main){width:100%;font-size:var(--text-caption);height:35px}
+  & .sh-actions :is(.ts-second,.ts-main){width:100%;font-size:var(--text-caption);height:calc(35px * var(--ui-scale))}
   & .sh-actions svg{display:none}
   & .sh-folder{grid-area:1/1/3/2}
   & .sh-folder article{padding:6px 8px}

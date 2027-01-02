@@ -111,7 +111,7 @@
   background: var(--ct-glass);
   box-shadow: var(--ct-shadow);
   border-radius: var(--radius-control);
-  height: 41px;
+  height: calc(41px * var(--ui-scale));
 }
 .ct-search {
   width: clamp(154px, 17vw, 248px);
@@ -164,8 +164,8 @@
 }
 .ct-avatar,
 .ct-icon {
-  width: 41px;
-  height: 41px;
+  width: calc(41px * var(--ui-scale));
+  height: calc(41px * var(--ui-scale));
   justify-content: center;
   border-radius: var(--radius-control);
   flex: none;

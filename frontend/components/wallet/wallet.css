@@ -134,7 +134,7 @@
     padding: 0 15px;
     font-size: var(--sub);
     border-radius: var(--radius-pill);
-    height: 40px;
+    height: calc(40px * var(--ui-scale));
   }
   .amount strong,.value,.money,.pageText { font-variant-numeric: tabular-nums; }
 
@@ -280,7 +280,7 @@
   #mobileSwitch,.filterButton { display: none; }
   .pager { gap: 10px; }
   .pageText { font-size: var(--sub); font-weight: 600; color: var(--muted); min-width: 35px; text-align: center; }
-  .circle,.mini { width: 37px; height: 37px; }
+  .circle,.mini { width: calc(37px * var(--ui-scale)); height: calc(37px * var(--ui-scale)); }
   .flip { rotate: 180deg; }
   .switch { position: relative; isolation: isolate; height: 40px; font-size: var(--sub); }
   .switch:before {
@@ -375,7 +375,7 @@
     --pad: 18px;
     #surface { grid-template-rows: minmax(0,47fr) minmax(0,53fr); }
     & #heading h1 { font-size: var(--text-title); }
-    #heading .theme { height: 34px; }
+    #heading .theme { height: calc(34px * var(--ui-scale)); }
     #costs { padding-block: 11px; }
     .cost p { margin: 0; }
     .costsList { flex: .93; }
@@ -863,10 +863,10 @@
   @media (max-height:550px) and (orientation:landscape) {
     #heading,.topline :is(.portal,.seller-label,.search,.balance,.theme span) { display: none; }
     .topline { display: flex; gap: 8px; font-size: var(--text-caption); }
-    .topline .primary-nav { position: static; flex: 1; max-width: 450px; height: 35px; background: var(--seg); box-shadow: var(--inset); margin: auto; }
+    .topline .primary-nav { position: static; flex: 1; max-width: 450px; height: calc(35px * var(--ui-scale)); background: var(--seg); box-shadow: var(--inset); margin: auto; }
     .topline .primary-nav svg { display: none; }
     .topline .primary-nav > * { font-size: var(--text-caption); }
-    .topline .theme { display: flex; min-width: 34px; width: 34px; height: 34px; border-radius: 50%; }
+    .topline .theme { display: flex; min-width: calc(34px * var(--ui-scale)); width: calc(34px * var(--ui-scale)); height: calc(34px * var(--ui-scale)); border-radius: 50%; }
     .topline .profile { height: 33px; width: 33px; min-width: 33px; }
     .topline .alerts { box-shadow: none; background: none; }
     #modal[data-step=rates] .rateBlock .pair { padding-block: 5px; }
