@@ -8,6 +8,10 @@
   --radius-card: 12px;    /* cards and page panels */
   --radius-sheet: 16px;   /* dialogs, drawers, large photos */
   --radius-pill: 999px;   /* switches, tabs, badges, round buttons */
+
+  /* Sign-in pages on phones, where the inputs and the main button are full width. */
+  --radius-input: 9px;
+  --radius-button: 11px;
 }
 
 /* A smaller screen has smaller parts, so its corners tighten with them. */

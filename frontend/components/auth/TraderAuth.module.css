@@ -531,14 +531,18 @@
   }
   /* 30px of it sits behind the rounded top of the form. */
   .auth .harbour, .auth[data-step] .harbour { display: block; position: relative; inset: auto; flex: 1 0 30px; height: auto; margin-bottom: -30px; }
-  /* Every page and step has the height of the longest form, built up from the bottom. */
+  /* Every page and step has the height of the longest form. Spare height is shared
+     6 above to 4 below, so a shorter form sits just under the middle. */
   .auth main, .auth[data-step] main { flex: none; margin-top: 0; align-items: stretch; min-height: min(var(--sheet), 100svh - var(--foot)); padding-top: 16px; }
   .auth .content { display: flex; flex-direction: column; }
+  .auth .content::after { content: ""; flex: 4 0 0px; }
+  .auth .field input, .auth[data-step] .field input { border-radius: var(--radius-input); }
+  .auth .submit, .auth[data-step] .submit { border-radius: var(--radius-button); }
   .auth .brand { --size: var(--logo); }
   /* The switch looks small and still takes a 44px tap. */
   .auth .modes button { position: relative; }
   .auth .modes button::after { content: ""; position: absolute; inset: -8px 0; }
-  .auth .identity, .auth[data-step] .identity { margin-bottom: auto; padding-bottom: 14px; }
+  .auth .identity, .auth[data-step] .identity { flex: 6 0 auto; flex-wrap: wrap; align-content: flex-start; margin-bottom: 0; padding-bottom: 14px; }
   .auth .field > div:first-child { margin-bottom: 6px; }
   .auth .password { margin-top: 14px; }
   .auth .password .field > div:first-child { row-gap: 6px; }

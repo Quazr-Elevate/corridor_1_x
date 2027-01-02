@@ -68,7 +68,9 @@ On phones these three pages step the shared sizes down in the same file: 26px
 titles, 14px labels and buttons, 12–13px links, an 18px logo and a 34 × 28px
 switch that still takes a 44px tap. Inputs stay 44px high with 16px text. All
 three pages and every step share one height, `--sheet`, set by the longest sign-up
-step. Content builds up from the bottom and ends `--form-end` above the footer.
+step. A shorter form sits just under the middle: spare height is
+shared 6 above to 4 below, and at least `--form-end` stays above the footer.
+Their inputs use `--radius-input` (9px) and main button `--radius-button` (11px).
 
 Links underline and turn lime under the pointer: `--link-hover` in `app/colors.css`.
 
