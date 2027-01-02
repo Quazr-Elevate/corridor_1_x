@@ -3,6 +3,7 @@
 import { forwardRef, useState } from "react";
 import { IconButton } from "@/components/ui/Button";
 import { Input, type InputProps } from "@/components/ui/Field";
+import { cn } from "@/lib/cn";
 
 /**
  * Password field with a show/hide toggle in the trailing slot.
@@ -25,7 +26,10 @@ export const PasswordInput = forwardRef<HTMLInputElement, Omit<InputProps, "type
             label={shown ? "Hide password" : "Show password"}
             aria-pressed={shown}
             onClick={() => setShown((s) => !s)}
-            className={props.night ? "text-cream/60 hover:bg-white/[0.06] hover:text-cream" : undefined}
+            className={cn(
+              "!bg-transparent !shadow-none aria-pressed:text-[var(--color-lime-meter)]",
+              props.night && "text-cream/60 hover:text-cream",
+            )}
           />
         }
       />

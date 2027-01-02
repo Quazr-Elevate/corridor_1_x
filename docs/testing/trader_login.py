@@ -61,6 +61,12 @@ def check(browser, width, height, reduced):
     password.fill("example-only")
     page.get_by_role("button", name="Show password").click()
     expect(password).to_have_attribute("type", "text")
+    # The eye is a bare icon: lime while the password shows, with no button face.
+    eye = page.get_by_role("button", name="Hide password")
+    lime = "rgb(201, 221, 62)" if page.locator("[data-dark=true]").count() else "rgb(165, 189, 11)"
+    expect(eye).to_have_css("color", lime)
+    expect(eye).to_have_css("background-color", "rgba(0, 0, 0, 0)")
+    expect(eye).to_have_css("box-shadow", "none")
     page.get_by_role("button", name="Hide password").click()
     page.get_by_role("button", name="Night Passage").click()
     check_help(page, "Sign-in help")

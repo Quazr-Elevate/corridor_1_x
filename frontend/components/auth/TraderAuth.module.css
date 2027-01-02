@@ -160,8 +160,9 @@
 .field input:focus { outline: none; border-color: var(--field-focus); background: var(--surface); box-shadow: none; }
 .field p { color: var(--danger); font: 400 var(--text-body)/20px var(--font-text); }
 .password { position: relative; margin-top: 24px; }
-.reveal { width: 44px; }
-.reveal[aria-pressed="true"] { background: var(--lime); color: var(--color-on-lime); }
+/* A plain icon, lime while the password is showing. */
+.reveal { width: 44px; color: var(--muted); }
+.reveal[aria-pressed="true"] { color: var(--color-lime-meter); }
 .password .field > div:first-child { flex-wrap: wrap; align-items: center; row-gap: 14px; }
 .password .forgot { margin-block: -10px; }
 .auth .signup a, .auth footer a { min-width: 44px; }
@@ -244,6 +245,7 @@
 @media (hover:hover) {
   .auth a:hover, .auth footer button:hover { text-decoration: underline; text-underline-offset: 4px; }
   .auth .submit:hover { background: var(--hover); }
+  .reveal:hover:not([aria-pressed="true"]) { color: var(--fg); }
 }
 @media (max-width:1120px) {
   .auth { --room: 32px; --edge-gap: 16px; }
@@ -497,6 +499,6 @@
 .auth .content > p:first-of-type { line-height: 1.38; }
 .auth footer { flex-wrap: wrap; row-gap: 4px; }
 
-.auth :is(.submit, .reveal) { box-shadow: var(--control-raised); }
-.auth :is(.submit, .reveal):active:not(:disabled) { box-shadow: var(--control-down); }
-.auth :is(.submit, .reveal):disabled { box-shadow: none; }
+.auth .submit { box-shadow: var(--control-raised); }
+.auth .submit:active:not(:disabled) { box-shadow: var(--control-down); }
+.auth .submit:disabled { box-shadow: none; }
