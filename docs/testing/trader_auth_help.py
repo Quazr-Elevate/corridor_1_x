@@ -7,7 +7,7 @@ def size(page, name):
     """A step of the shared type scale (frontend/app/type.css) at this width."""
     return page.evaluate(
         """n => {
-            const probe = document.body.appendChild(document.createElement('i'));
+            const probe = (document.querySelector('[data-dark]') ?? document.body).appendChild(document.createElement('i'));
             probe.style.fontSize = `var(--text-${n})`;
             const px = getComputedStyle(probe).fontSize;
             probe.remove();
@@ -30,6 +30,17 @@ def check_spacing(page):
     }""", timeout=3000)
 
 
+def check_phone(page):
+    """On a phone the form ends just above the footer, within reach of a thumb."""
+    if page.viewport_size["width"] >= 900 or not page.locator("aside").is_visible():
+        return
+    page.wait_for_function("""() => {
+        const last = [...document.querySelectorAll('main a, main button')].filter(e => e.checkVisibility()).at(-1);
+        const gap = document.querySelector('footer a').getBoundingClientRect().top - last.getBoundingClientRect().bottom;
+        return gap >= 8 && gap <= 24;
+    }""", timeout=3000)
+
+
 def check_help(page, title, *, escape=False):
     icon = page.locator("[role=group][aria-label=Appearance] svg:visible").first
     assert icon.evaluate("e => getComputedStyle(e).width") == "16px"
@@ -43,6 +54,7 @@ def check_help(page, title, *, escape=False):
     expect(page.locator("form input:visible").first).to_have_css("font-size", size(page, "field"))
     expect(page.locator("button[type=submit]")).to_have_css("font-size", size(page, "card"))
     check_spacing(page)
+    check_phone(page)
     trigger.click()
     expect(close).to_be_focused()
     if title == "Sign-in help":
